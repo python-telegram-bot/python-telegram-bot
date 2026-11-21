@@ -179,8 +179,8 @@ Feel free to copy (parts of) the checklist to the PR description to remind you o
 
     - New Classes
 
-        - [ ] Added `self._id_attrs` and corresponding documentation
-        - [ ] `__init__` accepts `api_kwargs` as keyword-only
+        - [ ] Added `compare=True` and corresponding documentation
+        - [ ] Called  super's `__post_init__` from any class that defines its own `__post_init__`
 
     - Added New Shortcuts
 
