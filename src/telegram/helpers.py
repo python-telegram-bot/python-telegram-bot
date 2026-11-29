@@ -105,7 +105,7 @@ def mention_markdown(user_id: int | str, name: str, version: MarkdownVersion = 1
         :obj:`str`: The inline mention for the user as Markdown.
     """
     tg_link = f"tg://user?id={user_id}"
-    if version == 1:
+    if int(version) == 1:
         return f"[{name}]({tg_link})"
     return f"[{escape_markdown(name, version=version)}]({tg_link})"
 
