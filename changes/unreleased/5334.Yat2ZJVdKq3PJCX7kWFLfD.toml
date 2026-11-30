@@ -29,9 +29,7 @@ other = """Implement Telegram types as dataclasses
 
 """
 
-deprecations = """Implement Telegram types as dataclasses
-
-The following deprecations were made:
+deprecations = """The following deprecations were made:
 
 - Direct base instances of :class:`~telegram.PassportElementError` will add :attr:`telegram.PassportElementError.message` to equality comparisons.
 - The following classes will change parameter ordering:

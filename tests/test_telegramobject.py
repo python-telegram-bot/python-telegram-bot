@@ -40,6 +40,8 @@ from telegram import (
     TelegramObject,
     User,
 )
+from telegram._files.inputmedia import InputMedia
+from telegram._passport.passportelementerrors import PassportElementError
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_FALSE, DEFAULT_NONE, DefaultValue
 from telegram._utils.types import ODVInput
@@ -822,9 +824,6 @@ class PicklePropertyTest(TelegramObject):
 
     @pytest.mark.parametrize("cls", TO_SUBCLASSES, ids=[cls.__name__ for cls in TO_SUBCLASSES])
     def test_subclasses_are_dataclass(self, cls):
-        # We do not guarantee that subclasses are decorated with `tg_dataclass` specificaly
-        # but that they're *at least* decorated as a dataclass (@dataclasses.dataclass)
-
         source_file = inspect.getsourcefile(cls)
         parents = Path(source_file).parents
         is_test_file = Path(__file__).parent.resolve() in parents
@@ -833,10 +832,9 @@ class PicklePropertyTest(TelegramObject):
             # If the class is defined in a test file, we don't want to test it.
             return
 
-        # We check __dataclass_fields__ from `vars()` so that no parent lookup is performed
-        # A dataclass with no fields still has `__dataclass_fields__ == {}`.
-        # Hence this check can be relied upon
-        assert "__dataclass_fields__" in vars(cls), (
-            f"{cls.__name__} is not decorated as a dataclass, make sure to decorate it"
-            " with `@tg_dataclass`"
-        )
+        # tags: deprecated next.version
+        # These two classes use explicit slots to preserve positional argument order.
+        if cls in (InputMedia, PassportElementError):
+            return
+
+        assert "__FIELD_CONVERTERS__" in vars(cls), f"{cls.__name__} must use @tg_dataclass"

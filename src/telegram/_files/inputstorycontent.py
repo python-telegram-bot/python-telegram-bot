@@ -24,10 +24,8 @@ from typing import ClassVar
 from telegram import constants
 from telegram._files.inputfile import InputFile
 from telegram._telegramobject import TelegramObject
-from telegram._utils.argumentparsing import float_to_timedelta
+from telegram._utils.argumentparsing import float_to_timedelta, parse_file_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
-from telegram._utils.files import parse_file_input
-from telegram._utils.types import FileInput
 
 
 @tg_dataclass()
@@ -50,12 +48,6 @@ class InputStoryContent(TelegramObject):
     """:const:`telegram.constants.InputStoryContentType.PHOTO`"""
     VIDEO: ClassVar[str] = constants.InputStoryContentType.VIDEO
     """:const:`telegram.constants.InputStoryContentType.VIDEO`"""
-
-    @staticmethod
-    def _parse_file_input(file_input: FileInput) -> str | InputFile:
-        # We use local_mode=True because we don't have access to the actual setting and want
-        # things to work in local mode.
-        return parse_file_input(file_input, attach=True, local_mode=True)
 
     type: str = tg_field(enum=constants.InputStoryContentType)
 
@@ -86,7 +78,7 @@ class InputStoryContentPhoto(InputStoryContent):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputStoryContent.PHOTO)
     # Required
-    photo: str | InputFile = tg_field(converter=InputStoryContent._parse_file_input)
+    photo: str | InputFile = tg_field(converter=parse_file_arg)
 
 
 @tg_dataclass()
@@ -131,7 +123,7 @@ class InputStoryContentVideo(InputStoryContent):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputStoryContent.VIDEO)
     # Required
-    video: str | InputFile = tg_field(converter=InputStoryContent._parse_file_input)
+    video: str | InputFile = tg_field(converter=parse_file_arg)
     # Optional
     duration: dtm.timedelta | None = tg_field(default=None, converter=float_to_timedelta)
     cover_frame_timestamp: dtm.timedelta | None = tg_field(

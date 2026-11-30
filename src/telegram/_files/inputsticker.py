@@ -22,10 +22,8 @@ from typing import TYPE_CHECKING
 
 from telegram._files.sticker import MaskPosition
 from telegram._telegramobject import TelegramObject
-from telegram._utils.argumentparsing import parse_sequence_arg
+from telegram._utils.argumentparsing import parse_file_arg, parse_sequence_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
-from telegram._utils.files import parse_file_input
-from telegram._utils.types import FileInput
 
 if TYPE_CHECKING:
     from telegram._files.inputfile import InputFile
@@ -91,18 +89,8 @@ class InputSticker(TelegramObject):
             .. versionadded:: 21.1
     """
 
-    @staticmethod
-    def _sticker_converter(value: FileInput) -> "str | InputFile":
-        # We use local_mode=True because we don't have access to the actual setting and want
-        # things to work in local mode.
-        return parse_file_input(
-            value,
-            local_mode=True,
-            attach=True,
-        )
-
     # Required
-    sticker: "str | InputFile" = tg_field(converter=_sticker_converter)
+    sticker: "str | InputFile" = tg_field(converter=parse_file_arg)
     emoji_list: tuple[str, ...] = tg_field(converter=parse_sequence_arg)
     format: str = tg_field()
     # Optional

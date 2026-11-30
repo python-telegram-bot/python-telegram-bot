@@ -35,6 +35,7 @@ from telegram import (
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
     UniqueGiftColors,
+    User,
     UserRating,
 )
 from telegram._gifts import AcceptedGiftTypes
@@ -408,3 +409,41 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         )
         assert isinstance(cfi.active_usernames, tuple)
         assert cfi.active_usernames == ()
+
+    def test_equality(self, chat_full_info):
+        a = chat_full_info
+        b = ChatFullInfo(
+            self.id_,
+            self.type_,
+            self.accent_color_id,
+            self.max_reaction_count,
+            self.accepted_gift_types,
+        )
+        c = ChatFullInfo(
+            self.id_,
+            "",
+            -99,
+            -99,
+            AcceptedGiftTypes(False, False, False, False, False),
+        )
+        d = ChatFullInfo(
+            0,
+            self.type_,
+            self.accent_color_id,
+            self.max_reaction_count,
+            self.accepted_gift_types,
+        )
+        e = User(self.id_, "", False)
+
+        assert a == b
+        assert hash(a) == hash(b)
+        assert a is not b
+
+        assert a == c
+        assert hash(a) == hash(c)
+
+        assert a != d
+        assert hash(a) != hash(d)
+
+        assert a != e
+        assert hash(a) != hash(e)

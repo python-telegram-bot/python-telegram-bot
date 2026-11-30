@@ -26,10 +26,14 @@ Warning:
 
 import datetime as dtm
 from collections.abc import Sequence
-from typing import TypeVar, overload
+from typing import TYPE_CHECKING, TypeVar, overload
 
 from telegram._linkpreviewoptions import LinkPreviewOptions
-from telegram._utils.types import ODVInput, TimePeriod
+from telegram._utils.files import parse_file_input
+from telegram._utils.types import FileInput, ODVInput, TimePeriod
+
+if TYPE_CHECKING:
+    from telegram._files.inputfile import InputFile
 
 T = TypeVar("T")
 
@@ -87,3 +91,18 @@ def parse_lpo_and_dwpp(
         link_preview_options = LinkPreviewOptions(is_disabled=disable_web_page_preview)
 
     return link_preview_options
+
+
+def parse_file_arg(arg: FileInput) -> "str | InputFile":
+    """Parses input for sending files. See :func:`~telegram._utils.files.parse_file_input`.
+
+    Args:
+        arg (:obj:`str` | :obj:`bytes` | :term:`file object` | :class:`~telegram.InputFile`): The
+            file input to parse.
+
+    Returns:
+        :obj:`str` | :class:`telegram.InputFile`
+    """
+    # local_mode=True: these objects are built without a bot, so the setting is unknown and we
+    # want things to work in local mode.
+    return parse_file_input(arg, attach=True, local_mode=True)

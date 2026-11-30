@@ -54,7 +54,6 @@ class BotCommand(TelegramObject):
     command: str = tg_field(compare=True)
     description: str = tg_field(compare=True)
 
-    # TODO: https://docs.python.org/3.13/library/typing.html#typing.ClassVar
     MIN_COMMAND: ClassVar[int] = constants.BotCommandLimit.MIN_COMMAND
     """:const:`telegram.constants.BotCommandLimit.MIN_COMMAND`
 

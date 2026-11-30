@@ -56,7 +56,7 @@ def to_sequence_annotation(annotation: object) -> GenericAlias:
     """Given a `tuple[T, ...]` returns a corresponding `Sequence[T]` recursively on `T`.
     Recursion is need to support cases such as (`InlineKeyboardMarkup.inline_keyboard`, ..etc)
 
-    `Sequence[T]` is returened so that :meth:`TelegramObject._build_plan` can build the appropriate
+    `Sequence[T]` is returned so that :meth:`TelegramObject._build_plan` can build the appropriate
     transformer, see its docstring.
     """
     item_type = get_args(annotation)[0]

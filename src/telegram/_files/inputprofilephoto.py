@@ -23,10 +23,8 @@ from typing import TYPE_CHECKING, ClassVar
 
 from telegram import constants
 from telegram._telegramobject import TelegramObject
-from telegram._utils.argumentparsing import float_to_timedelta
+from telegram._utils.argumentparsing import float_to_timedelta, parse_file_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
-from telegram._utils.files import parse_file_input
-from telegram._utils.types import FileInput
 
 if TYPE_CHECKING:
     from telegram import InputFile
@@ -54,16 +52,6 @@ class InputProfilePhoto(TelegramObject):
     ANIMATED: ClassVar[str] = constants.InputProfilePhotoType.ANIMATED
     """:obj:`str`: :tg-const:`telegram.constants.InputProfilePhotoType.ANIMATED`."""
 
-    @staticmethod
-    def _parse_file_input(value: FileInput) -> "str | InputFile":
-        # We use local_mode=True because we don't have access to the actual setting and want
-        # things to work in local mode.
-        return parse_file_input(
-            value,
-            local_mode=True,
-            attach=True,
-        )
-
     type: str = tg_field(enum=constants.InputProfilePhotoType)
 
 
@@ -86,7 +74,7 @@ class InputProfilePhotoStatic(InputProfilePhoto):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=constants.InputProfilePhotoType.STATIC)
     # Required
-    photo: "str | InputFile" = tg_field(converter=InputProfilePhoto._parse_file_input)
+    photo: "str | InputFile" = tg_field(converter=parse_file_arg)
 
 
 @tg_dataclass()
@@ -112,7 +100,7 @@ class InputProfilePhotoAnimated(InputProfilePhoto):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=constants.InputProfilePhotoType.ANIMATED)
     # Required
-    animation: "str | InputFile" = tg_field(converter=InputProfilePhoto._parse_file_input)
+    animation: "str | InputFile" = tg_field(converter=parse_file_arg)
     # Optional
     main_frame_timestamp: dtm.timedelta | None = tg_field(
         default=None, converter=float_to_timedelta

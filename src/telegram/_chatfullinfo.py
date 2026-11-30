@@ -442,71 +442,63 @@ class ChatFullInfo(_ChatBase):
     .. _topics: https://telegram.org/blog/topics-in-groups-collectible-usernames#topics-in-groups
     """
 
-    accent_color_id: int = tg_field(compare=True)
-    max_reaction_count: int = tg_field(compare=True)
-    accepted_gift_types: AcceptedGiftTypes = tg_field(compare=True)
+    accent_color_id: int = tg_field()
+    max_reaction_count: int = tg_field()
+    accepted_gift_types: AcceptedGiftTypes = tg_field()
 
-    title: str | None = tg_field(compare=True, default=None)
-    username: str | None = tg_field(compare=True, default=None)
-    first_name: str | None = tg_field(compare=True, default=None)
-    last_name: str | None = tg_field(compare=True, default=None)
-    is_forum: bool | None = tg_field(compare=True, default=None)
+    title: str | None = tg_field(default=None)
+    username: str | None = tg_field(default=None)
+    first_name: str | None = tg_field(default=None)
+    last_name: str | None = tg_field(default=None)
+    is_forum: bool | None = tg_field(default=None)
 
-    photo: ChatPhoto | None = tg_field(compare=True, default=None)
-    active_usernames: tuple[str, ...] = tg_field(
-        compare=True, default=None, converter=parse_sequence_arg
-    )
-    birthdate: Birthdate | None = tg_field(compare=True, default=None)
-    business_intro: "BusinessIntro | None" = tg_field(compare=True, default=None)
-    business_location: "BusinessLocation | None" = tg_field(compare=True, default=None)
-    business_opening_hours: "BusinessOpeningHours | None" = tg_field(compare=True, default=None)
-    personal_chat: "Chat | None" = tg_field(compare=True, default=None)
+    photo: ChatPhoto | None = tg_field(default=None)
+    active_usernames: tuple[str, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    birthdate: Birthdate | None = tg_field(default=None)
+    business_intro: "BusinessIntro | None" = tg_field(default=None)
+    business_location: "BusinessLocation | None" = tg_field(default=None)
+    business_opening_hours: "BusinessOpeningHours | None" = tg_field(default=None)
+    personal_chat: "Chat | None" = tg_field(default=None)
     available_reactions: tuple[ReactionType, ...] = tg_field(
-        compare=True, default=None, converter=parse_sequence_arg
+        default=None, converter=parse_sequence_arg
     )
-    background_custom_emoji_id: str | None = tg_field(compare=True, default=None)
-    profile_accent_color_id: int | None = tg_field(compare=True, default=None)
-    profile_background_custom_emoji_id: str | None = tg_field(compare=True, default=None)
-    emoji_status_custom_emoji_id: str | None = tg_field(compare=True, default=None)
-    emoji_status_expiration_date: dtm.datetime | None = tg_field(compare=True, default=None)
-    bio: str | None = tg_field(compare=True, default=None)
-    has_private_forwards: bool | None = tg_field(compare=True, default=None)
-    has_restricted_voice_and_video_messages: bool | None = tg_field(compare=True, default=None)
-    join_to_send_messages: bool | None = tg_field(compare=True, default=None)
-    join_by_request: bool | None = tg_field(compare=True, default=None)
-    description: str | None = tg_field(compare=True, default=None)
-    invite_link: str | None = tg_field(compare=True, default=None)
-    pinned_message: "Message | None" = tg_field(compare=True, default=None)
-    permissions: ChatPermissions | None = tg_field(compare=True, default=None)
+    background_custom_emoji_id: str | None = tg_field(default=None)
+    profile_accent_color_id: int | None = tg_field(default=None)
+    profile_background_custom_emoji_id: str | None = tg_field(default=None)
+    emoji_status_custom_emoji_id: str | None = tg_field(default=None)
+    emoji_status_expiration_date: dtm.datetime | None = tg_field(default=None)
+    bio: str | None = tg_field(default=None)
+    has_private_forwards: bool | None = tg_field(default=None)
+    has_restricted_voice_and_video_messages: bool | None = tg_field(default=None)
+    join_to_send_messages: bool | None = tg_field(default=None)
+    join_by_request: bool | None = tg_field(default=None)
+    description: str | None = tg_field(default=None)
+    invite_link: str | None = tg_field(default=None)
+    pinned_message: "Message | None" = tg_field(default=None)
+    permissions: ChatPermissions | None = tg_field(default=None)
     _slow_mode_delay: dtm.timedelta | None = tg_field(
-        compare=True,
-        default=None,
-        alias="slow_mode_delay",
-        converter=int_to_timedelta,
+        default=None, alias="slow_mode_delay", converter=int_to_timedelta
     )
-    unrestrict_boost_count: int | None = tg_field(compare=True, default=None)
+    unrestrict_boost_count: int | None = tg_field(default=None)
     _message_auto_delete_time: dtm.timedelta | None = tg_field(
-        compare=True,
-        default=None,
-        alias="message_auto_delete_time",
-        converter=int_to_timedelta,
+        default=None, alias="message_auto_delete_time", converter=int_to_timedelta
     )
-    has_aggressive_anti_spam_enabled: bool | None = tg_field(compare=True, default=None)
-    has_hidden_members: bool | None = tg_field(compare=True, default=None)
-    has_protected_content: bool | None = tg_field(compare=True, default=None)
-    has_visible_history: bool | None = tg_field(compare=True, default=None)
-    sticker_set_name: str | None = tg_field(compare=True, default=None)
-    can_set_sticker_set: bool | None = tg_field(compare=True, default=None)
-    custom_emoji_sticker_set_name: str | None = tg_field(compare=True, default=None)
-    linked_chat_id: int | None = tg_field(compare=True, default=None)
-    location: ChatLocation | None = tg_field(compare=True, default=None)
-    can_send_paid_media: bool | None = tg_field(compare=True, default=None)
-    is_direct_messages: bool | None = tg_field(compare=True, default=None)
-    parent_chat: Chat | None = tg_field(compare=True, default=None)
-    rating: UserRating | None = tg_field(compare=True, default=None)
-    unique_gift_colors: UniqueGiftColors | None = tg_field(compare=True, default=None)
-    paid_message_star_count: int | None = tg_field(compare=True, default=None)
-    first_profile_audio: Audio | None = tg_field(compare=True, default=None)
+    has_aggressive_anti_spam_enabled: bool | None = tg_field(default=None)
+    has_hidden_members: bool | None = tg_field(default=None)
+    has_protected_content: bool | None = tg_field(default=None)
+    has_visible_history: bool | None = tg_field(default=None)
+    sticker_set_name: str | None = tg_field(default=None)
+    can_set_sticker_set: bool | None = tg_field(default=None)
+    custom_emoji_sticker_set_name: str | None = tg_field(default=None)
+    linked_chat_id: int | None = tg_field(default=None)
+    location: ChatLocation | None = tg_field(default=None)
+    can_send_paid_media: bool | None = tg_field(default=None)
+    is_direct_messages: bool | None = tg_field(default=None)
+    parent_chat: Chat | None = tg_field(default=None)
+    rating: UserRating | None = tg_field(default=None)
+    unique_gift_colors: UniqueGiftColors | None = tg_field(default=None)
+    paid_message_star_count: int | None = tg_field(default=None)
+    first_profile_audio: Audio | None = tg_field(default=None)
 
     @property
     def slow_mode_delay(self) -> int | dtm.timedelta | None:
