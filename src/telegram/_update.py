@@ -170,8 +170,8 @@ class Update(TelegramObject):
             .. versionadded:: 22.8
 
         guest_message (:class:`telegram.Message`, optional): New guest message. The bot can use
-        the field :attr:`telegram.Message.guest_query_id` and the method
-        :meth:`telegram.Bot.answer_guest_query` to send a message in response.
+            the field :attr:`telegram.Message.guest_query_id` and the method
+            :meth:`telegram.Bot.answer_guest_query` to send a message in response.
 
             .. versionadded:: 22.8
 

@@ -51,6 +51,7 @@ PRIVATE_BASE_CLASSES = {
     "_ChatUserBaseFilter": "MessageFilter",
     "_Dice": "MessageFilter",
     "_BaseMedium": "TelegramObject",
+    "_BasePassportElementError": "TelegramObject",
     "_CredentialsBase": "TelegramObject",
     "_ChatBase": "TelegramObject",
     "_BaseInputMedia": "TelegramObject",
