@@ -218,7 +218,8 @@ class JobQueue(Generic[CCT]):
                 date_time = localize(date_time, self.scheduler.timezone)
             if shift_day and date_time <= dtm.datetime.now(UTC):
                 date_time = localize(
-                    date_time.replace(tzinfo=None) + dtm.timedelta(days=1), date_time.tzinfo
+                    date_time.replace(tzinfo=None) + dtm.timedelta(days=1),
+                    time.tzinfo or self.scheduler.timezone,
                 )
             return date_time
         return time

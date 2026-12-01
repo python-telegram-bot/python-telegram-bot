@@ -156,7 +156,8 @@ def to_float_timestamp(
         # if the time of day has passed today, use tomorrow
         if reference_time > aware_datetime.timetz():
             aware_datetime = localize(
-                aware_datetime.replace(tzinfo=None) + dtm.timedelta(days=1), aware_datetime.tzinfo
+                aware_datetime.replace(tzinfo=None) + dtm.timedelta(days=1),
+                time_object.tzinfo or tzinfo,
             )
         return _datetime_to_float_timestamp(aware_datetime)
     if isinstance(time_object, dtm.datetime):
