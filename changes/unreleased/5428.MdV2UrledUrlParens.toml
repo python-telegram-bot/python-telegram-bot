@@ -1,0 +1,5 @@
+﻿bugfixes = "Fixed unescaped link targets of ``url`` entities in ``Message.text_markdown_v2_urled`` and ``Message.caption_markdown_v2_urled``."
+[[pull_requests]]
+uid = "5428"
+author_uids = ["adityajai119"]
+closes_threads = []
