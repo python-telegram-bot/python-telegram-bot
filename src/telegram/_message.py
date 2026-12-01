@@ -4900,7 +4900,14 @@ class Message(MaybeInaccessibleMessage):
                 insert = f"[{escaped_text}](tg://user?id={entity.user.id})"
             elif entity.type == MessageEntity.URL and urled:
                 link = text if version == 1 else escaped_text
-                insert = f"[{link}]({text})"
+                url = (
+                    text
+                    if version == 1
+                    else escape_markdown(
+                        text, version=version, entity_type=MessageEntity.TEXT_LINK
+                    )
+                )
+                insert = f"[{link}]({url})"
             elif entity.type == MessageEntity.BOLD:
                 insert = f"*{escaped_text}*"
             elif entity.type == MessageEntity.ITALIC:

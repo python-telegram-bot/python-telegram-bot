@@ -1140,6 +1140,17 @@ class TestMessageWithoutRequest(MessageTestBase):
         text_markdown = self.test_message_v2.text_markdown_v2_urled
         assert text_markdown == test_md_string
 
+    def test_text_markdown_v2_urled_url_with_parentheses(self):
+        text = "see https://en.wikipedia.org/wiki/Python_(language) ok"
+        url_entity = MessageEntity(type=MessageEntity.URL, offset=4, length=47)
+        message = Message(
+            1, self.date, self.chat, self.from_user, text=text, entities=[url_entity]
+        )
+        assert message.text_markdown_v2_urled == (
+            r"see [https://en\.wikipedia\.org/wiki/Python\_\(language\)]"
+            r"(https://en.wikipedia.org/wiki/Python_(language\)) ok"
+        )
+
     def test_text_html_emoji(self):
         text = b"\\U0001f469\\u200d\\U0001f469\\u200d ABC".decode("unicode-escape")
         expected = b"\\U0001f469\\u200d\\U0001f469\\u200d <b>ABC</b>".decode("unicode-escape")
