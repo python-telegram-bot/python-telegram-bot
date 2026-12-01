@@ -1039,6 +1039,45 @@ class TestMessageWithoutRequest(MessageTestBase):
         text_html = self.test_message_v2.text_html
         assert text_html == test_html_string
 
+    def test_text_html_escapes_entity_attributes(self):
+        text = "link code time emoji"
+        entities = [
+            MessageEntity(
+                MessageEntity.TEXT_LINK,
+                0,
+                4,
+                url='https://example.com/?a=1&b="><b',
+            ),
+            MessageEntity(MessageEntity.PRE, 5, 4, language='py"><b'),
+            MessageEntity(
+                MessageEntity.DATE_TIME,
+                10,
+                4,
+                unix_time=dtm.datetime(2000, 7, 28, tzinfo=dtm.UTC),
+                date_time_format='wDT"><b',
+            ),
+            MessageEntity(
+                MessageEntity.CUSTOM_EMOJI,
+                15,
+                5,
+                custom_emoji_id='1"><b',
+            ),
+        ]
+        message = Message(
+            1,
+            from_user=self.from_user,
+            date=self.date,
+            chat=self.chat,
+            text=text,
+            entities=entities,
+        )
+        assert message.text_html == (
+            '<a href="https://example.com/?a=1&amp;b=&quot;&gt;&lt;b">link</a> '
+            '<pre><code class="py&quot;&gt;&lt;b">code</code></pre> '
+            '<tg-time unix="964742400" format="wDT&quot;&gt;&lt;b">time</tg-time> '
+            '<tg-emoji emoji-id="1&quot;&gt;&lt;b">emoji</tg-emoji>'
+        )
+
     def test_text_html_empty(self, message):
         message.text = None
         message.caption = "test"
