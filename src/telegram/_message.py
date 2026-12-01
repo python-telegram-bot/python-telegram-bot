@@ -23,7 +23,7 @@ import datetime as dtm
 import re
 from collections.abc import Sequence
 from html import escape
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, Self, TypedDict, cast
 
 from telegram._chat import Chat
 from telegram._chatbackground import ChatBackground
@@ -197,15 +197,15 @@ class MaybeInaccessibleMessage(TelegramObject):
         cls,
         data: JSONDict,
         bot: "Bot | None" = None,
-    ) -> "MaybeInaccessibleMessage":
+    ) -> Self:
         """See :meth:`telegram.TelegramObject.de_json`."""
         # Dispatch *before* the plan runs so that the raw ``date`` value is still
         # an integer and can be compared to 0.
         if cls is MaybeInaccessibleMessage:
             data = cls._parse_data(data)
             if data.get("date") == 0:
-                return InaccessibleMessage.de_json(data=data, bot=bot)
-            return Message.de_json(data=data, bot=bot)
+                return cast("Self", InaccessibleMessage.de_json(data=data, bot=bot))
+            return cast("Self", Message.de_json(data=data, bot=bot))
         return super().de_json(data=data, bot=bot)
 
 
@@ -444,7 +444,7 @@ class Message(MaybeInaccessibleMessage):
             :ref:`More about payments >> <payments-tree>`.
         connected_website (:obj:`str`, optional): The domain name of the website on which the user
             has logged in.
-            `More about Telegram Login >> <https://core.telegram.org/widgets/login>`_.
+            `More about Telegram Login >> <https://core.telegram.org/bots/telegram-login>`_.
         author_signature (:obj:`str`, optional): Signature of the post author for messages in
             channels, or the custom title of an anonymous group administrator.
         paid_star_count (:obj:`int`, optional): The number of Telegram Stars that were paid by the

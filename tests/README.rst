@@ -70,6 +70,7 @@ are a few conventions that you should follow:
   tooling can help you as well. You can look at the existing tests for examples and inspiration.
 
 - New fixtures should go into ``conftest.py``. New auxiliary functions and classes, used either directly in the tests or in the fixtures, should go into the ``tests/auxil`` directory.
+  Offline fixtures must be prefixed with `offline_*`.
 
 If you have made some API changes, you may want to run ``test_official`` to validate that the changes are
 complete and correct. To run it, export an environment variable first:
@@ -78,7 +79,7 @@ complete and correct. To run it, export an environment variable first:
 
     $ export TEST_OFFICIAL=true
 
-and then run ``pytest tests/test_official/test_official.py``. Note: You need py 3.10+ to run this test.
+and then run ``pytest tests/test_official/test_official.py``. Note: You need Python 3.11+ to run this test.
 
 We also have another marker, ``@pytest.mark.dev``, which you can add to tests that you want to run selectively.
 Use as follows:
