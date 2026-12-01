@@ -36,10 +36,6 @@ class BotName(TelegramObject):
 
     Args:
         name (:obj:`str`): The bot's name.
-
-    Attributes:
-        name (:obj:`str`): The bot's name.
-
     """
 
     name: str = tg_field(compare=True)

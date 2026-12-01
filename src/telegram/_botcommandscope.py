@@ -51,9 +51,6 @@ class BotCommandScope(TelegramObject):
 
     Args:
         type (:obj:`str`): Scope type.
-
-    Attributes:
-        type (:obj:`str`): Scope type.
     """
 
     __DE_JSON_DISPATCH__: ClassVar[tuple[str, dict[str, str]] | None] = (
@@ -160,7 +157,6 @@ class BotCommandScopeChat(BotCommandScope):
 
     Attributes:
         type (:obj:`str`): Scope type :tg-const:`telegram.BotCommandScope.CHAT`.
-        chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
     """
 
     # Attribute only (init=False)
@@ -183,7 +179,6 @@ class BotCommandScopeChatAdministrators(BotCommandScope):
         chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
     Attributes:
         type (:obj:`str`): Scope type :tg-const:`telegram.BotCommandScope.CHAT_ADMINISTRATORS`.
-        chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
     """
 
     # Attribute only (init=False)
@@ -208,8 +203,6 @@ class BotCommandScopeChatMember(BotCommandScope):
 
     Attributes:
         type (:obj:`str`): Scope type :tg-const:`telegram.BotCommandScope.CHAT_MEMBER`.
-        chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
-        user_id (:obj:`int`): Unique identifier of the target user.
     """
 
     # Attribute only (init=False)

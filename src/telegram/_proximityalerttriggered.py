@@ -36,12 +36,6 @@ class ProximityAlertTriggered(TelegramObject):
         traveler (:class:`telegram.User`): User that triggered the alert
         watcher (:class:`telegram.User`): User that set the alert
         distance (:obj:`int`): The distance between the users
-
-    Attributes:
-        traveler (:class:`telegram.User`): User that triggered the alert
-        watcher (:class:`telegram.User`): User that set the alert
-        distance (:obj:`int`): The distance between the users
-
     """
 
     traveler: User = tg_field(compare=True)

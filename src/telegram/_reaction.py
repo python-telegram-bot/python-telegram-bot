@@ -40,11 +40,6 @@ class ReactionType(TelegramObject):
         type (:obj:`str`): Type of the reaction. Can be
             :attr:`~telegram.ReactionType.EMOJI`, :attr:`~telegram.ReactionType.CUSTOM_EMOJI` or
             :attr:`~telegram.ReactionType.PAID`.
-    Attributes:
-        type (:obj:`str`): Type of the reaction. Can be
-            :attr:`~telegram.ReactionType.EMOJI`, :attr:`~telegram.ReactionType.CUSTOM_EMOJI` or
-            :attr:`~telegram.ReactionType.PAID`.
-
     """
 
     __DE_JSON_DISPATCH__: ClassVar[tuple[str, dict[str, str]] | None] = (
@@ -87,8 +82,6 @@ class ReactionTypeEmoji(ReactionType):
     Attributes:
         type (:obj:`str`): Type of the reaction,
             always :tg-const:`telegram.ReactionType.EMOJI`.
-        emoji (:obj:`str`): Reaction emoji. It can be one of
-        :const:`telegram.constants.ReactionEmoji`.
     """
 
     # Attribute only (init=False)
@@ -113,8 +106,6 @@ class ReactionTypeCustomEmoji(ReactionType):
     Attributes:
         type (:obj:`str`): Type of the reaction,
             always :tg-const:`telegram.ReactionType.CUSTOM_EMOJI`.
-        custom_emoji_id (:obj:`str`): Custom emoji identifier.
-
     """
 
     # Attribute only (init=False)
@@ -155,7 +146,6 @@ class ReactionCount(TelegramObject):
 
     Attributes:
         type (:class:`telegram.ReactionType`): Type of the reaction.
-        total_count (:obj:`int`): Number of times the reaction was added.
     """
 
     type: ReactionType = tg_field(compare=True)

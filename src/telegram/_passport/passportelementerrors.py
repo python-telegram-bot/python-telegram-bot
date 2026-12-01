@@ -53,12 +53,6 @@ class PassportElementError(_BasePassportElementError):
         source (:obj:`str`): Error source.
         type (:obj:`str`): The section of the user's Telegram Passport which has the error.
         message (:obj:`str`): Error message.
-
-    Attributes:
-        source (:obj:`str`): Error source.
-        type (:obj:`str`): The section of the user's Telegram Passport which has the error.
-        message (:obj:`str`): Error message.
-
     """
 
     # tags: deprecated NEXT.VERSION
@@ -104,13 +98,7 @@ class PassportElementErrorDataField(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): The section of the user's Telegram Passport which has the error, one of
-            ``"personal_details"``, ``"passport"``, ``"driver_license"``, ``"identity_card"``,
-            ``"internal_passport"``, ``"address"``.
-        field_name (:obj:`str`): Name of the data field which has the error.
-        data_hash (:obj:`str`): Base64-encoded data hash.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"data"``.
     """
 
     # Attribute only (init=False)
@@ -145,12 +133,7 @@ class PassportElementErrorFile(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): The section of the user's Telegram Passport which has the issue, one of
-            ``"utility_bill"``, ``"bank_statement"``, ``"rental_agreement"``,
-            ``"passport_registration"``, ``"temporary_registration"``.
-        file_hash (:obj:`str`): Base64-encoded file hash.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"file"``.
     """
 
     # Attribute only (init=False)
@@ -181,21 +164,10 @@ class PassportElementErrorFiles(PassportElementError):
             ``"utility_bill"``, ``"bank_statement"``, ``"rental_agreement"``,
             ``"passport_registration"``, ``"temporary_registration"``.
         file_hashes (Sequence[:obj:`str`]): List of base64-encoded file hashes.
-
-            .. versionchanged:: 22.0
-                |sequenceargs|
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): The section of the user's Telegram Passport which has the issue, one of
-            ``"utility_bill"``, ``"bank_statement"``, ``"rental_agreement"``,
-            ``"passport_registration"``, ``"temporary_registration"``.
-        file_hashes (tuple[:obj:`str`]): List of base64-encoded file hashes.
-
-            .. versionchanged:: 22.0
-                |tupleclassattrs|
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"files"``.
     """
 
     # Attribute only (init=False)
@@ -229,12 +201,7 @@ class PassportElementErrorFrontSide(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): The section of the user's Telegram Passport which has the issue, one of
-            ``"passport"``, ``"driver_license"``, ``"identity_card"``, ``"internal_passport"``.
-        file_hash (:obj:`str`): Base64-encoded hash of the file with the front side of the
-            document.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"front_side"``.
     """
 
     # Attribute only (init=False)
@@ -268,12 +235,7 @@ class PassportElementErrorReverseSide(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): The section of the user's Telegram Passport which has the issue, one of
-            ``"driver_license"``, ``"identity_card"``.
-        file_hash (:obj:`str`): Base64-encoded hash of the file with the reverse side of the
-            document.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"reverse_side"``.
     """
 
     # Attribute only (init=False)
@@ -306,11 +268,7 @@ class PassportElementErrorSelfie(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): The section of the user's Telegram Passport which has the issue, one of
-            ``"passport"``, ``"driver_license"``, ``"identity_card"``, ``"internal_passport"``.
-        file_hash (:obj:`str`): Base64-encoded hash of the file with the selfie.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"selfie"``.
     """
 
     # Attribute only (init=False)
@@ -345,13 +303,7 @@ class PassportElementErrorTranslationFile(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): Type of element of the user's Telegram Passport which has the issue,
-            one of ``"passport"``, ``"driver_license"``, ``"identity_card"``,
-            ``"internal_passport"``, ``"utility_bill"``, ``"bank_statement"``,
-            ``"rental_agreement"``, ``"passport_registration"``, ``"temporary_registration"``.
-        file_hash (:obj:`str`): Base64-encoded hash of the file.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"translation_file"``.
     """
 
     # Attribute only (init=False)
@@ -389,16 +341,7 @@ class PassportElementErrorTranslationFiles(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): Type of element of the user's Telegram Passport which has the issue,
-            one of ``"passport"``, ``"driver_license"``, ``"identity_card"``,
-            ``"internal_passport"``, ``"utility_bill"``, ``"bank_statement"``,
-            ``"rental_agreement"``, ``"passport_registration"``, ``"temporary_registration"``.
-        file_hashes (tuple[:obj:`str`]): List of base64-encoded file hashes.
-
-            .. versionchanged:: 22.0
-                |tupleclassattrs|
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"translation_files"``.
     """
 
     # Attribute only (init=False)
@@ -430,10 +373,7 @@ class PassportElementErrorUnspecified(PassportElementError):
         message (:obj:`str`): Error message.
 
     Attributes:
-        type (:obj:`str`): Type of element of the user's Telegram Passport which has the issue.
-        element_hash (:obj:`str`): Base64-encoded element hash.
-        message (:obj:`str`): Error message.
-
+        source (:obj:`str`): Error source, always ``"unspecified"``.
     """
 
     # Attribute only (init=False)

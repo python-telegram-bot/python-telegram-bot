@@ -34,9 +34,6 @@ class PreparedKeyboardButton(TelegramObject):
 
     Args:
         id (:obj:`str`): Unique identifier of the keyboard button.
-
-    Attributes:
-        id (:obj:`str`): Unique identifier of the keyboard button.
     """
 
     id: str = tg_field(compare=True)
