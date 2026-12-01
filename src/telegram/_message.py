@@ -723,15 +723,15 @@ class Message(MaybeInaccessibleMessage):
 
             .. versionadded:: 22.8
         community_chat_added (:class:`telegram.CommunityChatAdded`, optional): Service message:
-            a chat or bot was added to a community.
+            chat or bot added to a Community.
 
             .. versionadded:: NEXT.VERSION
         community_chat_joined (:class:`telegram.CommunityChatJoined`, optional): Service message:
-            a user joined the chat from a community.
+            chat was joined by a user from a Community.
 
             .. versionadded:: NEXT.VERSION
         community_chat_removed (:class:`telegram.CommunityChatRemoved`, optional): Service message:
-            a chat or bot was removed from a community.
+            chat or bot removed from a Community.
 
             .. versionadded:: NEXT.VERSION
 
