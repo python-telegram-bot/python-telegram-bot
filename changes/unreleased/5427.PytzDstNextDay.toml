@@ -1,0 +1,5 @@
+bugfixes = "Fixed the next-day time computed for `datetime.time` inputs being off by one hour across a DST change when a `pytz` timezone is used."
+[[pull_requests]]
+uid = "5427"
+author_uids = ["adityajai119"]
+closes_threads = []
