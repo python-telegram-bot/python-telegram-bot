@@ -1,0 +1,5 @@
+other = "Use ``inspect.iscoroutinefunction`` instead of ``asyncio.iscoroutinefunction``"
+[[pull_requests]]
+uid = "5389"
+author_uids = ["maoxor"]
+closes_threads = ["5388"]

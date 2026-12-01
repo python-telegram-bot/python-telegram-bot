@@ -1,5 +1,15 @@
-documentation = "Documentation Improvements"
-[[pull_requests]]
-uid = "5267"
-author_uids = ["harshil21"]
-closes_threads = []
+documentation = """Documentation Improvements:
+
+- Autogenerate Attribute sections in the docs
+- Fix typos in the README, docstrings, and comments
+- Remove unnecessary Args entries the class did not take
+- Disallow ``str`` input for ``version`` in ``telegram.helpers.mention_markdown``
+"""
+pull_requests = [
+  { uid = "5267", author_uids = ["harshil21"] },
+  { uid = "5311", author_uids = ["JacksonElia"] },
+  { uid = "5366", author_uids = ["MsfPablo"] },
+  { uid = "5326", author_uids = ["darkdi"] },
+  { uid = "5414", author_uids = ["adityajai119"] },
+  { uid = "5413", author_uids = ["revolter"] },
+]
