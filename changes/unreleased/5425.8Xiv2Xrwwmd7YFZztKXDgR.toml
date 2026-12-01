@@ -1,0 +1,5 @@
+features = "Full Support for Bot API 10.5"
+[[pull_requests]]
+uid = "5425"
+author_uids = ["harshil21"]
+closes_threads = ["5424"]
