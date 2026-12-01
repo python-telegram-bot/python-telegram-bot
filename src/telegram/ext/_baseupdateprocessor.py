@@ -18,6 +18,8 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains the BaseProcessor class."""
 
+import asyncio
+import inspect
 from abc import ABC, abstractmethod
 from contextlib import AbstractAsyncContextManager
 from types import TracebackType
@@ -164,9 +166,25 @@ class BaseUpdateProcessor(AbstractAsyncContextManager["BaseUpdateProcessor"], AB
             update (:obj:`object`): The update to be processed.
             coroutine (:term:`Awaitable`): The coroutine that will be awaited to process the
                 update.
+
+        .. versionchanged:: NEXT.VERSION
+            If the task is cancelled while waiting for a free processing slot, a native
+            coroutine passed as :paramref:`coroutine` is now closed, since the concrete
+            processor never received ownership of it.
         """
-        async with self._semaphore:
-            await self.do_process_update(update, coroutine)
+        admitted = False
+        try:
+            async with self._semaphore:
+                admitted = True
+                await self.do_process_update(update, coroutine)
+        except asyncio.CancelledError:
+            if not admitted and inspect.iscoroutine(coroutine):
+                # The task was cancelled while waiting for a free slot, so the concrete
+                # processor never received ownership of the coroutine. Close native
+                # coroutines to avoid "coroutine was never awaited" warnings. Arbitrary
+                # awaitables have no universal close protocol and stay caller-owned.
+                coroutine.close()
+            raise
 
 
 class SimpleUpdateProcessor(BaseUpdateProcessor):
