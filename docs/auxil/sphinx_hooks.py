@@ -50,7 +50,6 @@ ATTRIBUTE_INSERTER = AttributeInserter()
 PRIVATE_BASE_CLASSES = {
     "_ChatUserBaseFilter": "MessageFilter",
     "_Dice": "MessageFilter",
-    "_BaseThumbedMedium": "TelegramObject",
     "_BaseMedium": "TelegramObject",
     "_CredentialsBase": "TelegramObject",
     "_ChatBase": "TelegramObject",

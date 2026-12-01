@@ -26,10 +26,14 @@ Warning:
 
 import datetime as dtm
 from collections.abc import Sequence
-from typing import TypeVar, overload
+from typing import TYPE_CHECKING, TypeVar, overload
 
 from telegram._linkpreviewoptions import LinkPreviewOptions
-from telegram._utils.types import ODVInput
+from telegram._utils.files import parse_file_input
+from telegram._utils.types import FileInput, ODVInput, TimePeriod
+
+if TYPE_CHECKING:
+    from telegram._files.inputfile import InputFile
 
 T = TypeVar("T")
 
@@ -47,18 +51,12 @@ def parse_sequence_arg(arg: Sequence[T] | None) -> tuple[T, ...]:
 
 
 @overload
-def to_timedelta(arg: None) -> None: ...
-
-
+def int_to_timedelta(arg: None) -> None: ...
 @overload
-def to_timedelta(
-    arg: (
-        int | float | dtm.timedelta  # noqa: PYI041 (be more explicit about `int` and `float` args)
-    ),
-) -> dtm.timedelta: ...
+def int_to_timedelta(arg: TimePeriod) -> dtm.timedelta: ...
 
 
-def to_timedelta(arg: int | float | dtm.timedelta | None) -> dtm.timedelta | None:  # noqa: PYI041
+def int_to_timedelta(arg: TimePeriod | None) -> dtm.timedelta | None:
     """Parses an optional time period in seconds into a timedelta
 
     Args:
@@ -67,11 +65,14 @@ def to_timedelta(arg: int | float | dtm.timedelta | None) -> dtm.timedelta | Non
     Returns:
         :obj:`timedelta`: The time period converted to a timedelta object or :obj:`None`.
     """
-    if arg is None:
-        return None
-    if isinstance(arg, int | float):
-        return dtm.timedelta(seconds=arg)
-    return arg
+    return float_to_timedelta(arg)
+
+
+def float_to_timedelta(arg: float | dtm.timedelta | None) -> dtm.timedelta | None:
+    """See :func:`int_to_timedelta`."""
+    if arg is None or isinstance(arg, dtm.timedelta):
+        return arg
+    return dtm.timedelta(seconds=arg)
 
 
 def parse_lpo_and_dwpp(
@@ -90,3 +91,18 @@ def parse_lpo_and_dwpp(
         link_preview_options = LinkPreviewOptions(is_disabled=disable_web_page_preview)
 
     return link_preview_options
+
+
+def parse_file_arg(arg: FileInput) -> "str | InputFile":
+    """Parses input for sending files. See :func:`~telegram._utils.files.parse_file_input`.
+
+    Args:
+        arg (:obj:`str` | :obj:`bytes` | :term:`file object` | :class:`~telegram.InputFile`): The
+            file input to parse.
+
+    Returns:
+        :obj:`str` | :class:`telegram.InputFile`
+    """
+    # local_mode=True: these objects are built without a bot, so the setting is unknown and we
+    # want things to work in local mode.
+    return parse_file_input(arg, attach=True, local_mode=True)
