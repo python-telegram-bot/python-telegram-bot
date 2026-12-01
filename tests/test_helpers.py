@@ -164,9 +164,3 @@ class TestHelpers:
         expected = r"[the\_name](tg://user?id=1)"
 
         assert expected == helpers.mention_markdown(1, "the_name", 2)
-
-    @pytest.mark.parametrize("version", [1, "1"])
-    def test_mention_markdown_version_one_string(self, version):
-        assert helpers.mention_markdown(1, "the_name", version=version) == (
-            "[the_name](tg://user?id=1)"
-        )

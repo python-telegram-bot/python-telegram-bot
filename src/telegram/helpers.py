@@ -98,14 +98,14 @@ def mention_markdown(user_id: int | str, name: str, version: MarkdownVersion = 1
     Args:
         user_id (:obj:`int`): The user's id which you want to mention.
         name (:obj:`str`): The name the mention is showing.
-        version (:obj:`int` | :obj:`str`): Use to specify the version of Telegram's Markdown.
+        version (:obj:`int`): Use to specify the version of Telegram's Markdown.
             Either ``1`` or ``2``. Defaults to ``1``.
 
     Returns:
         :obj:`str`: The inline mention for the user as Markdown.
     """
     tg_link = f"tg://user?id={user_id}"
-    if int(version) == 1:
+    if version == 1:
         return f"[{name}]({tg_link})"
     return f"[{escape_markdown(name, version=version)}]({tg_link})"
 
