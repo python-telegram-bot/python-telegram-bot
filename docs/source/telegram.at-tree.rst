@@ -106,6 +106,7 @@ Available Types
     telegram.inputmediaanimation
     telegram.inputmediaaudio
     telegram.inputmediadocument
+    telegram.inputmedialink
     telegram.inputmedialivephoto
     telegram.inputmedialocation
     telegram.inputmediaphoto
@@ -130,6 +131,7 @@ Available Types
     telegram.keyboardbuttonrequestchat
     telegram.keyboardbuttonrequestmanagedbot
     telegram.keyboardbuttonrequestusers
+    telegram.link
     telegram.linkpreviewoptions
     telegram.livephoto
     telegram.location

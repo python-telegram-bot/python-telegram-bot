@@ -29,6 +29,7 @@ from telegram import (
     InputMediaAnimation,
     InputMediaAudio,
     InputMediaDocument,
+    InputMediaLink,
     InputMediaLivePhoto,
     InputMediaLocation,
     InputMediaPhoto,
@@ -39,6 +40,7 @@ from telegram import (
     InputPaidMediaPhoto,
     InputPaidMediaVideo,
     InputPollMedia,
+    InputPollOption,
     InputPollOptionMedia,
     Message,
     MessageEntity,
@@ -126,6 +128,11 @@ def input_media_document(class_thumb_file):
         caption_entities=InputMediaDocumentTestBase.caption_entities,
         disable_content_type_detection=InputMediaDocumentTestBase.disable_content_type_detection,
     )
+
+
+@pytest.fixture(scope="module")
+def input_media_link():
+    return InputMediaLink(url=InputMediaLinkTestBase.url)
 
 
 @pytest.fixture(scope="module")
@@ -965,6 +972,34 @@ class TestInputMediaLocationWithoutRequest(InputMediaLocationTestBase):
             input_media_location_dict["horizontal_accuracy"]
             == input_media_location.horizontal_accuracy
         )
+
+
+class InputMediaLinkTestBase:
+    type_ = "link"
+    url = "https://python-telegram-bot.org"
+
+
+class TestInputMediaLinkWithoutRequest(InputMediaLinkTestBase):
+    def test_slot_behaviour(self, input_media_link):
+        inst = input_media_link
+        for attr in inst.__slots__:
+            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
+        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
+
+    def test_expected_values(self, input_media_link):
+        assert input_media_link.type == self.type_
+        assert input_media_link.url == self.url
+
+        assert isinstance(input_media_link, InputPollOptionMedia)
+        assert not isinstance(input_media_link, InputPollMedia)
+        assert not isinstance(input_media_link, InputMedia)
+
+    def test_to_dict(self, input_media_link):
+        assert input_media_link.to_dict() == {"type": self.type_, "url": self.url}
+
+    def test_in_input_poll_option(self, input_media_link):
+        option = InputPollOption("text", media=input_media_link)
+        assert option.to_dict()["media"] == {"type": self.type_, "url": self.url}
 
 
 class InputMediaVenueTestBase:

@@ -830,6 +830,26 @@ class InputMediaVenue(_BaseInputMedia):
 
 
 @tg_dataclass()
+class InputMediaLink(_BaseInputMedia):
+    """Represents an HTTP link to be sent.
+
+    .. versionadded:: NEXT.VERSION
+
+    Args:
+        url (:obj:`str`): HTTP URL of the link.
+
+    Attributes:
+        type (:obj:`str`): :tg-const:`telegram.constants.BaseInputMediaType.LINK`.
+        url (:obj:`str`): HTTP URL of the link.
+    """
+
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BaseInputMediaType.LINK)
+    # Required
+    url: str = tg_field()
+
+
+@tg_dataclass()
 class InputMediaSticker(_BaseInputMedia):
     """Represents a sticker file to be sent.
 
@@ -1206,6 +1226,7 @@ versionadded:: 22.8
 
 InputPollOptionMedia: TypeAlias = (
     InputMediaAnimation
+    | InputMediaLink
     | InputMediaLivePhoto
     | InputMediaLocation
     | InputMediaPhoto
@@ -1216,4 +1237,7 @@ InputPollOptionMedia: TypeAlias = (
 """Type alias for InputPollOptionMedia objects.
 
 .. versionadded:: 22.8
+
+.. versionchanged:: NEXT.VERSION
+    Added :class:`telegram.InputMediaLink`.
 """
