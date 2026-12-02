@@ -302,7 +302,7 @@ def tg_dataclass(
                 dataclass_field.name for dataclass_field in fields if dataclass_field.compare
             )
 
-            # Dataclass equality compares the concrete class and its comparison fields.
+            # Dataclass hashing should compare the concrete class and its comparison fields.
             def __hash__(self: object) -> int:
                 values = tuple(getattr(self, name) for name in compare_fields)
                 return hash((self.__class__, values))
