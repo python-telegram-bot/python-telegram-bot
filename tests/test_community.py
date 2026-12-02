@@ -18,7 +18,7 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import pytest
 
-from telegram import Community, CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
+from telegram import Community, CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved, User
 
 
 @pytest.fixture(scope="module")
@@ -48,6 +48,9 @@ class TestCommunityWithoutRequest(CommunityTestBase):
         new = Community(self.id_ + 1, self.name)
         assert community != new
         assert hash(community) != hash(new)
+        other = User(1, "name", is_bot=True)
+        assert community != other
+        assert hash(community) != hash(other)
 
 
 @pytest.mark.parametrize("event_type", [CommunityChatAdded, CommunityChatJoined])
@@ -70,7 +73,10 @@ class TestCommunityChatEventWithoutRequest(CommunityTestBase):
         assert event == same
         assert hash(event) == hash(same)
         assert event != event_type(Community(self.id_ + 1, self.name))
-        assert CommunityChatAdded(community) != CommunityChatJoined(community)
+        cca = CommunityChatAdded(community)
+        ccj = CommunityChatJoined(community)
+        assert cca != ccj
+        assert hash(cca) != hash(ccj)
 
 
 class TestCommunityChatRemovedWithoutRequest:
@@ -85,5 +91,10 @@ class TestCommunityChatRemovedWithoutRequest:
     def test_equality(self, community):
         removed = CommunityChatRemoved()
         assert removed == CommunityChatRemoved()
+        assert hash(removed) == hash(CommunityChatRemoved())
+
         assert removed != CommunityChatAdded(community)
+        assert hash(removed) != hash(CommunityChatAdded(community))
+
         assert removed != CommunityChatJoined(community)
+        assert hash(removed) != hash(CommunityChatJoined(community))
