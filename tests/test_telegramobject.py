@@ -495,24 +495,17 @@ class TestTelegramObject:
         assert ComparedFieldTGO("foo") == ComparedFieldTGO("foo")
         assert ComparedFieldTGO("foo") != ComparedFieldTGO("not foo")
 
-    def test_hash_without_comparison_fields_uses_identity(self, recwarn):
+    def test_hash_without_comparison_fields(self):
         @tg_dataclass()
         class TGO(TelegramObject):
             arg: str = tg_field(compare=False)
 
-        a = TGO("test")
-        b = TGO("test")
+        a = TGO("first")
+        b = TGO("second")
         assert a == b
-
-        ab_set = {a, b}
-        assert len(ab_set) == 2
-
-        ab_dict = {
-            a: "a",
-            b: "b",
-        }
-        assert ab_dict[a] == "a"
-        assert ab_dict[b] == "b"
+        assert hash(a) == hash(b)
+        assert len({a, b}) == 1
+        assert {a: "value"}[b] == "value"
 
     def test_hash_with_comparison_fields_uses_field_values(self, recwarn):
         @tg_dataclass()

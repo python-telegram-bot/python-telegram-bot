@@ -302,14 +302,10 @@ def tg_dataclass(
                 dataclass_field.name for dataclass_field in fields if dataclass_field.compare
             )
 
-            # Below we'll overwrite dc-generated __hash__ with this implemenattion that (i)
-            # *includes* class name in the compare fields and (ii) uses object id as a fallback
+            # Dataclass hashing should compare the concrete class and its comparison fields.
             def __hash__(self: object) -> int:
-                if compare_fields:
-                    values = tuple(getattr(self, name) for name in compare_fields)
-                    return hash((self.__class__, values))
-
-                return object.__hash__(self)
+                values = tuple(getattr(self, name) for name in compare_fields)
+                return hash((self.__class__, values))
 
             transformed_cls.__hash__ = __hash__  # type: ignore[method-assign]
 
