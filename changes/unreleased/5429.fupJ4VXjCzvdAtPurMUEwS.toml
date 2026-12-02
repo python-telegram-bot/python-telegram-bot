@@ -1,0 +1,5 @@
+other = "Fix dataclass hashing when `compare=False` on all fields"
+[[pull_requests]]
+uid = "5429"
+author_uids = ["harshil21"]
+closes_threads = []
