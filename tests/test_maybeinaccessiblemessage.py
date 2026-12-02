@@ -55,6 +55,7 @@ class TestMaybeInaccessibleMessageWithoutRequest(
             "date": to_timestamp(self.date),
         }
 
+    # tags: deprecated NEXT.VERSION
     def test_slot_behaviour(self, maybe_inaccessible_message):
         for attr in maybe_inaccessible_message.__slots__:
             assert getattr(maybe_inaccessible_message, attr, "err") != "err", (
@@ -152,12 +153,6 @@ class TestInaccessibleMessageWithoutRequest(InaccessibleMessageTestBase, Deseria
     def de_json_dict(self):
         # Telegram also sends `"date": 0`, see TestMaybeInaccessibleMessageWithoutRequest
         return {"chat": self.chat.to_dict(), "message_id": self.message_id}
-
-    def test_slot_behaviour(self, inaccessible_message):
-        inst = inaccessible_message
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         inaccessible_message = InaccessibleMessage.de_json(de_json_dict, offline_bot)

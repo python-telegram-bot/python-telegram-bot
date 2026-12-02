@@ -21,14 +21,14 @@ import pytest
 
 from telegram import ChosenInlineResult, Location, User, Voice
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
 def user():
     user = User(1, "First name", False)
-    user._unfreeze()
-    return user
+    with unfrozen(user):
+        yield user
 
 
 @pytest.fixture(scope="module")
@@ -57,12 +57,6 @@ class TestChosenInlineResultWithoutRequest(ChosenInlineResultTestBase, Deseriali
             "location": self.location.to_dict(),
             "inline_message_id": self.inline_message_id,
         }
-
-    def test_slot_behaviour(self, chosen_inline_result):
-        inst = chosen_inline_result
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict, user):
         result = ChosenInlineResult.de_json(de_json_dict, offline_bot)

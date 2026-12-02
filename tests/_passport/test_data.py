@@ -21,16 +21,9 @@ import pytest
 
 from telegram import IdDocumentData, PersonalDetails, ResidentialAddress
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 # Telegram doesn't send these classes directly: they are the decrypted content of
 # EncryptedPassportElement.data, see https://core.telegram.org/passport#fields
-
-
-def check_slots(inst):
-    for attr in inst.__slots__:
-        assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-    assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
 
 class TestPersonalDetailsWithoutRequest(DeserializationTestBase):
@@ -50,9 +43,6 @@ class TestPersonalDetailsWithoutRequest(DeserializationTestBase):
             "last_name_native": "LASTNAMENATIVE",
             "middle_name_native": "MIDDLENAMENATIVE",
         }
-
-    def test_slot_behaviour(self, de_json_dict):
-        check_slots(PersonalDetails.de_json(de_json_dict))
 
     def test_de_json(self, offline_bot, de_json_dict):
         personal_details = PersonalDetails.de_json(de_json_dict, offline_bot)
@@ -84,9 +74,6 @@ class TestResidentialAddressWithoutRequest(DeserializationTestBase):
             "post_code": "POSTCODE",
         }
 
-    def test_slot_behaviour(self, de_json_dict):
-        check_slots(ResidentialAddress.de_json(de_json_dict))
-
     def test_de_json(self, offline_bot, de_json_dict):
         residential_address = ResidentialAddress.de_json(de_json_dict, offline_bot)
         assert residential_address.api_kwargs == {}
@@ -105,9 +92,6 @@ class TestIdDocumentDataWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {"document_no": "DOCUMENT_NO", "expiry_date": "01.01.2001"}
-
-    def test_slot_behaviour(self, de_json_dict):
-        check_slots(IdDocumentData.de_json(de_json_dict))
 
     def test_de_json(self, offline_bot, de_json_dict):
         id_document_data = IdDocumentData.de_json(de_json_dict, offline_bot)

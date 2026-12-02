@@ -33,7 +33,6 @@ from telegram import (
 )
 from telegram._utils.datetime import to_timestamp
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -78,11 +77,6 @@ class TestGiveawayWithoutRequest(DeserializationTestBase):
             "premium_subscription_month_count": self.premium_subscription_month_count,
             "prize_star_count": self.prize_star_count,
         }
-
-    def test_slot_behaviour(self, giveaway):
-        for attr in giveaway.__slots__:
-            assert getattr(giveaway, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway)) == len(set(mro_slots(giveaway))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         giveaway = Giveaway.de_json(de_json_dict, offline_bot)
@@ -162,13 +156,6 @@ class TestGiveawayCreatedWithoutRequest(DeserializationTestBase):
             "prize_star_count": self.prize_star_count,
         }
 
-    def test_slot_behaviour(self, giveaway_created):
-        for attr in giveaway_created.__slots__:
-            assert getattr(giveaway_created, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway_created)) == len(set(mro_slots(giveaway_created))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot, de_json_dict):
         gac = GiveawayCreated.de_json(de_json_dict, offline_bot)
         assert gac.api_kwargs == {}
@@ -232,13 +219,6 @@ class TestGiveawayWinnersWithoutRequest(DeserializationTestBase):
             "prize_description": self.prize_description,
             "prize_star_count": self.prize_star_count,
         }
-
-    def test_slot_behaviour(self, giveaway_winners):
-        for attr in giveaway_winners.__slots__:
-            assert getattr(giveaway_winners, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway_winners)) == len(set(mro_slots(giveaway_winners))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         giveaway_winners = GiveawayWinners.de_json(de_json_dict, offline_bot)
@@ -351,13 +331,6 @@ class TestGiveawayCompletedWithoutRequest(DeserializationTestBase):
             "giveaway_message": self.giveaway_message.to_dict(),
             "is_star_giveaway": self.is_star_giveaway,
         }
-
-    def test_slot_behaviour(self, giveaway_completed):
-        for attr in giveaway_completed.__slots__:
-            assert getattr(giveaway_completed, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway_completed)) == len(set(mro_slots(giveaway_completed))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         giveaway_completed = GiveawayCompleted.de_json(de_json_dict, offline_bot)

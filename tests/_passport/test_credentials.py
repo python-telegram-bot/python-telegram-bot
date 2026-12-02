@@ -21,7 +21,6 @@ import pytest
 
 from telegram import Credentials, DataCredentials, FileCredentials, SecureData, SecureValue
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 # Telegram doesn't send these classes directly: they are the decrypted content of
 # EncryptedCredentials.data, see https://core.telegram.org/passport#credentials
@@ -51,12 +50,6 @@ class CredentialsTestBase:
         assert credentials.file_hash == self.file_hash
         assert credentials.secret == self.secret
 
-    @staticmethod
-    def check_slots(inst):
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
 
 class TestDataCredentialsWithoutRequest(CredentialsTestBase, DeserializationTestBase):
     de_json_class = DataCredentials
@@ -64,9 +57,6 @@ class TestDataCredentialsWithoutRequest(CredentialsTestBase, DeserializationTest
     @pytest.fixture
     def de_json_dict(self):
         return self.data_credentials
-
-    def test_slot_behaviour(self, de_json_dict):
-        self.check_slots(DataCredentials.de_json(de_json_dict))
 
     def test_de_json(self, offline_bot, de_json_dict):
         credentials = DataCredentials.de_json(de_json_dict, offline_bot)
@@ -83,9 +73,6 @@ class TestFileCredentialsWithoutRequest(CredentialsTestBase, DeserializationTest
     @pytest.fixture
     def de_json_dict(self):
         return self.file_credentials
-
-    def test_slot_behaviour(self, de_json_dict):
-        self.check_slots(FileCredentials.de_json(de_json_dict))
 
     def test_de_json(self, offline_bot, de_json_dict):
         credentials = FileCredentials.de_json(de_json_dict, offline_bot)
@@ -111,9 +98,6 @@ class TestSecureValueWithoutRequest(CredentialsTestBase, DeserializationTestBase
             "files": [self.file_credentials],
             "translation": [self.file_credentials],
         }
-
-    def test_slot_behaviour(self, de_json_dict):
-        self.check_slots(SecureValue.de_json(de_json_dict))
 
     def test_de_json(self, offline_bot, de_json_dict):
         secure_value = SecureValue.de_json(de_json_dict, offline_bot)
@@ -165,9 +149,6 @@ class TestSecureDataWithoutRequest(CredentialsTestBase, DeserializationTestBase)
             "temporary_registration": self.proof_of_address,
         }
 
-    def test_slot_behaviour(self, de_json_dict):
-        self.check_slots(SecureData.de_json(de_json_dict))
-
     def test_de_json(self, offline_bot, de_json_dict):
         secure_data = SecureData.de_json(de_json_dict, offline_bot)
         assert secure_data.api_kwargs == {}
@@ -214,9 +195,6 @@ class TestCredentialsWithoutRequest(CredentialsTestBase, DeserializationTestBase
             "secure_data": {"personal_details": {"data": self.data_credentials}},
             "nonce": self.nonce,
         }
-
-    def test_slot_behaviour(self, de_json_dict):
-        self.check_slots(Credentials.de_json(de_json_dict))
 
     def test_de_json(self, offline_bot, de_json_dict):
         credentials = Credentials.de_json(de_json_dict, offline_bot)

@@ -21,7 +21,6 @@ import pytest
 
 from telegram import SwitchInlineQueryChosenChat
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -57,12 +56,6 @@ class TestSwitchInlineQueryChosenChat(
             "allow_channel_chats": self.allow_channel_chats,
             "allow_group_chats": self.allow_group_chats,
         }
-
-    def test_slot_behaviour(self, switch_inline_query_chosen_chat):
-        inst = switch_inline_query_chosen_chat
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_expected_values(self, switch_inline_query_chosen_chat):
         assert switch_inline_query_chosen_chat.query == self.query

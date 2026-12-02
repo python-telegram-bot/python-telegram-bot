@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# pylint: disable=too-many-instance-attributes, too-many-arguments
+# pylint: disable=too-many-arguments
 #
 # A library that provides a Python interface to the Telegram Bot API
 # Copyright (C) 2015-2026
@@ -19,11 +19,12 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an object that represents a Telegram Message."""
 
+import copy
 import datetime as dtm
 import re
 from collections.abc import Sequence
 from html import escape
-from typing import TYPE_CHECKING, ClassVar, Self, TypedDict, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Self, TypedDict, cast
 
 from telegram._chat import Chat
 from telegram._chatbackground import ChatBackground
@@ -76,6 +77,7 @@ from telegram._telegramobject import TelegramObject
 from telegram._uniquegift import UniqueGiftInfo
 from telegram._user import User
 from telegram._utils.argumentparsing import parse_sequence_arg
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.datetime import to_timestamp
 from telegram._utils.defaultvalue import DEFAULT_NONE, DefaultValue
 from telegram._utils.entities import parse_message_entities, parse_message_entity
@@ -143,6 +145,7 @@ class _ReplyKwargs(TypedDict):
     reply_parameters: ReplyParameters
 
 
+@tg_dataclass()
 class MaybeInaccessibleMessage(TelegramObject):
     """Base class for Telegram Message Objects.
 
@@ -163,18 +166,14 @@ class MaybeInaccessibleMessage(TelegramObject):
 
             |datetime_localization|
         chat (:class:`telegram.Chat`): Conversation the message belongs to.
-
-    Attributes:
-        message_id (:obj:`int`): Unique message identifier.
-        date (:class:`datetime.datetime`): Date the message was sent in Unix time or 0 in Unix
-            time. Converted to :class:`datetime.datetime`
-
-            |datetime_localization|
-        chat (:class:`telegram.Chat`): Conversation the message belongs to.
     """
 
-    __slots__ = ("chat", "date", "message_id")
+    message_id: int = tg_field(compare=True)
+    date: dtm.datetime = tg_field()
+    chat: Chat = tg_field(compare=True)
 
+    # tags: deprecated NEXT.VERSION
+    # Remove manual __init__, present here to preserve ordering
     def __init__(
         self,
         chat: Chat,
@@ -182,15 +181,13 @@ class MaybeInaccessibleMessage(TelegramObject):
         date: dtm.datetime,
         *,
         api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.chat: Chat = chat
-        self.message_id: int = message_id
-        self.date: dtm.datetime = date
-
-        self._id_attrs = (self.message_id, self.chat)
-
-        self._freeze()
+    ) -> None:
+        self._set("chat", chat)
+        self._set("message_id", message_id)
+        self._set("date", date)
+        super(MaybeInaccessibleMessage, self).__init__(  # noqa: UP008  # pylint: disable=super-with-arguments
+            api_kwargs=api_kwargs
+        )
 
     @property
     def is_accessible(self) -> bool:
@@ -214,9 +211,10 @@ class MaybeInaccessibleMessage(TelegramObject):
             if data.get("date") == 0:
                 return cast("Self", InaccessibleMessage.de_json(data=data, bot=bot))
             return cast("Self", Message.de_json(data=data, bot=bot))
-        return super().de_json(data=data, bot=bot)
+        return super(MaybeInaccessibleMessage, cls).de_json(data=data, bot=bot)  # noqa: UP008
 
 
+@tg_dataclass()
 class InaccessibleMessage(MaybeInaccessibleMessage):
     """This object represents an inaccessible message.
 
@@ -232,38 +230,28 @@ class InaccessibleMessage(MaybeInaccessibleMessage):
         chat (:class:`telegram.Chat`): Chat the message belongs to.
 
     Attributes:
-        message_id (:obj:`int`): Unique message identifier.
         date (:class:`constants.ZERO_DATE`): Always :tg-const:`telegram.constants.ZERO_DATE`.
             The field can be used to differentiate regular and inaccessible messages.
-        chat (:class:`telegram.Chat`): Chat the message belongs to.
     """
 
-    __slots__ = ()
+    date: dtm.datetime = tg_field(init=False, default=ZERO_DATE)
 
+    # tags: deprecated NEXT.VERSION
+    # Remove manual __init__, present here to preserve ordering
     def __init__(
         self,
         chat: Chat,
         message_id: int,
         *,
         api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(chat=chat, message_id=message_id, date=ZERO_DATE, api_kwargs=api_kwargs)
-        self._freeze()
+    ) -> None:
+        super(InaccessibleMessage, self).__init__(  # noqa: UP008  # pylint: disable=super-with-arguments
+            chat, message_id, ZERO_DATE, api_kwargs=api_kwargs
+        )
 
 
+@tg_dataclass()
 class Message(MaybeInaccessibleMessage):
-    __REMOVED_API_FIELDS__: ClassVar[frozenset[str]] = frozenset(
-        {
-            "user_shared",
-            "forward_from",
-            "forward_from_chat",
-            "forward_from_message_id",
-            "forward_signature",
-            "forward_sender_name",
-            "forward_date",
-        }
-    )
-
     # fmt: off
     """This object represents a message.
 
@@ -647,7 +635,7 @@ class Message(MaybeInaccessibleMessage):
 
             .. versionadded:: 21.1
 
-        chat_background_set  (:class:`telegram.ChatBackground`, optional): Service message: chat
+        chat_background_set (:class:`telegram.ChatBackground`, optional): Service message: chat
             background set.
 
             .. versionadded:: 21.2
@@ -734,458 +722,6 @@ class Message(MaybeInaccessibleMessage):
 
             .. versionadded:: 22.8
 
-    Attributes:
-        message_id (:obj:`int`): Unique message identifier inside this chat. In specific instances
-            (e.g., message containing a video sent to a big chat), the server might automatically
-            schedule a message instead of sending it immediately. In such cases, this field will be
-            ``0`` and the relevant message will be unusable until it is actually sent.
-        from_user (:class:`telegram.User`): Optional. Sender of the message; may be empty for
-            messages sent to channels. For backward compatibility, if the message was sent on
-            behalf of a chat, the field contains a fake sender user in non-channel chats.
-        sender_chat (:class:`telegram.Chat`): Optional. Sender of the message when sent on behalf
-            of a chat. For example, the supergroup itself for messages sent by its anonymous
-            administrators or a linked channel for messages automatically forwarded to the
-            channel's discussion group. For backward compatibility, if the message was sent on
-            behalf of a chat, the field from contains a fake sender user in non-channel chats.
-        date (:class:`datetime.datetime`): Date the message was sent in Unix time. Converted to
-            :class:`datetime.datetime`.
-
-            .. versionchanged:: 20.3
-                |datetime_localization|
-        chat (:class:`telegram.Chat`): Conversation the message belongs to.
-        is_automatic_forward (:obj:`bool`): Optional. :obj:`True`, if the message is a channel
-            post that was automatically forwarded to the connected discussion group.
-
-            .. versionadded:: 13.9
-        reply_to_message (:class:`telegram.Message`): Optional. For replies, the original message.
-            Note that the Message object in this field will not contain further
-            ``reply_to_message`` fields even if it itself is a reply.
-        edit_date (:class:`datetime.datetime`): Optional. Date the message was last edited in Unix
-            time. Converted to :class:`datetime.datetime`.
-
-            .. versionchanged:: 20.3
-                |datetime_localization|
-        has_protected_content (:obj:`bool`): Optional. :obj:`True`, if the message can't be
-            forwarded.
-
-            .. versionadded:: 13.9
-        is_from_offline (:obj:`bool`): Optional. :obj:`True`, if the message was sent
-            by an implicit action, for example, as an away or a greeting business message,
-            or as a scheduled message.
-
-            .. versionadded:: 21.1
-        media_group_id (:obj:`str`): Optional. The unique identifier inside this chat of a media
-            message group this message belongs to.
-        text (:obj:`str`): Optional. For text messages, the actual UTF-8 text of the message,
-            0-:tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters.
-        entities (tuple[:class:`telegram.MessageEntity`]): Optional. For text messages, special
-            entities like usernames, URLs, bot commands, etc. that appear in the text. See
-            :attr:`parse_entity` and :attr:`parse_entities` methods for how to use properly.
-            This list is empty if the message does not contain entities.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        link_preview_options (:class:`telegram.LinkPreviewOptions`): Optional. Options used for
-            link preview generation for the message, if it is a text message and link preview
-            options were changed.
-
-            .. versionadded:: 20.8
-
-        suggested_post_info (:class:`telegram.SuggestedPostInfo`): Optional. Information about
-            suggested post parameters if the message is a suggested post in a channel direct
-            messages chat. If the message is an approved or declined suggested post, then it can't
-            be edited.
-
-            .. versionadded:: 22.4
-
-        effect_id (:obj:`str`): Optional. Unique identifier of the message effect added to the
-            message.
-
-            .. versionadded:: 21.3
-
-        caption_entities (tuple[:class:`telegram.MessageEntity`]): Optional. For messages with a
-            Caption. Special entities like usernames, URLs, bot commands, etc. that appear in the
-            caption. See :attr:`Message.parse_caption_entity` and :attr:`parse_caption_entities`
-            methods for how to use properly. This list is empty if the message does not contain
-            caption entities.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        show_caption_above_media (:obj:`bool`): Optional. |show_cap_above_med|
-
-            .. versionadded:: 21.3
-        audio (:class:`telegram.Audio`): Optional. Message is an audio file, information
-            about the file.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        document (:class:`telegram.Document`): Optional. Message is a general file, information
-            about the file.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        animation (:class:`telegram.Animation`): Optional. Message is an animation, information
-            about the animation. For backward compatibility, when this field is set, the document
-            field will also be set.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        game (:class:`telegram.Game`): Optional. Message is a game, information about the game.
-            :ref:`More about games >> <games-tree>`.
-        photo (tuple[:class:`telegram.PhotoSize`]): Optional. Message is a photo, available
-            sizes of the photo. This list is empty if the message does not contain a photo.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        sticker (:class:`telegram.Sticker`): Optional. Message is a sticker, information
-            about the sticker.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        story (:class:`telegram.Story`): Optional. Message is a forwarded story.
-
-            .. versionadded:: 20.5
-        video (:class:`telegram.Video`): Optional. Message is a video, information about the
-            video.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        voice (:class:`telegram.Voice`): Optional. Message is a voice message, information about
-            the file.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        video_note (:class:`telegram.VideoNote`): Optional. Message is a
-            `video note <https://telegram.org/blog/video-messages-and-telescope>`_, information
-            about the video message.
-
-            .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
-        new_chat_members (tuple[:class:`telegram.User`]): Optional. New members that were added
-            to the group or supergroup and information about them (the bot itself may be one of
-            these members). This list is empty if the message does not contain new chat members.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-        caption (:obj:`str`): Optional. Caption for the animation, audio, document, paid media,
-            photo, video
-            or voice, 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters.
-        contact (:class:`telegram.Contact`): Optional. Message is a shared contact, information
-            about the contact.
-        location (:class:`telegram.Location`): Optional. Message is a shared location, information
-            about the location.
-        venue (:class:`telegram.Venue`): Optional. Message is a venue, information about the
-            venue. For backward compatibility, when this field is set, the location field will
-            also be set.
-        left_chat_member (:class:`telegram.User`): Optional. A member was removed from the group,
-            information about them (this member may be the bot itself).
-        new_chat_title (:obj:`str`): Optional. A chat title was changed to this value.
-        new_chat_photo (tuple[:class:`telegram.PhotoSize`]): A chat photo was changed to
-            this value. This list is empty if the message does not contain a new chat photo.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        delete_chat_photo (:obj:`bool`): Optional. Service message: The chat photo was deleted.
-        group_chat_created (:obj:`bool`): Optional. Service message: The group has been created.
-        supergroup_chat_created (:obj:`bool`): Optional. Service message: The supergroup has been
-            created. This field can't be received in a message coming through updates, because bot
-            can't be a member of a supergroup when it is created. It can only be found in
-            :attr:`reply_to_message` if someone replies to a very first message in a directly
-            created supergroup.
-        channel_chat_created (:obj:`bool`): Optional. Service message: The channel has been
-            created. This field can't be received in a message coming through updates, because bot
-            can't be a member of a channel when it is created. It can only be found in
-            :attr:`reply_to_message` if someone replies to a very first message in a channel.
-        message_auto_delete_timer_changed (:class:`telegram.MessageAutoDeleteTimerChanged`):
-            Optional. Service message: auto-delete timer settings changed in the chat.
-
-            .. versionadded:: 13.4
-        migrate_to_chat_id (:obj:`int`): Optional. The group has been migrated to a supergroup
-            with the specified identifier.
-        migrate_from_chat_id (:obj:`int`): Optional. The supergroup has been migrated from a group
-            with the specified identifier.
-        pinned_message (:class:`telegram.MaybeInaccessibleMessage`): Optional. Specified message
-            was pinned. Note that the Message object in this field will not contain further
-            :attr:`reply_to_message` fields even if it is itself a reply.
-
-            .. versionchanged:: 20.8
-                This attribute now is either :class:`telegram.Message` or
-                :class:`telegram.InaccessibleMessage`.
-        invoice (:class:`telegram.Invoice`): Optional. Message is an invoice for a payment,
-            information about the invoice.
-            :ref:`More about payments >> <payments-tree>`.
-        successful_payment (:class:`telegram.SuccessfulPayment`): Optional. Message is a service
-            message about a successful payment, information about the payment.
-            :ref:`More about payments >> <payments-tree>`.
-        connected_website (:obj:`str`): Optional. The domain name of the website on which the user
-            has logged in.
-            `More about Telegram Login >> <https://core.telegram.org/bots/telegram-login>`_.
-        author_signature (:obj:`str`): Optional. Signature of the post author for messages in
-            channels, or the custom title of an anonymous group administrator.
-        paid_star_count (:obj:`int`): Optional. The number of Telegram Stars that were paid by the
-            sender of the message to send it
-
-            .. versionadded:: 22.1
-        passport_data (:class:`telegram.PassportData`): Optional. Telegram Passport data.
-
-            Examples:
-                :any:`Passport Bot <examples.passportbot>`
-        poll (:class:`telegram.Poll`): Optional. Message is a native poll,
-            information about the poll.
-        dice (:class:`telegram.Dice`): Optional. Message is a dice with random value.
-        via_bot (:class:`telegram.User`): Optional. Bot through which message was sent.
-        proximity_alert_triggered (:class:`telegram.ProximityAlertTriggered`): Optional. Service
-            message. A user in the chat triggered another user's proximity alert while sharing
-            Live Location.
-        video_chat_scheduled (:class:`telegram.VideoChatScheduled`): Optional. Service message:
-            video chat scheduled.
-
-            .. versionadded:: 20.0
-        video_chat_started (:class:`telegram.VideoChatStarted`): Optional. Service message: video
-            chat started.
-
-            .. versionadded:: 20.0
-        video_chat_ended (:class:`telegram.VideoChatEnded`): Optional. Service message: video chat
-            ended.
-
-            .. versionadded:: 20.0
-        video_chat_participants_invited (:class:`telegram.VideoChatParticipantsInvited`): Optional.
-            Service message: new participants invited to a video chat.
-
-            .. versionadded:: 20.0
-        web_app_data (:class:`telegram.WebAppData`): Optional. Service message: data sent by a Web
-            App.
-
-            .. versionadded:: 20.0
-        reply_markup (:class:`telegram.InlineKeyboardMarkup`): Optional. Inline keyboard attached
-            to the message. :paramref:`~telegram.InlineKeyboardButton.login_url` buttons are
-            represented as ordinary url buttons.
-        is_topic_message (:obj:`bool`): Optional. :obj:`True`, if the message is sent to a topic
-            in a forum supergroup or a private chat with the bot.
-
-            .. versionadded:: 20.0
-        message_thread_id (:obj:`int`): Optional. Unique identifier of a message thread or forum
-            topic to which the message belongs; for supergroups and private chats only.
-
-            .. versionadded:: 20.0
-        forum_topic_created (:class:`telegram.ForumTopicCreated`): Optional. Service message:
-            forum topic created.
-
-            .. versionadded:: 20.0
-        forum_topic_closed (:class:`telegram.ForumTopicClosed`): Optional. Service message:
-            forum topic closed.
-
-            .. versionadded:: 20.0
-        forum_topic_reopened (:class:`telegram.ForumTopicReopened`): Optional. Service message:
-            forum topic reopened.
-
-            .. versionadded:: 20.0
-        forum_topic_edited (:class:`telegram.ForumTopicEdited`): Optional. Service message:
-            forum topic edited.
-
-            .. versionadded:: 20.0
-        general_forum_topic_hidden (:class:`telegram.GeneralForumTopicHidden`): Optional.
-            Service message: General forum topic hidden.
-
-            .. versionadded:: 20.0
-        general_forum_topic_unhidden (:class:`telegram.GeneralForumTopicUnhidden`): Optional.
-            Service message: General forum topic unhidden.
-
-            .. versionadded:: 20.0
-        write_access_allowed (:class:`telegram.WriteAccessAllowed`): Optional. Service message:
-            the user allowed the bot added to the attachment menu to write messages.
-
-            .. versionadded:: 20.0
-        has_media_spoiler (:obj:`bool`): Optional. :obj:`True`, if the message media is covered
-            by a spoiler animation.
-
-            .. versionadded:: 20.0
-        checklist (:class:`telegram.Checklist`): Optional. Message is a checklist
-
-            .. versionadded:: 22.3
-        users_shared (:class:`telegram.UsersShared`): Optional. Service message: users were shared
-            with the bot
-
-            .. versionadded:: 20.8
-        chat_shared (:class:`telegram.ChatShared`): Optional. Service message: a chat was shared
-            with the bot.
-
-            .. versionadded:: 20.1
-        gift (:class:`telegram.GiftInfo`): Optional. Service message: a regular gift was sent
-            or received.
-
-            .. versionadded:: 22.1
-        unique_gift (:class:`telegram.UniqueGiftInfo`): Optional. Service message: a unique gift
-            was sent or received
-
-            .. versionadded:: 22.1
-        gift_upgrade_sent (:class:`telegram.GiftInfo`): Optional. Service message: upgrade of a
-            gift was purchased after the gift was sent
-
-            .. versionadded:: 22.6
-        giveaway_created (:class:`telegram.GiveawayCreated`): Optional. Service message: a
-            scheduled giveaway was created
-
-            .. versionadded:: 20.8
-        giveaway (:class:`telegram.Giveaway`): Optional. The message is a scheduled giveaway
-            message
-
-            .. versionadded:: 20.8
-        giveaway_winners (:class:`telegram.GiveawayWinners`): Optional. A giveaway with public
-            winners was completed
-
-            .. versionadded:: 20.8
-        giveaway_completed (:class:`telegram.GiveawayCompleted`): Optional. Service message: a
-            giveaway without public winners was completed
-
-            .. versionadded:: 20.8
-        paid_message_price_changed (:class:`telegram.PaidMessagePriceChanged`): Optional. Service
-            message: the price for paid messages has changed in the chat
-
-            .. versionadded:: 22.1
-        suggested_post_approved (:class:`telegram.SuggestedPostApproved`): Optional. Service
-            message: a suggested post was approved.
-
-            .. versionadded:: 22.4
-        suggested_post_approval_failed (:class:`telegram.SuggestedPostApproved`): Optional. Service
-            message: approval of a suggested post has failed.
-
-            .. versionadded:: 22.4
-        suggested_post_declined (:class:`telegram.SuggestedPostDeclined`): Optional. Service
-            message: a suggested post was declined.
-
-            .. versionadded:: 22.4
-        suggested_post_paid (:class:`telegram.SuggestedPostPaid`): Optional. Service
-            message: payment for a suggested post was received.
-
-            .. versionadded:: 22.4
-        suggested_post_refunded (:class:`telegram.SuggestedPostRefunded`): Optional. Service
-            message: payment for a suggested post was refunded.
-
-            .. versionadded:: 22.4
-        external_reply (:class:`telegram.ExternalReplyInfo`): Optional. Information about the
-            message that is being replied to, which may come from another chat or forum topic.
-
-            .. versionadded:: 20.8
-        quote (:class:`telegram.TextQuote`): Optional. For replies that quote part of the original
-            message, the quoted part of the message.
-
-            .. versionadded:: 20.8
-        forward_origin (:class:`telegram.MessageOrigin`): Optional. Information about the original
-            message for forwarded messages
-
-            .. versionadded:: 20.8
-        reply_to_story (:class:`telegram.Story`): Optional. For replies to a story, the original
-            story.
-
-            .. versionadded:: 21.0
-        boost_added (:class:`telegram.ChatBoostAdded`): Optional. Service message: user boosted
-            the chat.
-
-            .. versionadded:: 21.0
-        sender_boost_count (:obj:`int`): Optional. If the sender of the
-            message boosted the chat, the number of boosts added by the user.
-
-            .. versionadded:: 21.0
-
-        business_connection_id (:obj:`str`): Optional. Unique identifier of the business connection
-            from which the message was received. If non-empty, the message belongs to a chat of the
-            corresponding business account that is independent from any potential bot chat which
-            might share the same identifier.
-
-            .. versionadded:: 21.1
-
-        sender_business_bot (:class:`telegram.User`): Optional. The bot that actually sent the
-            message on behalf of the business account. Available only for outgoing messages sent
-            on behalf of the connected business account.
-
-            .. versionadded:: 21.1
-
-        chat_background_set (:class:`telegram.ChatBackground`): Optional. Service message: chat
-            background set
-
-            .. versionadded:: 21.2
-        checklist_tasks_done (:class:`telegram.ChecklistTasksDone`): Optional. Service message:
-            some tasks in a checklist were marked as done or not done
-
-            .. versionadded:: 22.3
-        checklist_tasks_added (:class:`telegram.ChecklistTasksAdded`): Optional. Service message:
-            tasks were added to a checklist
-
-            .. versionadded:: 22.3
-        paid_media (:class:`telegram.PaidMediaInfo`): Optional. Message contains paid media;
-            information about the paid media.
-
-            .. versionadded:: 21.4
-        refunded_payment (:class:`telegram.RefundedPayment`): Optional. Message is a service
-            message about a refunded payment, information about the payment.
-
-            .. versionadded:: 21.4
-        direct_message_price_changed (:class:`telegram.DirectMessagePriceChanged`):
-            Optional. Service message: the price for paid messages in the corresponding direct
-            messages chat of a channel has changed.
-
-            .. versionadded:: 22.3
-        is_paid_post (:obj:`bool`): Optional. :obj:`True`, if the message is a paid post. Note that
-            such posts must not be deleted for 24 hours to receive the payment and can't be edited.
-
-            .. versionadded:: 22.4
-        direct_messages_topic (:class:`telegram.DirectMessagesTopic`): Optional. Information about
-            the direct messages chat topic that contains the message.
-
-            .. versionadded:: 22.4
-        reply_to_checklist_task_id (:obj:`int`): Optional. Identifier of the specific checklist
-            task that is being replied to.
-
-            .. versionadded:: 22.4
-        chat_owner_left (:class:`telegram.ChatOwnerLeft`): Optional. Service message: chat owner
-            has left.
-
-            .. versionadded:: 22.7
-        chat_owner_changed (:class:`telegram.ChatOwnerChanged`): Optional. Service message: chat
-            owner has changed.
-
-            .. versionadded:: 22.7
-        sender_tag (:obj:`str`): Optional. Tag or custom title of the sender of the message; for
-            supergroups only.
-
-            .. versionadded:: 22.7
-        poll_option_added (:class:`telegram.PollOptionAdded`): Optional. Service message:
-            answer option was added to a poll.
-
-            .. versionadded:: 22.8
-        poll_option_deleted (:class:`telegram.PollOptionDeleted`): Optional. Service message:
-            answer option was deleted from a poll.
-
-            .. versionadded:: 22.8
-        reply_to_poll_option_id (:obj:`str`): Optional. Persistent
-            identifier of the specific poll option that is being replied to.
-
-            .. versionadded:: 22.8
-        managed_bot_created (:class:`telegram.ManagedBotCreated`): Optional. Service message: user
-            created a bot that will be managed by the current bot.
-
-            .. versionadded:: 22.8
-        guest_bot_caller_user (:class:`telegram.User`): Optional. For a message sent by a guest
-            bot, this is the user whose original message triggered the bot's response.
-
-            .. versionadded:: 22.8
-        guest_bot_caller_chat (:class:`telegram.Chat`): Optional. For a message sent by a guest
-            bot, this is the chat whose original message triggered the bot's response.
-
-            .. versionadded:: 22.8
-        guest_query_id (:obj:`str`): Optional. The unique identifier for the guest query. Use this
-            identifier with the method :meth:`telegram.Bot.answer_guest_query` to send a response
-            message. If non-empty, the message belongs to the chat where the guest bot was
-            summoned, which may not coincide with other existing bot chats sharing the same
-            identifier.
-
-            .. versionadded:: 22.8
-        live_photo (:class:`telegram.LivePhoto`): Optional. Message is a live photo, information
-            about the live photo. For backward compatibility, when this field is set, the photo
-            field will also be set.
-
-            .. versionadded:: 22.8
-
     .. |custom_emoji_no_md1_support| replace:: Since custom emoji entities are not supported by
        :attr:`~telegram.constants.ParseMode.MARKDOWN`, this method now raises a
        :exc:`ValueError` when encountering a custom emoji.
@@ -1202,379 +738,135 @@ class Message(MaybeInaccessibleMessage):
     """
 
     # fmt: on
-    __slots__ = (
-        "_effective_attachment",
-        "animation",
-        "audio",
-        "author_signature",
-        "boost_added",
-        "business_connection_id",
-        "caption",
-        "caption_entities",
-        "channel_chat_created",
-        "chat_background_set",
-        "chat_owner_changed",
-        "chat_owner_left",
-        "chat_shared",
-        "checklist",
-        "checklist_tasks_added",
-        "checklist_tasks_done",
-        "connected_website",
-        "contact",
-        "delete_chat_photo",
-        "dice",
-        "direct_message_price_changed",
-        "direct_messages_topic",
-        "document",
-        "edit_date",
-        "effect_id",
-        "entities",
-        "external_reply",
-        "forum_topic_closed",
-        "forum_topic_created",
-        "forum_topic_edited",
-        "forum_topic_reopened",
-        "forward_origin",
-        "from_user",
-        "game",
-        "general_forum_topic_hidden",
-        "general_forum_topic_unhidden",
-        "gift",
-        "gift_upgrade_sent",
-        "giveaway",
-        "giveaway_completed",
-        "giveaway_created",
-        "giveaway_winners",
-        "group_chat_created",
-        "guest_bot_caller_chat",
-        "guest_bot_caller_user",
-        "guest_query_id",
-        "has_media_spoiler",
-        "has_protected_content",
-        "invoice",
-        "is_automatic_forward",
-        "is_from_offline",
-        "is_paid_post",
-        "is_topic_message",
-        "left_chat_member",
-        "link_preview_options",
-        "live_photo",
-        "location",
-        "managed_bot_created",
-        "media_group_id",
-        "message_auto_delete_timer_changed",
-        "message_thread_id",
-        "migrate_from_chat_id",
-        "migrate_to_chat_id",
-        "new_chat_members",
-        "new_chat_photo",
-        "new_chat_title",
-        "paid_media",
-        "paid_message_price_changed",
-        "paid_star_count",
-        "passport_data",
-        "photo",
-        "pinned_message",
-        "poll",
-        "poll_option_added",
-        "poll_option_deleted",
-        "proximity_alert_triggered",
-        "quote",
-        "refunded_payment",
-        "reply_markup",
-        "reply_to_checklist_task_id",
-        "reply_to_message",
-        "reply_to_poll_option_id",
-        "reply_to_story",
-        "sender_boost_count",
-        "sender_business_bot",
-        "sender_chat",
-        "sender_tag",
-        "show_caption_above_media",
-        "sticker",
-        "story",
-        "successful_payment",
-        "suggested_post_approval_failed",
-        "suggested_post_approved",
-        "suggested_post_declined",
-        "suggested_post_info",
-        "suggested_post_paid",
-        "suggested_post_refunded",
-        "supergroup_chat_created",
-        "text",
-        "unique_gift",
-        "users_shared",
-        "venue",
-        "via_bot",
-        "video",
-        "video_chat_ended",
-        "video_chat_participants_invited",
-        "video_chat_scheduled",
-        "video_chat_started",
-        "video_note",
-        "voice",
-        "web_app_data",
-        "write_access_allowed",
+    __REMOVED_API_FIELDS__: ClassVar[frozenset[str]] = frozenset(
+        {
+            "user_shared",
+            "forward_from",
+            "forward_from_chat",
+            "forward_from_message_id",
+            "forward_signature",
+            "forward_sender_name",
+            "forward_date",
+        }
     )
 
-    def __init__(
-        self,
-        message_id: int,
-        date: dtm.datetime,
-        chat: Chat,
-        from_user: User | None = None,
-        reply_to_message: "Message | None" = None,
-        edit_date: dtm.datetime | None = None,
-        text: str | None = None,
-        entities: Sequence["MessageEntity"] | None = None,
-        caption_entities: Sequence["MessageEntity"] | None = None,
-        audio: Audio | None = None,
-        document: Document | None = None,
-        game: Game | None = None,
-        photo: Sequence[PhotoSize] | None = None,
-        sticker: Sticker | None = None,
-        video: Video | None = None,
-        voice: Voice | None = None,
-        video_note: VideoNote | None = None,
-        new_chat_members: Sequence[User] | None = None,
-        caption: str | None = None,
-        contact: "Contact | None" = None,
-        location: "Location | None" = None,
-        venue: Venue | None = None,
-        left_chat_member: User | None = None,
-        new_chat_title: str | None = None,
-        new_chat_photo: Sequence[PhotoSize] | None = None,
-        delete_chat_photo: bool | None = None,
-        group_chat_created: bool | None = None,
-        supergroup_chat_created: bool | None = None,
-        channel_chat_created: bool | None = None,
-        migrate_to_chat_id: int | None = None,
-        migrate_from_chat_id: int | None = None,
-        pinned_message: MaybeInaccessibleMessage | None = None,
-        invoice: Invoice | None = None,
-        successful_payment: SuccessfulPayment | None = None,
-        author_signature: str | None = None,
-        media_group_id: str | None = None,
-        connected_website: str | None = None,
-        animation: Animation | None = None,
-        passport_data: PassportData | None = None,
-        poll: Poll | None = None,
-        reply_markup: InlineKeyboardMarkup | None = None,
-        dice: Dice | None = None,
-        via_bot: User | None = None,
-        proximity_alert_triggered: ProximityAlertTriggered | None = None,
-        sender_chat: Chat | None = None,
-        video_chat_started: VideoChatStarted | None = None,
-        video_chat_ended: VideoChatEnded | None = None,
-        video_chat_participants_invited: VideoChatParticipantsInvited | None = None,
-        message_auto_delete_timer_changed: MessageAutoDeleteTimerChanged | None = None,
-        video_chat_scheduled: VideoChatScheduled | None = None,
-        is_automatic_forward: bool | None = None,
-        has_protected_content: bool | None = None,
-        web_app_data: WebAppData | None = None,
-        is_topic_message: bool | None = None,
-        message_thread_id: int | None = None,
-        forum_topic_created: ForumTopicCreated | None = None,
-        forum_topic_closed: ForumTopicClosed | None = None,
-        forum_topic_reopened: ForumTopicReopened | None = None,
-        forum_topic_edited: ForumTopicEdited | None = None,
-        general_forum_topic_hidden: GeneralForumTopicHidden | None = None,
-        general_forum_topic_unhidden: GeneralForumTopicUnhidden | None = None,
-        write_access_allowed: WriteAccessAllowed | None = None,
-        has_media_spoiler: bool | None = None,
-        chat_shared: ChatShared | None = None,
-        story: Story | None = None,
-        giveaway: "Giveaway | None" = None,
-        giveaway_completed: "GiveawayCompleted | None" = None,
-        giveaway_created: "GiveawayCreated | None" = None,
-        giveaway_winners: "GiveawayWinners | None" = None,
-        users_shared: UsersShared | None = None,
-        link_preview_options: LinkPreviewOptions | None = None,
-        external_reply: "ExternalReplyInfo | None" = None,
-        quote: "TextQuote | None" = None,
-        forward_origin: "MessageOrigin | None" = None,
-        reply_to_story: Story | None = None,
-        boost_added: ChatBoostAdded | None = None,
-        sender_boost_count: int | None = None,
-        business_connection_id: str | None = None,
-        sender_business_bot: User | None = None,
-        is_from_offline: bool | None = None,
-        chat_background_set: ChatBackground | None = None,
-        effect_id: str | None = None,
-        show_caption_above_media: bool | None = None,
-        paid_media: PaidMediaInfo | None = None,
-        refunded_payment: RefundedPayment | None = None,
-        gift: GiftInfo | None = None,
-        unique_gift: UniqueGiftInfo | None = None,
-        paid_message_price_changed: PaidMessagePriceChanged | None = None,
-        paid_star_count: int | None = None,
-        direct_message_price_changed: DirectMessagePriceChanged | None = None,
-        checklist: Checklist | None = None,
-        checklist_tasks_done: ChecklistTasksDone | None = None,
-        checklist_tasks_added: ChecklistTasksAdded | None = None,
-        is_paid_post: bool | None = None,
-        direct_messages_topic: DirectMessagesTopic | None = None,
-        reply_to_checklist_task_id: int | None = None,
-        suggested_post_declined: "SuggestedPostDeclined | None" = None,
-        suggested_post_paid: "SuggestedPostPaid | None" = None,
-        suggested_post_refunded: "SuggestedPostRefunded | None" = None,
-        suggested_post_info: "SuggestedPostInfo | None" = None,
-        suggested_post_approved: "SuggestedPostApproved | None" = None,
-        suggested_post_approval_failed: "SuggestedPostApprovalFailed | None" = None,
-        gift_upgrade_sent: GiftInfo | None = None,
-        chat_owner_changed: ChatOwnerChanged | None = None,
-        chat_owner_left: ChatOwnerLeft | None = None,
-        sender_tag: str | None = None,
-        poll_option_added: PollOptionAdded | None = None,
-        poll_option_deleted: PollOptionDeleted | None = None,
-        reply_to_poll_option_id: str | None = None,
-        managed_bot_created: ManagedBotCreated | None = None,
-        guest_bot_caller_user: User | None = None,
-        guest_bot_caller_chat: Chat | None = None,
-        guest_query_id: str | None = None,
-        live_photo: LivePhoto | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(chat=chat, message_id=message_id, date=date, api_kwargs=api_kwargs)
+    from_user: User | None = tg_field(default=None)
+    reply_to_message: "Message | None" = tg_field(default=None)
+    edit_date: dtm.datetime | None = tg_field(default=None)
+    text: str | None = tg_field(default=None)
+    entities: tuple["MessageEntity", ...] = tg_field(default=None, converter=parse_sequence_arg)
+    caption_entities: tuple["MessageEntity", ...] = tg_field(
+        default=None, converter=parse_sequence_arg
+    )
+    audio: Audio | None = tg_field(default=None)
+    document: Document | None = tg_field(default=None)
+    game: Game | None = tg_field(default=None)
+    photo: tuple[PhotoSize, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    sticker: Sticker | None = tg_field(default=None)
+    video: Video | None = tg_field(default=None)
+    voice: Voice | None = tg_field(default=None)
+    video_note: VideoNote | None = tg_field(default=None)
+    new_chat_members: tuple[User, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    caption: str | None = tg_field(default=None)
+    contact: "Contact | None" = tg_field(default=None)
+    location: "Location | None" = tg_field(default=None)
+    venue: Venue | None = tg_field(default=None)
+    left_chat_member: User | None = tg_field(default=None)
+    new_chat_title: str | None = tg_field(default=None)
+    new_chat_photo: tuple[PhotoSize, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    delete_chat_photo: bool | None = tg_field(default=None)
+    group_chat_created: bool | None = tg_field(default=None)
+    supergroup_chat_created: bool | None = tg_field(default=None)
+    channel_chat_created: bool | None = tg_field(default=None)
+    migrate_to_chat_id: int | None = tg_field(default=None)
+    migrate_from_chat_id: int | None = tg_field(default=None)
+    pinned_message: MaybeInaccessibleMessage | None = tg_field(default=None)
+    invoice: Invoice | None = tg_field(default=None)
+    successful_payment: SuccessfulPayment | None = tg_field(default=None)
+    author_signature: str | None = tg_field(default=None)
+    media_group_id: str | None = tg_field(default=None)
+    connected_website: str | None = tg_field(default=None)
+    animation: Animation | None = tg_field(default=None)
+    passport_data: PassportData | None = tg_field(default=None)
+    poll: Poll | None = tg_field(default=None)
+    reply_markup: InlineKeyboardMarkup | None = tg_field(default=None)
+    dice: Dice | None = tg_field(default=None)
+    via_bot: User | None = tg_field(default=None)
+    proximity_alert_triggered: ProximityAlertTriggered | None = tg_field(default=None)
+    sender_chat: Chat | None = tg_field(default=None)
+    video_chat_started: VideoChatStarted | None = tg_field(default=None)
+    video_chat_ended: VideoChatEnded | None = tg_field(default=None)
+    video_chat_participants_invited: VideoChatParticipantsInvited | None = tg_field(default=None)
+    message_auto_delete_timer_changed: MessageAutoDeleteTimerChanged | None = tg_field(
+        default=None
+    )
+    video_chat_scheduled: VideoChatScheduled | None = tg_field(default=None)
+    is_automatic_forward: bool | None = tg_field(default=None)
+    has_protected_content: bool | None = tg_field(default=None)
+    web_app_data: WebAppData | None = tg_field(default=None)
+    is_topic_message: bool | None = tg_field(default=None)
+    message_thread_id: int | None = tg_field(default=None)
+    forum_topic_created: ForumTopicCreated | None = tg_field(default=None)
+    forum_topic_closed: ForumTopicClosed | None = tg_field(default=None)
+    forum_topic_reopened: ForumTopicReopened | None = tg_field(default=None)
+    forum_topic_edited: ForumTopicEdited | None = tg_field(default=None)
+    general_forum_topic_hidden: GeneralForumTopicHidden | None = tg_field(default=None)
+    general_forum_topic_unhidden: GeneralForumTopicUnhidden | None = tg_field(default=None)
+    write_access_allowed: WriteAccessAllowed | None = tg_field(default=None)
+    has_media_spoiler: bool | None = tg_field(default=None)
+    chat_shared: ChatShared | None = tg_field(default=None)
+    story: Story | None = tg_field(default=None)
+    giveaway: "Giveaway | None" = tg_field(default=None)
+    giveaway_completed: "GiveawayCompleted | None" = tg_field(default=None)
+    giveaway_created: "GiveawayCreated | None" = tg_field(default=None)
+    giveaway_winners: "GiveawayWinners | None" = tg_field(default=None)
+    users_shared: UsersShared | None = tg_field(default=None)
+    link_preview_options: LinkPreviewOptions | None = tg_field(default=None)
+    external_reply: "ExternalReplyInfo | None" = tg_field(default=None)
+    quote: "TextQuote | None" = tg_field(default=None)
+    forward_origin: "MessageOrigin | None" = tg_field(default=None)
+    reply_to_story: Story | None = tg_field(default=None)
+    boost_added: ChatBoostAdded | None = tg_field(default=None)
+    sender_boost_count: int | None = tg_field(default=None)
+    business_connection_id: str | None = tg_field(default=None)
+    sender_business_bot: User | None = tg_field(default=None)
+    is_from_offline: bool | None = tg_field(default=None)
+    chat_background_set: ChatBackground | None = tg_field(default=None)
+    effect_id: str | None = tg_field(default=None)
+    show_caption_above_media: bool | None = tg_field(default=None)
+    paid_media: PaidMediaInfo | None = tg_field(default=None)
+    refunded_payment: RefundedPayment | None = tg_field(default=None)
+    gift: GiftInfo | None = tg_field(default=None)
+    unique_gift: UniqueGiftInfo | None = tg_field(default=None)
+    paid_message_price_changed: PaidMessagePriceChanged | None = tg_field(default=None)
+    paid_star_count: int | None = tg_field(default=None)
+    direct_message_price_changed: DirectMessagePriceChanged | None = tg_field(default=None)
+    checklist: Checklist | None = tg_field(default=None)
+    checklist_tasks_done: ChecklistTasksDone | None = tg_field(default=None)
+    checklist_tasks_added: ChecklistTasksAdded | None = tg_field(default=None)
+    is_paid_post: bool | None = tg_field(default=None)
+    direct_messages_topic: DirectMessagesTopic | None = tg_field(default=None)
+    reply_to_checklist_task_id: int | None = tg_field(default=None)
+    suggested_post_declined: "SuggestedPostDeclined | None" = tg_field(default=None)
+    suggested_post_paid: "SuggestedPostPaid | None" = tg_field(default=None)
+    suggested_post_refunded: "SuggestedPostRefunded | None" = tg_field(default=None)
+    suggested_post_info: "SuggestedPostInfo | None" = tg_field(default=None)
+    suggested_post_approved: "SuggestedPostApproved | None" = tg_field(default=None)
+    suggested_post_approval_failed: "SuggestedPostApprovalFailed | None" = tg_field(default=None)
+    gift_upgrade_sent: GiftInfo | None = tg_field(default=None)
+    chat_owner_changed: ChatOwnerChanged | None = tg_field(default=None)
+    chat_owner_left: ChatOwnerLeft | None = tg_field(default=None)
+    sender_tag: str | None = tg_field(default=None)
+    poll_option_added: PollOptionAdded | None = tg_field(default=None)
+    poll_option_deleted: PollOptionDeleted | None = tg_field(default=None)
+    reply_to_poll_option_id: str | None = tg_field(default=None)
+    managed_bot_created: ManagedBotCreated | None = tg_field(default=None)
+    guest_bot_caller_user: User | None = tg_field(default=None)
+    guest_bot_caller_chat: Chat | None = tg_field(default=None)
+    guest_query_id: str | None = tg_field(default=None)
+    live_photo: LivePhoto | None = tg_field(default=None)
 
-        with self._unfrozen():
-            # Required
-            self.message_id: int = message_id
-            # Optionals
-            self.from_user: User | None = from_user
-            self.sender_chat: Chat | None = sender_chat
-            self.date: dtm.datetime = date
-            self.chat: Chat = chat
-            self.is_automatic_forward: bool | None = is_automatic_forward
-            self.reply_to_message: Message | None = reply_to_message
-            self.edit_date: dtm.datetime | None = edit_date
-            self.has_protected_content: bool | None = has_protected_content
-            self.text: str | None = text
-            self.entities: tuple[MessageEntity, ...] = parse_sequence_arg(entities)
-            self.caption_entities: tuple[MessageEntity, ...] = parse_sequence_arg(caption_entities)
-            self.audio: Audio | None = audio
-            self.game: Game | None = game
-            self.document: Document | None = document
-            self.photo: tuple[PhotoSize, ...] = parse_sequence_arg(photo)
-            self.sticker: Sticker | None = sticker
-            self.video: Video | None = video
-            self.voice: Voice | None = voice
-            self.video_note: VideoNote | None = video_note
-            self.caption: str | None = caption
-            self.contact: Contact | None = contact
-            self.location: Location | None = location
-            self.venue: Venue | None = venue
-            self.new_chat_members: tuple[User, ...] = parse_sequence_arg(new_chat_members)
-            self.left_chat_member: User | None = left_chat_member
-            self.new_chat_title: str | None = new_chat_title
-            self.new_chat_photo: tuple[PhotoSize, ...] = parse_sequence_arg(new_chat_photo)
-            self.delete_chat_photo: bool | None = delete_chat_photo
-            self.group_chat_created: bool | None = group_chat_created
-            self.supergroup_chat_created: bool | None = supergroup_chat_created
-            self.migrate_to_chat_id: int | None = migrate_to_chat_id
-            self.migrate_from_chat_id: int | None = migrate_from_chat_id
-            self.channel_chat_created: bool | None = channel_chat_created
-            self.message_auto_delete_timer_changed: MessageAutoDeleteTimerChanged | None = (
-                message_auto_delete_timer_changed
-            )
-            self.pinned_message: MaybeInaccessibleMessage | None = pinned_message
-            self.invoice: Invoice | None = invoice
-            self.successful_payment: SuccessfulPayment | None = successful_payment
-            self.connected_website: str | None = connected_website
-            self.author_signature: str | None = author_signature
-            self.media_group_id: str | None = media_group_id
-            self.animation: Animation | None = animation
-            self.passport_data: PassportData | None = passport_data
-            self.poll: Poll | None = poll
-            self.dice: Dice | None = dice
-            self.via_bot: User | None = via_bot
-            self.proximity_alert_triggered: ProximityAlertTriggered | None = (
-                proximity_alert_triggered
-            )
-            self.video_chat_scheduled: VideoChatScheduled | None = video_chat_scheduled
-            self.video_chat_started: VideoChatStarted | None = video_chat_started
-            self.video_chat_ended: VideoChatEnded | None = video_chat_ended
-            self.video_chat_participants_invited: VideoChatParticipantsInvited | None = (
-                video_chat_participants_invited
-            )
-            self.reply_markup: InlineKeyboardMarkup | None = reply_markup
-            self.web_app_data: WebAppData | None = web_app_data
-            self.is_topic_message: bool | None = is_topic_message
-            self.message_thread_id: int | None = message_thread_id
-            self.forum_topic_created: ForumTopicCreated | None = forum_topic_created
-            self.forum_topic_closed: ForumTopicClosed | None = forum_topic_closed
-            self.forum_topic_reopened: ForumTopicReopened | None = forum_topic_reopened
-            self.forum_topic_edited: ForumTopicEdited | None = forum_topic_edited
-            self.general_forum_topic_hidden: GeneralForumTopicHidden | None = (
-                general_forum_topic_hidden
-            )
-            self.general_forum_topic_unhidden: GeneralForumTopicUnhidden | None = (
-                general_forum_topic_unhidden
-            )
-            self.write_access_allowed: WriteAccessAllowed | None = write_access_allowed
-            self.has_media_spoiler: bool | None = has_media_spoiler
-            self.checklist: Checklist | None = checklist
-            self.users_shared: UsersShared | None = users_shared
-            self.chat_shared: ChatShared | None = chat_shared
-            self.story: Story | None = story
-            self.giveaway: Giveaway | None = giveaway
-            self.giveaway_completed: GiveawayCompleted | None = giveaway_completed
-            self.giveaway_created: GiveawayCreated | None = giveaway_created
-            self.giveaway_winners: GiveawayWinners | None = giveaway_winners
-            self.link_preview_options: LinkPreviewOptions | None = link_preview_options
-            self.external_reply: ExternalReplyInfo | None = external_reply
-            self.quote: TextQuote | None = quote
-            self.forward_origin: MessageOrigin | None = forward_origin
-            self.reply_to_story: Story | None = reply_to_story
-            self.boost_added: ChatBoostAdded | None = boost_added
-            self.sender_boost_count: int | None = sender_boost_count
-            self.business_connection_id: str | None = business_connection_id
-            self.sender_business_bot: User | None = sender_business_bot
-            self.is_from_offline: bool | None = is_from_offline
-            self.chat_background_set: ChatBackground | None = chat_background_set
-            self.checklist_tasks_done: ChecklistTasksDone | None = checklist_tasks_done
-            self.checklist_tasks_added: ChecklistTasksAdded | None = checklist_tasks_added
-            self.effect_id: str | None = effect_id
-            self.show_caption_above_media: bool | None = show_caption_above_media
-            self.paid_media: PaidMediaInfo | None = paid_media
-            self.refunded_payment: RefundedPayment | None = refunded_payment
-            self.gift: GiftInfo | None = gift
-            self.unique_gift: UniqueGiftInfo | None = unique_gift
-            self.paid_message_price_changed: PaidMessagePriceChanged | None = (
-                paid_message_price_changed
-            )
-            self.paid_star_count: int | None = paid_star_count
-            self.direct_message_price_changed: DirectMessagePriceChanged | None = (
-                direct_message_price_changed
-            )
-            self.is_paid_post: bool | None = is_paid_post
-            self.direct_messages_topic: DirectMessagesTopic | None = direct_messages_topic
-            self.reply_to_checklist_task_id: int | None = reply_to_checklist_task_id
-            self.suggested_post_declined: SuggestedPostDeclined | None = suggested_post_declined
-            self.suggested_post_paid: SuggestedPostPaid | None = suggested_post_paid
-            self.suggested_post_refunded: SuggestedPostRefunded | None = suggested_post_refunded
-            self.suggested_post_info: SuggestedPostInfo | None = suggested_post_info
-            self.suggested_post_approved: SuggestedPostApproved | None = suggested_post_approved
-            self.suggested_post_approval_failed: SuggestedPostApprovalFailed | None = (
-                suggested_post_approval_failed
-            )
-            self.gift_upgrade_sent: GiftInfo | None = gift_upgrade_sent
-            self.chat_owner_changed: ChatOwnerChanged | None = chat_owner_changed
-            self.chat_owner_left: ChatOwnerLeft | None = chat_owner_left
-            self.sender_tag: str | None = sender_tag
-            self.poll_option_added: PollOptionAdded | None = poll_option_added
-            self.poll_option_deleted: PollOptionDeleted | None = poll_option_deleted
-            self.reply_to_poll_option_id: str | None = reply_to_poll_option_id
-            self.managed_bot_created: ManagedBotCreated | None = managed_bot_created
-            self.guest_bot_caller_user: User | None = guest_bot_caller_user
-            self.guest_bot_caller_chat: Chat | None = guest_bot_caller_chat
-            self.guest_query_id: str | None = guest_query_id
-            self.live_photo: LivePhoto | None = live_photo
-
-            self._effective_attachment = DEFAULT_NONE
-
-            self._id_attrs = (self.message_id, self.chat)
+    _effective_attachment: Any = tg_field(init=False, default=DEFAULT_NONE)
 
     @property
     def chat_id(self) -> int:
@@ -1680,7 +972,7 @@ class Message(MaybeInaccessibleMessage):
 
         for attachment_type in MessageAttachmentType:
             if self[attachment_type]:
-                self._effective_attachment = self[attachment_type]  # type: ignore[assignment]
+                self._set("_effective_attachment", self[attachment_type])
                 if attachment_type == MessageAttachmentType.SUCCESSFUL_PAYMENT:
                     warn(
                         PTBDeprecationWarning(
@@ -1692,7 +984,7 @@ class Message(MaybeInaccessibleMessage):
                     )
                 break
         else:
-            self._effective_attachment = None
+            self._set("_effective_attachment", None)
 
         return self._effective_attachment  # type: ignore[return-value]
 
@@ -1789,12 +1081,10 @@ class Message(MaybeInaccessibleMessage):
                     continue
 
                 # create a new entity with the correct offset and length
-                # looping over slots rather manually accessing the attributes
-                # is more future-proof
-                kwargs = {attr: getattr(entity, attr) for attr in entity.__slots__}
-                kwargs["offset"] = offset
-                kwargs["length"] = e_length
-                entities.append(MessageEntity(**kwargs))
+                new_entity = copy.copy(entity)
+                new_entity._set("offset", offset)
+                new_entity._set("length", e_length)
+                entities.append(new_entity)
 
         return position, tuple(entities) or None
 

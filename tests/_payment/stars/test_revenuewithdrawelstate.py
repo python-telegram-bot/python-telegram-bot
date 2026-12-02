@@ -30,7 +30,6 @@ from telegram import (
 from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import RevenueWithdrawalStateType
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -70,12 +69,6 @@ class TestRevenueWithdrawalStateWithoutRequest(
     def de_json_dict(self):
         # An unknown type, so that RevenueWithdrawalState.de_json does not dispatch to a subclass
         return {"type": "unknown"}
-
-    def test_slot_behaviour(self, revenue_withdrawal_state):
-        inst = revenue_withdrawal_state
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self):
         assert type(RevenueWithdrawalState("failed").type) is RevenueWithdrawalStateType
@@ -131,12 +124,6 @@ class TestRevenueWithdrawalStatePendingWithoutRequest(
     def de_json_dict(self):
         return {}
 
-    def test_slot_behaviour(self, revenue_withdrawal_state_pending):
-        inst = revenue_withdrawal_state_pending
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         rws = RevenueWithdrawalStatePending.de_json(de_json_dict, offline_bot)
         assert rws.api_kwargs == {}
@@ -171,12 +158,6 @@ class TestRevenueWithdrawalStateSucceededWithoutRequest(
     @pytest.fixture
     def de_json_dict(self):
         return {"date": to_timestamp(self.date), "url": self.url}
-
-    def test_slot_behaviour(self, revenue_withdrawal_state_succeeded):
-        inst = revenue_withdrawal_state_succeeded
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         rws = RevenueWithdrawalStateSucceeded.de_json(de_json_dict, offline_bot)
@@ -222,12 +203,6 @@ class TestRevenueWithdrawalStateFailedWithoutRequest(
     @pytest.fixture
     def de_json_dict(self):
         return {}
-
-    def test_slot_behaviour(self, revenue_withdrawal_state_failed):
-        inst = revenue_withdrawal_state_failed
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         rws = RevenueWithdrawalStateFailed.de_json(de_json_dict, offline_bot)

@@ -20,7 +20,6 @@ import pytest
 
 from telegram import RefundedPayment
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -54,12 +53,6 @@ class TestRefundedPaymentWithoutRequest(RefundedPaymentTestBase, Deserialization
             "telegram_payment_charge_id": self.telegram_payment_charge_id,
             "provider_payment_charge_id": self.provider_payment_charge_id,
         }
-
-    def test_slot_behaviour(self, refunded_payment):
-        inst = refunded_payment
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         refunded_payment = RefundedPayment.de_json(de_json_dict, offline_bot)

@@ -18,15 +18,14 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains two objects used for request chats/users service messages."""
 
-from collections.abc import Sequence
-
 from telegram._files.photosize import PhotoSize
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.usernames import get_full_name, get_link, get_name
 
 
+@tg_dataclass()
 class UsersShared(TelegramObject):
     """
     This object contains information about the user whose identifier was shared with the bot
@@ -55,16 +54,7 @@ class UsersShared(TelegramObject):
 
             .. versionchanged:: 21.2
                This argument is now required.
-
-    Attributes:
-        request_id (:obj:`int`): Identifier of the request.
-        users (tuple[:class:`telegram.SharedUser`]): Information about users shared with the
-            bot.
-
-            .. versionadded:: 21.1
     """
-
-    __slots__ = ("request_id", "users")
 
     __REMOVED_API_FIELDS__ = frozenset(
         {
@@ -72,22 +62,11 @@ class UsersShared(TelegramObject):
         }
     )
 
-    def __init__(
-        self,
-        request_id: int,
-        users: Sequence["SharedUser"],
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.request_id: int = request_id
-        self.users: tuple[SharedUser, ...] = parse_sequence_arg(users)
-
-        self._id_attrs = (self.request_id, self.users)
-
-        self._freeze()
+    request_id: int = tg_field(compare=True)
+    users: tuple["SharedUser", ...] = tg_field(compare=True, converter=parse_sequence_arg)
 
 
+@tg_dataclass()
 class ChatShared(TelegramObject):
     """
     This object contains information about the chat whose identifier was shared with the bot
@@ -100,10 +79,7 @@ class ChatShared(TelegramObject):
 
     Args:
         request_id (:obj:`int`): Identifier of the request.
-        chat_id (:obj:`int`): Identifier of the shared user. This number may be greater than 32
-            bits and some programming languages may have difficulty/silent defects in interpreting
-            it. But it is smaller than 52 bits, so a signed 64-bit integer or double-precision
-            float type are safe for storing this identifier.
+        chat_id (:obj:`int`): Identifier of the shared user.
         title (:obj:`str`, optional): Title of the chat, if the title was requested by the bot.
 
             .. versionadded:: 21.1
@@ -115,48 +91,15 @@ class ChatShared(TelegramObject):
             if the photo was requested by the bot
 
             .. versionadded:: 21.1
-
-    Attributes:
-        request_id (:obj:`int`): Identifier of the request.
-        chat_id (:obj:`int`): Identifier of the shared user. This number may be greater than 32
-            bits and some programming languages may have difficulty/silent defects in interpreting
-            it. But it is smaller than 52 bits, so a signed 64-bit integer or double-precision
-            float type are safe for storing this identifier.
-        title (:obj:`str`): Optional. Title of the chat, if the title was requested by the bot.
-
-            .. versionadded:: 21.1
-        username (:obj:`str`): Optional. Username of the chat, if the username was requested by
-            the bot and available.
-
-            .. versionadded:: 21.1
-        photo (tuple[:class:`telegram.PhotoSize`]): Optional. Available sizes of the chat photo,
-            if the photo was requested by the bot
-
-            .. versionadded:: 21.1
     """
 
-    __slots__ = ("chat_id", "photo", "request_id", "title", "username")
-
-    def __init__(
-        self,
-        request_id: int,
-        chat_id: int,
-        title: str | None = None,
-        username: str | None = None,
-        photo: Sequence[PhotoSize] | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.request_id: int = request_id
-        self.chat_id: int = chat_id
-        self.title: str | None = title
-        self.username: str | None = username
-        self.photo: tuple[PhotoSize, ...] | None = parse_sequence_arg(photo)
-
-        self._id_attrs = (self.request_id, self.chat_id)
-
-        self._freeze()
+    # Required
+    request_id: int = tg_field(compare=True)
+    chat_id: int = tg_field(compare=True)
+    # Optional
+    title: str | None = tg_field(default=None)
+    username: str | None = tg_field(default=None)
+    photo: tuple[PhotoSize, ...] = tg_field(default=None, converter=parse_sequence_arg)
 
     @property
     def link(self) -> str | None:
@@ -168,6 +111,7 @@ class ChatShared(TelegramObject):
         return get_link(self)
 
 
+@tg_dataclass()
 class SharedUser(TelegramObject):
     """
     This object contains information about a user that was shared with the bot using a
@@ -179,10 +123,7 @@ class SharedUser(TelegramObject):
     .. versionadded:: 21.1
 
     Args:
-        user_id (:obj:`int`): Identifier of the shared user. This number may have 32 significant
-            bits and some programming languages may have difficulty/silent defects in interpreting
-            it. But it has atmost 52 significant bits, so 64-bit integers or double-precision
-            float types are safe for storing these identifiers. The bot may not have access to the
+        user_id (:obj:`int`): Identifier of the shared user. The bot may not have access to the
             user and could be unable to use this identifier, unless the user is already known to
             the bot by some other means.
         first_name (:obj:`str`, optional): First name of the user, if the name was requested by the
@@ -193,46 +134,15 @@ class SharedUser(TelegramObject):
             bot.
         photo (Sequence[:class:`telegram.PhotoSize`], optional): Available sizes of the chat photo,
             if the photo was requested by the bot.
-
-    Attributes:
-        user_id (:obj:`int`): Identifier of the shared user. This number may have 32 significant
-            bits and some programming languages may have difficulty/silent defects in interpreting
-            it. But it has atmost 52 significant bits, so 64-bit integers or double-precision
-            float types are safe for storing these identifiers. The bot may not have access to the
-            user and could be unable to use this identifier, unless the user is already known to
-            the bot by some other means.
-        first_name (:obj:`str`): Optional. First name of the user, if the name was requested by the
-            bot.
-        last_name (:obj:`str`): Optional. Last name of the user, if the name was requested by the
-            bot.
-        username (:obj:`str`): Optional. Username of the user, if the username was requested by the
-            bot.
-        photo (tuple[:class:`telegram.PhotoSize`]): Available sizes of the chat photo, if
-            the photo was requested by the bot. This list is empty if the photo was not requsted.
     """
 
-    __slots__ = ("first_name", "last_name", "photo", "user_id", "username")
-
-    def __init__(
-        self,
-        user_id: int,
-        first_name: str | None = None,
-        last_name: str | None = None,
-        username: str | None = None,
-        photo: Sequence[PhotoSize] | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.user_id: int = user_id
-        self.first_name: str | None = first_name
-        self.last_name: str | None = last_name
-        self.username: str | None = username
-        self.photo: tuple[PhotoSize, ...] | None = parse_sequence_arg(photo)
-
-        self._id_attrs = (self.user_id,)
-
-        self._freeze()
+    # Required
+    user_id: int = tg_field(compare=True)
+    # Optional
+    first_name: str | None = tg_field(default=None)
+    last_name: str | None = tg_field(default=None)
+    username: str | None = tg_field(default=None)
+    photo: tuple[PhotoSize, ...] = tg_field(default=None, converter=parse_sequence_arg)
 
     @property
     def name(self) -> str | None:

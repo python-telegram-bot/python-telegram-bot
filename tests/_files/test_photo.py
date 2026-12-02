@@ -35,7 +35,6 @@ from tests.auxil.bot_method_checks import (
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
-from tests.auxil.slots import mro_slots
 
 
 class PhotoTestBase:
@@ -60,13 +59,6 @@ class TestPhotoWithoutRequest(PhotoTestBase, DeserializationTestBase):
             "height": self.height,
             "file_size": offline_photo.file_size,
         }
-
-    def test_slot_behaviour(self, offline_photo):
-        for attr in offline_photo.__slots__:
-            assert getattr(offline_photo, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(offline_photo)) == len(set(mro_slots(offline_photo))), (
-            "duplicate slot"
-        )
 
     def test_creation(self, offline_thumb, offline_photo):
         # Make sure file has been uploaded.

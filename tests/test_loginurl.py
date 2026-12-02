@@ -20,7 +20,6 @@ import pytest
 
 from telegram import LoginUrl
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -51,11 +50,6 @@ class TestLoginUrlWithoutRequest(LoginUrlTestBase, DeserializationTestBase):
             "bot_username": self.bot_username,
             "request_write_access": self.request_write_access,
         }
-
-    def test_slot_behaviour(self, login_url):
-        for attr in login_url.__slots__:
-            assert getattr(login_url, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(login_url)) == len(set(mro_slots(login_url))), "duplicate slot"
 
     def test_to_dict(self, login_url):
         login_url_dict = login_url.to_dict()

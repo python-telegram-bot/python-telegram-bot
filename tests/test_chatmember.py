@@ -36,7 +36,6 @@ from telegram import (
 from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import ChatMemberStatus
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -90,12 +89,6 @@ class TestChatMemberWithoutRequest(ChatMemberTestBase, DeserializationTestBase):
     def de_json_dict(self):
         # An unknown status, so that ChatMember.de_json does not dispatch to a subclass
         return {"status": "unknown", "user": self.user.to_dict()}
-
-    def test_slot_behaviour(self, chat_member):
-        inst = chat_member
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_status_enum_conversion(self, chat_member):
         assert type(ChatMember(ChatMemberTestBase.user, "member").status) is ChatMemberStatus
@@ -210,12 +203,6 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase, Deserializat
     can_manage_topics = False
     can_manage_direct_messages = True
     can_manage_tags = False
-
-    def test_slot_behaviour(self, chat_member_administrator):
-        inst = chat_member_administrator
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -354,12 +341,6 @@ class TestChatMemberBannedWithoutRequest(ChatMemberTestBase, DeserializationTest
     de_json_class = ChatMemberBanned
     status = ChatMemberStatus.BANNED
 
-    def test_slot_behaviour(self, chat_member_banned):
-        inst = chat_member_banned
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {
@@ -412,12 +393,6 @@ class TestChatMemberLeftWithoutRequest(ChatMemberTestBase, DeserializationTestBa
     de_json_class = ChatMemberLeft
     status = ChatMemberStatus.LEFT
 
-    def test_slot_behaviour(self, chat_member_left):
-        inst = chat_member_left
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"user": self.user.to_dict()}
@@ -460,12 +435,6 @@ def chat_member_member():
 class TestChatMemberMemberWithoutRequest(ChatMemberTestBase, DeserializationTestBase):
     de_json_class = ChatMemberMember
     status = ChatMemberStatus.MEMBER
-
-    def test_slot_behaviour(self, chat_member_member):
-        inst = chat_member_member
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -519,12 +488,6 @@ def chat_member_owner():
 class TestChatMemberOwnerWithoutRequest(ChatMemberTestBase, DeserializationTestBase):
     de_json_class = ChatMemberOwner
     status = ChatMemberStatus.OWNER
-
-    def test_slot_behaviour(self, chat_member_owner):
-        inst = chat_member_owner
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -614,12 +577,6 @@ class TestChatMemberRestrictedWithoutRequest(ChatMemberTestBase, Deserialization
     can_send_voice_notes = True
     can_edit_tag = False
     can_react_to_messages = True
-
-    def test_slot_behaviour(self, chat_member_restricted):
-        inst = chat_member_restricted
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):

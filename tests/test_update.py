@@ -57,7 +57,6 @@ from telegram import (
 from telegram._utils.datetime import from_timestamp
 from telegram.warnings import PTBUserWarning
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 message = Message(
     1,
@@ -277,12 +276,6 @@ class TestUpdateWithoutRequest(UpdateTestBase, DeserializationTestBase):
             json_dict.update({key: value.to_dict() for key, value in paramdict.items()})
         return json_dict
 
-    def test_slot_behaviour(self):
-        update = Update(self.update_id)
-        for attr in update.__slots__:
-            assert getattr(update, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(update)) == len(set(mro_slots(update))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         update = Update.de_json(de_json_dict, offline_bot)
         assert update.api_kwargs == {}
@@ -380,14 +373,11 @@ class TestUpdateWithoutRequest(UpdateTestBase, DeserializationTestBase):
         update = deepcopy(update)
         # Simulate 'Remain anonymous' being turned off
         if message := (update.message or update.edited_message or update.guest_message):
-            message._unfreeze()
-            message.sender_chat = None
+            message._set("sender_chat", None)
         elif reaction := (update.message_reaction):
-            reaction._unfreeze()
-            reaction.actor_chat = None
+            reaction._set("actor_chat", None)
         elif answer := (update.poll_answer):
-            answer._unfreeze()
-            answer.voter_chat = None
+            answer._set("voter_chat", None)
 
         # Test that it's sometimes None per docstring
         sender = update.effective_sender
@@ -413,14 +403,11 @@ class TestUpdateWithoutRequest(UpdateTestBase, DeserializationTestBase):
         update = deepcopy(update)
         # Simulate 'Remain anonymous' being turned on
         if message := (update.message or update.edited_message or update.guest_message):
-            message._unfreeze()
-            message.from_user = None
+            message._set("from_user", None)
         elif reaction := (update.message_reaction):
-            reaction._unfreeze()
-            reaction.user = None
+            reaction._set("user", None)
         elif answer := (update.poll_answer):
-            answer._unfreeze()
-            answer.user = None
+            answer._set("user", None)
 
         # Test that it's sometimes None per docstring
         sender = update.effective_sender

@@ -30,7 +30,6 @@ from telegram import (
 from telegram._utils.datetime import to_timestamp
 from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -50,12 +49,6 @@ class TestVideoChatStartedWithoutRequest(DeserializationTestBase):
     def de_json_dict(self):
         return {}
 
-    def test_slot_behaviour(self):
-        action = VideoChatStarted()
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         video_chat_started = VideoChatStarted.de_json(de_json_dict, offline_bot)
         assert video_chat_started.api_kwargs == {}
@@ -74,12 +67,6 @@ class TestVideoChatEndedWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {"duration": int(self.duration.total_seconds())}
-
-    def test_slot_behaviour(self):
-        action = VideoChatEnded(8)
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         video_chat_ended = VideoChatEnded.de_json(de_json_dict, offline_bot)
@@ -140,12 +127,6 @@ class TestVideoChatParticipantsInvitedWithoutRequest(DeserializationTestBase):
     def de_json_dict(self, user1, user2):
         return {"users": [user1.to_dict(), user2.to_dict()]}
 
-    def test_slot_behaviour(self, user1):
-        action = VideoChatParticipantsInvited([user1])
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json(self, user1, user2, offline_bot, de_json_dict):
         video_chat_participants = VideoChatParticipantsInvited.de_json(de_json_dict, offline_bot)
         assert video_chat_participants.api_kwargs == {}
@@ -196,12 +177,6 @@ class TestVideoChatScheduledWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {"start_date": to_timestamp(self.start_date)}
-
-    def test_slot_behaviour(self):
-        inst = VideoChatScheduled(self.start_date)
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_expected_values(self):
         assert VideoChatScheduled(self.start_date).start_date == self.start_date

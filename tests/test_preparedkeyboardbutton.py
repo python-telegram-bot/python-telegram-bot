@@ -20,7 +20,6 @@ import pytest
 
 from telegram import PreparedKeyboardButton
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -40,12 +39,6 @@ class TestPreparedKeyboardButtonWithoutRequest(
     @pytest.fixture
     def de_json_dict(self):
         return {"id": self.id}
-
-    def test_slot_behaviour(self, prepared_keyboard_button):
-        inst = prepared_keyboard_button
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         prepared_keyboard_button = PreparedKeyboardButton.de_json(de_json_dict, offline_bot)

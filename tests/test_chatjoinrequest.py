@@ -28,7 +28,6 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -77,12 +76,6 @@ class TestChatJoinRequestWithoutRequest(ChatJoinRequestTestBase, Deserialization
             "bio": self.bio,
             "invite_link": self.invite_link.to_dict(),
         }
-
-    def test_slot_behaviour(self, chat_join_request):
-        inst = chat_join_request
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, time, de_json_dict):
         chat_join_request = ChatJoinRequest.de_json(de_json_dict, offline_bot)

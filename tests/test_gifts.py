@@ -25,7 +25,6 @@ from telegram._gifts import AcceptedGiftTypes, GiftBackground
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram.request import RequestData
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -53,13 +52,6 @@ class TestGiftBackgroundWithoutRequest(GiftBackgroundTestBase, DeserializationTe
             "edge_color": self.edge_color,
             "text_color": self.text_color,
         }
-
-    def test_slot_behaviour(self, gift_background):
-        for attr in gift_background.__slots__:
-            assert getattr(gift_background, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(gift_background)) == len(set(mro_slots(gift_background))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         gift_background = GiftBackground.de_json(de_json_dict, offline_bot)
@@ -161,11 +153,6 @@ class TestGiftWithoutRequest(GiftTestBase, DeserializationTestBase):
             "has_colors": self.has_colors,
             "unique_gift_variant_count": self.unique_gift_variant_count,
         }
-
-    def test_slot_behaviour(self, gift):
-        for attr in gift.__slots__:
-            assert getattr(gift, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(gift)) == len(set(mro_slots(gift))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         gift = Gift.de_json(de_json_dict, offline_bot)
@@ -369,11 +356,6 @@ class TestGiftsWithoutRequest(GiftsTestBase, DeserializationTestBase):
     def de_json_dict(self):
         return {"gifts": [gift.to_dict() for gift in self.gifts]}
 
-    def test_slot_behaviour(self, gifts):
-        for attr in gifts.__slots__:
-            assert getattr(gifts, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(gifts)) == len(set(mro_slots(gifts))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         gifts = Gifts.de_json(de_json_dict, offline_bot)
         assert gifts.api_kwargs == {}
@@ -472,11 +454,6 @@ class TestGiftInfoWithoutRequest(GiftInfoTestBase, DeserializationTestBase):
             "is_upgrade_separate": self.is_upgrade_separate,
             "unique_gift_number": self.unique_gift_number,
         }
-
-    def test_slot_behaviour(self, gift_info):
-        for attr in gift_info.__slots__:
-            assert getattr(gift_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(gift_info)) == len(set(mro_slots(gift_info))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         gift_info = GiftInfo.de_json(de_json_dict, offline_bot)
@@ -580,13 +557,6 @@ class TestAcceptedGiftTypesWithoutRequest(AcceptedGiftTypesTestBase, Deserializa
             "premium_subscription": self.premium_subscription,
             "gifts_from_channels": self.gifts_from_channels,
         }
-
-    def test_slot_behaviour(self, accepted_gift_types):
-        for attr in accepted_gift_types.__slots__:
-            assert getattr(accepted_gift_types, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(accepted_gift_types)) == len(set(mro_slots(accepted_gift_types))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         accepted_gift_types = AcceptedGiftTypes.de_json(de_json_dict, offline_bot)

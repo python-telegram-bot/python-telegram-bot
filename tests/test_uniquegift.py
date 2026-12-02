@@ -36,7 +36,6 @@ from telegram import (
 from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import UniqueGiftInfoOrigin, UniqueGiftModelRarity
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -73,13 +72,6 @@ class TestUniqueGiftColorsWithoutRequest(UniqueGiftColorsTestBase, Deserializati
             "dark_theme_main_color": self.dark_theme_main_color,
             "dark_theme_other_colors": self.dark_theme_other_colors,
         }
-
-    def test_slot_behaviour(self, unique_gift_colors):
-        for attr in unique_gift_colors.__slots__:
-            assert getattr(unique_gift_colors, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(unique_gift_colors)) == len(set(mro_slots(unique_gift_colors))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift_colors = UniqueGiftColors.de_json(de_json_dict, offline_bot)
@@ -202,11 +194,6 @@ class TestUniqueGiftWithoutRequest(UniqueGiftTestBase, DeserializationTestBase):
             "is_burned": self.is_burned,
         }
 
-    def test_slot_behaviour(self, unique_gift):
-        for attr in unique_gift.__slots__:
-            assert getattr(unique_gift, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(unique_gift)) == len(set(mro_slots(unique_gift))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift = UniqueGift.de_json(de_json_dict, offline_bot)
         assert unique_gift.api_kwargs == {}
@@ -304,13 +291,6 @@ class TestUniqueGiftModelWithoutRequest(UniqueGiftModelTestBase, Deserialization
             "rarity": self.rarity,
         }
 
-    def test_slot_behaviour(self, unique_gift_model):
-        for attr in unique_gift_model.__slots__:
-            assert getattr(unique_gift_model, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(unique_gift_model)) == len(set(mro_slots(unique_gift_model))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift_model = UniqueGiftModel.de_json(de_json_dict, offline_bot)
         assert unique_gift_model.api_kwargs == {}
@@ -372,13 +352,6 @@ class TestUniqueGiftSymbolWithoutRequest(UniqueGiftSymbolTestBase, Deserializati
             "rarity_per_mille": self.rarity_per_mille,
         }
 
-    def test_slot_behaviour(self, unique_gift_symbol):
-        for attr in unique_gift_symbol.__slots__:
-            assert getattr(unique_gift_symbol, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(unique_gift_symbol)) == len(set(mro_slots(unique_gift_symbol))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift_symbol = UniqueGiftSymbol.de_json(de_json_dict, offline_bot)
         assert unique_gift_symbol.api_kwargs == {}
@@ -433,13 +406,6 @@ class TestUniqueGiftBackdropWithoutRequest(UniqueGiftBackdropTestBase, Deseriali
             "colors": self.colors.to_dict(),
             "rarity_per_mille": self.rarity_per_mille,
         }
-
-    def test_slot_behaviour(self, unique_gift_backdrop):
-        for attr in unique_gift_backdrop.__slots__:
-            assert getattr(unique_gift_backdrop, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(unique_gift_backdrop)) == len(set(mro_slots(unique_gift_backdrop))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift_backdrop = UniqueGiftBackdrop.de_json(de_json_dict, offline_bot)
@@ -500,15 +466,6 @@ class TestUniqueGiftBackdropColorsWithoutRequest(
             "symbol_color": self.symbol_color,
             "text_color": self.text_color,
         }
-
-    def test_slot_behaviour(self, unique_gift_backdrop_colors):
-        for attr in unique_gift_backdrop_colors.__slots__:
-            assert getattr(unique_gift_backdrop_colors, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(unique_gift_backdrop_colors)) == len(
-            set(mro_slots(unique_gift_backdrop_colors))
-        ), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift_backdrop_colors = UniqueGiftBackdropColors.de_json(de_json_dict, offline_bot)
@@ -608,13 +565,6 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase, DeserializationTe
             "last_resale_amount": self.last_resale_amount,
             "next_transfer_date": to_timestamp(self.next_transfer_date),
         }
-
-    def test_slot_behaviour(self, unique_gift_info):
-        for attr in unique_gift_info.__slots__:
-            assert getattr(unique_gift_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(unique_gift_info)) == len(set(mro_slots(unique_gift_info))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         unique_gift_info = UniqueGiftInfo.de_json(de_json_dict, offline_bot)

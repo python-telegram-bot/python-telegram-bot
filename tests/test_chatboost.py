@@ -38,7 +38,6 @@ from telegram.constants import ChatBoostSources
 from telegram.request import RequestData
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.dummy_objects import get_dummy_object_json_dict
-from tests.auxil.slots import mro_slots
 
 
 class ChatBoostDefaults:
@@ -70,12 +69,6 @@ def chat_boost_source():
 
 class TestChatBoostSourceWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = ChatBoostSource
-
-    def test_slot_behaviour(self, chat_boost_source):
-        inst = chat_boost_source
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self, chat_boost_source):
         assert type(ChatBoostSource("premium").source) is ChatBoostSources
@@ -147,12 +140,6 @@ class TestChatBoostSourcePremiumWithoutRequest(ChatBoostDefaults, Deserializatio
     de_json_class = ChatBoostSourcePremium
     source = ChatBoostSources.PREMIUM
 
-    def test_slot_behaviour(self, chat_boost_source_premium):
-        inst = chat_boost_source_premium
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"user": self.user.to_dict()}
@@ -193,12 +180,6 @@ def chat_boost_source_gift_code():
 class TestChatBoostSourceGiftCodeWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = ChatBoostSourceGiftCode
     source = ChatBoostSources.GIFT_CODE
-
-    def test_slot_behaviour(self, chat_boost_source_gift_code):
-        inst = chat_boost_source_gift_code
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -241,12 +222,6 @@ def chat_boost_source_giveaway():
 class TestChatBoostSourceGiveawayWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = ChatBoostSourceGiveaway
     source = ChatBoostSources.GIVEAWAY
-
-    def test_slot_behaviour(self, chat_boost_source_giveaway):
-        inst = chat_boost_source_giveaway
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -299,12 +274,6 @@ def chat_boost():
 
 class TestChatBoostWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = ChatBoost
-
-    def test_slot_behaviour(self, chat_boost):
-        inst = chat_boost
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -371,12 +340,6 @@ def chat_boost_updated(chat_boost):
 class TestChatBoostUpdatedWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = ChatBoostUpdated
 
-    def test_slot_behaviour(self, chat_boost_updated):
-        inst = chat_boost_updated
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"chat": self.chat.to_dict(), "boost": self.boost.to_dict()}
@@ -387,13 +350,6 @@ class TestChatBoostUpdatedWithoutRequest(ChatBoostDefaults, DeserializationTestB
         assert cbu.api_kwargs == {}
         assert cbu.chat == self.chat
         assert cbu.boost == self.boost
-
-    @pytest.mark.xfail(
-        strict=True,
-        reason="`_id_attrs` uses `chat.id`, so a missing `chat` raises an AttributeError",
-    )
-    def test_de_json_missing_required_args(self, offline_bot, de_json_dict):
-        super().test_de_json_missing_required_args(offline_bot, de_json_dict)
 
     def test_to_dict(self, chat_boost_updated):
         chat_boost_updated_dict = chat_boost_updated.to_dict()
@@ -450,12 +406,6 @@ def chat_boost_removed():
 
 class TestChatBoostRemovedWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = ChatBoostRemoved
-
-    def test_slot_behaviour(self, chat_boost_removed):
-        inst = chat_boost_removed
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -523,12 +473,6 @@ def user_chat_boosts(chat_boost):
 class TestUserChatBoostsWithoutRequest(ChatBoostDefaults, DeserializationTestBase):
     de_json_class = UserChatBoosts
 
-    def test_slot_behaviour(self, user_chat_boosts):
-        inst = user_chat_boosts
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"boosts": [self.boost.to_dict()]}
@@ -569,12 +513,6 @@ class TestUserChatBoostsWithRequest(ChatBoostDefaults):
 class TestChatBoostAddedWithoutRequest(DeserializationTestBase):
     de_json_class = ChatBoostAdded
     boost_count = 100
-
-    def test_slot_behaviour(self):
-        action = ChatBoostAdded(8)
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):

@@ -28,7 +28,6 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="class")
@@ -63,12 +62,6 @@ class TestPassportFileWithoutRequest(PassportFileTestBase, DeserializationTestBa
             # Not sent by Telegram: de_json_decrypted adds the credentials to the data
             "credentials": {"file_hash": "file_hash", "secret": "secret"},
         }
-
-    def test_slot_behaviour(self, passport_file):
-        inst = passport_file
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_expected_values(self, passport_file):
         assert passport_file.file_id == self.file_id

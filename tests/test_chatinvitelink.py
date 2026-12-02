@@ -24,7 +24,6 @@ from telegram import ChatInviteLink, User
 from telegram._utils.datetime import to_timestamp
 from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -65,11 +64,6 @@ class ChatInviteLinkTestBase:
 class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase, DeserializationTestBase):
     de_json_class = ChatInviteLink
 
-    def test_slot_behaviour(self, invite_link):
-        for attr in invite_link.__slots__:
-            assert getattr(invite_link, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(invite_link)) == len(set(mro_slots(invite_link))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self, creator):
         return {
@@ -81,7 +75,7 @@ class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase, DeserializationTe
             "expire_date": to_timestamp(self.expire_date),
             "member_limit": self.member_limit,
             "name": self.name,
-            "pending_join_request_count": str(self.pending_join_request_count),
+            "pending_join_request_count": self.pending_join_request_count,
             "subscription_period": int(self.subscription_period.total_seconds()),
             "subscription_price": self.subscription_price,
         }

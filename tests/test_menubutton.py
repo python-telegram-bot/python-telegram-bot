@@ -28,7 +28,6 @@ from telegram import (
 )
 from telegram.constants import MenuButtonType
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -49,12 +48,6 @@ class TestMenuButtonWithoutRequest(MenuButtonTestBase, DeserializationTestBase):
     def de_json_dict(self):
         # An unknown type, so that MenuButton.de_json does not dispatch to a subclass
         return {"type": "unknown"}
-
-    def test_slot_behaviour(self, menu_button):
-        inst = menu_button
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self, menu_button):
         assert type(MenuButton("default").type) is MenuButtonType
@@ -116,12 +109,6 @@ class TestMenuButtonCommandsWithoutRequest(MenuButtonTestBase, DeserializationTe
     de_json_class = MenuButtonCommands
     type = MenuButtonType.COMMANDS
 
-    def test_slot_behaviour(self, menu_button_commands):
-        inst = menu_button_commands
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {}
@@ -159,12 +146,6 @@ def menu_button_default():
 class TestMenuButtonDefaultWithoutRequest(MenuButtonTestBase, DeserializationTestBase):
     de_json_class = MenuButtonDefault
     type = MenuButtonType.DEFAULT
-
-    def test_slot_behaviour(self, menu_button_default):
-        inst = menu_button_default
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -206,12 +187,6 @@ def menu_button_web_app():
 class TestMenuButtonWebAppWithoutRequest(MenuButtonTestBase, DeserializationTestBase):
     de_json_class = MenuButtonWebApp
     type = MenuButtonType.WEB_APP
-
-    def test_slot_behaviour(self, menu_button_web_app):
-        inst = menu_button_web_app
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):

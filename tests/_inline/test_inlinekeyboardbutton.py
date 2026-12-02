@@ -28,7 +28,6 @@ from telegram import (
     WebAppInfo,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -92,12 +91,6 @@ class TestInlineKeyboardButtonWithoutRequest(
             "style": self.style,
             "icon_custom_emoji_id": self.icon_custom_emoji_id,
         }
-
-    def test_slot_behaviour(self, inline_keyboard_button):
-        inst = inline_keyboard_button
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_expected_values(self, inline_keyboard_button):
         assert inline_keyboard_button.text == self.text

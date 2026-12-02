@@ -21,7 +21,6 @@ import pytest
 
 from telegram import CallbackGame
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -36,11 +35,6 @@ class TestCallbackGameWithoutRequest(DeserializationTestBase):
     def de_json_dict(self):
         # CallbackGame is a placeholder without any fields
         return {}
-
-    def test_slot_behaviour(self, callback_game):
-        for attr in callback_game.__slots__:
-            assert getattr(callback_game, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(callback_game)) == len(set(mro_slots(callback_game))), "same slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         callback_game = CallbackGame.de_json(de_json_dict, offline_bot)

@@ -19,10 +19,12 @@
 """This module contains the LinkPreviewOptions class."""
 
 from telegram._telegramobject import TelegramObject
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_NONE
-from telegram._utils.types import JSONDict, ODVInput
+from telegram._utils.types import ODVInput
 
 
+@tg_dataclass()
 class LinkPreviewOptions(TelegramObject):
     """
     Describes the options used for link preview generation.
@@ -46,55 +48,11 @@ class LinkPreviewOptions(TelegramObject):
         show_above_text (:obj:`bool`, optional): :obj:`True`, if the link preview must be shown
             above the message text; otherwise, the link preview will be shown below the message
             text.
-
-    Attributes:
-        is_disabled (:obj:`bool`): Optional. :obj:`True`, if the link preview is disabled.
-        url (:obj:`str`): Optional. The URL to use for the link preview. If empty, then the first
-            URL found in the message text will be used.
-        prefer_small_media (:obj:`bool`): Optional. :obj:`True`, if the media in the link preview
-            is supposed to be shrunk; ignored if the URL isn't explicitly specified or media size
-            change isn't supported for the preview.
-        prefer_large_media (:obj:`bool`): Optional. :obj:`True`, if the media in the link preview
-            is supposed to be enlarged; ignored if the URL isn't explicitly specified or media size
-            change isn't supported for the preview.
-        show_above_text (:obj:`bool`): Optional. :obj:`True`, if the link preview must be shown
-            above the message text; otherwise, the link preview will be shown below the message
-            text.
     """
 
-    __slots__ = (
-        "is_disabled",
-        "prefer_large_media",
-        "prefer_small_media",
-        "show_above_text",
-        "url",
-    )
-
-    def __init__(
-        self,
-        is_disabled: ODVInput[bool] = DEFAULT_NONE,
-        url: ODVInput[str] = DEFAULT_NONE,
-        prefer_small_media: ODVInput[bool] = DEFAULT_NONE,
-        prefer_large_media: ODVInput[bool] = DEFAULT_NONE,
-        show_above_text: ODVInput[bool] = DEFAULT_NONE,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-
-        # Optionals
-
-        self.is_disabled: ODVInput[bool] = is_disabled
-        self.url: ODVInput[str] = url
-        self.prefer_small_media: ODVInput[bool] = prefer_small_media
-        self.prefer_large_media: ODVInput[bool] = prefer_large_media
-        self.show_above_text: ODVInput[bool] = show_above_text
-
-        self._id_attrs = (
-            self.is_disabled,
-            self.url,
-            self.prefer_small_media,
-            self.prefer_large_media,
-            self.show_above_text,
-        )
-        self._freeze()
+    # Optionals
+    is_disabled: ODVInput[bool] = tg_field(compare=True, default=DEFAULT_NONE)
+    url: ODVInput[str] = tg_field(compare=True, default=DEFAULT_NONE)
+    prefer_small_media: ODVInput[bool] = tg_field(compare=True, default=DEFAULT_NONE)
+    prefer_large_media: ODVInput[bool] = tg_field(compare=True, default=DEFAULT_NONE)
+    show_above_text: ODVInput[bool] = tg_field(compare=True, default=DEFAULT_NONE)

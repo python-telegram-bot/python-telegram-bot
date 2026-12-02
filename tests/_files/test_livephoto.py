@@ -40,7 +40,6 @@ from telegram.request import RequestData
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -84,11 +83,6 @@ class TestLivePhotoWithoutRequest(LivePhotoTestBase, DeserializationTestBase):
             "file_size": self.file_size,
             "photo": [photo_size.to_dict() for photo_size in self.photo],
         }
-
-    def test_slot_behaviour(self, live_photo):
-        for attr in live_photo.__slots__:
-            assert getattr(live_photo, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(live_photo)) == len(set(mro_slots(live_photo))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         json_live_photo = LivePhoto.de_json(de_json_dict, offline_bot)

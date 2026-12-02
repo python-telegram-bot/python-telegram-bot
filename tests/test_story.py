@@ -25,7 +25,6 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -46,11 +45,6 @@ class TestStoryWithoutRequest(StoryTestBase, DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {"chat": self.chat.to_dict(), "id": self.id}
-
-    def test_slot_behaviour(self, story):
-        for attr in story.__slots__:
-            assert getattr(story, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(story)) == len(set(mro_slots(story))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         story = Story.de_json(de_json_dict, offline_bot)

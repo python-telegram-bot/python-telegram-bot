@@ -27,7 +27,7 @@ from telegram import File, FileCredentials, Voice
 from telegram.error import TelegramError
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
@@ -39,8 +39,8 @@ def file(bot):
         file_size=FileTestBase.file_size,
     )
     file.set_bot(bot)
-    file._unfreeze()
-    return file
+    with unfrozen(file):
+        yield file
 
 
 @pytest.fixture(scope="module")
@@ -114,11 +114,6 @@ class TestFileWithoutRequest(FileTestBase, DeserializationTestBase):
             "file_path": self.file_path,
             "file_size": self.file_size,
         }
-
-    def test_slot_behaviour(self, file):
-        for attr in file.__slots__:
-            assert getattr(file, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(file)) == len(set(mro_slots(file))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         new_file = File.de_json(de_json_dict, offline_bot)

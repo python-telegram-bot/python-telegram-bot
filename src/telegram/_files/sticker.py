@@ -18,22 +18,21 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains objects that represent stickers."""
 
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, ClassVar
 
 from telegram import constants
-from telegram._files._basethumbedmedium import _BaseThumbedMedium
+from telegram._files._basemedium import _BaseMedium
 from telegram._files.photosize import PhotoSize
 from telegram._telegramobject import TelegramObject
-from telegram._utils import enum
 from telegram._utils.argumentparsing import parse_sequence_arg
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 if TYPE_CHECKING:
     from telegram._files.file import File
 
 
-class Sticker(_BaseThumbedMedium):
+@tg_dataclass()
+class Sticker(_BaseMedium):
     """This object represents a sticker.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
@@ -87,118 +86,39 @@ class Sticker(_BaseThumbedMedium):
             white color on chat photos, or another appropriate color in other places.
 
             .. versionadded:: 20.2
-
-    Attributes:
-        file_id (:obj:`str`): Identifier for this file, which can be used to download
-            or reuse the file.
-        file_unique_id (:obj:`str`): Unique identifier for this file, which
-            is supposed to be the same over time and for different bots.
-            Can't be used to download or reuse the file.
-        width (:obj:`int`): Sticker width.
-        height (:obj:`int`): Sticker height.
-        is_animated (:obj:`bool`): :obj:`True`, if the sticker is animated.
-        is_video (:obj:`bool`): :obj:`True`, if the sticker is a video sticker.
-
-            .. versionadded:: 13.11
-        type (:obj:`str`): Type of the sticker. Currently one of :attr:`REGULAR`,
-            :attr:`MASK`, :attr:`CUSTOM_EMOJI`. The type of the sticker is independent from its
-            format, which is determined by the fields :attr:`is_animated` and :attr:`is_video`.
-
-            .. versionadded:: 20.0
-        emoji (:obj:`str`): Optional. Emoji associated with the sticker.
-        set_name (:obj:`str`): Optional. Name of the sticker set to which the sticker belongs.
-        mask_position (:class:`telegram.MaskPosition`): Optional. For mask stickers, the position
-            where the mask should be placed.
-        file_size (:obj:`int`): Optional. File size in bytes.
-
-        premium_animation (:class:`telegram.File`): Optional. For premium regular stickers,
-            premium animation for the sticker.
-
-            .. versionadded:: 20.0
-        custom_emoji_id (:obj:`str`): Optional. For custom emoji stickers, unique identifier of the
-            custom emoji.
-
-            .. versionadded:: 20.0
-        thumbnail (:class:`telegram.PhotoSize`): Optional. Sticker thumbnail in the ``.WEBP`` or
-            ``.JPG`` format.
-
-            .. versionadded:: 20.2
-        needs_repainting (:obj:`bool`): Optional. :obj:`True`, if the sticker must be repainted to
-            a text color in messages, the color of the Telegram Premium badge in emoji status,
-            white color on chat photos, or another appropriate color in other places.
-
-            .. versionadded:: 20.2
     """
 
-    __slots__ = (
-        "custom_emoji_id",
-        "emoji",
-        "height",
-        "is_animated",
-        "is_video",
-        "mask_position",
-        "needs_repainting",
-        "premium_animation",
-        "set_name",
-        "type",
-        "width",
-    )
     __REMOVED_API_FIELDS__ = frozenset(
         {
             "thumb",
         }
     )
 
-    def __init__(
-        self,
-        file_id: str,
-        file_unique_id: str,
-        width: int,
-        height: int,
-        is_animated: bool,
-        is_video: bool,
-        type: str,  # pylint: disable=redefined-builtin
-        emoji: str | None = None,
-        file_size: int | None = None,
-        set_name: str | None = None,
-        mask_position: "MaskPosition | None" = None,
-        premium_animation: "File | None" = None,
-        custom_emoji_id: str | None = None,
-        thumbnail: PhotoSize | None = None,
-        needs_repainting: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(
-            file_id=file_id,
-            file_unique_id=file_unique_id,
-            file_size=file_size,
-            thumbnail=thumbnail,
-            api_kwargs=api_kwargs,
-        )
-        with self._unfrozen():
-            # Required
-            self.width: int = width
-            self.height: int = height
-            self.is_animated: bool = is_animated
-            self.is_video: bool = is_video
-            self.type: str = enum.get_member(constants.StickerType, type, type)
-            # Optional
-            self.emoji: str | None = emoji
-            self.set_name: str | None = set_name
-            self.mask_position: MaskPosition | None = mask_position
-            self.premium_animation: File | None = premium_animation
-            self.custom_emoji_id: str | None = custom_emoji_id
-            self.needs_repainting: bool | None = needs_repainting
+    # Required
+    width: int = tg_field()
+    height: int = tg_field()
+    is_animated: bool = tg_field()
+    is_video: bool = tg_field()
+    type: str = tg_field(enum=constants.StickerType)
+    # Optional
+    emoji: str | None = tg_field(default=None)
+    file_size: int | None = tg_field(default=None)
+    set_name: str | None = tg_field(default=None)
+    mask_position: "MaskPosition | None" = tg_field(default=None)
+    premium_animation: "File | None" = tg_field(default=None)
+    custom_emoji_id: str | None = tg_field(default=None)
+    thumbnail: PhotoSize | None = tg_field(default=None)
+    needs_repainting: bool | None = tg_field(default=None)
 
-    REGULAR: Final[str] = constants.StickerType.REGULAR
+    REGULAR: ClassVar[str] = constants.StickerType.REGULAR
     """:const:`telegram.constants.StickerType.REGULAR`"""
-    MASK: Final[str] = constants.StickerType.MASK
+    MASK: ClassVar[str] = constants.StickerType.MASK
     """:const:`telegram.constants.StickerType.MASK`"""
-    CUSTOM_EMOJI: Final[str] = constants.StickerType.CUSTOM_EMOJI
+    CUSTOM_EMOJI: ClassVar[str] = constants.StickerType.CUSTOM_EMOJI
     """:const:`telegram.constants.StickerType.CUSTOM_EMOJI`"""
 
 
+@tg_dataclass()
 class StickerSet(TelegramObject):
     """This object represents a sticker set.
 
@@ -213,13 +133,12 @@ class StickerSet(TelegramObject):
     .. versionchanged:: 20.0
         The parameter ``contains_masks`` has been removed. Use :paramref:`sticker_type` instead.
 
+    .. versionchanged:: 20.5
+       |removed_thumb_note|
 
     .. versionchanged:: 21.1
         The parameters ``is_video`` and ``is_animated`` are deprecated and now made optional. Thus,
         the order of the arguments had to be changed.
-
-    .. versionchanged:: 20.5
-       |removed_thumb_note|
 
     .. versionremoved:: 21.2
        Removed the deprecated arguments and attributes ``is_animated`` and ``is_video``.
@@ -228,10 +147,6 @@ class StickerSet(TelegramObject):
         name (:obj:`str`): Sticker set name.
         title (:obj:`str`): Sticker set title.
         stickers (Sequence[:class:`telegram.Sticker`]): List of all set stickers.
-
-            .. versionchanged:: 20.0
-                |sequenceclassargs|
-
         sticker_type (:obj:`str`): Type of stickers in the set, currently one of
             :attr:`telegram.Sticker.REGULAR`, :attr:`telegram.Sticker.MASK`,
             :attr:`telegram.Sticker.CUSTOM_EMOJI`.
@@ -241,57 +156,20 @@ class StickerSet(TelegramObject):
             ``.TGS``, or ``.WEBM`` format.
 
             .. versionadded:: 20.2
-
-    Attributes:
-        name (:obj:`str`): Sticker set name.
-        title (:obj:`str`): Sticker set title.
-        stickers (tuple[:class:`telegram.Sticker`]): List of all set stickers.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        sticker_type (:obj:`str`): Type of stickers in the set, currently one of
-            :attr:`telegram.Sticker.REGULAR`, :attr:`telegram.Sticker.MASK`,
-            :attr:`telegram.Sticker.CUSTOM_EMOJI`.
-
-            .. versionadded:: 20.0
-        thumbnail (:class:`telegram.PhotoSize`): Optional. Sticker set thumbnail in the ``.WEBP``,
-            ``.TGS``, or ``.WEBM`` format.
-
-            .. versionadded:: 20.2
     """
 
-    __slots__ = (
-        "name",
-        "sticker_type",
-        "stickers",
-        "thumbnail",
-        "title",
-    )
     __REMOVED_API_FIELDS__ = frozenset({"contains_masks", "is_animated", "is_video", "thumb"})
 
-    def __init__(
-        self,
-        name: str,
-        title: str,
-        stickers: Sequence[Sticker],
-        sticker_type: str,
-        thumbnail: PhotoSize | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.name: str = name
-        self.title: str = title
-        self.stickers: tuple[Sticker, ...] = parse_sequence_arg(stickers)
-        self.sticker_type: str = sticker_type
-        # Optional
-        self.thumbnail: PhotoSize | None = thumbnail
-        self._id_attrs = (self.name,)
-
-        self._freeze()
+    # Required
+    name: str = tg_field(compare=True)
+    title: str = tg_field()
+    stickers: tuple[Sticker, ...] = tg_field(converter=parse_sequence_arg)
+    sticker_type: str = tg_field()
+    # Optional
+    thumbnail: PhotoSize | None = tg_field(default=None)
 
 
+@tg_dataclass()
 class MaskPosition(TelegramObject):
     """This object describes the position on faces where a mask should be placed by default.
 
@@ -309,46 +187,18 @@ class MaskPosition(TelegramObject):
             size, from top to bottom. For example, ``1.0`` will place the mask just below the
             default mask position.
         scale (:obj:`float`): Mask scaling coefficient. For example, ``2.0`` means double size.
-
-    Attributes:
-        point (:obj:`str`): The part of the face relative to which the mask should be placed.
-            One of :attr:`FOREHEAD`, :attr:`EYES`, :attr:`MOUTH`, or :attr:`CHIN`.
-        x_shift (:obj:`float`): Shift by X-axis measured in widths of the mask scaled to the face
-            size, from left to right. For example, choosing ``-1.0`` will place mask just to the
-            left of the default mask position.
-        y_shift (:obj:`float`): Shift by Y-axis measured in heights of the mask scaled to the face
-            size, from top to bottom. For example, ``1.0`` will place the mask just below the
-            default mask position.
-        scale (:obj:`float`): Mask scaling coefficient. For example, ``2.0`` means double size.
-
     """
 
-    __slots__ = ("point", "scale", "x_shift", "y_shift")
-
-    FOREHEAD: Final[str] = constants.MaskPosition.FOREHEAD
+    FOREHEAD: ClassVar[str] = constants.MaskPosition.FOREHEAD
     """:const:`telegram.constants.MaskPosition.FOREHEAD`"""
-    EYES: Final[str] = constants.MaskPosition.EYES
+    EYES: ClassVar[str] = constants.MaskPosition.EYES
     """:const:`telegram.constants.MaskPosition.EYES`"""
-    MOUTH: Final[str] = constants.MaskPosition.MOUTH
+    MOUTH: ClassVar[str] = constants.MaskPosition.MOUTH
     """:const:`telegram.constants.MaskPosition.MOUTH`"""
-    CHIN: Final[str] = constants.MaskPosition.CHIN
+    CHIN: ClassVar[str] = constants.MaskPosition.CHIN
     """:const:`telegram.constants.MaskPosition.CHIN`"""
 
-    def __init__(
-        self,
-        point: str,
-        x_shift: float,
-        y_shift: float,
-        scale: float,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.point: str = point
-        self.x_shift: float = x_shift
-        self.y_shift: float = y_shift
-        self.scale: float = scale
-
-        self._id_attrs = (self.point, self.x_shift, self.y_shift, self.scale)
-
-        self._freeze()
+    point: str = tg_field(compare=True)
+    x_shift: float = tg_field(compare=True)
+    y_shift: float = tg_field(compare=True)
+    scale: float = tg_field(compare=True)

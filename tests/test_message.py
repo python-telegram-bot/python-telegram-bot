@@ -133,7 +133,7 @@ from tests.auxil.bot_method_checks import (
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.pytest_classes import PytestExtBot, PytestMessage
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture
@@ -147,10 +147,8 @@ def message(bot):
         guest_query_id="706654132",
     )
     message.set_bot(bot)
-    message._unfreeze()
-    message.chat._unfreeze()
-    message.from_user._unfreeze()
-    return message
+    with unfrozen(message), unfrozen(message.chat), unfrozen(message.from_user):
+        yield message
 
 
 # Every entry sets one or a few related fields of a message. de_json_dict combines all of them
@@ -918,17 +916,6 @@ class TestMessageWithoutRequest(MessageTestBase, DeserializationTestBase):
                     ),
                 )
             assert message_thread_id == (message.message_thread_id if is_topic_message else None)
-
-    def test_slot_behaviour(self):
-        message = Message(
-            message_id=MessageTestBase.id_,
-            date=MessageTestBase.date,
-            chat=copy(MessageTestBase.chat),
-            from_user=copy(MessageTestBase.from_user),
-        )
-        for attr in message.__slots__:
-            assert getattr(message, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(message)) == len(set(mro_slots(message))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         message = Message.de_json(de_json_dict, offline_bot)
@@ -3223,7 +3210,8 @@ class TestMessageWithoutRequest(MessageTestBase, DeserializationTestBase):
     @pytest.mark.parametrize("business_connection_id", [None, "123456789"])
     async def test_delete(self, monkeypatch, message, business_connection_id):
         message = deepcopy(message)
-        message.business_connection_id = business_connection_id
+        with unfrozen(message):
+            message.business_connection_id = business_connection_id
 
         async def make_assertion(*_, **kwargs):
             url: str = kwargs.get("url")

@@ -26,7 +26,6 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -65,11 +64,6 @@ class TestInlineQueryWithoutRequest(InlineQueryTestBase, DeserializationTestBase
             "location": self.location.to_dict(),
             "chat_type": self.chat_type,
         }
-
-    def test_slot_behaviour(self, inline_query):
-        for attr in inline_query.__slots__:
-            assert getattr(inline_query, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inline_query)) == len(set(mro_slots(inline_query))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         inline_query_json = InlineQuery.de_json(de_json_dict, offline_bot)

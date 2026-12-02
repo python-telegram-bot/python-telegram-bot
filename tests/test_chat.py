@@ -37,7 +37,7 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
@@ -53,8 +53,8 @@ def chat(bot):
         is_direct_messages=ChatTestBase.is_direct_messages,
     )
     chat.set_bot(bot)
-    chat._unfreeze()
-    return chat
+    with unfrozen(chat):
+        yield chat
 
 
 class ChatTestBase:
@@ -83,11 +83,6 @@ class TestChatWithoutRequest(ChatTestBase, DeserializationTestBase):
             "last_name": self.last_name,
             "is_direct_messages": self.is_direct_messages,
         }
-
-    def test_slot_behaviour(self, chat):
-        for attr in chat.__slots__:
-            assert getattr(chat, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(chat)) == len(set(mro_slots(chat))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         chat = Chat.de_json(de_json_dict, offline_bot)

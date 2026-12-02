@@ -20,7 +20,6 @@ import pytest
 
 from telegram import BotCommand, ProximityAlertTriggered, User
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -50,12 +49,6 @@ class TestProximityAlertTriggeredWithoutRequest(
             "watcher": self.watcher.to_dict(),
             "distance": self.distance,
         }
-
-    def test_slot_behaviour(self, proximity_alert_triggered):
-        inst = proximity_alert_triggered
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         proximity_alert_triggered = ProximityAlertTriggered.de_json(de_json_dict, offline_bot)

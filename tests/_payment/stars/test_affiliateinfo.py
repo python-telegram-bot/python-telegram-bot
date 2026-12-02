@@ -20,7 +20,6 @@ import pytest
 
 from telegram import AffiliateInfo, Chat, Dice, User
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -54,12 +53,6 @@ class TestAffiliateInfoWithoutRequest(AffiliateInfoTestBase, DeserializationTest
             "amount": self.amount,
             "nanostar_amount": self.nanostar_amount,
         }
-
-    def test_slot_behaviour(self, affiliate_info):
-        inst = affiliate_info
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         ai = AffiliateInfo.de_json(de_json_dict, offline_bot)

@@ -37,7 +37,6 @@ from telegram import (
 from telegram._utils.datetime import to_timestamp
 from telegram.constants import ReactionEmoji
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -58,12 +57,6 @@ class TestReactionTypeWithoutRequest(ReactionTypeTestBase, DeserializationTestBa
     def de_json_dict(self):
         # An unknown type, so that ReactionType.de_json does not dispatch to a subclass
         return {"type": "unknown"}
-
-    def test_slot_behaviour(self, reaction_type):
-        inst = reaction_type
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self):
         assert type(ReactionType("emoji").type) is constants.ReactionType
@@ -112,12 +105,6 @@ class TestReactionTypeEmojiWithoutRequest(ReactionTypeTestBase, DeserializationT
     de_json_class = ReactionTypeEmoji
     type = constants.ReactionType.EMOJI
 
-    def test_slot_behaviour(self, reaction_type_emoji):
-        inst = reaction_type_emoji
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"emoji": self.emoji}
@@ -161,12 +148,6 @@ def reaction_type_custom_emoji():
 class TestReactionTypeCustomEmojiWithoutRequest(ReactionTypeTestBase, DeserializationTestBase):
     de_json_class = ReactionTypeCustomEmoji
     type = constants.ReactionType.CUSTOM_EMOJI
-
-    def test_slot_behaviour(self, reaction_type_custom_emoji):
-        inst = reaction_type_custom_emoji
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -213,12 +194,6 @@ class TestReactionTypePaidWithoutRequest(ReactionTypeTestBase, DeserializationTe
     de_json_class = ReactionTypePaid
     type = constants.ReactionType.PAID
 
-    def test_slot_behaviour(self, reaction_type_paid):
-        inst = reaction_type_paid
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {}
@@ -251,13 +226,6 @@ class TestReactionCountWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {"type": self.type.to_dict(), "total_count": self.total_count}
-
-    def test_slot_behaviour(self, reaction_count):
-        for attr in reaction_count.__slots__:
-            assert getattr(reaction_count, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(reaction_count)) == len(set(mro_slots(reaction_count))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         reaction_count = ReactionCount.de_json(de_json_dict, offline_bot)
@@ -343,12 +311,6 @@ class TestMessageReactionUpdatedWithoutRequest(MessageReactionTestBase, Deserial
             "actor_chat": self.actor_chat.to_dict(),
         }
 
-    def test_slot_behaviour(self, message_reaction_updated):
-        inst = message_reaction_updated
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         message_reaction = MessageReactionUpdated.de_json(de_json_dict, offline_bot)
         assert message_reaction.api_kwargs == {}
@@ -416,12 +378,6 @@ class TestMessageReactionCountUpdatedWithoutRequest(
             "date": to_timestamp(self.date),
             "reactions": [reaction.to_dict() for reaction in self.reactions],
         }
-
-    def test_slot_behaviour(self, message_reaction_count_updated):
-        inst = message_reaction_count_updated
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         message_reaction_count = MessageReactionCountUpdated.de_json(de_json_dict, offline_bot)

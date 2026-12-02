@@ -21,7 +21,6 @@ import pytest
 
 from telegram import BotCommand, Dice
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module", params=Dice.ALL_EMOJI)
@@ -39,11 +38,6 @@ class TestDiceWithoutRequest(DiceTestBase, DeserializationTestBase):
     @pytest.fixture(params=Dice.ALL_EMOJI)
     def de_json_dict(self, request):
         return {"value": self.value, "emoji": request.param}
-
-    def test_slot_behaviour(self, dice):
-        for attr in dice.__slots__:
-            assert getattr(dice, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(dice)) == len(set(mro_slots(dice))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         dice = Dice.de_json(de_json_dict, offline_bot)

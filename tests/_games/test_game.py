@@ -21,7 +21,7 @@ import pytest
 
 from telegram import Animation, Game, MessageEntity, PhotoSize
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
@@ -34,8 +34,8 @@ def game():
         text_entities=GameTestBase.text_entities,
         animation=GameTestBase.animation,
     )
-    game._unfreeze()
-    return game
+    with unfrozen(game):
+        yield game
 
 
 class GameTestBase:
@@ -63,11 +63,6 @@ class TestGameWithoutRequest(GameTestBase, DeserializationTestBase):
             "text_entities": [self.text_entities[0].to_dict()],
             "animation": self.animation.to_dict(),
         }
-
-    def test_slot_behaviour(self, game):
-        for attr in game.__slots__:
-            assert getattr(game, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(game)) == len(set(mro_slots(game))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         game = Game.de_json(de_json_dict, offline_bot)

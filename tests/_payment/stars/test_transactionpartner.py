@@ -40,7 +40,6 @@ from telegram import (
 )
 from telegram.constants import TransactionPartnerType
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -113,12 +112,6 @@ class TestTransactionPartnerWithoutRequest(TransactionPartnerTestBase, Deseriali
     def de_json_dict(self):
         # An unknown type, so that TransactionPartner.de_json does not dispatch to a subclass
         return {"type": "unknown"}
-
-    def test_slot_behaviour(self, transaction_partner):
-        inst = transaction_partner
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self, transaction_partner):
         assert type(TransactionPartner("affiliate_program").type) is TransactionPartnerType
@@ -198,12 +191,6 @@ class TestTransactionPartnerAffiliateProgramWithoutRequest(
             "sponsor_user": self.sponsor_user.to_dict(),
         }
 
-    def test_slot_behaviour(self, transaction_partner_affiliate_program):
-        inst = transaction_partner_affiliate_program
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerAffiliateProgram.de_json(de_json_dict, offline_bot)
         assert tp.api_kwargs == {}
@@ -253,12 +240,6 @@ class TestTransactionPartnerFragmentWithoutRequest(
     @pytest.fixture
     def de_json_dict(self):
         return {"withdrawal_state": self.withdrawal_state.to_dict()}
-
-    def test_slot_behaviour(self, transaction_partner_fragment):
-        inst = transaction_partner_fragment
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerFragment.de_json(de_json_dict, offline_bot)
@@ -319,12 +300,6 @@ class TestTransactionPartnerUserWithoutRequest(
             "affiliate": self.affiliate.to_dict(),
             "premium_subscription_duration": self.premium_subscription_duration,
         }
-
-    def test_slot_behaviour(self, transaction_partner_user):
-        inst = transaction_partner_user
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerUser.de_json(de_json_dict, offline_bot)
@@ -388,12 +363,6 @@ class TestTransactionPartnerOtherWithoutRequest(
     def de_json_dict(self):
         return {}
 
-    def test_slot_behaviour(self, transaction_partner_other):
-        inst = transaction_partner_other
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerOther.de_json(de_json_dict, offline_bot)
         assert tp.api_kwargs == {}
@@ -433,12 +402,6 @@ class TestTransactionPartnerTelegramAdsWithoutRequest(
     @pytest.fixture
     def de_json_dict(self):
         return {}
-
-    def test_slot_behaviour(self, transaction_partner_telegram_ads):
-        inst = transaction_partner_telegram_ads
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerTelegramAds.de_json(de_json_dict, offline_bot)
@@ -481,12 +444,6 @@ class TestTransactionPartnerTelegramApiWithoutRequest(
     @pytest.fixture
     def de_json_dict(self):
         return {"request_count": self.request_count}
-
-    def test_slot_behaviour(self, transaction_partner_telegram_api):
-        inst = transaction_partner_telegram_api
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerTelegramApi.de_json(de_json_dict, offline_bot)
@@ -539,12 +496,6 @@ class TestTransactionPartnerChatWithoutRequest(
             "chat": self.chat.to_dict(),
             "gift": self.gift.to_dict(),
         }
-
-    def test_slot_behaviour(self, transaction_partner_chat):
-        inst = transaction_partner_chat
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         tp = TransactionPartnerChat.de_json(de_json_dict, offline_bot)

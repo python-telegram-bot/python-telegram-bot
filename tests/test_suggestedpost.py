@@ -38,7 +38,6 @@ from telegram._suggestedpost import (
 from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import SuggestedPostInfoState
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -55,15 +54,6 @@ class SuggestedPostParametersTestBase:
 
 
 class TestSuggestedPostParametersWithoutRequest(SuggestedPostParametersTestBase):
-    def test_slot_behaviour(self, suggested_post_parameters):
-        for attr in suggested_post_parameters.__slots__:
-            assert getattr(suggested_post_parameters, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_parameters)) == len(
-            set(mro_slots(suggested_post_parameters))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "price": self.price.to_dict(),
@@ -145,13 +135,6 @@ class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase, Deserializa
             "send_date": to_timestamp(self.send_date),
         }
 
-    def test_slot_behaviour(self, suggested_post_info):
-        for attr in suggested_post_info.__slots__:
-            assert getattr(suggested_post_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(suggested_post_info)) == len(set(mro_slots(suggested_post_info))), (
-            "duplicate slot"
-        )
-
     def test_type_enum_conversion(self):
         assert type(SuggestedPostInfo("pending").state) is SuggestedPostInfoState
         assert SuggestedPostInfo("unknown").state == "unknown"
@@ -210,13 +193,6 @@ class TestSuggestedPostPriceWithoutRequest(SuggestedPostPriceTestBase, Deseriali
             "amount": self.amount,
         }
 
-    def test_slot_behaviour(self, suggested_post_price):
-        for attr in suggested_post_price.__slots__:
-            assert getattr(suggested_post_price, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(suggested_post_price)) == len(set(mro_slots(suggested_post_price))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot, de_json_dict):
         spp = SuggestedPostPrice.de_json(de_json_dict, offline_bot)
         assert spp.currency == self.currency
@@ -270,15 +246,6 @@ class TestSuggestedPostDeclinedWithoutRequest(
             "suggested_post_message": self.suggested_post_message.to_dict(),
             "comment": self.comment,
         }
-
-    def test_slot_behaviour(self, suggested_post_declined):
-        for attr in suggested_post_declined.__slots__:
-            assert getattr(suggested_post_declined, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_declined)) == len(
-            set(mro_slots(suggested_post_declined))
-        ), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         spd = SuggestedPostDeclined.de_json(de_json_dict, offline_bot)
@@ -339,13 +306,6 @@ class TestSuggestedPostPaidWithoutRequest(SuggestedPostPaidTestBase, Deserializa
             "amount": self.amount,
             "star_amount": self.star_amount.to_dict(),
         }
-
-    def test_slot_behaviour(self, suggested_post_paid):
-        for attr in suggested_post_paid.__slots__:
-            assert getattr(suggested_post_paid, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(suggested_post_paid)) == len(set(mro_slots(suggested_post_paid))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         spp = SuggestedPostPaid.de_json(de_json_dict, offline_bot)
@@ -415,15 +375,6 @@ class TestSuggestedPostRefundedWithoutRequest(
             "reason": self.reason,
         }
 
-    def test_slot_behaviour(self, suggested_post_refunded):
-        for attr in suggested_post_refunded.__slots__:
-            assert getattr(suggested_post_refunded, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_refunded)) == len(
-            set(mro_slots(suggested_post_refunded))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         spr = SuggestedPostRefunded.de_json(de_json_dict, offline_bot)
         assert spr.suggested_post_message == self.suggested_post_message
@@ -484,15 +435,6 @@ class TestSuggestedPostApprovedWithoutRequest(
             "suggested_post_message": self.suggested_post_message.to_dict(),
             "price": self.price.to_dict(),
         }
-
-    def test_slot_behaviour(self, suggested_post_approved):
-        for attr in suggested_post_approved.__slots__:
-            assert getattr(suggested_post_approved, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_approved)) == len(
-            set(mro_slots(suggested_post_approved))
-        ), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         spa = SuggestedPostApproved.de_json(de_json_dict, offline_bot)
@@ -557,15 +499,6 @@ class TestSuggestedPostApprovalFailedWithoutRequest(
             "price": self.price.to_dict(),
             "suggested_post_message": self.suggested_post_message.to_dict(),
         }
-
-    def test_slot_behaviour(self, suggested_post_approval_failed):
-        for attr in suggested_post_approval_failed.__slots__:
-            assert getattr(suggested_post_approval_failed, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_approval_failed)) == len(
-            set(mro_slots(suggested_post_approval_failed))
-        ), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         spaf = SuggestedPostApprovalFailed.de_json(de_json_dict, offline_bot)

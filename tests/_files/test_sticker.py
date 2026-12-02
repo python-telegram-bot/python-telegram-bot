@@ -47,7 +47,6 @@ from tests.auxil.bot_method_checks import (
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
-from tests.auxil.slots import mro_slots
 
 
 class StickerTestBase:
@@ -124,13 +123,6 @@ class TestStickerWithoutRequest(StickerTestBase, DeserializationTestBase):
             "thumbnail": offline_sticker.thumbnail.to_dict(),
             "needs_repainting": self.needs_repainting,
         }
-
-    def test_slot_behaviour(self, offline_sticker):
-        for attr in offline_sticker.__slots__:
-            assert getattr(offline_sticker, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(offline_sticker)) == len(set(mro_slots(offline_sticker))), (
-            "duplicate slot"
-        )
 
     def test_creation(self, offline_sticker):
         # Make sure file has been uploaded.
@@ -552,12 +544,6 @@ class TestStickerSetWithoutRequest(StickerSetTestBase, DeserializationTestBase):
             "sticker_type": self.sticker_type,
             "thumbnail": offline_sticker.thumbnail.to_dict(),
         }
-
-    def test_slot_behaviour(self):
-        inst = StickerSet("this", "is", self.stickers, "not")
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, offline_sticker, de_json_dict):
         sticker_set = StickerSet.de_json(de_json_dict, offline_bot)
@@ -1097,12 +1083,6 @@ class TestMaskPositionWithoutRequest(MaskPositionTestBase, DeserializationTestBa
             "y_shift": self.y_shift,
             "scale": self.scale,
         }
-
-    def test_slot_behaviour(self, mask_position):
-        inst = mask_position
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         mask_position = MaskPosition.de_json(de_json_dict, offline_bot)

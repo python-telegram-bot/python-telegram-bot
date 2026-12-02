@@ -35,7 +35,7 @@ from telegram.error import PassportDecryptionError
 from telegram.request import RequestData
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.pytest_classes import make_bot
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 RAW_PASSPORT_DATA = {
     "credentials": {
@@ -249,12 +249,6 @@ class TestPassportWithoutRequest(PassportTestBase, DeserializationTestBase):
     def de_json_dict(self):
         return deepcopy(RAW_PASSPORT_DATA)
 
-    def test_slot_behaviour(self, passport_data):
-        inst = passport_data
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_creation(self, passport_data):
         assert isinstance(passport_data, PassportData)
 
@@ -435,8 +429,8 @@ class TestPassportWithoutRequest(PassportTestBase, DeserializationTestBase):
         assert a is not b
 
         new_pp_data = deepcopy(passport_data)
-        new_pp_data.credentials._unfreeze()
-        new_pp_data.credentials.hash = "NOTAPROPERHASH"
+        with unfrozen(new_pp_data.credentials):
+            new_pp_data.credentials.hash = "NOTAPROPERHASH"
         c = PassportData(new_pp_data.data, new_pp_data.credentials)
 
         assert a != c
@@ -481,7 +475,7 @@ class TestPassportWithoutRequest(PassportTestBase, DeserializationTestBase):
         )
         assert new.api_kwargs == {}
 
-        new.credentials._decrypted_data = Credentials.de_json(credentials, offline_bot)
+        new.credentials._set("_decrypted_data", Credentials.de_json(credentials, offline_bot))
         assert new.credentials.api_kwargs == {}
 
         assert isinstance(new, PassportData)

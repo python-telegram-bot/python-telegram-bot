@@ -57,7 +57,6 @@ from telegram import (
     Voice,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -196,13 +195,6 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase, Deserializa
             "venue": self.venue.to_dict(),
         }
 
-    def test_slot_behaviour(self, external_reply_info):
-        for attr in external_reply_info.__slots__:
-            assert getattr(external_reply_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(external_reply_info)) == len(set(mro_slots(external_reply_info))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot, de_json_dict):
         external_reply_info = ExternalReplyInfo.de_json(de_json_dict, offline_bot)
         assert external_reply_info.api_kwargs == {}
@@ -318,11 +310,6 @@ class TestTextQuoteWithoutRequest(TextQuoteTestBase, DeserializationTestBase):
             "is_manual": self.is_manual,
         }
 
-    def test_slot_behaviour(self, text_quote):
-        for attr in text_quote.__slots__:
-            assert getattr(text_quote, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(text_quote)) == len(set(mro_slots(text_quote))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         text_quote = TextQuote.de_json(de_json_dict, offline_bot)
         assert text_quote.api_kwargs == {}
@@ -393,13 +380,6 @@ class ReplyParametersTestBase:
 
 
 class TestReplyParametersWithoutRequest(ReplyParametersTestBase):
-    def test_slot_behaviour(self, reply_parameters):
-        for attr in reply_parameters.__slots__:
-            assert getattr(reply_parameters, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(reply_parameters)) == len(set(mro_slots(reply_parameters))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "message_id": self.message_id,

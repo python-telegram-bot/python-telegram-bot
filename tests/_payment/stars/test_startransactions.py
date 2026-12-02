@@ -29,7 +29,6 @@ from telegram import (
 )
 from telegram._utils.datetime import UTC, from_timestamp, to_timestamp
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 def star_transaction_factory():
@@ -87,12 +86,6 @@ class TestStarTransactionWithoutRequest(StarTransactionTestBase, Deserialization
             "source": self.source.to_dict(),
             "receiver": self.receiver.to_dict(),
         }
-
-    def test_slot_behaviour(self, star_transaction):
-        inst = star_transaction
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         st = StarTransaction.de_json(de_json_dict, offline_bot)
@@ -164,12 +157,6 @@ class TestStarTransactionsWithoutRequest(StarTransactionsTestBase, Deserializati
         return {
             "transactions": [t.to_dict() for t in self.transactions],
         }
-
-    def test_slot_behaviour(self, star_transactions):
-        inst = star_transactions
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         st = StarTransactions.de_json(de_json_dict, offline_bot)

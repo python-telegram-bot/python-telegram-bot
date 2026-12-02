@@ -1,0 +1,5 @@
+internal = "Update test-summary/action action to v2.6"
+[[pull_requests]]
+uid = "5421"
+author_uids = ["renovate[bot]"]
+closes_threads = []

@@ -34,7 +34,6 @@ from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import ZERO_DATE
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 class ChecklistTaskTestBase:
@@ -74,13 +73,6 @@ class TestChecklistTaskWithoutRequest(ChecklistTaskTestBase, DeserializationTest
             "completed_by_chat": self.completed_by_chat.to_dict(),
             "completion_date": to_timestamp(self.completion_date),
         }
-
-    def test_slot_behaviour(self, checklist_task):
-        for attr in checklist_task.__slots__:
-            assert getattr(checklist_task, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist_task)) == len(set(mro_slots(checklist_task))), (
-            "duplicate slot"
-        )
 
     def test_to_dict(self, checklist_task):
         clt_dict = checklist_task.to_dict()
@@ -199,11 +191,6 @@ class TestChecklistWithoutRequest(ChecklistTestBase, DeserializationTestBase):
             "others_can_mark_tasks_as_done": self.others_can_mark_tasks_as_done,
         }
 
-    def test_slot_behaviour(self, checklist):
-        for attr in checklist.__slots__:
-            assert getattr(checklist, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist)) == len(set(mro_slots(checklist))), "duplicate slot"
-
     def test_to_dict(self, checklist):
         cl_dict = checklist.to_dict()
         assert isinstance(cl_dict, dict)
@@ -284,13 +271,6 @@ class TestChecklistTasksDoneWithoutRequest(ChecklistTasksDoneTestBase, Deseriali
             "marked_as_not_done_task_ids": self.marked_as_not_done_task_ids,
         }
 
-    def test_slot_behaviour(self, checklist_tasks_done):
-        for attr in checklist_tasks_done.__slots__:
-            assert getattr(checklist_tasks_done, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist_tasks_done)) == len(set(mro_slots(checklist_tasks_done))), (
-            "duplicate slot"
-        )
-
     def test_to_dict(self, checklist_tasks_done):
         cltd_dict = checklist_tasks_done.to_dict()
         assert isinstance(cltd_dict, dict)
@@ -355,13 +335,6 @@ class TestChecklistTasksAddedWithoutRequest(ChecklistTasksAddedTestBase, Deseria
             "checklist_message": self.checklist_message.to_dict(),
             "tasks": [task.to_dict() for task in self.tasks],
         }
-
-    def test_slot_behaviour(self, checklist_tasks_added):
-        for attr in checklist_tasks_added.__slots__:
-            assert getattr(checklist_tasks_added, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist_tasks_added)) == len(
-            set(mro_slots(checklist_tasks_added))
-        ), "duplicate slot"
 
     def test_to_dict(self, checklist_tasks_added):
         clta_dict = checklist_tasks_added.to_dict()

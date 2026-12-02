@@ -26,7 +26,7 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture
@@ -51,8 +51,8 @@ def user(bot):
         supports_guest_queries=UserTestBase.supports_guest_queries,
     )
     user.set_bot(bot)
-    user._unfreeze()
-    return user
+    with unfrozen(user):
+        yield user
 
 
 class UserTestBase:
@@ -99,11 +99,6 @@ class TestUserWithoutRequest(UserTestBase, DeserializationTestBase):
             "can_manage_bots": self.can_manage_bots,
             "supports_guest_queries": self.supports_guest_queries,
         }
-
-    def test_slot_behaviour(self, user):
-        for attr in user.__slots__:
-            assert getattr(user, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(user)) == len(set(mro_slots(user))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         user = User.de_json(de_json_dict, offline_bot)

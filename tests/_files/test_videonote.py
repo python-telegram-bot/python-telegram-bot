@@ -36,7 +36,6 @@ from tests.auxil.bot_method_checks import (
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -98,13 +97,6 @@ class TestVideoNoteWithoutRequest(VideoNoteTestBase, DeserializationTestBase):
             "file_size": self.file_size,
             "thumbnail": offline_video_note.thumbnail.to_dict(),
         }
-
-    def test_slot_behaviour(self, offline_video_note):
-        for attr in offline_video_note.__slots__:
-            assert getattr(offline_video_note, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(offline_video_note)) == len(set(mro_slots(offline_video_note))), (
-            "duplicate slot"
-        )
 
     def test_creation(self, offline_video_note):
         # Make sure file has been uploaded.

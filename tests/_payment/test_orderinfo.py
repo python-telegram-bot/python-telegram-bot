@@ -20,7 +20,6 @@ import pytest
 
 from telegram import OrderInfo, ShippingAddress
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -51,11 +50,6 @@ class TestOrderInfoWithoutRequest(OrderInfoTestBase, DeserializationTestBase):
             "email": self.email,
             "shipping_address": self.shipping_address.to_dict(),
         }
-
-    def test_slot_behaviour(self, order_info):
-        for attr in order_info.__slots__:
-            assert getattr(order_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(order_info)) == len(set(mro_slots(order_info))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         order_info = OrderInfo.de_json(de_json_dict, offline_bot)

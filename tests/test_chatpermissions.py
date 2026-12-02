@@ -21,7 +21,6 @@ import pytest
 
 from telegram import ChatPermissions, User
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -88,12 +87,6 @@ class TestChatPermissionsWithoutRequest(ChatPermissionsTestBase, Deserialization
             "can_edit_tag": self.can_edit_tag,
             "can_react_to_messages": self.can_react_to_messages,
         }
-
-    def test_slot_behaviour(self, chat_permissions):
-        inst = chat_permissions
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         permissions = ChatPermissions.de_json(de_json_dict, offline_bot)

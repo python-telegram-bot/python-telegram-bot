@@ -26,7 +26,6 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -68,12 +67,6 @@ class TestPreCheckoutQueryWithoutRequest(PreCheckoutQueryTestBase, Deserializati
             "from": self.from_user.to_dict(),
             "order_info": self.order_info.to_dict(),
         }
-
-    def test_slot_behaviour(self, pre_checkout_query):
-        inst = pre_checkout_query
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         pre_checkout_query = PreCheckoutQuery.de_json(de_json_dict, offline_bot)

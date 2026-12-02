@@ -24,7 +24,6 @@ import pytest
 from telegram import EncryptedPassportElement, PassportElementError, PassportFile
 from telegram._utils.datetime import UTC
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -83,12 +82,6 @@ class TestEncryptedPassportElementWithoutRequest(
             "selfie": self.selfie.to_dict(),
             "translation": [passport_file.to_dict() for passport_file in self.translation],
         }
-
-    def test_slot_behaviour(self, encrypted_passport_element):
-        inst = encrypted_passport_element
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_expected_values(self, encrypted_passport_element):
         assert encrypted_passport_element.type == self.type_

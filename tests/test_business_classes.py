@@ -36,7 +36,6 @@ from telegram import (
 from telegram._business import BusinessBotRights
 from telegram._utils.datetime import UTC, to_timestamp
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 class BusinessTestBase:
@@ -171,12 +170,6 @@ class TestBusinessBotRightsWithoutRequest(BusinessTestBase, DeserializationTestB
             "can_manage_stories": self.can_manage_stories,
         }
 
-    def test_slot_behaviour(self, business_bot_rights):
-        inst = business_bot_rights
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_to_dict(self, business_bot_rights):
         rights_dict = business_bot_rights.to_dict()
 
@@ -250,12 +243,6 @@ class TestBusinessConnectionWithoutRequest(BusinessTestBase, DeserializationTest
             "is_enabled": self.is_enabled,
             "rights": business_bot_rights.to_dict(),
         }
-
-    def test_slots(self, business_connection):
-        bc = business_connection
-        for attr in bc.__slots__:
-            assert getattr(bc, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(bc)) == len(set(mro_slots(bc))), "duplicate slot"
 
     def test_de_json(self, offline_bot, business_bot_rights, de_json_dict):
         bc = BusinessConnection.de_json(de_json_dict, offline_bot)
@@ -333,12 +320,6 @@ class TestBusinessMessagesDeletedWithoutRequest(BusinessTestBase, Deserializatio
             "message_ids": list(self.message_ids),
         }
 
-    def test_slots(self, business_messages_deleted):
-        bmd = business_messages_deleted
-        for attr in bmd.__slots__:
-            assert getattr(bmd, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(bmd)) == len(set(mro_slots(bmd))), "duplicate slot"
-
     def test_to_dict(self, business_messages_deleted):
         bmd_dict = business_messages_deleted.to_dict()
         assert isinstance(bmd_dict, dict)
@@ -376,12 +357,6 @@ class TestBusinessIntroWithoutRequest(BusinessTestBase, DeserializationTestBase)
             "message": self.message,
             "sticker": self.sticker.to_dict(),
         }
-
-    def test_slot_behaviour(self, business_intro):
-        intro = business_intro
-        for attr in intro.__slots__:
-            assert getattr(intro, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(intro)) == len(set(mro_slots(intro))), "duplicate slot"
 
     def test_to_dict(self, business_intro):
         intro_dict = business_intro.to_dict()
@@ -421,12 +396,6 @@ class TestBusinessLocationWithoutRequest(BusinessTestBase, DeserializationTestBa
             "location": self.location.to_dict(),
         }
 
-    def test_slot_behaviour(self, business_location):
-        inst = business_location
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_to_dict(self, business_location):
         blc_dict = business_location.to_dict()
         assert isinstance(blc_dict, dict)
@@ -462,12 +431,6 @@ class TestBusinessOpeningHoursIntervalWithoutRequest(BusinessTestBase, Deseriali
             "opening_minute": self.opening_minute,
             "closing_minute": self.closing_minute,
         }
-
-    def test_slot_behaviour(self, business_opening_hours_interval):
-        inst = business_opening_hours_interval
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_to_dict(self, business_opening_hours_interval):
         bohi_dict = business_opening_hours_interval.to_dict()
@@ -538,12 +501,6 @@ class TestBusinessOpeningHoursWithoutRequest(BusinessTestBase, DeserializationTe
             "time_zone_name": self.time_zone_name,
             "opening_hours": [opening.to_dict() for opening in self.opening_hours],
         }
-
-    def test_slot_behaviour(self, business_opening_hours):
-        inst = business_opening_hours
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_to_dict(self, business_opening_hours):
         boh_dict = business_opening_hours.to_dict()

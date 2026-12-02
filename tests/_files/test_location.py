@@ -28,7 +28,6 @@ from telegram.request import RequestData
 from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.build_messages import make_message
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -65,11 +64,6 @@ class TestLocationWithoutRequest(LocationTestBase, DeserializationTestBase):
             "heading": self.heading,
             "proximity_alert_radius": self.proximity_alert_radius,
         }
-
-    def test_slot_behaviour(self, location):
-        for attr in location.__slots__:
-            assert getattr(location, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(location)) == len(set(mro_slots(location))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         location = Location.de_json(de_json_dict, offline_bot)

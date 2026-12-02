@@ -37,6 +37,7 @@ from telegram import (
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
     UniqueGiftColors,
+    User,
     UserRating,
 )
 from telegram._gifts import AcceptedGiftTypes
@@ -44,7 +45,7 @@ from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import ReactionEmoji
 from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
@@ -101,8 +102,8 @@ def chat_full_info(bot):
         first_profile_audio=ChatFullInfoTestBase.first_profile_audio,
     )
     chat.set_bot(bot)
-    chat._unfreeze()
-    return chat
+    with unfrozen(chat):
+        yield chat
 
 
 # Shortcut methods are tested in test_chat.py.
@@ -246,13 +247,6 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase, DeserializationTestBa
             "invite_link": self.invite_link,
             "pinned_message": self.pinned_message.to_dict(),
         }
-
-    def test_slot_behaviour(self, chat_full_info):
-        cfi = chat_full_info
-        for attr in cfi.__slots__:
-            assert getattr(cfi, attr, "err") != "err", f"got extra slot '{attr}'"
-
-        assert len(mro_slots(cfi)) == len(set(mro_slots(cfi))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         cfi = ChatFullInfo.de_json(de_json_dict, offline_bot)
@@ -418,3 +412,41 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase, DeserializationTestBa
         )
         assert isinstance(cfi.active_usernames, tuple)
         assert cfi.active_usernames == ()
+
+    def test_equality(self, chat_full_info):
+        a = chat_full_info
+        b = ChatFullInfo(
+            self.id_,
+            self.type_,
+            self.accent_color_id,
+            self.max_reaction_count,
+            self.accepted_gift_types,
+        )
+        c = ChatFullInfo(
+            self.id_,
+            "",
+            -99,
+            -99,
+            AcceptedGiftTypes(False, False, False, False, False),
+        )
+        d = ChatFullInfo(
+            0,
+            self.type_,
+            self.accent_color_id,
+            self.max_reaction_count,
+            self.accepted_gift_types,
+        )
+        e = User(self.id_, "", False)
+
+        assert a == b
+        assert hash(a) == hash(b)
+        assert a is not b
+
+        assert a == c
+        assert hash(a) == hash(c)
+
+        assert a != d
+        assert hash(a) != hash(d)
+
+        assert a != e
+        assert hash(a) != hash(e)

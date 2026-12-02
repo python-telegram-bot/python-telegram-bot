@@ -21,7 +21,6 @@ import pytest
 
 from telegram import WebAppInfo
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -39,11 +38,6 @@ class TestWebAppInfoWithoutRequest(WebAppInfoTestBase, DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {"url": self.url}
-
-    def test_slot_behaviour(self, web_app_info):
-        for attr in web_app_info.__slots__:
-            assert getattr(web_app_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(web_app_info)) == len(set(mro_slots(web_app_info))), "duplicate slot"
 
     def test_to_dict(self, web_app_info):
         web_app_info_dict = web_app_info.to_dict()

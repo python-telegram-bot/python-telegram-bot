@@ -20,7 +20,6 @@ import pytest
 
 from telegram import BotDescription, BotShortDescription
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -44,13 +43,6 @@ class TestBotDescriptionWithoutRequest(BotDescriptionTestBase, DeserializationTe
     @pytest.fixture
     def de_json_dict(self):
         return {"description": self.description}
-
-    def test_slot_behaviour(self, bot_description):
-        for attr in bot_description.__slots__:
-            assert getattr(bot_description, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(bot_description)) == len(set(mro_slots(bot_description))), (
-            "duplicate slot"
-        )
 
     def test_to_dict(self, bot_description):
         bot_description_dict = bot_description.to_dict()
@@ -83,13 +75,6 @@ class TestBotShortDescriptionWithoutRequest(BotDescriptionTestBase, Deserializat
     @pytest.fixture
     def de_json_dict(self):
         return {"short_description": self.short_description}
-
-    def test_slot_behaviour(self, bot_short_description):
-        for attr in bot_short_description.__slots__:
-            assert getattr(bot_short_description, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(bot_short_description)) == len(
-            set(mro_slots(bot_short_description))
-        ), "duplicate slot"
 
     def test_to_dict(self, bot_short_description):
         bot_short_description_dict = bot_short_description.to_dict()

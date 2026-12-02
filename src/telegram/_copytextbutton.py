@@ -19,9 +19,10 @@
 """This module contains an object that represents a Telegram CopyTextButton."""
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class CopyTextButton(TelegramObject):
     """
     This object represents an inline keyboard button that copies specified text to the clipboard.
@@ -34,21 +35,7 @@ class CopyTextButton(TelegramObject):
     Args:
         text (:obj:`str`): The text to be copied to the clipboard;
             :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MIN_COPY_TEXT`-
-            :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MAX_COPY_TEXT` characters
-
-    Attributes:
-        text (:obj:`str`): The text to be copied to the clipboard;
-            :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MIN_COPY_TEXT`-
-            :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MAX_COPY_TEXT` characters
-
+            :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MAX_COPY_TEXT` characters.
     """
 
-    __slots__ = ("text",)
-
-    def __init__(self, text: str, *, api_kwargs: JSONDict | None = None):
-        super().__init__(api_kwargs=api_kwargs)
-        self.text: str = text
-
-        self._id_attrs = (self.text,)
-
-        self._freeze()
+    text: str = tg_field(compare=True)

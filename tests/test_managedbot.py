@@ -20,7 +20,6 @@ import pytest
 
 from telegram import ManagedBotCreated, ManagedBotUpdated, User
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -70,12 +69,6 @@ class TestManagedBotCreatedWithoutRequest(ManagedBotTestBase, DeserializationTes
     @pytest.fixture
     def de_json_dict(self, managed_bot_created):
         return {"bot": managed_bot_created.bot.to_dict()}
-
-    def test_slot_behaviour(self, managed_bot_created):
-        inst = managed_bot_created
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         managed_bot_created = ManagedBotCreated.de_json(de_json_dict, offline_bot)
@@ -140,12 +133,6 @@ class TestManagedBotUpdatedWithoutRequest(ManagedBotTestBase, DeserializationTes
             "user": managed_bot_updated.user.to_dict(),
             "bot": managed_bot_updated.bot.to_dict(),
         }
-
-    def test_slot_behaviour(self, managed_bot_updated):
-        inst = managed_bot_updated
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, managed_bot_updated, de_json_dict):
         managed_bot_updated_new = ManagedBotUpdated.de_json(de_json_dict, offline_bot)

@@ -39,7 +39,6 @@ from telegram import (
 from telegram.constants import PaidMediaType
 from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -84,12 +83,6 @@ class TestPaidMediaWithoutRequest(PaidMediaTestBase, DeserializationTestBase):
     def de_json_dict(self):
         # An unknown type, so that PaidMedia.de_json does not dispatch to a subclass
         return {"type": "unknown"}
-
-    def test_slot_behaviour(self, paid_media):
-        inst = paid_media
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self, paid_media):
         assert type(PaidMedia("photo").type) is PaidMediaType
@@ -164,12 +157,6 @@ class TestPaidMediaPhotoWithoutRequest(PaidMediaTestBase, DeserializationTestBas
     def de_json_dict(self):
         return {"photo": [p.to_dict() for p in self.photo]}
 
-    def test_slot_behaviour(self, paid_media_photo):
-        inst = paid_media_photo
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         pmp = PaidMediaPhoto.de_json(de_json_dict, offline_bot)
         assert pmp.photo == tuple(self.photo)
@@ -211,12 +198,6 @@ class TestPaidMediaVideoWithoutRequest(PaidMediaTestBase, DeserializationTestBas
     @pytest.fixture
     def de_json_dict(self):
         return {"video": self.video.to_dict()}
-
-    def test_slot_behaviour(self, paid_media_video):
-        inst = paid_media_video
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         pmv = PaidMediaVideo.de_json(de_json_dict, offline_bot)
@@ -263,12 +244,6 @@ class TestPaidMediaLivePhotoWithoutRequest(PaidMediaTestBase, DeserializationTes
     @pytest.fixture
     def de_json_dict(self):
         return {"live_photo": self.live_photo.to_dict()}
-
-    def test_slot_behaviour(self, paid_media_live_photo):
-        inst = paid_media_live_photo
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         pmlp = PaidMediaLivePhoto.de_json(de_json_dict, offline_bot)
@@ -321,12 +296,6 @@ class TestPaidMediaPreviewWithoutRequest(PaidMediaTestBase, DeserializationTestB
             "height": self.height,
             "duration": int(self.duration.total_seconds()),
         }
-
-    def test_slot_behaviour(self, paid_media_preview):
-        inst = paid_media_preview
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         pmp = PaidMediaPreview.de_json(de_json_dict, offline_bot)
@@ -459,12 +428,6 @@ class TestPaidMediaInfoWithoutRequest(PaidMediaInfoTestBase, DeserializationTest
             "paid_media": [t.to_dict() for t in self.paid_media],
         }
 
-    def test_slot_behaviour(self, paid_media_info):
-        inst = paid_media_info
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         pmi = PaidMediaInfo.de_json(de_json_dict, offline_bot)
         assert pmi.api_kwargs == {}
@@ -503,12 +466,6 @@ class TestPaidMediaPurchasedWithoutRequest(PaidMediaPurchasedTestBase, Deseriali
             "from": self.from_user.to_dict(),
             "paid_media_payload": self.paid_media_payload,
         }
-
-    def test_slot_behaviour(self, paid_media_purchased):
-        inst = paid_media_purchased
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         pmp = PaidMediaPurchased.de_json(de_json_dict, offline_bot)

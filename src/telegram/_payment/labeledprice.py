@@ -19,9 +19,10 @@
 """This module contains an object that represents a Telegram LabeledPrice."""
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class LabeledPrice(TelegramObject):
     """This object represents a portion of the price for goods or services.
 
@@ -39,25 +40,7 @@ class LabeledPrice(TelegramObject):
             `currencies.json <https://core.telegram.org/bots/payments/currencies.json>`_,
             it shows the number of digits past the decimal point for each currency
             (2 for the majority of currencies).
-
-    Attributes:
-        label (:obj:`str`): Portion label.
-        amount (:obj:`int`): Price of the product in the smallest units of the currency (integer,
-            **not** float/double). For example, for a price of ``US$ 1.45`` pass ``amount = 145``.
-            See the ``exp`` parameter in
-            `currencies.json <https://core.telegram.org/bots/payments/currencies.json>`_,
-            it shows the number of digits past the decimal point for each currency
-            (2 for the majority of currencies).
-
     """
 
-    __slots__ = ("amount", "label")
-
-    def __init__(self, label: str, amount: int, *, api_kwargs: JSONDict | None = None):
-        super().__init__(api_kwargs=api_kwargs)
-        self.label: str = label
-        self.amount: int = amount
-
-        self._id_attrs = (self.label, self.amount)
-
-        self._freeze()
+    label: str = tg_field(compare=True)
+    amount: int = tg_field(compare=True)

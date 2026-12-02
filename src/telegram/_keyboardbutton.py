@@ -25,10 +25,11 @@ from telegram._keyboardbuttonrequest import (
     KeyboardButtonRequestUsers,
 )
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._webappinfo import WebAppInfo
 
 
+@tg_dataclass()
 class KeyboardButton(TelegramObject):
     """
     This object represents one button of the reply keyboard. At most one of the optional fields
@@ -55,21 +56,17 @@ class KeyboardButton(TelegramObject):
         * :attr:`style` option will only work in Telegram versions released after February 9, 2026.
           Older clients will display buttons without styling.
 
-    .. versionchanged:: 21.0
-       Removed deprecated argument and attribute ``request_user``.
     .. versionchanged:: 20.0
        :attr:`web_app` is considered as well when comparing objects of this type in terms of
        equality.
     .. versionchanged:: 20.5
        :attr:`request_users` and :attr:`request_chat` are considered as well when
        comparing objects of this type in terms of equality.
+    .. versionchanged:: 21.0
+       Removed deprecated argument and attribute ``request_user``.
     .. versionchanged:: 22.7
-       :attr:`icon_custom_emoji_id` is considered as well when comparing objects of this type in
-       terms of equality.
-
-    .. versionchanged:: 22.7
-       :attr:`style` and :attr:`icon_custom_emoji_id` are considered as well when
-       comparing objects of this type in terms of equality.
+       :attr:`style`, and :attr:`icon_custom_emoji_id` is considered as well when comparing objects
+       of this type in terms of equality.
 
     Args:
         text (:obj:`str`): Text of the button. If none of the fields other than :attr:`text`,
@@ -125,75 +122,7 @@ class KeyboardButton(TelegramObject):
             chats only.
 
             .. versionadded:: 22.8
-
-
-    Attributes:
-        text (:obj:`str`): Text of the button. If none of the fields other than :attr:`text`,
-            :attr:`icon_custom_emoji_id`, and :attr:`style` are used, it will be sent as a
-            message when the button is pressed.
-        request_contact (:obj:`bool`): Optional. If :obj:`True`, the user's phone number will be
-            sent as a contact when the button is pressed. Available in private chats only.
-        request_location (:obj:`bool`): Optional. If :obj:`True`, the user's current location will
-            be sent when the button is pressed. Available in private chats only.
-        request_poll (:class:`~telegram.KeyboardButtonPollType`): Optional. If specified,
-            the user will be asked to create a poll and send it to the bot when the button is
-            pressed. Available in private chats only.
-        web_app (:class:`~telegram.WebAppInfo`): Optional. If specified, the described `Web App
-            <https://core.telegram.org/bots/webapps>`_ will be launched when the button is pressed.
-            The Web App will be able to send a :attr:`Message.web_app_data` service message.
-            Available in private chats only.
-
-            .. versionadded:: 20.0
-        request_users (:class:`KeyboardButtonRequestUsers`): Optional. If specified, pressing the
-            button will open a list of suitable users. Tapping on any user will send its
-            identifier to the bot in a :attr:`telegram.Message.users_shared` service message.
-            Available in private chats only.
-
-            .. versionadded:: 20.8
-        request_chat (:class:`KeyboardButtonRequestChat`): Optional. If specified, pressing the
-            button will open a list of suitable chats. Tapping on a chat will send its
-            identifier to the bot in a :attr:`telegram.Message.chat_shared` service message.
-            Available in private chats only.
-
-            .. versionadded:: 20.1
-        style (:obj:`str`): Optional. Style of the button. Must be one of
-            :tg-const:`telegram.constants.KeyboardButtonStyle.PRIMARY` (blue),
-            :tg-const:`telegram.constants.KeyboardButtonStyle.SUCCESS` (green), and
-            :tg-const:`telegram.constants.KeyboardButtonStyle.DANGER` (red).
-            Color name aliases :tg-const:`telegram.constants.KeyboardButtonStyle.BLUE`,
-            :tg-const:`telegram.constants.KeyboardButtonStyle.GREEN`, and
-            :tg-const:`telegram.constants.KeyboardButtonStyle.RED` are also available.
-            If omitted, then an app-specific style is used.
-
-            .. versionadded:: 22.7
-        icon_custom_emoji_id (:obj:`str`): Optional. Unique identifier of the
-            custom emoji shown before the text of the button. Can only be used by bots that
-            purchased additional usernames on Fragment or in the messages directly sent by the
-            bot to private, group and supergroup chats if the owner of the bot has a Telegram
-            Premium subscription.
-
-            .. versionadded:: 22.7
-        request_managed_bot (:obj:`telegram.KeyboardButtonRequestManagedBot`): Optional. If
-            specified, pressing the button will ask the user to create and share a bot that will
-            be managed by the current bot. Available for bots that enabled management of other bots
-            in the `@BotFather <https://telegram.me/BotFather>` Mini App. Available in private
-            chats only.
-
-            .. versionadded:: 22.8
     """
-
-    __slots__ = (
-        "icon_custom_emoji_id",
-        "request_chat",
-        "request_contact",
-        "request_location",
-        "request_managed_bot",
-        "request_poll",
-        "request_users",
-        "style",
-        "text",
-        "web_app",
-    )
 
     __REMOVED_API_FIELDS__ = frozenset(
         {
@@ -201,46 +130,16 @@ class KeyboardButton(TelegramObject):
         }
     )
 
-    def __init__(
-        self,
-        text: str,
-        request_contact: bool | None = None,
-        request_location: bool | None = None,
-        request_poll: KeyboardButtonPollType | None = None,
-        web_app: WebAppInfo | None = None,
-        request_chat: KeyboardButtonRequestChat | None = None,
-        request_users: KeyboardButtonRequestUsers | None = None,
-        style: str | None = None,
-        icon_custom_emoji_id: str | None = None,
-        request_managed_bot: KeyboardButtonRequestManagedBot | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
+    # Required
+    text: str = tg_field(compare=True)
 
-        # Required
-        self.text: str = text
-        # Optionals
-        self.request_contact: bool | None = request_contact
-        self.request_location: bool | None = request_location
-        self.request_poll: KeyboardButtonPollType | None = request_poll
-        self.web_app: WebAppInfo | None = web_app
-        self.request_users: KeyboardButtonRequestUsers | None = request_users
-        self.request_chat: KeyboardButtonRequestChat | None = request_chat
-        self.style: str | None = style
-        self.icon_custom_emoji_id: str | None = icon_custom_emoji_id
-        self.request_managed_bot: KeyboardButtonRequestManagedBot | None = request_managed_bot
-
-        self._id_attrs = (
-            self.text,
-            self.request_contact,
-            self.request_location,
-            self.request_poll,
-            self.web_app,
-            self.request_users,
-            self.request_chat,
-            self.style,
-            self.icon_custom_emoji_id,
-        )
-
-        self._freeze()
+    # Optionals
+    request_contact: bool | None = tg_field(compare=True, default=None)
+    request_location: bool | None = tg_field(compare=True, default=None)
+    request_poll: KeyboardButtonPollType | None = tg_field(compare=True, default=None)
+    web_app: WebAppInfo | None = tg_field(compare=True, default=None)
+    request_chat: KeyboardButtonRequestChat | None = tg_field(compare=True, default=None)
+    request_users: KeyboardButtonRequestUsers | None = tg_field(compare=True, default=None)
+    style: str | None = tg_field(compare=True, default=None)
+    icon_custom_emoji_id: str | None = tg_field(compare=True, default=None)
+    request_managed_bot: KeyboardButtonRequestManagedBot | None = tg_field(default=None)

@@ -34,7 +34,6 @@ from tests.auxil.bot_method_checks import (
 from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
 from tests.auxil.networking import expect_bad_request
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -84,13 +83,6 @@ class TestChatPhotoWithoutRequest(ChatPhotoTestBase, DeserializationTestBase):
             "small_file_unique_id": self.chatphoto_small_file_unique_id,
             "big_file_unique_id": self.chatphoto_big_file_unique_id,
         }
-
-    def test_slot_behaviour(self, offline_chat_photo):
-        for attr in offline_chat_photo.__slots__:
-            assert getattr(offline_chat_photo, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(offline_chat_photo)) == len(set(mro_slots(offline_chat_photo))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot, de_json_dict):
         chat_photo = ChatPhoto.de_json(de_json_dict, offline_bot)

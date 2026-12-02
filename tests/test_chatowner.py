@@ -20,7 +20,6 @@ import pytest
 
 from telegram import BotCommand, ChatOwnerChanged, ChatOwnerLeft, User
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -43,12 +42,6 @@ class TestChatOwnerChangedWithoutRequest(ChatOwnerTestBase, DeserializationTestB
     @pytest.fixture
     def de_json_dict(self):
         return {"new_owner": self.new_owner.to_dict()}
-
-    def test_slot_behaviour(self, chat_owner_changed):
-        inst = chat_owner_changed
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         chat_owner_changed = ChatOwnerChanged.de_json(de_json_dict, offline_bot)
@@ -85,12 +78,6 @@ class TestChatOwnerLeftWithoutRequest(ChatOwnerTestBase, DeserializationTestBase
     @pytest.fixture
     def de_json_dict(self):
         return {"new_owner": self.new_owner.to_dict()}
-
-    def test_slot_behaviour(self, chat_owner_left):
-        inst = chat_owner_left
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         chat_owner_left = ChatOwnerLeft.de_json(de_json_dict, offline_bot)

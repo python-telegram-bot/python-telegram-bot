@@ -21,7 +21,6 @@ import pytest
 
 from telegram import BotCommand, UserRating
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -52,11 +51,6 @@ class TestUserRatingWithoutRequest(UserRatingTestBase, DeserializationTestBase):
             "current_level_rating": self.current_level_rating,
             "next_level_rating": self.next_level_rating,
         }
-
-    def test_slot_behaviour(self, user_rating):
-        for attr in user_rating.__slots__:
-            assert getattr(user_rating, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(user_rating)) == len(set(mro_slots(user_rating))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         ur = UserRating.de_json(de_json_dict, offline_bot)

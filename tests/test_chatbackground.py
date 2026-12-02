@@ -35,7 +35,6 @@ from telegram import (
 )
 from telegram.constants import BackgroundFillType, BackgroundTypeType
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -54,12 +53,6 @@ class BackgroundFillTestBase:
 
 class TestBackgroundFillWithoutRequest(BackgroundFillTestBase, DeserializationTestBase):
     de_json_class = BackgroundFill
-
-    def test_slots(self, background_fill):
-        inst = background_fill
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self, background_fill):
         assert type(BackgroundFill("solid").type) is BackgroundFillType
@@ -133,12 +126,6 @@ class TestBackgroundFillGradientWithoutRequest(BackgroundFillTestBase, Deseriali
     de_json_class = BackgroundFillGradient
     type = BackgroundFill.GRADIENT
 
-    def test_slots(self, background_fill_gradient):
-        inst = background_fill_gradient
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {
@@ -201,12 +188,6 @@ class TestBackgroundFillFreeformGradientWithoutRequest(
     de_json_class = BackgroundFillFreeformGradient
     type = BackgroundFill.FREEFORM_GRADIENT
 
-    def test_slots(self, background_fill_freeform_gradient):
-        inst = background_fill_freeform_gradient
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"colors": self.colors}
@@ -248,12 +229,6 @@ def background_fill_solid():
 class TestBackgroundFillSolidWithoutRequest(BackgroundFillTestBase, DeserializationTestBase):
     de_json_class = BackgroundFillSolid
     type = BackgroundFill.SOLID
-
-    def test_slots(self, background_fill_solid):
-        inst = background_fill_solid
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -307,12 +282,6 @@ class BackgroundTypeTestBase:
 
 class TestBackgroundTypeWithoutRequest(BackgroundTypeTestBase, DeserializationTestBase):
     de_json_class = BackgroundType
-
-    def test_slots(self, background_type):
-        inst = background_type
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_type_enum_conversion(self, background_type):
         assert type(BackgroundType("wallpaper").type) is BackgroundTypeType
@@ -389,12 +358,6 @@ class TestBackgroundTypeFillWithoutRequest(BackgroundTypeTestBase, Deserializati
     de_json_class = BackgroundTypeFill
     type = BackgroundType.FILL
 
-    def test_slots(self, background_type_fill):
-        inst = background_type_fill
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"fill": self.fill.to_dict(), "dark_theme_dimming": self.dark_theme_dimming}
@@ -444,12 +407,6 @@ def background_type_pattern():
 class TestBackgroundTypePatternWithoutRequest(BackgroundTypeTestBase, DeserializationTestBase):
     de_json_class = BackgroundTypePattern
     type = BackgroundType.PATTERN
-
-    def test_slots(self, background_type_pattern):
-        inst = background_type_pattern
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -518,12 +475,6 @@ class TestBackgroundTypeChatThemeWithoutRequest(BackgroundTypeTestBase, Deserial
     de_json_class = BackgroundTypeChatTheme
     type = BackgroundType.CHAT_THEME
 
-    def test_slots(self, background_type_chat_theme):
-        inst = background_type_chat_theme
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     @pytest.fixture
     def de_json_dict(self):
         return {"theme_name": self.theme_name}
@@ -570,12 +521,6 @@ def background_type_wallpaper():
 class TestBackgroundTypeWallpaperWithoutRequest(BackgroundTypeTestBase, DeserializationTestBase):
     de_json_class = BackgroundTypeWallpaper
     type = BackgroundType.WALLPAPER
-
-    def test_slots(self, background_type_wallpaper):
-        inst = background_type_wallpaper
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):
@@ -642,12 +587,6 @@ class ChatBackgroundTestBase:
 
 class TestChatBackgroundWithoutRequest(ChatBackgroundTestBase, DeserializationTestBase):
     de_json_class = ChatBackground
-
-    def test_slots(self, chat_background):
-        inst = chat_background
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     @pytest.fixture
     def de_json_dict(self):

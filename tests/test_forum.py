@@ -34,7 +34,6 @@ from telegram import (
 from telegram.error import BadRequest
 from tests.auxil.constants import TEST_MSG_TEXT, TEST_TOPIC_ICON_COLOR, TEST_TOPIC_NAME
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -77,12 +76,6 @@ class TestForumTopicWithoutRequest(ForumTopicTestBase, DeserializationTestBase):
             "icon_custom_emoji_id": offline_emoji_id,
             "is_name_implicit": self.is_name_implicit,
         }
-
-    def test_slot_behaviour(self, offline_forum_topic_object):
-        inst = offline_forum_topic_object
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     async def test_expected_values(
         self, offline_emoji_id, forum_group_id, offline_forum_topic_object
@@ -344,13 +337,6 @@ class TestForumTopicCreatedWithoutRequest(ForumTopicCreatedTestBase, Deserializa
             "is_name_implicit": self.is_name_implicit,
         }
 
-    def test_slot_behaviour(self, topic_created):
-        for attr in topic_created.__slots__:
-            assert getattr(topic_created, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(topic_created)) == len(set(mro_slots(topic_created))), (
-            "duplicate slot"
-        )
-
     def test_expected_values(self, topic_created):
         assert topic_created.icon_color == self.TEST_TOPIC_ICON_COLOR
         assert topic_created.name == self.TEST_TOPIC_NAME
@@ -400,12 +386,6 @@ class TestForumTopicClosedWithoutRequest(DeserializationTestBase):
     def de_json_dict(self):
         return {}
 
-    def test_slot_behaviour(self):
-        action = ForumTopicClosed()
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         action = ForumTopicClosed.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
@@ -423,12 +403,6 @@ class TestForumTopicReopenedWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {}
-
-    def test_slot_behaviour(self):
-        action = ForumTopicReopened()
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         action = ForumTopicReopened.de_json(de_json_dict, offline_bot)
@@ -452,11 +426,6 @@ class TestForumTopicEditedWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self, offline_emoji_id):
         return {"name": TEST_TOPIC_NAME, "icon_custom_emoji_id": offline_emoji_id}
-
-    def test_slot_behaviour(self, topic_edited):
-        for attr in topic_edited.__slots__:
-            assert getattr(topic_edited, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(topic_edited)) == len(set(mro_slots(topic_edited))), "duplicate slot"
 
     def test_expected_values(self, topic_edited, offline_emoji_id):
         assert topic_edited.name == TEST_TOPIC_NAME
@@ -509,12 +478,6 @@ class TestGeneralForumTopicHiddenWithoutRequest(DeserializationTestBase):
     def de_json_dict(self):
         return {}
 
-    def test_slot_behaviour(self):
-        action = GeneralForumTopicHidden()
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json(self, offline_bot, de_json_dict):
         action = GeneralForumTopicHidden.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
@@ -532,12 +495,6 @@ class TestGeneralForumTopicUnhiddenWithoutRequest(DeserializationTestBase):
     @pytest.fixture
     def de_json_dict(self):
         return {}
-
-    def test_slot_behaviour(self):
-        action = GeneralForumTopicUnhidden()
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         action = GeneralForumTopicUnhidden.de_json(de_json_dict, offline_bot)

@@ -22,7 +22,7 @@ import pytest
 
 from telegram import DirectMessagesTopic, User
 from tests.auxil.deserialization import DeserializationTestBase
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
@@ -32,8 +32,8 @@ def direct_messages_topic(offline_bot):
         user=DirectMessagesTopicTestBase.user,
     )
     dmt.set_bot(offline_bot)
-    dmt._unfreeze()
-    return dmt
+    with unfrozen(dmt):
+        yield dmt
 
 
 class DirectMessagesTopicTestBase:
@@ -50,13 +50,6 @@ class TestDirectMessagesTopicWithoutRequest(DirectMessagesTopicTestBase, Deseria
             "topic_id": self.topic_id,
             "user": self.user.to_dict(),
         }
-
-    def test_slot_behaviour(self, direct_messages_topic):
-        cfi = direct_messages_topic
-        for attr in cfi.__slots__:
-            assert getattr(cfi, attr, "err") != "err", f"got extra slot '{attr}'"
-
-        assert len(mro_slots(cfi)) == len(set(mro_slots(cfi))), "duplicate slot"
 
     def test_de_json(self, offline_bot, de_json_dict):
         dmt = DirectMessagesTopic.de_json(de_json_dict, offline_bot)

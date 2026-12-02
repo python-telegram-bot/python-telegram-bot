@@ -19,17 +19,16 @@
 """This module contains objects that represent paid media in Telegram."""
 
 import datetime as dtm
-from typing import Final
+from typing import ClassVar
 
 from telegram import constants
 from telegram._files.inputfile import InputFile
 from telegram._telegramobject import TelegramObject
-from telegram._utils import enum
-from telegram._utils.argumentparsing import to_timedelta
-from telegram._utils.files import parse_file_input
-from telegram._utils.types import FileInput, JSONDict
+from telegram._utils.argumentparsing import float_to_timedelta, parse_file_arg
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class InputStoryContent(TelegramObject):
     """This object describes the content of a story to post. Currently, it can be one of:
 
@@ -40,36 +39,17 @@ class InputStoryContent(TelegramObject):
 
     Args:
         type (:obj:`str`): Type of the content.
-
-    Attributes:
-        type (:obj:`str`): Type of the content.
     """
 
-    __slots__ = ("type",)
-
-    PHOTO: Final[str] = constants.InputStoryContentType.PHOTO
+    PHOTO: ClassVar[str] = constants.InputStoryContentType.PHOTO
     """:const:`telegram.constants.InputStoryContentType.PHOTO`"""
-    VIDEO: Final[str] = constants.InputStoryContentType.VIDEO
+    VIDEO: ClassVar[str] = constants.InputStoryContentType.VIDEO
     """:const:`telegram.constants.InputStoryContentType.VIDEO`"""
 
-    def __init__(
-        self,
-        type: str,  # pylint: disable=redefined-builtin
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        self.type: str = enum.get_member(constants.InputStoryContentType, type, type)
-
-        self._freeze()
-
-    @staticmethod
-    def _parse_file_input(file_input: FileInput) -> str | InputFile:
-        # We use local_mode=True because we don't have access to the actual setting and want
-        # things to work in local mode.
-        return parse_file_input(file_input, attach=True, local_mode=True)
+    type: str = tg_field(enum=constants.InputStoryContentType)
 
 
+@tg_dataclass()
 class InputStoryContentPhoto(InputStoryContent):
     """Describes a photo to post as a story.
 
@@ -92,20 +72,13 @@ class InputStoryContentPhoto(InputStoryContent):
 
     """
 
-    __slots__ = ("photo",)
-
-    def __init__(
-        self,
-        photo: FileInput,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=InputStoryContent.PHOTO, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.photo: str | InputFile = self._parse_file_input(photo)
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=InputStoryContent.PHOTO)
+    # Required
+    photo: str | InputFile = tg_field(converter=parse_file_arg)
 
 
+@tg_dataclass()
 class InputStoryContentVideo(InputStoryContent):
     """
     Describes a video to post as a story.
@@ -121,13 +94,13 @@ class InputStoryContentVideo(InputStoryContent):
             each second in the ``MPEG4`` format, and must not exceed
             :tg-const:`telegram.constants.InputStoryContentLimit.VIDEOSIZE_UPLOAD` MB.
             |uploadinputnopath|.
-        duration (:class:`datetime.timedelta` | :obj:`int` | :obj:`float`, optional): Precise
+        duration (:class:`datetime.timedelta` | :obj:`float`, optional): Precise
             duration of the video in seconds;
             0-:tg-const:`telegram.constants.InputStoryContentLimit.MAX_VIDEO_DURATION`
-        cover_frame_timestamp (:class:`datetime.timedelta` | :obj:`int` | :obj:`float`, optional):
+        cover_frame_timestamp (:class:`datetime.timedelta` | :obj:`float`, optional):
             Timestamp in seconds of the frame that will be used as the static cover for the story.
             Defaults to ``0.0``.
-        is_animation (:obj:`bool`, optional): Pass :obj:`True` if the video has no sound
+        is_animation (:obj:`bool`, optional): :obj:`True`, if the video has no sound.
 
     Attributes:
         type (:obj:`str`): Type of the content, must be :attr:`~telegram.InputStoryContent.VIDEO`.
@@ -141,24 +114,15 @@ class InputStoryContentVideo(InputStoryContent):
             0-:tg-const:`telegram.constants.InputStoryContentLimit.MAX_VIDEO_DURATION`
         cover_frame_timestamp (:class:`datetime.timedelta`): Optional. Timestamp in seconds of the
             frame that will be used as the static cover for the story. Defaults to ``0.0``.
-        is_animation (:obj:`bool`): Optional. Pass :obj:`True` if the video has no sound
     """
 
-    __slots__ = ("cover_frame_timestamp", "duration", "is_animation", "video")
-
-    def __init__(
-        self,
-        video: FileInput,
-        duration: float | dtm.timedelta | None = None,
-        cover_frame_timestamp: float | dtm.timedelta | None = None,
-        is_animation: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=InputStoryContent.VIDEO, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.video: str | InputFile = self._parse_file_input(video)
-            self.duration: dtm.timedelta | None = to_timedelta(duration)
-            self.cover_frame_timestamp: dtm.timedelta | None = to_timedelta(cover_frame_timestamp)
-            self.is_animation: bool | None = is_animation
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=InputStoryContent.VIDEO)
+    # Required
+    video: str | InputFile = tg_field(converter=parse_file_arg)
+    # Optional
+    duration: dtm.timedelta | None = tg_field(default=None, converter=float_to_timedelta)
+    cover_frame_timestamp: dtm.timedelta | None = tg_field(
+        default=None, converter=float_to_timedelta
+    )
+    is_animation: bool | None = tg_field(default=None)

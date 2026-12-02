@@ -18,17 +18,16 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an object that represents a Telegram Game."""
 
-from collections.abc import Sequence
-
 from telegram._files.animation import Animation
 from telegram._files.photosize import PhotoSize
 from telegram._messageentity import MessageEntity
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.strings import TextEncoding
-from telegram._utils.types import JSONDict
 
 
+@tg_dataclass()
 class Game(TelegramObject):
     """
     This object represents a game. Use `BotFather <https://t.me/BotFather>`_ to create and edit
@@ -42,10 +41,6 @@ class Game(TelegramObject):
         description (:obj:`str`): Description of the game.
         photo (Sequence[:class:`telegram.PhotoSize`]): Photo that will be displayed in the game
             message in chats.
-
-            .. versionchanged:: 20.0
-                |sequenceclassargs|
-
         text (:obj:`str`, optional): Brief description of the game or high scores included in the
             game message. Can be automatically edited to include current high scores for the game
             when the bot calls :meth:`telegram.Bot.set_game_score`, or manually edited
@@ -53,72 +48,18 @@ class Game(TelegramObject):
             0-:tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters.
         text_entities (Sequence[:class:`telegram.MessageEntity`], optional): Special entities that
             appear in text, such as usernames, URLs, bot commands, etc.
-
-            .. versionchanged:: 20.0
-                |sequenceclassargs|
-
         animation (:class:`telegram.Animation`, optional): Animation that will be displayed in the
             game message in chats. Upload via `BotFather <https://t.me/BotFather>`_.
-
-    Attributes:
-        title (:obj:`str`): Title of the game.
-        description (:obj:`str`): Description of the game.
-        photo (tuple[:class:`telegram.PhotoSize`]): Photo that will be displayed in the game
-            message in chats.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        text (:obj:`str`): Optional. Brief description of the game or high scores included in the
-            game message. Can be automatically edited to include current high scores for the game
-            when the bot calls :meth:`telegram.Bot.set_game_score`, or manually edited
-            using :meth:`telegram.Bot.edit_message_text`.
-            0-:tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters.
-        text_entities (tuple[:class:`telegram.MessageEntity`]): Optional. Special entities that
-            appear in text, such as usernames, URLs, bot commands, etc.
-            This tuple is empty if the message does not contain text entities.
-
-            .. versionchanged:: 20.0
-                |tupleclassattrs|
-
-        animation (:class:`telegram.Animation`): Optional. Animation that will be displayed in the
-            game message in chats. Upload via `BotFather <https://t.me/BotFather>`_.
-
     """
 
-    __slots__ = (
-        "animation",
-        "description",
-        "photo",
-        "text",
-        "text_entities",
-        "title",
-    )
-
-    def __init__(
-        self,
-        title: str,
-        description: str,
-        photo: Sequence[PhotoSize],
-        text: str | None = None,
-        text_entities: Sequence[MessageEntity] | None = None,
-        animation: Animation | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required
-        self.title: str = title
-        self.description: str = description
-        self.photo: tuple[PhotoSize, ...] = parse_sequence_arg(photo)
-        # Optionals
-        self.text: str | None = text
-        self.text_entities: tuple[MessageEntity, ...] = parse_sequence_arg(text_entities)
-        self.animation: Animation | None = animation
-
-        self._id_attrs = (self.title, self.description, self.photo)
-
-        self._freeze()
+    # Required
+    title: str = tg_field(compare=True)
+    description: str = tg_field(compare=True)
+    photo: tuple[PhotoSize, ...] = tg_field(compare=True, converter=parse_sequence_arg)
+    # Optional
+    text: str | None = tg_field(default=None)
+    text_entities: tuple[MessageEntity, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    animation: Animation | None = tg_field(default=None)
 
     def parse_text_entity(self, entity: MessageEntity) -> str:
         """Returns the text from a given :class:`telegram.MessageEntity`.
