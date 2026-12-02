@@ -1,0 +1,5 @@
+features = "Full Support for Bot API 10.1, 10.2, 10.3, 10.4 and 10.5."
+pull_requests = [
+  { uid = "5425", author_uids = ["harshil21"], closes_threads = ["5424"] },
+  { uid = "5426", author_uids = ["harshil21"] },
+]

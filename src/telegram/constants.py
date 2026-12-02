@@ -184,7 +184,7 @@ class _AccentColor(NamedTuple):
 #: :data:`telegram.__bot_api_version_info__`.
 #:
 #: .. versionadded:: 20.0
-BOT_API_VERSION_INFO: Final[_BotAPIVersion] = _BotAPIVersion(major=10, minor=0)
+BOT_API_VERSION_INFO: Final[_BotAPIVersion] = _BotAPIVersion(major=10, minor=5)
 #: :obj:`str`: Telegram Bot API
 #: version supported by this version of `python-telegram-bot`. Also available as
 #: :data:`telegram.__bot_api_version__`.
@@ -2313,6 +2313,21 @@ class MessageType(StringEnum):
     """
     CONNECTED_WEBSITE = "connected_website"
     """:obj:`str`: Messages with :attr:`telegram.Message.connected_website`."""
+    COMMUNITY_CHAT_ADDED = "community_chat_added"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_added`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    COMMUNITY_CHAT_JOINED = "community_chat_joined"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_joined`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    COMMUNITY_CHAT_REMOVED = "community_chat_removed"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_removed`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     CONTACT = "contact"
     """:obj:`str`: Messages with :attr:`telegram.Message.contact`."""
     DELETE_CHAT_PHOTO = "delete_chat_photo"
