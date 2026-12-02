@@ -31,6 +31,7 @@ from telegram._chatbackground import ChatBackground
 from telegram._chatboost import ChatBoostAdded
 from telegram._chatowner import ChatOwnerChanged, ChatOwnerLeft
 from telegram._checklists import Checklist, ChecklistTasksAdded, ChecklistTasksDone
+from telegram._community import CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
 from telegram._dice import Dice
 from telegram._directmessagepricechanged import DirectMessagePriceChanged
 from telegram._directmessagestopic import DirectMessagesTopic
@@ -721,6 +722,18 @@ class Message(MaybeInaccessibleMessage):
             field will also be set.
 
             .. versionadded:: 22.8
+        community_chat_added (:class:`telegram.CommunityChatAdded`, optional): Service message:
+            chat or bot added to a Community.
+
+            .. versionadded:: NEXT.VERSION
+        community_chat_joined (:class:`telegram.CommunityChatJoined`, optional): Service message:
+            chat was joined by a user from a Community.
+
+            .. versionadded:: NEXT.VERSION
+        community_chat_removed (:class:`telegram.CommunityChatRemoved`, optional): Service message:
+            chat or bot removed from a Community.
+
+            .. versionadded:: NEXT.VERSION
 
     .. |custom_emoji_no_md1_support| replace:: Since custom emoji entities are not supported by
        :attr:`~telegram.constants.ParseMode.MARKDOWN`, this method now raises a
@@ -869,6 +882,9 @@ class Message(MaybeInaccessibleMessage):
     guest_bot_caller_chat: Chat | None = tg_field(default=None)
     guest_query_id: str | None = tg_field(default=None)
     live_photo: LivePhoto | None = tg_field(default=None)
+    community_chat_added: CommunityChatAdded | None = tg_field(default=None)
+    community_chat_joined: CommunityChatJoined | None = tg_field(default=None)
+    community_chat_removed: CommunityChatRemoved | None = tg_field(default=None)
 
     _effective_attachment: Any = tg_field(init=False, default=DEFAULT_NONE)
 

@@ -71,6 +71,10 @@ Available Types
     telegram.chatpermissions
     telegram.chatphoto
     telegram.chatshared
+    telegram.community
+    telegram.communitychatadded
+    telegram.communitychatjoined
+    telegram.communitychatremoved
     telegram.contact
     telegram.dice
     telegram.directmessagepricechanged

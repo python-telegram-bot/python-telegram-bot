@@ -90,6 +90,10 @@ __all__ = (
     "ChecklistTasksAdded",
     "ChecklistTasksDone",
     "ChosenInlineResult",
+    "Community",
+    "CommunityChatAdded",
+    "CommunityChatJoined",
+    "CommunityChatRemoved",
     "Contact",
     "CopyTextButton",
     "Credentials",
@@ -376,6 +380,7 @@ __lazy_modules__: list[str] = [
     "telegram._chatpermissions",
     "telegram._checklists",
     "telegram._choseninlineresult",
+    "telegram._community",
     "telegram._copytextbutton",
     "telegram._dice",
     "telegram._directmessagepricechanged",
@@ -574,6 +579,7 @@ from ._chatowner import ChatOwnerChanged, ChatOwnerLeft
 from ._chatpermissions import ChatPermissions
 from ._checklists import Checklist, ChecklistTask, ChecklistTasksAdded, ChecklistTasksDone
 from ._choseninlineresult import ChosenInlineResult
+from ._community import Community, CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
 from ._copytextbutton import CopyTextButton
 from ._dice import Dice
 from ._directmessagepricechanged import DirectMessagePriceChanged
