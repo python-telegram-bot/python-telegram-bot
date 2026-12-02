@@ -24,7 +24,6 @@ With this release we restructured Telegram types and implemented them as Python 
 other = """Implement Telegram types as dataclasses
 
 - Comparisons between Telegram objects that have an empty set of attributes that define equality, will no longer emit :class:`telegram.warnings.PTBUserWarning`.
-- Equal instances of the same Telegram type with no comparison fields now have the same hash.
 - Removed redundant coercion to :obj:`int` for :attr:`telegram.ChatInviteLink.pending_join_request_count`, :attr:`telegram.Location.proximity_alert_radius`, :attr:`telegram.InlineQueryResultLocation.proximity_alert_radius`, and :attr:`telegram.InputLocationMessageContent.proximity_alert_radius`. Values are now stored as passed.
 - Removed redundant coercion to :obj:`str` for ``file_id``, ``file_unique_id`` attributes of Telegram media types, :attr:`telegram.Contact.phone_number`, :attr:`telegram.InlineQueryResult.id`, :attr:`telegram.PassportElementError.source`, and :attr:`telegram.PassportElementError.type`. Values are now stored as passed.
 

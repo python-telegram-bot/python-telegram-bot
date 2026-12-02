@@ -1,4 +1,4 @@
-other = "Fix dataclass hashing when `compare=False` on all fields"
+other = "Make hash values of objects without comparison attributes consistent with their equality"
 [[pull_requests]]
 uid = "5429"
 author_uids = ["harshil21"]
