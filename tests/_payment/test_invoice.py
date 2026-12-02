@@ -26,6 +26,7 @@ from telegram.constants import ParseMode
 from telegram.error import BadRequest
 from telegram.request import RequestData
 from tests.auxil.build_messages import make_message
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -52,20 +53,23 @@ class InvoiceTestBase:
     suggested_tip_amounts = [13, 42]
 
 
-class TestInvoiceWithoutRequest(InvoiceTestBase):
-    def test_de_json(self, offline_bot):
-        invoice_json = Invoice.de_json(
-            {
-                "title": self.title,
-                "description": self.description,
-                "start_parameter": self.start_parameter,
-                "currency": self.currency,
-                "total_amount": self.total_amount,
-            },
-            offline_bot,
-        )
-        assert invoice_json.api_kwargs == {}
+class TestInvoiceWithoutRequest(InvoiceTestBase, DeserializationTestBase):
+    de_json_class = Invoice
 
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
+            "title": self.title,
+            "description": self.description,
+            "start_parameter": self.start_parameter,
+            "currency": self.currency,
+            "total_amount": self.total_amount,
+        }
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        invoice_json = Invoice.de_json(de_json_dict, offline_bot)
+
+        assert invoice_json.api_kwargs == {}
         assert invoice_json.title == self.title
         assert invoice_json.description == self.description
         assert invoice_json.start_parameter == self.start_parameter

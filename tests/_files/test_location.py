@@ -27,6 +27,7 @@ from telegram.error import BadRequest
 from telegram.request import RequestData
 from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.build_messages import make_message
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -50,9 +51,12 @@ class LocationTestBase:
     proximity_alert_radius = 50
 
 
-class TestLocationWithoutRequest(LocationTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestLocationWithoutRequest(LocationTestBase, DeserializationTestBase):
+    de_json_class = Location
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "latitude": self.latitude,
             "longitude": self.longitude,
             "horizontal_accuracy": self.horizontal_accuracy,
@@ -60,7 +64,9 @@ class TestLocationWithoutRequest(LocationTestBase):
             "heading": self.heading,
             "proximity_alert_radius": self.proximity_alert_radius,
         }
-        location = Location.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        location = Location.de_json(de_json_dict, offline_bot)
         assert location.api_kwargs == {}
 
         assert location.latitude == self.latitude

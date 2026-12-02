@@ -38,6 +38,7 @@ from telegram.error import BadRequest, TelegramError
 from telegram.helpers import escape_markdown
 from telegram.request import RequestData
 from tests.auxil.build_messages import make_message
+from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
 
 
@@ -67,9 +68,12 @@ class LivePhotoTestBase:
     file_unique_id = "adc3145fd2e84d95b64d68eaa22aa33e"
 
 
-class TestLivePhotoWithoutRequest(LivePhotoTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestLivePhotoWithoutRequest(LivePhotoTestBase, DeserializationTestBase):
+    de_json_class = LivePhoto
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "file_id": self.file_id,
             "file_unique_id": self.file_unique_id,
             "width": self.width,
@@ -79,7 +83,9 @@ class TestLivePhotoWithoutRequest(LivePhotoTestBase):
             "file_size": self.file_size,
             "photo": [photo_size.to_dict() for photo_size in self.photo],
         }
-        json_live_photo = LivePhoto.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        json_live_photo = LivePhoto.de_json(de_json_dict, offline_bot)
         assert json_live_photo.api_kwargs == {}
 
         assert json_live_photo.file_id == self.file_id

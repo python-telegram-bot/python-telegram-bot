@@ -18,14 +18,10 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an object for testing a Direct Message Price."""
 
-from typing import TYPE_CHECKING
-
 import pytest
 
 from telegram import DirectMessagePriceChanged, User
-
-if TYPE_CHECKING:
-    from telegram._utils.types import JSONDict
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture
@@ -41,13 +37,20 @@ class DirectMessagePriceChangedTestBase:
     direct_message_star_count: int = 100
 
 
-class TestDirectMessagePriceChangedWithoutRequest(DirectMessagePriceChangedTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict: JSONDict = {
+class TestDirectMessagePriceChangedWithoutRequest(
+    DirectMessagePriceChangedTestBase, DeserializationTestBase
+):
+    de_json_class = DirectMessagePriceChanged
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "are_direct_messages_enabled": self.are_direct_messages_enabled,
             "direct_message_star_count": self.direct_message_star_count,
         }
-        dmpc = DirectMessagePriceChanged.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        dmpc = DirectMessagePriceChanged.de_json(de_json_dict, offline_bot)
         assert dmpc.api_kwargs == {}
 
         assert dmpc.are_direct_messages_enabled == self.are_direct_messages_enabled
