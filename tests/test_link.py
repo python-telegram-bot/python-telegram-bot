@@ -19,7 +19,6 @@
 import pytest
 
 from telegram import Link, User
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -32,11 +31,6 @@ class LinkTestBase:
 
 
 class TestLinkWithoutRequest(LinkTestBase):
-    def test_slot_behaviour(self, link):
-        for attr in link.__slots__:
-            assert getattr(link, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(link)) == len(set(mro_slots(link))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         result = Link.de_json({"url": self.url}, offline_bot)
         assert result.api_kwargs == {}

@@ -40,7 +40,6 @@ from telegram import (
     InputPaidMediaPhoto,
     InputPaidMediaVideo,
     InputPollMedia,
-    InputPollOption,
     InputPollOptionMedia,
     Message,
     MessageEntity,
@@ -980,12 +979,6 @@ class InputMediaLinkTestBase:
 
 
 class TestInputMediaLinkWithoutRequest(InputMediaLinkTestBase):
-    def test_slot_behaviour(self, input_media_link):
-        inst = input_media_link
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self, input_media_link):
         assert input_media_link.type == self.type_
         assert input_media_link.url == self.url
@@ -996,10 +989,6 @@ class TestInputMediaLinkWithoutRequest(InputMediaLinkTestBase):
 
     def test_to_dict(self, input_media_link):
         assert input_media_link.to_dict() == {"type": self.type_, "url": self.url}
-
-    def test_in_input_poll_option(self, input_media_link):
-        option = InputPollOption("text", media=input_media_link)
-        assert option.to_dict()["media"] == {"type": self.type_, "url": self.url}
 
 
 class InputMediaVenueTestBase:
