@@ -162,6 +162,7 @@ __all__ = (
     "InputMediaAnimation",
     "InputMediaAudio",
     "InputMediaDocument",
+    "InputMediaLink",
     "InputMediaLivePhoto",
     "InputMediaLocation",
     "InputMediaPhoto",
@@ -192,6 +193,7 @@ __all__ = (
     "KeyboardButtonRequestManagedBot",
     "KeyboardButtonRequestUsers",
     "LabeledPrice",
+    "Link",
     "LinkPreviewOptions",
     "LivePhoto",
     "Location",
@@ -448,6 +450,7 @@ __lazy_modules__: list[str] = [
     "telegram._keyboardbutton",
     "telegram._keyboardbuttonpolltype",
     "telegram._keyboardbuttonrequest",
+    "telegram._link",
     "telegram._linkpreviewoptions",
     "telegram._loginurl",
     "telegram._managedbot",
@@ -596,6 +599,7 @@ from ._files.inputmedia import (
     InputMediaAnimation,
     InputMediaAudio,
     InputMediaDocument,
+    InputMediaLink,
     InputMediaLivePhoto,
     InputMediaLocation,
     InputMediaPhoto,
@@ -684,6 +688,7 @@ from ._keyboardbuttonrequest import (
     KeyboardButtonRequestManagedBot,
     KeyboardButtonRequestUsers,
 )
+from ._link import Link
 from ._linkpreviewoptions import LinkPreviewOptions
 from ._loginurl import LoginUrl
 from ._managedbot import ManagedBotCreated, ManagedBotUpdated
