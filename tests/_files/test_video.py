@@ -44,6 +44,7 @@ from tests.auxil.bot_method_checks import (
     check_shortcut_signature,
 )
 from tests.auxil.build_messages import make_message
+from tests.auxil.deserialization import DeserializationTestBase
 from tests.auxil.files import data_file
 
 
@@ -67,7 +68,26 @@ class VideoTestBase:
     video_file_unique_id = "adc3145fd2e84d95b64d68eaa22aa33e"
 
 
-class TestVideoWithoutRequest(VideoTestBase):
+class TestVideoWithoutRequest(VideoTestBase, DeserializationTestBase):
+    de_json_class = Video
+
+    @pytest.fixture
+    def de_json_dict(self, offline_video):
+        return {
+            "file_id": self.video_file_id,
+            "file_unique_id": self.video_file_unique_id,
+            "width": self.width,
+            "height": self.height,
+            "duration": int(self.duration.total_seconds()),
+            "mime_type": self.mime_type,
+            "file_size": self.file_size,
+            "file_name": self.file_name,
+            "thumbnail": offline_video.thumbnail.to_dict(),
+            "start_timestamp": int(self.start_timestamp.total_seconds()),
+            "cover": [photo_size.to_dict() for photo_size in self.cover],
+            "qualities": [video_quality.to_dict() for video_quality in self.qualities],
+        }
+
     def test_creation(self, offline_video):
         # Make sure file has been uploaded.
         assert isinstance(offline_video, Video)
@@ -90,21 +110,8 @@ class TestVideoWithoutRequest(VideoTestBase):
         assert offline_video.mime_type == self.mime_type
         assert offline_video._start_timestamp == self.start_timestamp
 
-    def test_de_json(self, offline_bot):
-        json_dict = {
-            "file_id": self.video_file_id,
-            "file_unique_id": self.video_file_unique_id,
-            "width": self.width,
-            "height": self.height,
-            "duration": int(self.duration.total_seconds()),
-            "mime_type": self.mime_type,
-            "file_size": self.file_size,
-            "file_name": self.file_name,
-            "start_timestamp": int(self.start_timestamp.total_seconds()),
-            "cover": [photo_size.to_dict() for photo_size in self.cover],
-            "qualities": [video_quality.to_dict() for video_quality in self.qualities],
-        }
-        json_video = Video.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, offline_video, de_json_dict):
+        json_video = Video.de_json(de_json_dict, offline_bot)
         assert json_video.api_kwargs == {}
 
         assert json_video.file_id == self.video_file_id
@@ -115,6 +122,7 @@ class TestVideoWithoutRequest(VideoTestBase):
         assert json_video.mime_type == self.mime_type
         assert json_video.file_size == self.file_size
         assert json_video.file_name == self.file_name
+        assert json_video.thumbnail == offline_video.thumbnail
         assert json_video._start_timestamp == self.start_timestamp
         assert json_video.cover == self.cover
         assert json_video.qualities == self.qualities

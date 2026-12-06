@@ -750,10 +750,6 @@ class Message(MaybeInaccessibleMessage):
         }
     )
 
-    @staticmethod
-    def _to_bool(value: bool | None) -> bool:
-        return bool(value)
-
     from_user: User | None = tg_field(default=None)
     reply_to_message: "Message | None" = tg_field(default=None)
     edit_date: dtm.datetime | None = tg_field(default=None)
@@ -778,10 +774,10 @@ class Message(MaybeInaccessibleMessage):
     left_chat_member: User | None = tg_field(default=None)
     new_chat_title: str | None = tg_field(default=None)
     new_chat_photo: tuple[PhotoSize, ...] = tg_field(default=None, converter=parse_sequence_arg)
-    delete_chat_photo: bool | None = tg_field(default=None, converter=_to_bool)
-    group_chat_created: bool | None = tg_field(default=None, converter=_to_bool)
-    supergroup_chat_created: bool | None = tg_field(default=None, converter=_to_bool)
-    channel_chat_created: bool | None = tg_field(default=None, converter=_to_bool)
+    delete_chat_photo: bool | None = tg_field(default=None)
+    group_chat_created: bool | None = tg_field(default=None)
+    supergroup_chat_created: bool | None = tg_field(default=None)
+    channel_chat_created: bool | None = tg_field(default=None)
     migrate_to_chat_id: int | None = tg_field(default=None)
     migrate_from_chat_id: int | None = tg_field(default=None)
     pinned_message: MaybeInaccessibleMessage | None = tg_field(default=None)

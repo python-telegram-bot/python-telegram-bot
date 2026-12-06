@@ -21,6 +21,7 @@
 import pytest
 
 from telegram import DirectMessagesTopic, User
+from tests.auxil.deserialization import DeserializationTestBase
 from tests.conftest import unfrozen
 
 
@@ -40,14 +41,18 @@ class DirectMessagesTopicTestBase:
     user = User(id=67890, is_bot=False, first_name="Test")
 
 
-class TestDirectMessagesTopicWithoutRequest(DirectMessagesTopicTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestDirectMessagesTopicWithoutRequest(DirectMessagesTopicTestBase, DeserializationTestBase):
+    de_json_class = DirectMessagesTopic
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "topic_id": self.topic_id,
             "user": self.user.to_dict(),
         }
 
-        dmt = DirectMessagesTopic.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, de_json_dict):
+        dmt = DirectMessagesTopic.de_json(de_json_dict, offline_bot)
         assert dmt.topic_id == self.topic_id
         assert dmt.user == self.user
         assert dmt.api_kwargs == {}

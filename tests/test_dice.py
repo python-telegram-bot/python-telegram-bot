@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import BotCommand, Dice
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module", params=Dice.ALL_EMOJI)
@@ -31,15 +32,19 @@ class DiceTestBase:
     value = 4
 
 
-class TestDiceWithoutRequest(DiceTestBase):
-    @pytest.mark.parametrize("emoji", Dice.ALL_EMOJI)
-    def test_de_json(self, offline_bot, emoji):
-        json_dict = {"value": self.value, "emoji": emoji}
-        dice = Dice.de_json(json_dict, offline_bot)
+class TestDiceWithoutRequest(DiceTestBase, DeserializationTestBase):
+    de_json_class = Dice
+
+    @pytest.fixture(params=Dice.ALL_EMOJI)
+    def de_json_dict(self, request):
+        return {"value": self.value, "emoji": request.param}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        dice = Dice.de_json(de_json_dict, offline_bot)
         assert dice.api_kwargs == {}
 
         assert dice.value == self.value
-        assert dice.emoji == emoji
+        assert dice.emoji == de_json_dict["emoji"]
 
     def test_to_dict(self, dice):
         dice_dict = dice.to_dict()

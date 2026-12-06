@@ -27,6 +27,7 @@ from telegram import (
     ReplyKeyboardRemove,
 )
 from telegram.constants import KeyboardButtonStyle
+from tests.auxil.deserialization import DeserializationTestBase
 from tests.conftest import unfrozen
 
 
@@ -44,17 +45,14 @@ class InlineKeyboardMarkupTestBase:
     ]
 
 
-class TestInlineKeyboardMarkupWithoutRequest(InlineKeyboardMarkupTestBase):
-    def test_to_dict(self, inline_keyboard_markup):
-        inline_keyboard_markup_dict = inline_keyboard_markup.to_dict()
+class TestInlineKeyboardMarkupWithoutRequest(
+    InlineKeyboardMarkupTestBase, DeserializationTestBase
+):
+    de_json_class = InlineKeyboardMarkup
 
-        assert isinstance(inline_keyboard_markup_dict, dict)
-        assert inline_keyboard_markup_dict["inline_keyboard"] == [
-            [self.inline_keyboard[0][0].to_dict(), self.inline_keyboard[0][1].to_dict()]
-        ]
-
-    def test_de_json(self):
-        json_dict = {
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "inline_keyboard": [
                 [
                     {"text": "start", "url": "http://google.com"},
@@ -63,7 +61,17 @@ class TestInlineKeyboardMarkupWithoutRequest(InlineKeyboardMarkupTestBase):
                 [{"text": "Cancel", "callback_data": "Cancel"}],
             ]
         }
-        inline_keyboard_markup = InlineKeyboardMarkup.de_json(json_dict, None)
+
+    def test_to_dict(self, inline_keyboard_markup):
+        inline_keyboard_markup_dict = inline_keyboard_markup.to_dict()
+
+        assert isinstance(inline_keyboard_markup_dict, dict)
+        assert inline_keyboard_markup_dict["inline_keyboard"] == [
+            [self.inline_keyboard[0][0].to_dict(), self.inline_keyboard[0][1].to_dict()]
+        ]
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        inline_keyboard_markup = InlineKeyboardMarkup.de_json(de_json_dict, offline_bot)
         assert inline_keyboard_markup.api_kwargs == {}
 
         assert isinstance(inline_keyboard_markup, InlineKeyboardMarkup)

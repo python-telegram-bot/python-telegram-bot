@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import SentGuestMessage
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -31,16 +32,21 @@ class SentGuestMessageTestBase:
     inline_message_id = "123"
 
 
-class TestSentGuestMessageWithoutRequest(SentGuestMessageTestBase):
+class TestSentGuestMessageWithoutRequest(SentGuestMessageTestBase, DeserializationTestBase):
+    de_json_class = SentGuestMessage
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"inline_message_id": self.inline_message_id}
+
     def test_to_dict(self, sent_guest_message):
         sent_guest_message_dict = sent_guest_message.to_dict()
 
         assert isinstance(sent_guest_message_dict, dict)
         assert sent_guest_message_dict["inline_message_id"] == self.inline_message_id
 
-    def test_de_json(self, offline_bot):
-        data = {"inline_message_id": self.inline_message_id}
-        m = SentGuestMessage.de_json(data, None)
+    def test_de_json(self, offline_bot, de_json_dict):
+        m = SentGuestMessage.de_json(de_json_dict, offline_bot)
         assert m.api_kwargs == {}
         assert m.inline_message_id == self.inline_message_id
 

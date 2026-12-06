@@ -19,6 +19,7 @@
 import pytest
 
 from telegram import RefundedPayment
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -40,16 +41,21 @@ class RefundedPaymentTestBase:
     provider_payment_charge_id = "provider_payment_charge_id"
 
 
-class TestRefundedPaymentWithoutRequest(RefundedPaymentTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestRefundedPaymentWithoutRequest(RefundedPaymentTestBase, DeserializationTestBase):
+    de_json_class = RefundedPayment
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "invoice_payload": self.invoice_payload,
             "currency": self.currency,
             "total_amount": self.total_amount,
             "telegram_payment_charge_id": self.telegram_payment_charge_id,
             "provider_payment_charge_id": self.provider_payment_charge_id,
         }
-        refunded_payment = RefundedPayment.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        refunded_payment = RefundedPayment.de_json(de_json_dict, offline_bot)
         assert refunded_payment.api_kwargs == {}
 
         assert refunded_payment.invoice_payload == self.invoice_payload

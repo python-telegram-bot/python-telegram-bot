@@ -18,6 +18,7 @@
 import pytest
 
 from telegram import MessageId, User
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -25,12 +26,16 @@ def message_id():
     return MessageId(message_id=TestMessageIdWithoutRequest.m_id)
 
 
-class TestMessageIdWithoutRequest:
+class TestMessageIdWithoutRequest(DeserializationTestBase):
+    de_json_class = MessageId
     m_id = 1234
 
-    def test_de_json(self):
-        json_dict = {"message_id": self.m_id}
-        message_id = MessageId.de_json(json_dict, None)
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"message_id": self.m_id}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        message_id = MessageId.de_json(de_json_dict, offline_bot)
         assert message_id.api_kwargs == {}
 
         assert message_id.message_id == self.m_id
