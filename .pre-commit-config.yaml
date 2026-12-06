@@ -26,7 +26,7 @@ repos:
         files: ^(?!(tests|docs)).*\.py$
         language: python
         additional_dependencies:
-          - httpx>=0.27,<0.29
+          - httpx>=0.29,<0.30
           - tornado~=6.5
           - APScheduler>=3.10.4,<3.12.0
           - cachetools>=8.0.0,<8.1.0
@@ -44,7 +44,7 @@ repos:
           - types-pytz
           - types-cryptography
           - types-cachetools
-          - httpx>=0.27,<0.29
+          - httpx>=0.29,<0.30
           - tornado~=6.5
           - APScheduler>=3.10.4,<3.12.0
           - cachetools>=8.0.0,<8.1.0
