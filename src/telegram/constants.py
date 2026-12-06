@@ -57,6 +57,7 @@ __all__ = [
     "ChatBoostSources",
     "ChatID",
     "ChatInviteLinkLimit",
+    "ChatJoinRequestQueryResult",
     "ChatLimit",
     "ChatMemberStatus",
     "ChatPhotoSize",
@@ -934,6 +935,24 @@ class ChatInviteLinkLimit(IntEnum):
     :paramref:`~telegram.Bot.edit_chat_invite_link.name` of
     :meth:`telegram.Bot.edit_chat_invite_link`.
     """
+
+
+class ChatJoinRequestQueryResult(StringEnum):
+    """This enum contains the available results of a join request query for
+    :paramref:`telegram.Bot.answer_chat_join_request_query.result`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    APPROVE = "approve"
+    """:obj:`str`: Allow the user to join the chat."""
+    DECLINE = "decline"
+    """:obj:`str`: Do not allow the user to join the chat."""
+    QUEUE = "queue"
+    """:obj:`str`: Leave the decision to other administrators."""
 
 
 class ChatLimit(IntEnum):

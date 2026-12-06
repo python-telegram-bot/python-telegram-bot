@@ -1173,6 +1173,50 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def answer_chat_join_request_query(
+        self,
+        chat_join_request_query_id: str,
+        result: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).answer_chat_join_request_query(
+            chat_join_request_query_id=chat_join_request_query_id,
+            result=result,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def send_chat_join_request_web_app(
+        self,
+        chat_join_request_query_id: str,
+        web_app_url: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).send_chat_join_request_web_app(
+            chat_join_request_query_id=chat_join_request_query_id,
+            web_app_url=web_app_url,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def ban_chat_member(
         self,
         chat_id: str | int,
@@ -5877,6 +5921,8 @@ class ExtBot(Bot, Generic[RLARGS]):
     revokeChatInviteLink = revoke_chat_invite_link
     approveChatJoinRequest = approve_chat_join_request
     declineChatJoinRequest = decline_chat_join_request
+    answerChatJoinRequestQuery = answer_chat_join_request_query
+    sendChatJoinRequestWebApp = send_chat_join_request_web_app
     setChatPhoto = set_chat_photo
     deleteChatPhoto = delete_chat_photo
     setChatTitle = set_chat_title

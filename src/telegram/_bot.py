@@ -6340,6 +6340,91 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             api_kwargs=api_kwargs,
         )
 
+    async def answer_chat_join_request_query(
+        self,
+        chat_join_request_query_id: str,
+        result: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to process a received chat join request query, see
+        :attr:`telegram.ChatJoinRequest.query_id`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_join_request_query_id (:obj:`str`): Unique identifier of the join request query.
+            result (:obj:`str`): Result of the query. Must be either
+                :tg-const:`telegram.constants.ChatJoinRequestQueryResult.APPROVE` to allow the
+                user to join the chat,
+                :tg-const:`telegram.constants.ChatJoinRequestQueryResult.DECLINE` to disallow the
+                user to join the chat, or
+                :tg-const:`telegram.constants.ChatJoinRequestQueryResult.QUEUE` to leave the
+                decision to other administrators.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_join_request_query_id": chat_join_request_query_id,
+            "result": result,
+        }
+
+        return await self._post(
+            "answerChatJoinRequestQuery",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def send_chat_join_request_web_app(
+        self,
+        chat_join_request_query_id: str,
+        web_app_url: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to process a received chat join request query by showing a Mini App
+        to the user before deciding the outcome. Call :meth:`answer_chat_join_request_query` to
+        resolve the join request query based on the user interaction with the Mini App.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_join_request_query_id (:obj:`str`): Unique identifier of the join request query.
+            web_app_url (:obj:`str`): An HTTPS URL of a Web App to be opened with additional data
+                as specified in `Initializing Web Apps
+                <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_join_request_query_id": chat_join_request_query_id,
+            "web_app_url": web_app_url,
+        }
+
+        return await self._post(
+            "sendChatJoinRequestWebApp",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def set_chat_photo(
         self,
         chat_id: str | int,
@@ -12271,6 +12356,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`approve_chat_join_request`"""
     declineChatJoinRequest = decline_chat_join_request
     """Alias for :meth:`decline_chat_join_request`"""
+    answerChatJoinRequestQuery = answer_chat_join_request_query
+    """Alias for :meth:`answer_chat_join_request_query`"""
+    sendChatJoinRequestWebApp = send_chat_join_request_web_app
+    """Alias for :meth:`send_chat_join_request_web_app`"""
     setChatPhoto = set_chat_photo
     """Alias for :meth:`set_chat_photo`"""
     deleteChatPhoto = delete_chat_photo
