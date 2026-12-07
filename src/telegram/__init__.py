@@ -90,6 +90,10 @@ __all__ = (
     "ChecklistTasksAdded",
     "ChecklistTasksDone",
     "ChosenInlineResult",
+    "Community",
+    "CommunityChatAdded",
+    "CommunityChatJoined",
+    "CommunityChatRemoved",
     "Contact",
     "CopyTextButton",
     "Credentials",
@@ -158,6 +162,7 @@ __all__ = (
     "InputMediaAnimation",
     "InputMediaAudio",
     "InputMediaDocument",
+    "InputMediaLink",
     "InputMediaLivePhoto",
     "InputMediaLocation",
     "InputMediaPhoto",
@@ -188,6 +193,7 @@ __all__ = (
     "KeyboardButtonRequestManagedBot",
     "KeyboardButtonRequestUsers",
     "LabeledPrice",
+    "Link",
     "LinkPreviewOptions",
     "LivePhoto",
     "Location",
@@ -376,6 +382,7 @@ __lazy_modules__: list[str] = [
     "telegram._chatpermissions",
     "telegram._checklists",
     "telegram._choseninlineresult",
+    "telegram._community",
     "telegram._copytextbutton",
     "telegram._dice",
     "telegram._directmessagepricechanged",
@@ -443,6 +450,7 @@ __lazy_modules__: list[str] = [
     "telegram._keyboardbutton",
     "telegram._keyboardbuttonpolltype",
     "telegram._keyboardbuttonrequest",
+    "telegram._link",
     "telegram._linkpreviewoptions",
     "telegram._loginurl",
     "telegram._managedbot",
@@ -574,6 +582,7 @@ from ._chatowner import ChatOwnerChanged, ChatOwnerLeft
 from ._chatpermissions import ChatPermissions
 from ._checklists import Checklist, ChecklistTask, ChecklistTasksAdded, ChecklistTasksDone
 from ._choseninlineresult import ChosenInlineResult
+from ._community import Community, CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
 from ._copytextbutton import CopyTextButton
 from ._dice import Dice
 from ._directmessagepricechanged import DirectMessagePriceChanged
@@ -590,6 +599,7 @@ from ._files.inputmedia import (
     InputMediaAnimation,
     InputMediaAudio,
     InputMediaDocument,
+    InputMediaLink,
     InputMediaLivePhoto,
     InputMediaLocation,
     InputMediaPhoto,
@@ -678,6 +688,7 @@ from ._keyboardbuttonrequest import (
     KeyboardButtonRequestManagedBot,
     KeyboardButtonRequestUsers,
 )
+from ._link import Link
 from ._linkpreviewoptions import LinkPreviewOptions
 from ._loginurl import LoginUrl
 from ._managedbot import ManagedBotCreated, ManagedBotUpdated
