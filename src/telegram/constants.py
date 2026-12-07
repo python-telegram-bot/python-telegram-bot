@@ -1550,6 +1550,11 @@ class BaseInputMediaType(StringEnum):
     """:obj:`str`: Type of :class:`telegram.InputMediaVenue`."""
     LIVE_PHOTO = "live_photo"
     """:obj:`str`: Type of :class:`telegram.InputMediaLivePhoto`."""
+    LINK = "link"
+    """:obj:`str`: Type of :class:`telegram.InputMediaLink`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InputMediaType(StringEnum):
