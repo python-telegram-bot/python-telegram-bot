@@ -840,7 +840,6 @@ class InputMediaLink(_BaseInputMedia):
 
     Attributes:
         type (:obj:`str`): :tg-const:`telegram.constants.BaseInputMediaType.LINK`.
-        url (:obj:`str`): HTTP URL of the link.
     """
 
     # Attribute only (init=False)
