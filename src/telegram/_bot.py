@@ -54,6 +54,7 @@ from telegram._botaccesssettings import BotAccessSettings  # pylint: disable=ung
 from telegram._botcommand import BotCommand
 from telegram._botcommandscope import BotCommandScope
 from telegram._botdescription import BotDescription, BotShortDescription
+from telegram._botfullinfo import BotFullInfo
 from telegram._botname import BotName
 from telegram._business import BusinessConnection
 from telegram._chatadministratorrights import ChatAdministratorRights
@@ -99,7 +100,6 @@ from telegram._sentwebappmessage import SentWebAppMessage
 from telegram._story import Story
 from telegram._telegramobject import TelegramObject
 from telegram._update import Update
-from telegram._user import User
 from telegram._userprofilephotos import UserProfilePhotos
 from telegram._utils.argumentparsing import parse_lpo_and_dwpp, parse_sequence_arg
 from telegram._utils.defaultvalue import DEFAULT_NONE, DefaultValue
@@ -314,7 +314,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
     _base_url: str = tg_field(init=False)
     _base_file_url: str = tg_field(init=False)
     _request: tuple[BaseRequest, BaseRequest] = tg_field(init=False)
-    _bot_user: User | None = tg_field(init=False)
+    _bot_user: BotFullInfo | None = tg_field(init=False)
     _requests_initialized: bool = tg_field(init=False)
     _bot_initialized: bool = tg_field(init=False)
     _private_key: Any | None = tg_field(init=False)
@@ -536,8 +536,12 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         return self._request[1]
 
     @property
-    def bot(self) -> User:
-        """:class:`telegram.User`: User instance for the bot as returned by :meth:`get_me`.
+    def bot(self) -> BotFullInfo:
+        """:class:`telegram.BotFullInfo`: Information about the bot as returned by :meth:`get_me`.
+
+        .. versionchanged:: NEXT.VERSION
+            Now a :class:`telegram.BotFullInfo` instance, which inherits from
+            :class:`telegram.User`.
 
         Warning:
             This value is the cached return value of :meth:`get_me`. If the bots profile is
@@ -992,12 +996,16 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         connect_timeout: ODVInput[float] = DEFAULT_NONE,
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
-    ) -> User:
+    ) -> BotFullInfo:
         """A simple method for testing your bot's auth token. Requires no parameters.
 
+        .. versionchanged:: NEXT.VERSION
+            Returns a :class:`telegram.BotFullInfo` instead of a :class:`telegram.User`. As
+            :class:`telegram.BotFullInfo` inherits from :class:`telegram.User`, this is backwards
+            compatible.
+
         Returns:
-            :class:`telegram.User`: A :class:`telegram.User` instance representing that bot if the
-            credentials are valid, :obj:`None` otherwise.
+            :class:`telegram.BotFullInfo`: Full information about the bot.
         """
         result = await self._post(
             "getMe",
@@ -1007,7 +1015,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             pool_timeout=pool_timeout,
             api_kwargs=api_kwargs,
         )
-        _bot_user = User.de_json(result, self)
+        _bot_user = BotFullInfo.de_json(result, self)
         self._set("_bot_user", _bot_user)
         return _bot_user
 
@@ -9386,6 +9394,107 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
             api_kwargs=api_kwargs,
         )
 
+    async def set_my_settings(
+        self,
+        supports_inline_queries: bool | None = None,
+        inline_query_placeholder: str | None = None,
+        needs_inline_query_location: bool | None = None,
+        inline_feedback_share_denominator: int | None = None,
+        can_join_groups: bool | None = None,
+        can_read_all_group_messages: bool | None = None,
+        can_connect_to_business: bool | None = None,
+        can_manage_bots: bool | None = None,
+        supports_guest_queries: bool | None = None,
+        supports_join_request_queries: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        has_topic_sidebar: bool | None = None,
+        can_communicate_with_bots: bool | None = None,
+        callback_query_mode: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """
+        Use this method to change the settings of the bot. Settings that aren't specified remain
+        unchanged.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            supports_inline_queries (:obj:`bool`, optional): Pass :obj:`True` to enable inline
+                mode for the bot, or :obj:`False` to disable it.
+            inline_query_placeholder (:obj:`str`, optional): Placeholder for the input field shown
+                after the bot's username when inline mode is used. Pass an empty string to use
+                the default placeholder.
+            needs_inline_query_location (:obj:`bool`, optional): Pass :obj:`True` to request the
+                location of the user with every inline query.
+            inline_feedback_share_denominator (:obj:`int`, optional): The bot receives one of
+                every N inline results chosen by users, where N is this value. Must be one of
+                ``1``, ``10``, ``100`` or ``1000``. Pass ``0`` to stop receiving chosen inline
+                results.
+            can_join_groups (:obj:`bool`, optional): Pass :obj:`True` to allow adding the bot to
+                groups, or :obj:`False` to disallow it.
+            can_read_all_group_messages (:obj:`bool`, optional): Pass :obj:`True` to disable
+                privacy mode, or :obj:`False` to enable it.
+            can_connect_to_business (:obj:`bool`, optional): Pass :obj:`True` to allow connecting
+                the bot to user accounts, or :obj:`False` to disallow it.
+            can_manage_bots (:obj:`bool`, optional): Pass :obj:`True` to allow the bot to create
+                bots controlled by it, or :obj:`False` to disallow it.
+            supports_guest_queries (:obj:`bool`, optional): Pass :obj:`True` to allow guest
+                queries from chats the bot is not a member of, or :obj:`False` to disallow them.
+            supports_join_request_queries (:obj:`bool`, optional): Pass :obj:`True` to allow the
+                bot to be assigned to process join request queries, or :obj:`False` to disallow
+                it.
+            has_topics_enabled (:obj:`bool`, optional): Pass :obj:`True` to enable forum topic
+                mode in private chats with the bot, or :obj:`False` to disable it.
+            allows_users_to_create_topics (:obj:`bool`, optional): Pass :obj:`True` to allow
+                users to create and delete topics in private chats with the bot, or :obj:`False`
+                to disallow it.
+            has_topic_sidebar (:obj:`bool`, optional): Pass :obj:`True` to show topics in private
+                chats with the bot in a sidebar, or :obj:`False` to stop doing so.
+            can_communicate_with_bots (:obj:`bool`, optional): Pass :obj:`True` to allow the bot
+                to communicate with other bots, or :obj:`False` to disallow it.
+            callback_query_mode (:obj:`str`, optional): The way callback queries from buttons of
+                messages sent by the bot are delivered. One of
+                :attr:`telegram.constants.CallbackQueryMode.DEFAULT`,
+                :attr:`telegram.constants.CallbackQueryMode.AUTO` or
+                :attr:`telegram.constants.CallbackQueryMode.INLINE`.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "supports_inline_queries": supports_inline_queries,
+            "inline_query_placeholder": inline_query_placeholder,
+            "needs_inline_query_location": needs_inline_query_location,
+            "inline_feedback_share_denominator": inline_feedback_share_denominator,
+            "can_join_groups": can_join_groups,
+            "can_read_all_group_messages": can_read_all_group_messages,
+            "can_connect_to_business": can_connect_to_business,
+            "can_manage_bots": can_manage_bots,
+            "supports_guest_queries": supports_guest_queries,
+            "supports_join_request_queries": supports_join_request_queries,
+            "has_topics_enabled": has_topics_enabled,
+            "allows_users_to_create_topics": allows_users_to_create_topics,
+            "has_topic_sidebar": has_topic_sidebar,
+            "can_communicate_with_bots": can_communicate_with_bots,
+            "callback_query_mode": callback_query_mode,
+        }
+
+        return await self._post(
+            "setMySettings",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def get_my_name(
         self,
         language_code: str | None = None,
@@ -12383,6 +12492,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`set_sticker_mask_position`"""
     setMyName = set_my_name
     """Alias for :meth:`set_my_name`"""
+    setMySettings = set_my_settings
+    """Alias for :meth:`set_my_settings`"""
     getMyName = get_my_name
     """Alias for :meth:`get_my_name`"""
     unpinAllGeneralForumTopicMessages = unpin_all_general_forum_topic_messages

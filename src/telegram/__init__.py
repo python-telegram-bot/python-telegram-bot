@@ -46,6 +46,7 @@ __all__ = (
     "BotCommandScopeChatMember",
     "BotCommandScopeDefault",
     "BotDescription",
+    "BotFullInfo",
     "BotName",
     "BotShortDescription",
     "BusinessBotRights",
@@ -365,6 +366,7 @@ __lazy_modules__: list[str] = [
     "telegram._botcommand",
     "telegram._botcommandscope",
     "telegram._botdescription",
+    "telegram._botfullinfo",
     "telegram._botname",
     "telegram._business",
     "telegram._callbackquery",
@@ -528,6 +530,7 @@ from ._botcommandscope import (
     BotCommandScopeDefault,
 )
 from ._botdescription import BotDescription, BotShortDescription
+from ._botfullinfo import BotFullInfo
 from ._botname import BotName
 from ._business import (
     BusinessBotRights,

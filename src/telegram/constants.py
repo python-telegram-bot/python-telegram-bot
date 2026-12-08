@@ -53,6 +53,7 @@ __all__ = [
     "BulkRequestLimit",
     "BusinessLimit",
     "CallbackQueryLimit",
+    "CallbackQueryMode",
     "ChatAction",
     "ChatBoostSources",
     "ChatID",
@@ -813,6 +814,28 @@ class CallbackQueryLimit(IntEnum):
     """:obj:`int`: Maximum number of characters in a :obj:`str` passed as the
     :paramref:`~telegram.Bot.answer_callback_query.text` parameter of
     :meth:`telegram.Bot.answer_callback_query`."""
+
+
+class CallbackQueryMode(StringEnum):
+    """This enum contains the available values for the
+    :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` parameter of
+    :meth:`telegram.Bot.set_my_settings`. The enum members of this enumeration are instances of
+    :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    DEFAULT = "default"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.message` is always used. It is a
+    :class:`telegram.InaccessibleMessage` if the message is inaccessible."""
+    AUTO = "auto"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.inline_message_id` is used instead of
+    :attr:`telegram.CallbackQuery.message` if the message is inaccessible."""
+    INLINE = "inline"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.inline_message_id` is always used instead of
+    :attr:`telegram.CallbackQuery.message`."""
 
 
 class ChatAction(StringEnum):

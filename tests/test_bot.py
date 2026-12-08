@@ -37,6 +37,7 @@ from telegram import (
     BotCommand,
     BotCommandScopeChat,
     BotDescription,
+    BotFullInfo,
     BotName,
     BotShortDescription,
     CallbackQuery,
@@ -96,6 +97,7 @@ from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.strings import to_camel_case
 from telegram._utils.types import ODVInput
 from telegram.constants import (
+    CallbackQueryMode,
     ChatAction,
     InlineQueryLimit,
     InlineQueryResultType,
@@ -543,6 +545,7 @@ class TestBotWithoutRequest:
     async def test_get_me_and_properties(self, offline_bot):
         get_me_bot = await offline_bot.get_me()
 
+        assert isinstance(get_me_bot, BotFullInfo)
         assert isinstance(get_me_bot, User)
         assert get_me_bot.id == offline_bot.id
         assert get_me_bot.username == offline_bot.username
@@ -886,6 +889,63 @@ class TestBotWithoutRequest:
             ilq_result.input_message_content.parse_mode
             == copied_result.input_message_content.parse_mode
         )
+
+    async def test_get_me_returns_bot_full_info(self, offline_bot, monkeypatch):
+        bot_full_info = BotFullInfo(
+            1,
+            "first_name",
+            True,
+            username="username",
+            active_usernames=["username"],
+            has_topic_sidebar=True,
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("getMe")
+            return bot_full_info.to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        # The offline bot overrides get_me with a cached value, so call the original method
+        result = await Bot.get_me(offline_bot)
+        assert type(result) is BotFullInfo
+        assert result == bot_full_info
+        assert result.active_usernames == ("username",)
+        assert result.has_topic_sidebar is True
+
+    async def test_set_my_settings(self, offline_bot, monkeypatch):
+        expected = {
+            "supports_inline_queries": True,
+            "inline_query_placeholder": "",
+            "needs_inline_query_location": False,
+            "inline_feedback_share_denominator": 10,
+            "can_join_groups": False,
+            "can_read_all_group_messages": True,
+            "can_connect_to_business": True,
+            "can_manage_bots": False,
+            "supports_guest_queries": True,
+            "supports_join_request_queries": False,
+            "has_topics_enabled": True,
+            "allows_users_to_create_topics": False,
+            "has_topic_sidebar": True,
+            "can_communicate_with_bots": False,
+            "callback_query_mode": CallbackQueryMode.AUTO,
+        }
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("setMySettings")
+            assert request_data.parameters == expected
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        assert await offline_bot.set_my_settings(**expected)
+
+    async def test_set_my_settings_only_passed(self, offline_bot, monkeypatch):
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters == {"has_topic_sidebar": False}
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        assert await offline_bot.set_my_settings(has_topic_sidebar=False)
 
     async def test_answer_guest_query(self, offline_bot, raw_bot, monkeypatch):
         params = False

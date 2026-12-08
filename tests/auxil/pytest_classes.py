@@ -21,7 +21,7 @@ modify behavior of the respective parent classes in order to make them easier to
 pytest framework. A common change is to allow monkeypatching of the class members by not
 enforcing slots in the subclasses."""
 
-from telegram import Bot, Message, User
+from telegram import Bot, BotFullInfo, Message
 from telegram._utils.repr import build_repr_with_selected_attrs
 from telegram.ext import Application, ExtBot, Updater
 from tests.auxil.ci_bots import BOT_INFO_PROVIDER
@@ -32,7 +32,7 @@ from tests.auxil.networking import NonchalantHttpxRequest, OfflineRequest
 _REDACTED_TOKEN = "<redacted>"
 
 
-def _get_bot_user(token: str) -> User:
+def _get_bot_user(token: str) -> BotFullInfo:
     """Used to return a mock user in bot.get_me(). This saves API calls on every init."""
     bot_info = BOT_INFO_PROVIDER.get_info()
     # We don't take token from bot_info, because we need to make a bot with a specific ID. So we
@@ -46,7 +46,7 @@ def _get_bot_user(token: str) -> User:
     username = bot_info.get(
         "username",
     ).strip("@")
-    return User(
+    return BotFullInfo(
         user_id,
         first_name,
         is_bot=True,
@@ -75,7 +75,7 @@ class PytestExtBot(ExtBot):
         return build_repr_with_selected_attrs(self, token=_REDACTED_TOKEN)
 
     # Here we override get_me for caching because we don't want to call the API repeatedly in tests
-    async def get_me(self, *args, **kwargs) -> User:
+    async def get_me(self, *args, **kwargs) -> BotFullInfo:
         return await _mocked_get_me(self)
 
 
@@ -91,7 +91,7 @@ class PytestBot(Bot):
         return build_repr_with_selected_attrs(self, token=_REDACTED_TOKEN)
 
     # Here we override get_me for caching because we don't want to call the API repeatedly in tests
-    async def get_me(self, *args, **kwargs) -> User:
+    async def get_me(self, *args, **kwargs) -> BotFullInfo:
         return await _mocked_get_me(self)
 
 

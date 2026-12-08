@@ -261,6 +261,8 @@
       - Used for obtaining the short description of the bot
     * - :meth:`~telegram.Bot.set_my_name`
       - Used for setting the name of the bot
+    * - :meth:`~telegram.Bot.set_my_settings`
+      - Used for changing the settings of the bot
     * - :meth:`~telegram.Bot.get_my_name`
       - Used for obtaining the name of the bot
     * - :meth:`~telegram.Bot.set_my_profile_photo`
@@ -543,7 +545,7 @@
     * - :attr:`~telegram.Bot.base_url`
       - Telegram Bot API service URL
     * - :attr:`~telegram.Bot.bot`
-      - The user instance of the bot as returned by :meth:`~telegram.Bot.get_me`
+      - The full information about the bot as returned by :meth:`~telegram.Bot.get_me`
     * - :attr:`~telegram.Bot.can_join_groups`
       - Whether the bot can join groups
     * - :attr:`~telegram.Bot.can_read_all_group_messages`
