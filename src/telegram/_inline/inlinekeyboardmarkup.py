@@ -52,6 +52,11 @@ class InlineKeyboardMarkup(TelegramObject):
         inline_keyboard (Sequence[Sequence[:class:`telegram.InlineKeyboardButton`]]): Sequence of
             button rows, each represented by a sequence of :class:`~telegram.InlineKeyboardButton`
             objects.
+        force_reply (:obj:`bool`, optional): Pass :obj:`True` to show the reply interface to the
+            user, as if they had manually selected the bot's message and tapped 'Reply'. Can't be
+            changed when the inline keyboard is edited.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     @staticmethod
@@ -69,6 +74,8 @@ class InlineKeyboardMarkup(TelegramObject):
     inline_keyboard: tuple[tuple[InlineKeyboardButton, ...], ...] = tg_field(
         compare=True, converter=_inline_keyboard_converter
     )
+    # Optional
+    force_reply: bool | None = tg_field(default=None)
 
     @classmethod
     def from_button(cls, button: InlineKeyboardButton, **kwargs: object) -> Self:

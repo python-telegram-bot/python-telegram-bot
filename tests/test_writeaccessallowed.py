@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
-from telegram import WriteAccessAllowed
+from telegram import User, WriteAccessAllowed
 from tests.auxil.slots import mro_slots
 
 
@@ -36,6 +36,13 @@ class TestWriteAccessAllowed:
         action = WriteAccessAllowed()
         action_dict = action.to_dict()
         assert action_dict == {}
+
+    def test_inviter(self, offline_bot):
+        inviter = User(1, "owner", is_bot=False)
+        action = WriteAccessAllowed.de_json({"inviter": inviter.to_dict()}, offline_bot)
+        assert action.api_kwargs == {}
+        assert action.inviter == inviter
+        assert action.to_dict() == {"inviter": inviter.to_dict()}
 
     def test_equality(self):
         a = WriteAccessAllowed()

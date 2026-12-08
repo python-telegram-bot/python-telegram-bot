@@ -11160,6 +11160,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         self,
         chat_id: int | str,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -11177,6 +11179,18 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 0- :tg-const:`telegram.constants.VerifyLimit.MAX_TEXT_LENGTH` characters. Must be
                 empty if the organization isn't allowed to provide a custom verification
                 description.
+            custom_description_parse_mode (:obj:`str`, optional): Mode for parsing entities in
+                :paramref:`custom_description`. See the constants in
+                :class:`telegram.constants.ParseMode` for the available modes. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
+            custom_description_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                Special entities that appear in :paramref:`custom_description`, which can be
+                specified instead of :paramref:`custom_description_parse_mode`. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -11184,6 +11198,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         data: JSONDict = {
             "chat_id": chat_id,
             "custom_description": custom_description,
+            "custom_description_parse_mode": custom_description_parse_mode,
+            "custom_description_entities": custom_description_entities,
         }
         return await self._post(
             "verifyChat",
@@ -11199,6 +11215,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         self,
         user_id: int,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -11216,6 +11234,18 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 0- :tg-const:`telegram.constants.VerifyLimit.MAX_TEXT_LENGTH` characters. Must be
                 empty if the organization isn't allowed to provide a custom verification
                 description.
+            custom_description_parse_mode (:obj:`str`, optional): Mode for parsing entities in
+                :paramref:`custom_description`. See the constants in
+                :class:`telegram.constants.ParseMode` for the available modes. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
+            custom_description_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                Special entities that appear in :paramref:`custom_description`, which can be
+                specified instead of :paramref:`custom_description_parse_mode`. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -11223,6 +11253,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         data: JSONDict = {
             "user_id": user_id,
             "custom_description": custom_description,
+            "custom_description_parse_mode": custom_description_parse_mode,
+            "custom_description_entities": custom_description_entities,
         }
         return await self._post(
             "verifyUser",

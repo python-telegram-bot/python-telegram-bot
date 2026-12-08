@@ -85,6 +85,10 @@ class ReplyKeyboardMarkup(TelegramObject):
             keyboard can be hidden and opened with a keyboard icon.
 
             .. versionadded:: 20.0
+        force_reply (:obj:`bool`, optional): Pass :obj:`True` to show the reply interface to the
+            user, as if they had manually selected the bot's message and tapped 'Reply'.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     @staticmethod
@@ -111,6 +115,7 @@ class ReplyKeyboardMarkup(TelegramObject):
     selective: bool | None = tg_field(default=None)
     input_field_placeholder: str | None = tg_field(default=None)
     is_persistent: bool | None = tg_field(default=None)
+    force_reply: bool | None = tg_field(default=None)
 
     @classmethod
     def from_button(
