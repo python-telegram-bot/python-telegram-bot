@@ -3,4 +3,5 @@ pull_requests = [
   { uid = "5425", author_uids = ["harshil21"], closes_threads = ["5424"] },
   { uid = "5426", author_uids = ["harshil21"] },
   { uid = "5430", author_uids = ["charlie-morrison"] },
+  { uid = "5435", author_uids = ["emanueletech"] },
 ]
