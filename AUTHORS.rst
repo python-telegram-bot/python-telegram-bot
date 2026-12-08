@@ -46,7 +46,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Ehsan Online <https://github.com/ehsanonline>`_
 - `Eldad Carin <https://github.com/eldbud>`_
 - `Eli Gao <https://github.com/eligao>`_
-- `emanueletech <https://github.com/emanueletech>`_
+- `Emanuele Esposito <https://github.com/emanueletech>`_
 - `Emilio Molinari <https://github.com/xates>`_
 - `ErgoZ Riftbit Vaper <https://github.com/ergoz>`_
 - `Eugene Lisitsky <https://github.com/lisitsky>`_
