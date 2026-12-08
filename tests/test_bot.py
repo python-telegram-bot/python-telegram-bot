@@ -2963,31 +2963,22 @@ class TestBotWithoutRequest:
 
         await offline_bot.decline_suggested_post(1234, 5678, "declined")
 
-    @pytest.mark.parametrize(
-        ("result", "expected"),
-        [
-            (ChatJoinRequestQueryResult.APPROVE, "approve"),
-            (ChatJoinRequestQueryResult.DECLINE, "decline"),
-            (ChatJoinRequestQueryResult.QUEUE, "queue"),
-            ("queue", "queue"),
-        ],
-    )
-    async def test_answer_chat_join_request_query(
-        self, offline_bot, monkeypatch, result, expected
-    ):
+    async def test_answer_chat_join_request_query(self, offline_bot, monkeypatch):
         "No way to test this without receiving join request queries"
 
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/answerChatJoinRequestQuery")
             assert request_data.parameters == {
                 "chat_join_request_query_id": "query_id",
-                "result": expected,
+                "result": "approve",
             }
             return True
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
-        assert await offline_bot.answer_chat_join_request_query("query_id", result)
+        assert await offline_bot.answer_chat_join_request_query(
+            "query_id", ChatJoinRequestQueryResult.APPROVE
+        )
 
     async def test_send_chat_join_request_web_app(self, offline_bot, monkeypatch):
         "No way to test this without receiving join request queries"

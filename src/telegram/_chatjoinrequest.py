@@ -69,7 +69,8 @@ class ChatJoinRequest(TelegramObject):
         query_id (:obj:`str`, optional): Identifier of the join request query; for bots assigned
             to process join requests only. If present, then the bot must call
             :meth:`~telegram.Bot.send_chat_join_request_web_app` or directly call
-            :meth:`~telegram.Bot.answer_chat_join_request_query` within 10 seconds.
+            :meth:`~telegram.Bot.answer_chat_join_request_query` within
+            :tg-const:`telegram.constants.ChatJoinRequestQueryLimit.ANSWER_TIMEOUT` seconds.
 
             .. versionadded:: NEXT.VERSION
 

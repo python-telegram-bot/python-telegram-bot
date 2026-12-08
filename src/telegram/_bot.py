@@ -6351,8 +6351,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
     ) -> bool:
-        """Use this method to process a received chat join request query, see
-        :attr:`telegram.ChatJoinRequest.query_id`.
+        """Use this method to process a received chat join request query.
 
         .. versionadded:: NEXT.VERSION
 
@@ -6403,8 +6402,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_join_request_query_id (:obj:`str`): Unique identifier of the join request query.
-            web_app_url (:obj:`str`): An HTTPS URL of a Web App to be opened with additional data
-                as specified in `Initializing Web Apps
+            web_app_url (:obj:`str`): An ``HTTPS`` URL of a Web App to be opened with additional
+                data as specified in `Initializing Web Apps
                 <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_.
 
         Returns:

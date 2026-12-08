@@ -57,6 +57,7 @@ __all__ = [
     "ChatBoostSources",
     "ChatID",
     "ChatInviteLinkLimit",
+    "ChatJoinRequestQueryLimit",
     "ChatJoinRequestQueryResult",
     "ChatLimit",
     "ChatMemberStatus",
@@ -937,9 +938,27 @@ class ChatInviteLinkLimit(IntEnum):
     """
 
 
+class ChatJoinRequestQueryLimit(IntEnum):
+    """This enum contains limitations for :attr:`telegram.ChatJoinRequest.query_id`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ANSWER_TIMEOUT = 10
+    """:obj:`int`: Number of seconds in which the bot must call
+    :meth:`~telegram.Bot.send_chat_join_request_web_app` or
+    :meth:`~telegram.Bot.answer_chat_join_request_query` for a received
+    :attr:`telegram.ChatJoinRequest.query_id`.
+    """
+
+
 class ChatJoinRequestQueryResult(StringEnum):
-    """This enum contains the available results of a join request query for
-    :paramref:`telegram.Bot.answer_chat_join_request_query.result`.
+    """This enum contains the available results for the
+    :paramref:`~telegram.Bot.answer_chat_join_request_query.result` parameter of
+    :meth:`telegram.Bot.answer_chat_join_request_query`.
     The enum members of this enumeration are instances of :class:`str` and can be treated as such.
 
     .. versionadded:: NEXT.VERSION
