@@ -42,6 +42,34 @@ class BotFullInfo(User):
     .. versionadded:: NEXT.VERSION
 
     Args:
+        id (:obj:`int`): Unique identifier for this bot.
+        is_bot (:obj:`bool`): Always :obj:`True`.
+        first_name (:obj:`str`): Bot's first name.
+        username (:obj:`str`, optional): Bot's username.
+        can_join_groups (:obj:`bool`, optional): :obj:`True`, if the bot can be added to groups.
+        can_read_all_group_messages (:obj:`bool`, optional): :obj:`True`, if privacy mode is
+            disabled for the bot.
+        supports_guest_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports guest
+            queries from chats it is not a member of.
+        supports_inline_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports inline
+            queries.
+        can_connect_to_business (:obj:`bool`, optional): :obj:`True`, if the bot can be connected
+            to a user account to manage it.
+        has_main_web_app (:obj:`bool`, optional): :obj:`True`, if the bot has a main Web App.
+        has_topics_enabled (:obj:`bool`, optional): :obj:`True`, if the bot has forum topic mode
+            enabled in private chats.
+        allows_users_to_create_topics (:obj:`bool`, optional): :obj:`True`, if the bot allows
+            users to create and delete topics in private chats.
+        can_manage_bots (:obj:`bool`, optional): :obj:`True`, if other bots can be created to be
+            controlled by the bot.
+        last_name (:obj:`str`, optional): Inherited from :class:`telegram.User`. Never set by
+            Telegram for this class.
+        language_code (:obj:`str`, optional): Inherited from :class:`telegram.User`. Never set by
+            Telegram for this class.
+        is_premium (:obj:`bool`, optional): Inherited from :class:`telegram.User`. Never set by
+            Telegram for this class.
+        added_to_attachment_menu (:obj:`bool`, optional): Inherited from :class:`telegram.User`.
+            Never set by Telegram for this class.
         active_usernames (Sequence[:obj:`str`], optional): If non-empty, the list of all active
             usernames of the bot.
         inline_query_placeholder (:obj:`str`, optional): Placeholder for inline queries. Omitted
