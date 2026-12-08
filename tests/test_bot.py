@@ -2870,10 +2870,18 @@ class TestBotWithoutRequest:
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert request_data.parameters.get("user_id") == 1234
             assert request_data.parameters.get("custom_description") == "this is so custom"
+            assert request_data.parameters.get("custom_description_parse_mode") == "HTML"
+            assert request_data.parameters.get("custom_description_entities") == [entity.to_dict()]
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
-        await offline_bot.verify_user(1234, "this is so custom")
+        entity = MessageEntity(MessageEntity.TEXT_LINK, 0, 4, url="https://ptb.org")
+        await offline_bot.verify_user(
+            1234,
+            "this is so custom",
+            custom_description_parse_mode="HTML",
+            custom_description_entities=[entity],
+        )
 
     async def test_verify_chat(self, offline_bot, monkeypatch):
         "No way to test this without getting verified"
@@ -2881,10 +2889,18 @@ class TestBotWithoutRequest:
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert request_data.parameters.get("chat_id") == 1234
             assert request_data.parameters.get("custom_description") == "this is so custom"
+            assert request_data.parameters.get("custom_description_parse_mode") == "HTML"
+            assert request_data.parameters.get("custom_description_entities") == [entity.to_dict()]
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
-        await offline_bot.verify_chat(1234, "this is so custom")
+        entity = MessageEntity(MessageEntity.TEXT_LINK, 0, 4, url="https://ptb.org")
+        await offline_bot.verify_chat(
+            1234,
+            "this is so custom",
+            custom_description_parse_mode="HTML",
+            custom_description_entities=[entity],
+        )
 
     async def test_unverify_user(self, offline_bot, monkeypatch):
         "No way to test this without getting verified"

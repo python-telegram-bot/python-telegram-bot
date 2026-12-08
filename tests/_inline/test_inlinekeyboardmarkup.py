@@ -32,7 +32,10 @@ from tests.conftest import unfrozen
 
 @pytest.fixture(scope="module")
 def inline_keyboard_markup():
-    return InlineKeyboardMarkup(InlineKeyboardMarkupTestBase.inline_keyboard)
+    return InlineKeyboardMarkup(
+        InlineKeyboardMarkupTestBase.inline_keyboard,
+        force_reply=InlineKeyboardMarkupTestBase.force_reply,
+    )
 
 
 class InlineKeyboardMarkupTestBase:
@@ -42,6 +45,7 @@ class InlineKeyboardMarkupTestBase:
             InlineKeyboardButton(text="button2", callback_data="data2"),
         ]
     ]
+    force_reply = True
 
 
 class TestInlineKeyboardMarkupWithoutRequest(InlineKeyboardMarkupTestBase):
@@ -52,6 +56,7 @@ class TestInlineKeyboardMarkupWithoutRequest(InlineKeyboardMarkupTestBase):
         assert inline_keyboard_markup_dict["inline_keyboard"] == [
             [self.inline_keyboard[0][0].to_dict(), self.inline_keyboard[0][1].to_dict()]
         ]
+        assert inline_keyboard_markup_dict["force_reply"] == self.force_reply
 
     def test_de_json(self):
         json_dict = {
@@ -61,12 +66,14 @@ class TestInlineKeyboardMarkupWithoutRequest(InlineKeyboardMarkupTestBase):
                     {"text": "next", "callback_data": "abcd"},
                 ],
                 [{"text": "Cancel", "callback_data": "Cancel"}],
-            ]
+            ],
+            "force_reply": self.force_reply,
         }
         inline_keyboard_markup = InlineKeyboardMarkup.de_json(json_dict, None)
         assert inline_keyboard_markup.api_kwargs == {}
 
         assert isinstance(inline_keyboard_markup, InlineKeyboardMarkup)
+        assert inline_keyboard_markup.force_reply == self.force_reply
         keyboard = inline_keyboard_markup.inline_keyboard
         assert len(keyboard) == 2
         assert len(keyboard[0]) == 2

@@ -22,6 +22,7 @@ import pytest
 from telegram import (
     CallbackGame,
     CopyTextButton,
+    DisabledButton,
     InlineKeyboardButton,
     LoginUrl,
     SwitchInlineQueryChosenChat,
@@ -49,6 +50,7 @@ def inline_keyboard_button():
         copy_text=InlineKeyboardButtonTestBase.copy_text,
         style=InlineKeyboardButtonTestBase.style,
         icon_custom_emoji_id=InlineKeyboardButtonTestBase.icon_custom_emoji_id,
+        disabled=InlineKeyboardButtonTestBase.disabled,
     )
 
 
@@ -66,6 +68,7 @@ class InlineKeyboardButtonTestBase:
     copy_text = CopyTextButton("python-telegram-bot")
     style = "danger"
     icon_custom_emoji_id = "5237829955978547322"
+    disabled = DisabledButton()
 
 
 class TestInlineKeyboardButtonWithoutRequest(InlineKeyboardButtonTestBase):
@@ -89,6 +92,7 @@ class TestInlineKeyboardButtonWithoutRequest(InlineKeyboardButtonTestBase):
         assert inline_keyboard_button.copy_text == self.copy_text
         assert inline_keyboard_button.style == self.style
         assert inline_keyboard_button.icon_custom_emoji_id == self.icon_custom_emoji_id
+        assert inline_keyboard_button.disabled == self.disabled
 
     def test_to_dict(self, inline_keyboard_button):
         inline_keyboard_button_dict = inline_keyboard_button.to_dict()
@@ -126,6 +130,7 @@ class TestInlineKeyboardButtonWithoutRequest(InlineKeyboardButtonTestBase):
             inline_keyboard_button_dict["icon_custom_emoji_id"]
             == inline_keyboard_button.icon_custom_emoji_id
         )
+        assert inline_keyboard_button_dict["disabled"] == {}
 
     def test_de_json(self, offline_bot):
         json_dict = {
@@ -142,6 +147,7 @@ class TestInlineKeyboardButtonWithoutRequest(InlineKeyboardButtonTestBase):
             "copy_text": self.copy_text.to_dict(),
             "style": self.style,
             "icon_custom_emoji_id": self.icon_custom_emoji_id,
+            "disabled": {},
         }
 
         inline_keyboard_button = InlineKeyboardButton.de_json(json_dict, None)
@@ -166,6 +172,7 @@ class TestInlineKeyboardButtonWithoutRequest(InlineKeyboardButtonTestBase):
         assert inline_keyboard_button.copy_text == self.copy_text
         assert inline_keyboard_button.style == self.style
         assert inline_keyboard_button.icon_custom_emoji_id == self.icon_custom_emoji_id
+        assert isinstance(inline_keyboard_button.disabled, DisabledButton)
 
     def test_equality(self):
         a = InlineKeyboardButton("text", callback_data="data")

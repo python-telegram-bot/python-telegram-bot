@@ -30,6 +30,7 @@ def reply_keyboard_markup():
         one_time_keyboard=ReplyKeyboardMarkupTestBase.one_time_keyboard,
         selective=ReplyKeyboardMarkupTestBase.selective,
         is_persistent=ReplyKeyboardMarkupTestBase.is_persistent,
+        force_reply=ReplyKeyboardMarkupTestBase.force_reply,
     )
 
 
@@ -39,6 +40,7 @@ class ReplyKeyboardMarkupTestBase:
     one_time_keyboard = True
     selective = True
     is_persistent = True
+    force_reply = True
 
 
 class TestReplyKeyboardMarkupWithoutRequest(ReplyKeyboardMarkupTestBase):
@@ -51,6 +53,7 @@ class TestReplyKeyboardMarkupWithoutRequest(ReplyKeyboardMarkupTestBase):
         assert reply_keyboard_markup.one_time_keyboard == self.one_time_keyboard
         assert reply_keyboard_markup.selective == self.selective
         assert reply_keyboard_markup.is_persistent == self.is_persistent
+        assert reply_keyboard_markup.force_reply == self.force_reply
 
     def test_to_dict(self, reply_keyboard_markup):
         reply_keyboard_markup_dict = reply_keyboard_markup.to_dict()
@@ -73,6 +76,7 @@ class TestReplyKeyboardMarkupWithoutRequest(ReplyKeyboardMarkupTestBase):
         )
         assert reply_keyboard_markup_dict["selective"] == reply_keyboard_markup.selective
         assert reply_keyboard_markup_dict["is_persistent"] == reply_keyboard_markup.is_persistent
+        assert reply_keyboard_markup_dict["force_reply"] == reply_keyboard_markup.force_reply
 
     def test_equality(self):
         a = ReplyKeyboardMarkup.from_column(["button1", "button2", "button3"])

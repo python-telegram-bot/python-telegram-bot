@@ -3825,6 +3825,8 @@ class _ChatBase(TelegramObject):
     async def verify(
         self,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -3847,6 +3849,8 @@ class _ChatBase(TelegramObject):
         return await self.get_bot().verify_chat(
             chat_id=self.id,
             custom_description=custom_description,
+            custom_description_parse_mode=custom_description_parse_mode,
+            custom_description_entities=custom_description_entities,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,

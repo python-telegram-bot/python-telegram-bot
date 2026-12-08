@@ -19,6 +19,7 @@
 """This module contains objects related to the write access allowed service message."""
 
 from telegram._telegramobject import TelegramObject
+from telegram._user import User
 from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
@@ -28,7 +29,16 @@ class WriteAccessAllowed(TelegramObject):
     This object represents a service message about a user allowing a bot to write messages after
     adding it to the attachment menu, launching a Web App from a link, or accepting an explicit
     request from a Web App sent by the method
-    `requestWriteAccess <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_.
+    `requestWriteAccess <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_, or
+    about a user being invited to the private chat with the bot by its owner.
+
+    Tip:
+        The owner of a bot can invite up to 10 users at once to the private chat with the bot
+        via the link ``https://t.me/botinvite/<bot_username>``. The bot can then send messages
+        to the invited users.
+
+    .. versionchanged:: NEXT.VERSION
+        This service message is also sent for users invited by the owner of the bot.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if their :attr:`web_app_name` is equal.
@@ -51,8 +61,13 @@ class WriteAccessAllowed(TelegramObject):
          the bot was added to the attachment or side menu.
 
          .. versionadded:: 20.6
+        inviter (:class:`telegram.User`, optional): The owner of the bot, if the user was invited
+            to the private chat with the bot by the owner.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     web_app_name: str | None = tg_field(compare=True, default=None)
     from_request: bool | None = tg_field(default=None)
     from_attachment_menu: bool | None = tg_field(default=None)
+    inviter: User | None = tg_field(default=None)

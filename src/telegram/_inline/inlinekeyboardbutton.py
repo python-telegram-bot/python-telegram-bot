@@ -22,6 +22,7 @@ from typing import ClassVar
 
 from telegram import constants
 from telegram._copytextbutton import CopyTextButton
+from telegram._disabledbutton import DisabledButton
 from telegram._games.callbackgame import CallbackGame
 from telegram._loginurl import LoginUrl
 from telegram._switchinlinequerychosenchat import SwitchInlineQueryChosenChat
@@ -176,6 +177,10 @@ class InlineKeyboardButton(TelegramObject):
             Premium subscription.
 
             .. versionadded:: 22.7
+        disabled (:class:`telegram.DisabledButton`, optional): If set, the button is disabled
+            and does nothing.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         callback_data (:obj:`str` | :obj:`object`): Optional. Data to be sent in a callback query
@@ -201,6 +206,7 @@ class InlineKeyboardButton(TelegramObject):
     copy_text: CopyTextButton | None = tg_field(default=None)
     style: str | None = tg_field(compare=True, default=None)
     icon_custom_emoji_id: str | None = tg_field(compare=True, default=None)
+    disabled: DisabledButton | None = tg_field(default=None)
 
     def update_callback_data(self, callback_data: str | object) -> None:
         """

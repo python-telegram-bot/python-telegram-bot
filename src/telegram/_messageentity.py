@@ -47,7 +47,8 @@ class MessageEntity(TelegramObject):
             :attr:`HASHTAG` (``#hashtag`` or ``#hashtag@chatusername``), :attr:`CASHTAG` (``$USD``
             or ``USD@chatusername``), :attr:`BOT_COMMAND` (``/start@jobs_bot``), :attr:`URL`
             (``https://telegram.org``), :attr:`EMAIL` (``do-not-reply@telegram.org``),
-            :attr:`PHONE_NUMBER` (``+1-212-555-0123``),
+            :attr:`PHONE_NUMBER` (``+1-212-555-0123``), :attr:`BANK_CARD_NUMBER`
+            (``1234-5678-9012-3456``), :attr:`TON_ADDRESS` (an address in the TON blockchain),
             :attr:`BOLD` (**bold text**), :attr:`ITALIC` (*italic text*), :attr:`UNDERLINE`
             (underlined text), :attr:`STRIKETHROUGH`, :attr:`SPOILER` (spoiler message),
             :attr:`BLOCKQUOTE` (block quotation), :attr:`CODE` (monowidth string), :attr:`PRE`
@@ -63,6 +64,9 @@ class MessageEntity(TelegramObject):
 
             .. versionadded:: 22.7
                 Added date_time
+
+            .. versionadded:: NEXT.VERSION
+                Added bank_card_number and ton_address
         offset (:obj:`int`): Offset in UTF-16 code units to the start of the entity.
         length (:obj:`int`): Length of the entity in UTF-16 code units.
         url (:obj:`str`, optional): For :attr:`TEXT_LINK` only, url that will be opened after
@@ -311,6 +315,11 @@ class MessageEntity(TelegramObject):
 
     ALL_TYPES: ClassVar[list[str]] = list(constants.MessageEntityType)
     """list[:obj:`str`]: A list of all available message entity types."""
+    BANK_CARD_NUMBER: ClassVar[str] = constants.MessageEntityType.BANK_CARD_NUMBER
+    """:const:`telegram.constants.MessageEntityType.BANK_CARD_NUMBER`
+
+    .. versionadded:: NEXT.VERSION
+    """
     BLOCKQUOTE: ClassVar[str] = constants.MessageEntityType.BLOCKQUOTE
     """:const:`telegram.constants.MessageEntityType.BLOCKQUOTE`
 
@@ -358,6 +367,11 @@ class MessageEntity(TelegramObject):
     """
     STRIKETHROUGH: ClassVar[str] = constants.MessageEntityType.STRIKETHROUGH
     """:const:`telegram.constants.MessageEntityType.STRIKETHROUGH`"""
+    TON_ADDRESS: ClassVar[str] = constants.MessageEntityType.TON_ADDRESS
+    """:const:`telegram.constants.MessageEntityType.TON_ADDRESS`
+
+    .. versionadded:: NEXT.VERSION
+    """
     TEXT_LINK: ClassVar[str] = constants.MessageEntityType.TEXT_LINK
     """:const:`telegram.constants.MessageEntityType.TEXT_LINK`"""
     TEXT_MENTION: ClassVar[str] = constants.MessageEntityType.TEXT_MENTION

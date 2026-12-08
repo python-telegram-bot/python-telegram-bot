@@ -2059,6 +2059,11 @@ class MessageEntityType(StringEnum):
 
     __slots__ = ()
 
+    BANK_CARD_NUMBER = "bank_card_number"
+    """:obj:`str`: Message entities representing a bank card number.
+
+    .. versionadded:: NEXT.VERSION
+    """
     BLOCKQUOTE = "blockquote"
     """:obj:`str`: Message entities representing a block quotation.
 
@@ -2103,6 +2108,11 @@ class MessageEntityType(StringEnum):
     """:obj:`str`: Message entities representing spoiler text."""
     STRIKETHROUGH = "strikethrough"
     """:obj:`str`: Message entities representing strikethrough text."""
+    TON_ADDRESS = "ton_address"
+    """:obj:`str`: Message entities representing an address in the TON blockchain.
+
+    .. versionadded:: NEXT.VERSION
+    """
     TEXT_LINK = "text_link"
     """:obj:`str`: Message entities representing clickable text URLs."""
     TEXT_MENTION = "text_mention"
