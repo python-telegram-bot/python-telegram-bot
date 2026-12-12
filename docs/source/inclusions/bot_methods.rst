@@ -131,6 +131,10 @@
       - Used for approving a chat join request
     * - :meth:`~telegram.Bot.decline_chat_join_request`
       - Used for declining a chat join request
+    * - :meth:`~telegram.Bot.answer_chat_join_request_query`
+      - Used for answering a chat join request query
+    * - :meth:`~telegram.Bot.send_chat_join_request_web_app`
+      - Used for showing a Mini App to the user who sent a chat join request query
     * - :meth:`~telegram.Bot.approve_suggested_post`
       - Used for approving a suggested post
     * - :meth:`~telegram.Bot.decline_suggested_post`

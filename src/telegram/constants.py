@@ -57,6 +57,8 @@ __all__ = [
     "ChatBoostSources",
     "ChatID",
     "ChatInviteLinkLimit",
+    "ChatJoinRequestLimit",
+    "ChatJoinRequestQueryResult",
     "ChatLimit",
     "ChatMemberStatus",
     "ChatPhotoSize",
@@ -934,6 +936,42 @@ class ChatInviteLinkLimit(IntEnum):
     :paramref:`~telegram.Bot.edit_chat_invite_link.name` of
     :meth:`telegram.Bot.edit_chat_invite_link`.
     """
+
+
+class ChatJoinRequestLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatJoinRequest`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ANSWER_TIMEOUT = 10
+    """:obj:`int`: Number of seconds in which the bot must call
+    :meth:`~telegram.Bot.send_chat_join_request_web_app` or
+    :meth:`~telegram.Bot.answer_chat_join_request_query` for a received
+    :attr:`telegram.ChatJoinRequest.query_id`.
+    """
+
+
+class ChatJoinRequestQueryResult(StringEnum):
+    """This enum contains the available results for the
+    :paramref:`~telegram.Bot.answer_chat_join_request_query.result` parameter of
+    :meth:`telegram.Bot.answer_chat_join_request_query`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    APPROVE = "approve"
+    """:obj:`str`: Allow the user to join the chat."""
+    DECLINE = "decline"
+    """:obj:`str`: Do not allow the user to join the chat."""
+    QUEUE = "queue"
+    """:obj:`str`: Leave the decision to other administrators."""
 
 
 class ChatLimit(IntEnum):
