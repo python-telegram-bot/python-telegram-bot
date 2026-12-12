@@ -35,8 +35,10 @@ from telegram._utils.types import (
     TimePeriod,
 )
 from telegram._utils.usernames import get_full_name, get_link, get_name
+from telegram._utils.warnings import warn
 from telegram.helpers import mention_html as helpers_mention_html
 from telegram.helpers import mention_markdown as helpers_mention_markdown
+from telegram.warnings import PTBDeprecationWarning
 
 if TYPE_CHECKING:
     from telegram import (
@@ -78,6 +80,19 @@ if TYPE_CHECKING:
     from telegram._utils.types import FileInput, ReplyMarkup
 
 
+_BOT_FULL_INFO_ATTRS = (
+    "can_join_groups",
+    "can_read_all_group_messages",
+    "supports_inline_queries",
+    "can_connect_to_business",
+    "has_main_web_app",
+    "has_topics_enabled",
+    "allows_users_to_create_topics",
+    "can_manage_bots",
+    "supports_guest_queries",
+)
+
+
 @tg_dataclass()
 class User(TelegramObject):
     """This object represents a Telegram user or bot.
@@ -100,10 +115,19 @@ class User(TelegramObject):
         language_code (:obj:`str`, optional): IETF language tag of the user's language.
         can_join_groups (:obj:`str`, optional): :obj:`True`, if the bot can be invited to groups.
             Returned only in :meth:`telegram.Bot.get_me`.
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         can_read_all_group_messages (:obj:`str`, optional): :obj:`True`, if privacy mode is
             disabled for the bot. Returned only in :meth:`telegram.Bot.get_me`.
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         supports_inline_queries (:obj:`str`, optional): :obj:`True`, if the bot supports inline
             queries. Returned only in :meth:`telegram.Bot.get_me`.
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
 
         is_premium (:obj:`bool`, optional): :obj:`True`, if this user is a Telegram Premium user.
 
@@ -117,28 +141,49 @@ class User(TelegramObject):
             :meth:`telegram.Bot.get_me`.
 
             .. versionadded:: 21.1
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         has_main_web_app (:obj:`bool`, optional): :obj:`True`, if the bot has the main Web App.
             Returned only in :meth:`telegram.Bot.get_me`.
 
             .. versionadded:: 21.5
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         has_topics_enabled (:obj:`bool`, optional): :obj:`True`, if the bot has forum topic mode
             enabled in private chats. Returned only in :meth:`telegram.Bot.get_me`.
 
             .. versionadded:: 22.6
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         allows_users_to_create_topics (:obj:`bool`, optional): :obj:`True`, if the bot allows
             users to create and delete topics in private chats. Returned only in
             :meth:`telegram.Bot.get_me`.
 
             .. versionadded:: 22.7
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         can_manage_bots (:obj:`bool`, optional): :obj:`True`, if other bots can be created to be
             controlled by the bot. Returned only in :meth:`telegram.Bot.get_me`.
 
             .. versionadded:: 22.8
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
         supports_guest_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports guest
             queries from chats it is not a member of. Returned only in
             :meth:`telegram.Bot.get_me`.
 
             .. versionadded:: 22.8
+
+            .. deprecated:: NEXT.VERSION
+                |botfullinfo_moved|
+
+    .. |botfullinfo_moved| replace:: Bot API 10.5 moved this attribute to
+        :class:`telegram.BotFullInfo`. It will be removed from this class in future versions.
 
     .. |user_chat_id_note| replace:: This shortcut builds on the assumption that :attr:`User.id`
         coincides with the :attr:`Chat.id` of the private chat with the user. This has been the
@@ -164,6 +209,21 @@ class User(TelegramObject):
     allows_users_to_create_topics: bool | None = tg_field(default=None)
     can_manage_bots: bool | None = tg_field(default=None)
     supports_guest_queries: bool | None = tg_field(default=None)
+
+    def __post_init__(self) -> None:
+        super(User, self).__post_init__()  # noqa: UP008  # pylint: disable=super-with-arguments
+        # BotFullInfo is the intended home of these attributes, so only plain Users warn
+        if self.__class__ is User:
+            for name in _BOT_FULL_INFO_ATTRS:
+                if getattr(self, name) is not None:
+                    warn(
+                        PTBDeprecationWarning(
+                            "NEXT.VERSION",
+                            f"The attribute `{name}` of `User` is deprecated, as Bot API 10.5 "
+                            "moved it to `BotFullInfo`.",
+                        ),
+                        stacklevel=3,
+                    )
 
     @property
     def name(self) -> str:
