@@ -57,7 +57,7 @@ __all__ = [
     "ChatBoostSources",
     "ChatID",
     "ChatInviteLinkLimit",
-    "ChatJoinRequestQueryLimit",
+    "ChatJoinRequestLimit",
     "ChatJoinRequestQueryResult",
     "ChatLimit",
     "ChatMemberStatus",
@@ -938,8 +938,8 @@ class ChatInviteLinkLimit(IntEnum):
     """
 
 
-class ChatJoinRequestQueryLimit(IntEnum):
-    """This enum contains limitations for :attr:`telegram.ChatJoinRequest.query_id`. The enum
+class ChatJoinRequestLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatJoinRequest`. The enum
     members of this enumeration are instances of :class:`int` and can be treated as such.
 
     .. versionadded:: NEXT.VERSION
