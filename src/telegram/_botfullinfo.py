@@ -25,8 +25,7 @@ from telegram._utils.dataclass import tg_dataclass, tg_field
 
 @tg_dataclass(eq=False)
 class BotFullInfo(User):
-    """This object contains full information about the bot itself. Returned by
-    :meth:`telegram.Bot.get_me`.
+    """This object contains full information about the bot itself.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if their :attr:`~telegram.User.id` is equal. For backwards compatibility,
@@ -47,8 +46,9 @@ class BotFullInfo(User):
         first_name (:obj:`str`): Bot's first name.
         username (:obj:`str`, optional): Bot's username.
         can_join_groups (:obj:`bool`, optional): :obj:`True`, if the bot can be added to groups.
-        can_read_all_group_messages (:obj:`bool`, optional): :obj:`True`, if privacy mode is
-            disabled for the bot.
+        can_read_all_group_messages (:obj:`bool`, optional): :obj:`True`, if
+            `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ is disabled for
+            the bot.
         supports_guest_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports guest
             queries from chats it is not a member of.
         supports_inline_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports inline
@@ -72,26 +72,15 @@ class BotFullInfo(User):
             Never set by Telegram for this class.
         active_usernames (Sequence[:obj:`str`], optional): If non-empty, the list of all active
             usernames of the bot.
-        inline_query_placeholder (:obj:`str`, optional): Placeholder for inline queries. Omitted
-            if the default placeholder is used.
+        inline_query_placeholder (:obj:`str`, optional): Placeholder for inline queries, which is
+            shown in the input field after the bot's username. Omitted if the default placeholder
+            is used.
         needs_inline_query_location (:obj:`bool`, optional): :obj:`True`, if the bot requests
             the location of the user with every inline query.
         has_topic_sidebar (:obj:`bool`, optional): :obj:`True`, if topics in private chats with
             the bot are shown in a sidebar.
         supports_join_request_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports
-            join request queries.
-
-    Attributes:
-        active_usernames (tuple[:obj:`str`]): Optional. If non-empty, the list of all active
-            usernames of the bot.
-        inline_query_placeholder (:obj:`str`): Optional. Placeholder for inline queries. Omitted
-            if the default placeholder is used.
-        needs_inline_query_location (:obj:`bool`): Optional. :obj:`True`, if the bot requests
-            the location of the user with every inline query.
-        has_topic_sidebar (:obj:`bool`): Optional. :obj:`True`, if topics in private chats with
-            the bot are shown in a sidebar.
-        supports_join_request_queries (:obj:`bool`): Optional. :obj:`True`, if the bot supports
-            join request queries.
+            join request queries and can be assigned to process them.
     """
 
     active_usernames: tuple[str, ...] = tg_field(default=None, converter=parse_sequence_arg)
