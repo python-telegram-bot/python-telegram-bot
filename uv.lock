@@ -1475,7 +1475,7 @@ wheels = [
 
 [[package]]
 name = "pylint"
-version = "4.1.4"
+version = "4.1.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "astroid" },
@@ -1486,9 +1486,9 @@ dependencies = [
     { name = "platformdirs" },
     { name = "tomlkit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8f/d7/bfea980ba1ea5666c7f774627f3a7159b98a21426a081dd2f05db8eb93b3/pylint-4.1.4.tar.gz", hash = "sha256:4c9176dc6c9f1b98b742195f01899b290369d5a27b4b41d1014c17f2f96b26f1", size = 1768302, upload-time = "2026-11-14T21:41:51.625Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/68/c205f6074acbaac2390c4bcba30ae2604fb5434e834508225f4ce2503393/pylint-4.1.5.tar.gz", hash = "sha256:e6f1b42eefe7ac926ea0eb50f9528466610e6d77144a3e32357b992aa1adc6d5", size = 1768918, upload-time = "2026-11-29T20:05:52.406Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b4/89/5235509abac00f5c470d5d8edae908bcec79d1c09803485ce57c25ccbed1/pylint-4.1.4-py3-none-any.whl", hash = "sha256:b39fcc762ec4a7fe385d01b8e170fd996847297cdc0e3850bdda1435c74cfd95", size = 591735, upload-time = "2026-11-14T21:41:49.56Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/5b/32c466a833fe2b79081dc10c4cd311680dfc2de63c311214756b00beb5d8/pylint-4.1.5-py3-none-any.whl", hash = "sha256:37de19e5e6c853c832ca6e7a619cecf4ba595fd4e27a4bbc576e8f29a09dcd8d", size = 591827, upload-time = "2026-11-29T20:05:50.481Z" },
 ]
 
 [[package]]
@@ -1718,7 +1718,7 @@ all = [
     { name = "furo", marker = "python_full_version >= '3.13'", specifier = "==2025.12.19" },
     { name = "mypy", marker = "python_full_version >= '3.13'", specifier = "==2.4.1" },
     { name = "prek", marker = "python_full_version >= '3.13'" },
-    { name = "pylint", marker = "python_full_version >= '3.13'", specifier = "==4.1.4" },
+    { name = "pylint", marker = "python_full_version >= '3.13'", specifier = "==4.1.5" },
     { name = "pytest", marker = "python_full_version >= '3.13'", specifier = "==9.2.0" },
     { name = "pytest-asyncio", marker = "python_full_version >= '3.13'", specifier = "==1.5.0" },
     { name = "pytest-cov", marker = "python_full_version >= '3.13'" },
@@ -1747,7 +1747,7 @@ docs = [
 linting = [
     { name = "mypy", specifier = "==2.4.1" },
     { name = "prek" },
-    { name = "pylint", specifier = "==4.1.4" },
+    { name = "pylint", specifier = "==4.1.5" },
     { name = "ruff", specifier = "==0.17.6" },
 ]
 tests = [
