@@ -6431,6 +6431,98 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             api_kwargs=api_kwargs,
         )
 
+    async def edit_ephemeral_message_reply_markup(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit only the reply markup of an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message edit event, especially if
+            they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to edit.
+            reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
+                inline keyboard.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+        }
+
+        return await self._send_message(
+            "editEphemeralMessageReplyMarkup",
+            data,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def delete_ephemeral_message(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to delete an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message deletion event, especially
+            if they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to delete.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+        }
+
+        return await self._post(
+            "deleteEphemeralMessage",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def set_chat_photo(
         self,
         chat_id: str | int,
@@ -12366,6 +12458,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`answer_chat_join_request_query`"""
     sendChatJoinRequestWebApp = send_chat_join_request_web_app
     """Alias for :meth:`send_chat_join_request_web_app`"""
+    editEphemeralMessageReplyMarkup = edit_ephemeral_message_reply_markup
+    """Alias for :meth:`edit_ephemeral_message_reply_markup`"""
+    deleteEphemeralMessage = delete_ephemeral_message
+    """Alias for :meth:`delete_ephemeral_message`"""
     setChatPhoto = set_chat_photo
     """Alias for :meth:`set_chat_photo`"""
     deleteChatPhoto = delete_chat_photo
