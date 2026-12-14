@@ -27,22 +27,43 @@ class TestWriteAccessAllowed:
             assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
         assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
-    def test_de_json(self):
+    def test_de_json(self, offline_bot):
         action = WriteAccessAllowed.de_json({}, None)
         assert action.api_kwargs == {}
         assert isinstance(action, WriteAccessAllowed)
+
+        inviter = User(1, "owner", is_bot=False)
+        json_dict = {
+            "web_app_name": "web_app",
+            "from_request": True,
+            "from_attachment_menu": True,
+            "inviter": inviter.to_dict(),
+        }
+        action = WriteAccessAllowed.de_json(json_dict, offline_bot)
+        assert action.api_kwargs == {}
+        assert action.web_app_name == "web_app"
+        assert action.from_request is True
+        assert action.from_attachment_menu is True
+        assert action.inviter == inviter
 
     def test_to_dict(self):
         action = WriteAccessAllowed()
         action_dict = action.to_dict()
         assert action_dict == {}
 
-    def test_inviter(self, offline_bot):
         inviter = User(1, "owner", is_bot=False)
-        action = WriteAccessAllowed.de_json({"inviter": inviter.to_dict()}, offline_bot)
-        assert action.api_kwargs == {}
-        assert action.inviter == inviter
-        assert action.to_dict() == {"inviter": inviter.to_dict()}
+        action = WriteAccessAllowed(
+            web_app_name="web_app",
+            from_request=True,
+            from_attachment_menu=True,
+            inviter=inviter,
+        )
+        assert action.to_dict() == {
+            "web_app_name": "web_app",
+            "from_request": True,
+            "from_attachment_menu": True,
+            "inviter": inviter.to_dict(),
+        }
 
     def test_equality(self):
         a = WriteAccessAllowed()

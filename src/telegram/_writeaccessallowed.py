@@ -30,7 +30,7 @@ class WriteAccessAllowed(TelegramObject):
     adding it to the attachment menu, launching a Web App from a link, or accepting an explicit
     request from a Web App sent by the method
     `requestWriteAccess <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_, or
-    about a user being invited to the private chat with the bot by its owner.
+    about a user being invited to the private chat with the bot by the owner of the bot.
 
     Tip:
         The owner of a bot can invite up to 10 users at once to the private chat with the bot
@@ -61,8 +61,10 @@ class WriteAccessAllowed(TelegramObject):
          the bot was added to the attachment or side menu.
 
          .. versionadded:: 20.6
-        inviter (:class:`telegram.User`, optional): The owner of the bot, if the user was invited
-            to the private chat with the bot by the owner.
+        inviter (:class:`telegram.User`, optional): The owner of the bot, if the access was
+            granted when the owner invited the user to the private chat with the bot. Bot owners
+            can invite up to 10 users at once by pressing the link
+            ``https://t.me/botinvite/<bot_username>``.
 
             .. versionadded:: NEXT.VERSION
     """

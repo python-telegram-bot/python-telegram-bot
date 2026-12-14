@@ -47,14 +47,14 @@ class MessageEntity(TelegramObject):
             :attr:`HASHTAG` (``#hashtag`` or ``#hashtag@chatusername``), :attr:`CASHTAG` (``$USD``
             or ``USD@chatusername``), :attr:`BOT_COMMAND` (``/start@jobs_bot``), :attr:`URL`
             (``https://telegram.org``), :attr:`EMAIL` (``do-not-reply@telegram.org``),
-            :attr:`PHONE_NUMBER` (``+1-212-555-0123``), :attr:`BANK_CARD_NUMBER`
-            (``1234-5678-9012-3456``), :attr:`TON_ADDRESS` (an address in the TON blockchain),
-            :attr:`BOLD` (**bold text**), :attr:`ITALIC` (*italic text*), :attr:`UNDERLINE`
-            (underlined text), :attr:`STRIKETHROUGH`, :attr:`SPOILER` (spoiler message),
-            :attr:`BLOCKQUOTE` (block quotation), :attr:`CODE` (monowidth string), :attr:`PRE`
-            (monowidth block), :attr:`TEXT_LINK` (for clickable text URLs), :attr:`TEXT_MENTION`
-            (for users without usernames), :attr:`CUSTOM_EMOJI` (for inline custom emoji stickers)
-            or :attr:`DATE_TIME` (for formatted date and time).
+            :attr:`PHONE_NUMBER` (``+1-212-555-0123``), :attr:`BANK_CARD_NUMBER`,
+            :attr:`TON_ADDRESS` (address in the TON blockchain), :attr:`BOLD` (**bold text**),
+            :attr:`ITALIC` (*italic text*), :attr:`UNDERLINE` (underlined text),
+            :attr:`STRIKETHROUGH`, :attr:`SPOILER` (spoiler message), :attr:`BLOCKQUOTE` (block
+            quotation), :attr:`CODE` (monowidth string), :attr:`PRE` (monowidth block),
+            :attr:`TEXT_LINK` (for clickable text URLs), :attr:`TEXT_MENTION` (for users without
+            usernames), :attr:`CUSTOM_EMOJI` (for inline custom emoji stickers) or
+            :attr:`DATE_TIME` (for formatted date and time).
 
             .. versionadded:: 20.0
                 Added inline custom emoji
@@ -367,15 +367,15 @@ class MessageEntity(TelegramObject):
     """
     STRIKETHROUGH: ClassVar[str] = constants.MessageEntityType.STRIKETHROUGH
     """:const:`telegram.constants.MessageEntityType.STRIKETHROUGH`"""
+    TEXT_LINK: ClassVar[str] = constants.MessageEntityType.TEXT_LINK
+    """:const:`telegram.constants.MessageEntityType.TEXT_LINK`"""
+    TEXT_MENTION: ClassVar[str] = constants.MessageEntityType.TEXT_MENTION
+    """:const:`telegram.constants.MessageEntityType.TEXT_MENTION`"""
     TON_ADDRESS: ClassVar[str] = constants.MessageEntityType.TON_ADDRESS
     """:const:`telegram.constants.MessageEntityType.TON_ADDRESS`
 
     .. versionadded:: NEXT.VERSION
     """
-    TEXT_LINK: ClassVar[str] = constants.MessageEntityType.TEXT_LINK
-    """:const:`telegram.constants.MessageEntityType.TEXT_LINK`"""
-    TEXT_MENTION: ClassVar[str] = constants.MessageEntityType.TEXT_MENTION
-    """:const:`telegram.constants.MessageEntityType.TEXT_MENTION`"""
     UNDERLINE: ClassVar[str] = constants.MessageEntityType.UNDERLINE
     """:const:`telegram.constants.MessageEntityType.UNDERLINE`"""
     URL: ClassVar[str] = constants.MessageEntityType.URL
