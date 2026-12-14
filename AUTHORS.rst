@@ -135,6 +135,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Shivam Saini <https://github.com/shivamsn97>`_
 - `Siloé Garcez <https://github.com/roast-lord>`_
 - `Simon Schürrle <https://github.com/SitiSchu>`_
+- `SM-26 <https://github.com/SM-26>`_ (`@sm_26 <https://t.me/sm_26>`_ on Telegram)
 - `sooyhwang <https://github.com/sooyhwang>`_
 - `syntx <https://github.com/syntx>`_
 - `thodnev <https://github.com/thodnev>`_

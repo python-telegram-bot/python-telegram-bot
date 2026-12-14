@@ -28,6 +28,7 @@ from collections.abc import Sequence
 from types import FunctionType
 from typing import Any
 
+from telegram import RichText
 from telegram._utils.defaultvalue import DefaultValue
 from telegram._utils.types import FileInput, ODVInput
 from telegram.ext import Defaults
@@ -57,6 +58,8 @@ TYPE_MAPPING: dict[str, set[Any]] = {
     # Distinguishing 1D and 2D Sequences and finding the inner type is done later.
     ARRAY_OF_PATTERN: {Sequence},
     r"InputFile(?: or String)?": {resolve_forward_refs_in_type(FileInput)},
+    # A RichText is a String, an Array of RichText or a RichText object
+    "RichText": {str | RichText | Sequence[str | RichText]},
 }
 
 ALL_DEFAULTS = inspect.getmembers(Defaults, lambda x: isinstance(x, property))
