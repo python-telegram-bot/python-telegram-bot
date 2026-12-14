@@ -2041,6 +2041,7 @@ class StatusUpdate:
                 or StatusUpdate.SUGGESTED_POST_DECLINED.check_update(update)
                 or StatusUpdate.SUGGESTED_POST_PAID.check_update(update)
                 or StatusUpdate.SUGGESTED_POST_REFUNDED.check_update(update)
+                or StatusUpdate.TON_WALLET_TRANSFER.check_update(update)
                 or StatusUpdate.UNIQUE_GIFT.check_update(update)
                 or StatusUpdate.USERS_SHARED.check_update(update)
                 or StatusUpdate.VIDEO_CHAT_ENDED.check_update(update)
@@ -2528,6 +2529,18 @@ class StatusUpdate:
     )
     """Messages that contain :attr:`telegram.Message.suggested_post_refunded`.
     .. versionadded:: 22.4
+    """
+
+    class _TonWalletTransfer(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.ton_wallet_transfer)
+
+    TON_WALLET_TRANSFER = _TonWalletTransfer(name="filters.StatusUpdate.TON_WALLET_TRANSFER")
+    """Messages that contain :attr:`telegram.Message.ton_wallet_transfer`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
     class _UniqueGift(MessageFilter):

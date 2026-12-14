@@ -6,6 +6,7 @@ Available Types
 
     telegram.acceptedgifttypes
     telegram.animation
+    telegram.areaposition
     telegram.audio
     telegram.birthdate
     telegram.botaccesssettings
@@ -207,6 +208,11 @@ Available Types
     telegram.switchinlinequerychosenchat
     telegram.telegramobject
     telegram.textquote
+    telegram.tonnft
+    telegram.tonnftattribute
+    telegram.tonwalletcard
+    telegram.tonwalletcardsticker
+    telegram.tonwallettransfer
     telegram.uniquegift
     telegram.uniquegiftcolors
     telegram.uniquegiftbackdrop

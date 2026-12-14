@@ -21,41 +21,12 @@
 from typing import ClassVar
 
 from telegram import constants
+from telegram._areaposition import AreaPosition
 from telegram._reaction import ReactionType
 from telegram._telegramobject import TelegramObject
 from telegram._utils.dataclass import tg_dataclass, tg_field
 
-
-@tg_dataclass()
-class StoryAreaPosition(TelegramObject):
-    """Describes the position of a clickable area within a story.
-
-    Objects of this class are comparable in terms of equality. Two objects of this class are
-    considered equal, if all of their attributes are equal.
-
-    .. versionadded:: 22.1
-
-    Args:
-        x_percentage (:obj:`float`): The abscissa of the area's center, as a percentage of the
-            media width.
-        y_percentage (:obj:`float`): The ordinate of the area's center, as a percentage of the
-            media height.
-        width_percentage (:obj:`float`): The width of the area's rectangle, as a percentage of the
-            media width.
-        height_percentage (:obj:`float`): The height of the area's rectangle, as a percentage of
-            the media height.
-        rotation_angle (:obj:`float`): The clockwise rotation angle of the rectangle, in degrees;
-            0-:tg-const:`~telegram.constants.StoryAreaPositionLimit.MAX_ROTATION_ANGLE`.
-        corner_radius_percentage (:obj:`float`): The radius of the rectangle corner rounding, as a
-            percentage of the media width.
-    """
-
-    x_percentage: float = tg_field(compare=True)
-    y_percentage: float = tg_field(compare=True)
-    width_percentage: float = tg_field(compare=True)
-    height_percentage: float = tg_field(compare=True)
-    rotation_angle: float = tg_field(compare=True)
-    corner_radius_percentage: float = tg_field(compare=True)
+StoryAreaPosition = AreaPosition
 
 
 @tg_dataclass()
@@ -264,9 +235,12 @@ class StoryArea(TelegramObject):
     .. versionadded:: 22.1
 
     Args:
-        position (:class:`telegram.StoryAreaPosition`): Position of the area.
+        position (:class:`telegram.AreaPosition`): Position of the area.
+
+            .. versionchanged:: NEXT.VERSION
+                The type was renamed to :class:`telegram.AreaPosition`.
         type (:class:`telegram.StoryAreaType`): Type of the area.
     """
 
-    position: StoryAreaPosition = tg_field(compare=True)
+    position: AreaPosition = tg_field(compare=True)
     type: StoryAreaType = tg_field(compare=True)

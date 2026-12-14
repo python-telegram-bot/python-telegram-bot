@@ -2565,6 +2565,11 @@ class MessageType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.successful_payment`."""
     TEXT = "text"
     """:obj:`str`: Messages with :attr:`telegram.Message.text`."""
+    TON_WALLET_TRANSFER = "ton_wallet_transfer"
+    """:obj:`str`: Messages with :attr:`telegram.Message.ton_wallet_transfer`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     UNIQUE_GIFT = "unique_gift"
     """:obj:`str`: Messages with :attr:`telegram.Message.unique_gift`.
 
@@ -3295,7 +3300,7 @@ class StickerType(StringEnum):
 
 
 class StoryAreaPositionLimit(IntEnum):
-    """This enum contains limitations for :class:`telegram.StoryAreaPosition`.
+    """This enum contains limitations for :class:`telegram.AreaPosition`.
     The enum members of this enumeration are instances of :class:`int` and can be treated as such.
 
     .. versionadded:: 22.1
@@ -3305,8 +3310,8 @@ class StoryAreaPositionLimit(IntEnum):
 
     MAX_ROTATION_ANGLE = 360
     """:obj:`int`: Maximum value allowed for:
-        :paramref:`~telegram.StoryAreaPosition.rotation_angle` parameter of
-        :class:`telegram.StoryAreaPosition`
+        :paramref:`~telegram.AreaPosition.rotation_angle` parameter of
+        :class:`telegram.AreaPosition`
     """
 
 

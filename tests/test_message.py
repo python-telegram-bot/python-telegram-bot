@@ -91,6 +91,7 @@ from telegram import (
     SuggestedPostPrice,
     SuggestedPostRefunded,
     TextQuote,
+    TonWalletTransfer,
     UniqueGift,
     UniqueGiftBackdrop,
     UniqueGiftBackdropColors,
@@ -495,6 +496,7 @@ def message(bot):
         {"guest_bot_caller_user": User(10, "hm", False)},
         {"guest_bot_caller_chat": Chat(14, "om")},
         {"guest_query_id": "This is a guest_query_id"},
+        {"ton_wallet_transfer": TonWalletTransfer("tx", "peer", "-10")},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
     ],
     ids=[
@@ -600,6 +602,7 @@ def message(bot):
         "guest_bot_caller_user",
         "guest_bot_caller_chat",
         "guest_query_id",
+        "ton_wallet_transfer",
         "live_photo",
     ],
 )

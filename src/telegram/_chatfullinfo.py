@@ -30,6 +30,7 @@ from telegram._files.audio import Audio
 from telegram._files.chatphoto import ChatPhoto
 from telegram._gifts import AcceptedGiftTypes
 from telegram._reaction import ReactionType
+from telegram._tonwallet import TonWalletCard
 from telegram._uniquegift import UniqueGiftColors
 from telegram._user import User
 from telegram._userrating import UserRating
@@ -256,6 +257,10 @@ class ChatFullInfo(_ChatBase):
             in the chat. The field is only available to chat administrators.
 
             .. versionadded:: NEXT.VERSION
+        ton_wallet_card (:class:`telegram.TonWalletCard`, optional): For private chats, the TON
+            wallet card of the user, which is shown on their profile page.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         slow_mode_delay (:obj:`int` | :class:`datetime.timedelta`): Optional. For supergroups,
@@ -334,6 +339,7 @@ class ChatFullInfo(_ChatBase):
     first_profile_audio: Audio | None = tg_field(default=None)
     community: Community | None = tg_field(default=None)
     guard_bot: User | None = tg_field(default=None)
+    ton_wallet_card: TonWalletCard | None = tg_field(default=None)
 
     @property
     def slow_mode_delay(self) -> int | dtm.timedelta | None:
