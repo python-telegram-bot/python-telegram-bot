@@ -51,8 +51,13 @@ class CallbackQuery(TelegramObject):
     This object represents an incoming callback query from a callback button in an inline keyboard.
 
     If the button that originated the query was attached to a message sent by the bot, the field
-    :attr:`message` will be present. If the button was attached to a message sent via the bot (in
-    inline mode), the field :attr:`inline_message_id` will be present.
+    :attr:`message` will be present, unless :attr:`inline_message_id` is used instead according
+    to the :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` set via
+    :meth:`telegram.Bot.set_my_settings`. If the button was attached to a message sent via the bot
+    (in inline mode), the field :attr:`inline_message_id` will be present.
+
+    .. versionchanged:: NEXT.VERSION
+        :attr:`inline_message_id` can also be present for messages sent by the bot.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if their :attr:`id` is equal.
@@ -85,7 +90,12 @@ class CallbackQuery(TelegramObject):
         data (:obj:`str`, optional): Data associated with the callback button. Be aware that the
             message, which originated the query, can contain no callback buttons with this data.
         inline_message_id (:obj:`str`, optional): Identifier of the message sent via the bot in
-            inline mode, that originated the query.
+            inline mode, that originated the query. Can also be present for messages sent by the
+            bot, depending on the :paramref:`~telegram.Bot.set_my_settings.callback_query_mode`
+            set via :meth:`telegram.Bot.set_my_settings`.
+
+            .. versionchanged:: NEXT.VERSION
+                Can also be present for messages sent by the bot.
         game_short_name (:obj:`str`, optional): Short name of a Game to be returned, serves as
             the unique identifier for the game.
 

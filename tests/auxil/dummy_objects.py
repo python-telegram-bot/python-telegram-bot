@@ -7,6 +7,7 @@ from telegram import (
     BotAccessSettings,
     BotCommand,
     BotDescription,
+    BotFullInfo,
     BotName,
     BotShortDescription,
     BusinessBotRights,
@@ -68,6 +69,7 @@ _PREPARED_DUMMY_OBJECTS: dict[str, object] = {
     "BotAccessSettings": BotAccessSettings(is_access_restricted=True, added_users=[_DUMMY_USER]),
     "BotCommand": BotCommand(command="dummy_command", description="dummy_description"),
     "BotDescription": BotDescription(description="dummy_description"),
+    "BotFullInfo": BotFullInfo(id=123456, is_bot=True, first_name="Dummy", username="dummy_bot"),
     "BotName": BotName(name="dummy_name"),
     "BotShortDescription": BotShortDescription(short_description="dummy_short_description"),
     "BusinessConnection": BusinessConnection(
