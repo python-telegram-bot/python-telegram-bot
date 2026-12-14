@@ -498,6 +498,8 @@ def message(bot):
         {"guest_query_id": "This is a guest_query_id"},
         {"ton_wallet_transfer": TonWalletTransfer("tx", "peer", "-10")},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
+        {"receiver_user": User(11, "Receiver", False)},
+        {"ephemeral_message_id": 42},
     ],
     ids=[
         "reply",
@@ -604,6 +606,8 @@ def message(bot):
         "guest_query_id",
         "ton_wallet_transfer",
         "live_photo",
+        "receiver_user",
+        "ephemeral_message_id",
     ],
 )
 def message_params(bot, request):

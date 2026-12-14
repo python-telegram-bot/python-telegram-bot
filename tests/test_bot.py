@@ -4233,6 +4233,7 @@ class TestBotWithRequest:
                 can_delete_stories=True,
                 can_manage_direct_messages=True,
                 can_manage_tags=True,
+                can_send_welcome_messages=True,
             )
 
         # Test that we pass the correct params to TG
@@ -4258,6 +4259,7 @@ class TestBotWithRequest:
                 and data.get("can_delete_stories") == 15
                 and data.get("can_manage_direct_messages") == 16
                 and data.get("can_manage_tags") == 17
+                and data.get("can_send_welcome_messages") == 18
             )
 
         monkeypatch.setattr(bot, "_post", make_assertion)
@@ -4281,6 +4283,7 @@ class TestBotWithRequest:
             can_delete_stories=15,
             can_manage_direct_messages=16,
             can_manage_tags=17,
+            can_send_welcome_messages=18,
         )
 
     async def test_export_chat_invite_link(self, bot, channel_id):

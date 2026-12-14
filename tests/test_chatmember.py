@@ -77,6 +77,7 @@ class ChatMemberTestBase:
     is_member = True
     can_manage_direct_messages = True
     can_manage_tags = True
+    can_send_welcome_messages = True
     can_edit_tag = True
     tag = "test_tag"
 
@@ -170,6 +171,7 @@ def chat_member_administrator():
         TestChatMemberAdministratorWithoutRequest.is_anonymous,
         TestChatMemberAdministratorWithoutRequest.can_manage_direct_messages,
         TestChatMemberAdministratorWithoutRequest.can_manage_tags,
+        TestChatMemberAdministratorWithoutRequest.can_send_welcome_messages,
     )
 
 
@@ -198,6 +200,7 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
             "is_anonymous": self.is_anonymous,
             "can_manage_direct_messages": self.can_manage_direct_messages,
             "can_manage_tags": self.can_manage_tags,
+            "can_send_welcome_messages": self.can_send_welcome_messages,
         }
         chat_member = ChatMemberAdministrator.de_json(data, offline_bot)
 
@@ -224,6 +227,7 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
         assert chat_member.is_anonymous == self.is_anonymous
         assert chat_member.can_manage_direct_messages == self.can_manage_direct_messages
         assert chat_member.can_manage_tags == self.can_manage_tags
+        assert chat_member.can_send_welcome_messages == self.can_send_welcome_messages
 
     def test_to_dict(self, chat_member_administrator):
         assert chat_member_administrator.to_dict() == {
@@ -248,6 +252,7 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
             "is_anonymous": chat_member_administrator.is_anonymous,
             "can_manage_direct_messages": chat_member_administrator.can_manage_direct_messages,
             "can_manage_tags": chat_member_administrator.can_manage_tags,
+            "can_send_welcome_messages": chat_member_administrator.can_send_welcome_messages,
         }
 
     def test_equality(self, chat_member_administrator):

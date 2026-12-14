@@ -35,8 +35,8 @@ class ChatAdministratorRights(TelegramObject):
     :attr:`can_promote_members`, :attr:`can_change_info`, :attr:`can_invite_users`,
     :attr:`can_post_messages`, :attr:`can_edit_messages`, :attr:`can_pin_messages`,
     :attr:`can_manage_topics`, :attr:`can_post_stories`, :attr:`can_delete_stories`,
-    :attr:`can_edit_stories`, :attr:`can_manage_direct_messages` and  :attr:`can_manage_tags` are
-    equal.
+    :attr:`can_edit_stories`, :attr:`can_manage_direct_messages`, :attr:`can_manage_tags` and
+    :attr:`can_send_welcome_messages` are equal.
 
     .. versionadded:: 20.0
 
@@ -60,6 +60,10 @@ class ChatAdministratorRights(TelegramObject):
     .. versionchanged:: 22.7
         :attr:`can_manage_tags` is considered as well when comparing objects of this type in terms
         of equality.
+
+    .. versionchanged:: NEXT.VERSION
+        :attr:`can_send_welcome_messages` is considered as well when comparing objects of this
+        type in terms of equality.
 
     Args:
         is_anonymous (:obj:`bool`): :obj:`True`, if the user's presence in the chat is hidden.
@@ -118,6 +122,10 @@ class ChatAdministratorRights(TelegramObject):
             value of :attr:`can_pin_messages`.
 
             .. versionadded:: 22.7
+        can_send_welcome_messages (:obj:`bool`, optional): :obj:`True`, if the administrator can
+            manage chat welcome messages or directly send them in the case of bots.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     # Required
@@ -139,6 +147,7 @@ class ChatAdministratorRights(TelegramObject):
     can_manage_topics: bool | None = tg_field(compare=True, default=None)
     can_manage_direct_messages: bool | None = tg_field(compare=True, default=None)
     can_manage_tags: bool | None = tg_field(compare=True, default=None)
+    can_send_welcome_messages: bool | None = tg_field(compare=True, default=None)
 
     @classmethod
     def all_rights(cls) -> Self:

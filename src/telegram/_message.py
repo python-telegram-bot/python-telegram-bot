@@ -739,6 +739,15 @@ class Message(MaybeInaccessibleMessage):
             transfer with a TON wallet.
 
             .. versionadded:: NEXT.VERSION
+        receiver_user (:class:`telegram.User`, optional): For ephemeral messages, the user who
+            received the message.
+
+            .. versionadded:: NEXT.VERSION
+        ephemeral_message_id (:obj:`int`, optional): For ephemeral messages, identifier of the
+            ephemeral message inside this chat. The identifier may be reused for another ephemeral
+            message after the message is deleted or expires.
+
+            .. versionadded:: NEXT.VERSION
 
     .. |custom_emoji_no_md1_support| replace:: Since custom emoji entities are not supported by
        :attr:`~telegram.constants.ParseMode.MARKDOWN`, this method now raises a
@@ -891,6 +900,8 @@ class Message(MaybeInaccessibleMessage):
     community_chat_joined: CommunityChatJoined | None = tg_field(default=None)
     community_chat_removed: CommunityChatRemoved | None = tg_field(default=None)
     ton_wallet_transfer: TonWalletTransfer | None = tg_field(default=None)
+    receiver_user: User | None = tg_field(default=None)
+    ephemeral_message_id: int | None = tg_field(default=None)
 
     _effective_attachment: Any = tg_field(init=False, default=DEFAULT_NONE)
 

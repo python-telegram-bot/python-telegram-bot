@@ -83,6 +83,7 @@ Available Types
     telegram.directmessagestopic
     telegram.disabledbutton
     telegram.document
+    telegram.ephemeralmessageparameters
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply
