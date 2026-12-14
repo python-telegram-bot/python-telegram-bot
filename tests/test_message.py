@@ -496,6 +496,8 @@ def message(bot):
         {"guest_bot_caller_chat": Chat(14, "om")},
         {"guest_query_id": "This is a guest_query_id"},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
+        {"receiver_user": User(11, "Receiver", False)},
+        {"ephemeral_message_id": 42},
     ],
     ids=[
         "reply",
@@ -601,6 +603,8 @@ def message(bot):
         "guest_bot_caller_chat",
         "guest_query_id",
         "live_photo",
+        "receiver_user",
+        "ephemeral_message_id",
     ],
 )
 def message_params(bot, request):

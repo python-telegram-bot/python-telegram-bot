@@ -80,6 +80,7 @@ Available Types
     telegram.directmessagepricechanged
     telegram.directmessagestopic
     telegram.document
+    telegram.ephemeralmessageparameters
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply

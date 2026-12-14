@@ -41,6 +41,7 @@ def chat_admin_rights():
         can_delete_stories=True,
         can_manage_direct_messages=True,
         can_manage_tags=True,
+        can_send_welcome_messages=True,
     )
 
 
@@ -64,6 +65,7 @@ class TestChatAdministratorRightsWithoutRequest:
             "can_delete_stories": True,
             "can_manage_direct_messages": True,
             "can_manage_tags": True,
+            "can_send_welcome_messages": True,
         }
         chat_administrator_rights_de = ChatAdministratorRights.de_json(json_dict, offline_bot)
         assert chat_administrator_rights_de.api_kwargs == {}
@@ -92,6 +94,7 @@ class TestChatAdministratorRightsWithoutRequest:
         assert admin_rights_dict["can_delete_stories"] == car.can_delete_stories
         assert admin_rights_dict["can_manage_direct_messages"] == car.can_manage_direct_messages
         assert admin_rights_dict["can_manage_tags"] == car.can_manage_tags
+        assert admin_rights_dict["can_send_welcome_messages"] == car.can_send_welcome_messages
 
     def test_equality(self):
         a = ChatAdministratorRights(
@@ -128,6 +131,10 @@ class TestChatAdministratorRightsWithoutRequest:
 
         assert d == e
         assert hash(d) == hash(e)
+
+        f = ChatAdministratorRights(True, *((False,) * 11), can_send_welcome_messages=True)
+        assert a != f
+        assert hash(a) != hash(f)
 
     def test_all_rights(self):
         f = ChatAdministratorRights(

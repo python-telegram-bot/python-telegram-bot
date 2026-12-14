@@ -303,3 +303,25 @@ class TestReplyParametersWithoutRequest(ReplyParametersTestBase):
 
         assert a != d
         assert hash(a) != hash(d)
+
+    def test_ephemeral_message_id_alone(self, offline_bot):
+        reply_parameters = ReplyParameters.de_json({"ephemeral_message_id": 42}, offline_bot)
+        assert reply_parameters.api_kwargs == {}
+        assert reply_parameters.message_id is None
+        assert reply_parameters.ephemeral_message_id == 42
+        assert reply_parameters.to_dict() == {"ephemeral_message_id": 42}
+
+    def test_equality_ephemeral_message_id(self):
+        a = ReplyParameters(ephemeral_message_id=42)
+        b = ReplyParameters(ephemeral_message_id=42, quote="foo")
+        c = ReplyParameters(ephemeral_message_id=7)
+        d = ReplyParameters(message_id=42)
+
+        assert a == b
+        assert hash(a) == hash(b)
+
+        assert a != c
+        assert hash(a) != hash(c)
+
+        assert a != d
+        assert hash(a) != hash(d)
