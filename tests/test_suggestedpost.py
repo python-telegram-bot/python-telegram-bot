@@ -37,6 +37,7 @@ from telegram._suggestedpost import (
 )
 from telegram._utils.datetime import UTC, to_timestamp
 from telegram.constants import SuggestedPostInfoState
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -123,43 +124,27 @@ class SuggestedPostInfoTestBase:
     send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
 
 
-class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase):
+class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase, DeserializationTestBase):
+    de_json_class = SuggestedPostInfo
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
+            "state": self.state,
+            "price": self.price.to_dict(),
+            "send_date": to_timestamp(self.send_date),
+        }
+
     def test_type_enum_conversion(self):
         assert type(SuggestedPostInfo("pending").state) is SuggestedPostInfoState
         assert SuggestedPostInfo("unknown").state == "unknown"
 
-    def test_de_json(self, offline_bot):
-        json_dict = {
-            "state": self.state,
-            "price": self.price.to_dict(),
-            "send_date": to_timestamp(self.send_date),
-        }
-        spi = SuggestedPostInfo.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, de_json_dict):
+        spi = SuggestedPostInfo.de_json(de_json_dict, offline_bot)
         assert spi.state == self.state
         assert spi.price == self.price
         assert spi.send_date == self.send_date
         assert spi.api_kwargs == {}
-
-    def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
-        json_dict = {
-            "state": self.state,
-            "price": self.price.to_dict(),
-            "send_date": to_timestamp(self.send_date),
-        }
-
-        spi_bot = SuggestedPostInfo.de_json(json_dict, offline_bot)
-        spi_bot_raw = SuggestedPostInfo.de_json(json_dict, raw_bot)
-        spi_bot_tz = SuggestedPostInfo.de_json(json_dict, tz_bot)
-
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spi_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spi_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spi_bot.send_date.tzinfo == UTC
-        assert spi_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
 
     def test_to_dict(self, suggested_post_info):
         spi_dict = suggested_post_info.to_dict()
@@ -198,13 +183,18 @@ class SuggestedPostPriceTestBase:
     amount = 100
 
 
-class TestSuggestedPostPriceWithoutRequest(SuggestedPostPriceTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestSuggestedPostPriceWithoutRequest(SuggestedPostPriceTestBase, DeserializationTestBase):
+    de_json_class = SuggestedPostPrice
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "currency": self.currency,
             "amount": self.amount,
         }
-        spp = SuggestedPostPrice.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        spp = SuggestedPostPrice.de_json(de_json_dict, offline_bot)
         assert spp.currency == self.currency
         assert spp.amount == self.amount
         assert spp.api_kwargs == {}
@@ -245,13 +235,20 @@ class SuggestedPostDeclinedTestBase:
     comment = "another time"
 
 
-class TestSuggestedPostDeclinedWithoutRequest(SuggestedPostDeclinedTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestSuggestedPostDeclinedWithoutRequest(
+    SuggestedPostDeclinedTestBase, DeserializationTestBase
+):
+    de_json_class = SuggestedPostDeclined
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "suggested_post_message": self.suggested_post_message.to_dict(),
             "comment": self.comment,
         }
-        spd = SuggestedPostDeclined.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        spd = SuggestedPostDeclined.de_json(de_json_dict, offline_bot)
         assert spd.suggested_post_message == self.suggested_post_message
         assert spd.comment == self.comment
         assert spd.api_kwargs == {}
@@ -298,15 +295,20 @@ class SuggestedPostPaidTestBase:
     star_amount = StarAmount(100)
 
 
-class TestSuggestedPostPaidWithoutRequest(SuggestedPostPaidTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestSuggestedPostPaidWithoutRequest(SuggestedPostPaidTestBase, DeserializationTestBase):
+    de_json_class = SuggestedPostPaid
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "suggested_post_message": self.suggested_post_message.to_dict(),
             "currency": self.currency,
             "amount": self.amount,
             "star_amount": self.star_amount.to_dict(),
         }
-        spp = SuggestedPostPaid.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        spp = SuggestedPostPaid.de_json(de_json_dict, offline_bot)
         assert spp.suggested_post_message == self.suggested_post_message
         assert spp.currency == self.currency
         assert spp.amount == self.amount
@@ -361,13 +363,20 @@ class SuggestedPostRefundedTestBase:
     suggested_post_message = Message(1, dtm.datetime.now(), Chat(1, ""), text="post this pls.")
 
 
-class TestSuggestedPostRefundedWithoutRequest(SuggestedPostRefundedTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestSuggestedPostRefundedWithoutRequest(
+    SuggestedPostRefundedTestBase, DeserializationTestBase
+):
+    de_json_class = SuggestedPostRefunded
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "suggested_post_message": self.suggested_post_message.to_dict(),
             "reason": self.reason,
         }
-        spr = SuggestedPostRefunded.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        spr = SuggestedPostRefunded.de_json(de_json_dict, offline_bot)
         assert spr.suggested_post_message == self.suggested_post_message
         assert spr.reason == self.reason
         assert spr.api_kwargs == {}
@@ -414,39 +423,25 @@ class SuggestedPostApprovedTestBase:
     price = SuggestedPostPrice(currency="XTR", amount=100)
 
 
-class TestSuggestedPostApprovedWithoutRequest(SuggestedPostApprovedTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestSuggestedPostApprovedWithoutRequest(
+    SuggestedPostApprovedTestBase, DeserializationTestBase
+):
+    de_json_class = SuggestedPostApproved
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "send_date": to_timestamp(self.send_date),
             "suggested_post_message": self.suggested_post_message.to_dict(),
             "price": self.price.to_dict(),
         }
-        spa = SuggestedPostApproved.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        spa = SuggestedPostApproved.de_json(de_json_dict, offline_bot)
         assert spa.send_date == self.send_date
         assert spa.suggested_post_message == self.suggested_post_message
         assert spa.price == self.price
         assert spa.api_kwargs == {}
-
-    def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
-        json_dict = {
-            "send_date": to_timestamp(self.send_date),
-            "suggested_post_message": self.suggested_post_message.to_dict(),
-            "price": self.price.to_dict(),
-        }
-
-        spa_bot = SuggestedPostApproved.de_json(json_dict, offline_bot)
-        spa_bot_raw = SuggestedPostApproved.de_json(json_dict, raw_bot)
-        spi_bot_tz = SuggestedPostApproved.de_json(json_dict, tz_bot)
-
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spi_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spi_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spa_bot.send_date.tzinfo == UTC
-        assert spa_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
 
     def test_to_dict(self, suggested_post_approved):
         spa_dict = suggested_post_approved.to_dict()
@@ -493,13 +488,20 @@ class SuggestedPostApprovalFailedTestBase:
     suggested_post_message = Message(1, dtm.datetime.now(), Chat(1, ""), text="post this pls.")
 
 
-class TestSuggestedPostApprovalFailedWithoutRequest(SuggestedPostApprovalFailedTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestSuggestedPostApprovalFailedWithoutRequest(
+    SuggestedPostApprovalFailedTestBase, DeserializationTestBase
+):
+    de_json_class = SuggestedPostApprovalFailed
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "price": self.price.to_dict(),
             "suggested_post_message": self.suggested_post_message.to_dict(),
         }
-        spaf = SuggestedPostApprovalFailed.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        spaf = SuggestedPostApprovalFailed.de_json(de_json_dict, offline_bot)
         assert spaf.price == self.price
         assert spaf.suggested_post_message == self.suggested_post_message
         assert spaf.api_kwargs == {}

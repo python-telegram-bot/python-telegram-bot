@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import WebAppInfo
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -31,16 +32,21 @@ class WebAppInfoTestBase:
     url = "https://www.example.com"
 
 
-class TestWebAppInfoWithoutRequest(WebAppInfoTestBase):
+class TestWebAppInfoWithoutRequest(WebAppInfoTestBase, DeserializationTestBase):
+    de_json_class = WebAppInfo
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"url": self.url}
+
     def test_to_dict(self, web_app_info):
         web_app_info_dict = web_app_info.to_dict()
 
         assert isinstance(web_app_info_dict, dict)
         assert web_app_info_dict["url"] == self.url
 
-    def test_de_json(self, offline_bot):
-        json_dict = {"url": self.url}
-        web_app_info = WebAppInfo.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, de_json_dict):
+        web_app_info = WebAppInfo.de_json(de_json_dict, offline_bot)
         assert web_app_info.api_kwargs == {}
 
         assert web_app_info.url == self.url

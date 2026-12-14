@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import GameHighScore, User
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -35,14 +36,19 @@ class GameHighScoreTestBase:
     score = 42
 
 
-class TestGameHighScoreWithoutRequest(GameHighScoreTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestGameHighScoreWithoutRequest(GameHighScoreTestBase, DeserializationTestBase):
+    de_json_class = GameHighScore
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "position": self.position,
             "user": self.user.to_dict(),
             "score": self.score,
         }
-        highscore = GameHighScore.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        highscore = GameHighScore.de_json(de_json_dict, offline_bot)
         assert highscore.api_kwargs == {}
 
         assert highscore.position == self.position

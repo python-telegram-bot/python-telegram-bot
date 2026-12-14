@@ -19,6 +19,7 @@
 import pytest
 
 from telegram import BotName
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -30,12 +31,24 @@ class BotNameTestBase:
     name = "This is a test name"
 
 
-class TestBotNameWithoutRequest(BotNameTestBase):
+class TestBotNameWithoutRequest(BotNameTestBase, DeserializationTestBase):
+    de_json_class = BotName
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"name": self.name}
+
     def test_to_dict(self, bot_name):
         bot_name_dict = bot_name.to_dict()
 
         assert isinstance(bot_name_dict, dict)
         assert bot_name_dict["name"] == self.name
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        bot_name = BotName.de_json(de_json_dict, offline_bot)
+        assert bot_name.api_kwargs == {}
+
+        assert bot_name.name == self.name
 
     def test_equality(self):
         a = BotName(self.name)

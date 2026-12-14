@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import EncryptedCredentials, PassportElementError
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -37,8 +38,24 @@ class EncryptedCredentialsTestBase:
     secret = "secret"
 
 
-class TestEncryptedCredentialsWithoutRequest(EncryptedCredentialsTestBase):
+class TestEncryptedCredentialsWithoutRequest(
+    EncryptedCredentialsTestBase, DeserializationTestBase
+):
+    de_json_class = EncryptedCredentials
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"data": self.data, "hash": self.hash, "secret": self.secret}
+
     def test_expected_values(self, encrypted_credentials):
+        assert encrypted_credentials.data == self.data
+        assert encrypted_credentials.hash == self.hash
+        assert encrypted_credentials.secret == self.secret
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        encrypted_credentials = EncryptedCredentials.de_json(de_json_dict, offline_bot)
+        assert encrypted_credentials.api_kwargs == {}
+
         assert encrypted_credentials.data == self.data
         assert encrypted_credentials.hash == self.hash
         assert encrypted_credentials.secret == self.secret
