@@ -41,6 +41,7 @@ from telegram import (
     MessageOriginUser,
     Sticker,
     SuccessfulPayment,
+    TonWalletTransfer,
     Update,
     User,
 )
@@ -1161,6 +1162,12 @@ class TestFilters:
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.GIFT.check_update(update)
         update.message.gift = None
+
+        assert not filters.StatusUpdate.TON_WALLET_TRANSFER.check_update(update)
+        update.message.ton_wallet_transfer = TonWalletTransfer("", "peer", "-10")
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.TON_WALLET_TRANSFER.check_update(update)
+        update.message.ton_wallet_transfer = None
 
         update.message.unique_gift = "unique_gift"
         assert filters.StatusUpdate.ALL.check_update(update)
