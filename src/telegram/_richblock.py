@@ -910,9 +910,10 @@ class RichBlockVoiceNote(RichBlock):
 @tg_dataclass()
 class RichBlockThinking(RichBlock):
     """A block with a "Thinking..." placeholder, corresponding to the custom HTML tag
-    ``<tg-thinking>``. The block may be used only in ``sendRichMessageDraft``; therefore, it can't
-    be received in messages. See https://t.me/addemoji/AIActions for examples of custom emoji that
-    are recommended for usage in the block.
+    ``<tg-thinking>``. The block may be used only in
+    :meth:`~telegram.Bot.send_rich_message_draft`; therefore, it can't be received in messages.
+    See https://t.me/addemoji/AIActions for examples of custom emoji that are recommended for
+    usage in the block.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if their :attr:`type` and :attr:`text` are equal.

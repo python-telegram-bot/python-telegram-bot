@@ -965,6 +965,11 @@ class TestFilters:
         update.message.live_photo = "test"
         assert filters.LIVE_PHOTO.check_update(update)
 
+    def test_filters_rich_message(self, update):
+        assert not filters.RICH_MESSAGE.check_update(update)
+        update.message.rich_message = "test"
+        assert filters.RICH_MESSAGE.check_update(update)
+
     def test_filters_venue(self, update):
         assert not filters.VENUE.check_update(update)
         update.message.venue = "test"

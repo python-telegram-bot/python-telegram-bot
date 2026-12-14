@@ -60,6 +60,9 @@ from telegram import (
     InputMessageContent,
     InputPollOption,
     InputProfilePhotoStatic,
+    InputRichBlockParagraph,
+    InputRichBlockPhoto,
+    InputRichMessage,
     InputTextMessageContent,
     KeyboardButton,
     KeyboardButtonRequestManagedBot,
@@ -1709,6 +1712,8 @@ class TestBotWithoutRequest:
             assert params.get("message_thread_id") == 9
             assert params.get("parse_mode") == "markdown"
             assert params.get("entities") == [e.to_dict() for e in entities]
+            assert params.get("can_stop") is True
+            assert params.get("keep_on_stop") is False
 
             return True
 
@@ -1720,6 +1725,77 @@ class TestBotWithoutRequest:
             message_thread_id=9,
             parse_mode="markdown",
             entities=entities,
+            can_stop=True,
+            keep_on_stop=False,
+        )
+
+    async def test_send_rich_message(self, offline_bot, monkeypatch):
+        rich_message = InputRichMessage(blocks=[InputRichBlockParagraph("text")])
+
+        async def make_assertions(url, request_data, *args, **kwargs):
+            assert url.endswith("sendRichMessage")
+            params = request_data.parameters
+            assert params.get("chat_id") == 123
+            assert params.get("rich_message") == rich_message.to_dict()
+            assert params.get("message_thread_id") == 9
+            return make_message("").to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertions)
+        message = await offline_bot.send_rich_message(
+            chat_id=123, rich_message=rich_message, message_thread_id=9
+        )
+        assert isinstance(message, Message)
+
+    async def test_send_rich_message_uploads_nested_files(self, offline_bot, monkeypatch):
+        photo = data_file("telegram.jpg").read_bytes()
+        rich_message = InputRichMessage(blocks=[InputRichBlockPhoto(InputMediaPhoto(photo))])
+
+        async def make_assertions(url, request_data, *args, **kwargs):
+            sent = request_data.parameters["rich_message"]
+            attach_uri = sent["blocks"][0]["photo"]["media"]
+            assert attach_uri.startswith("attach://")
+            assert attach_uri.removeprefix("attach://") in request_data.multipart_data
+            return make_message("").to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertions)
+        await offline_bot.send_rich_message(chat_id=123, rich_message=rich_message)
+
+    async def test_send_rich_message_draft(self, offline_bot, monkeypatch):
+        rich_message = InputRichMessage(markdown="*partial*")
+
+        async def make_assertions(url, request_data, *args, **kwargs):
+            assert url.endswith("sendRichMessageDraft")
+            params = request_data.parameters
+            assert params.get("chat_id") == 123
+            assert params.get("draft_id") == 1
+            assert params.get("rich_message") == rich_message.to_dict()
+            assert params.get("message_thread_id") == 9
+            assert params.get("can_stop") is True
+            assert params.get("keep_on_stop") is True
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertions)
+        assert await offline_bot.send_rich_message_draft(
+            chat_id=123,
+            draft_id=1,
+            rich_message=rich_message,
+            message_thread_id=9,
+            can_stop=True,
+            keep_on_stop=True,
+        )
+
+    async def test_edit_message_text_rich_message(self, offline_bot, monkeypatch):
+        rich_message = InputRichMessage(html="<b>new</b>")
+
+        async def make_assertions(url, request_data, *args, **kwargs):
+            params = request_data.parameters
+            assert "text" not in params
+            assert params.get("rich_message") == rich_message.to_dict()
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertions)
+        assert await offline_bot.edit_message_text(
+            inline_message_id="inline", rich_message=rich_message
         )
 
     @pytest.mark.parametrize("default_bot", [{"parse_mode": "Markdown"}], indirect=True)

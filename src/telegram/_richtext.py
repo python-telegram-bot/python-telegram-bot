@@ -184,6 +184,13 @@ def _parse_rich_text(value: str | RichText | Sequence[str | RichText]) -> RichTe
     return tuple(_parse_rich_text(item) for item in value)  # type: ignore[misc]
 
 
+def _parse_rich_texts(
+    value: Sequence[str | RichText | Sequence[str | RichText]] | None,
+) -> tuple[RichTextValue, ...]:
+    """Converts an optional array of rich texts to a tuple of rich text values."""
+    return tuple(_parse_rich_text(item) for item in value) if value else ()
+
+
 def _parse_optional_rich_text(
     value: str | RichText | Sequence[str | RichText] | None,
 ) -> RichTextValue | None:

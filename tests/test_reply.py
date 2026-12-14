@@ -18,6 +18,8 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 
 import datetime as dtm
+import inspect
+from collections.abc import Sequence
 
 import pytest
 
@@ -35,6 +37,9 @@ from telegram import (
     PaidMediaInfo,
     PaidMediaPreview,
     ReplyParameters,
+    RichText,
+    RichTextBold,
+    RichTextItalic,
     TextQuote,
     User,
 )
@@ -303,3 +308,40 @@ class TestReplyParametersWithoutRequest(ReplyParametersTestBase):
 
         assert a != d
         assert hash(a) != hash(d)
+
+
+class TestRichTextQuotes:
+    """``TextQuote.rich_texts`` and ``ReplyParameters.quote_rich_texts`` hold RichText values,
+    which arrive as a string, an object or a list."""
+
+    rich_texts = ["a", {"type": "bold", "text": "b"}, ["c", {"type": "italic", "text": "d"}]]
+    expected = ("a", RichTextBold("b"), ("c", RichTextItalic("d")))
+
+    def test_text_quote(self, offline_bot):
+        json_dict = {"text": "abcd", "position": 0, "rich_texts": self.rich_texts}
+        text_quote = TextQuote.de_json(json_dict, offline_bot)
+        assert text_quote.api_kwargs == {}
+        assert text_quote.rich_texts == self.expected
+        assert text_quote.to_dict()["rich_texts"] == self.rich_texts
+
+    def test_reply_parameters(self, offline_bot):
+        json_dict = {"message_id": 1, "quote_rich_texts": self.rich_texts}
+        reply_parameters = ReplyParameters.de_json(json_dict, offline_bot)
+        assert reply_parameters.api_kwargs == {}
+        assert reply_parameters.quote_rich_texts == self.expected
+        assert reply_parameters.to_dict()["quote_rich_texts"] == self.rich_texts
+
+    def test_defaults(self):
+        assert TextQuote("t", 0).rich_texts == ()
+        assert ReplyParameters(1).quote_rich_texts == ()
+        assert "quote_rich_texts" not in ReplyParameters(1).to_dict()
+
+    def test_init_annotation(self):
+        # The nested tuples of the attributes are accepted as sequences
+        expected = Sequence[str | RichText | Sequence[str | RichText]] | None
+        for cls, name in ((TextQuote, "rich_texts"), (ReplyParameters, "quote_rich_texts")):
+            assert inspect.signature(cls).parameters[name].annotation == expected
+
+    def test_init_converts(self):
+        reply_parameters = ReplyParameters(1, quote_rich_texts=["a", ["b", RichTextBold("c")]])
+        assert reply_parameters.quote_rich_texts == ("a", ("b", RichTextBold("c")))

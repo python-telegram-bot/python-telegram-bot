@@ -79,6 +79,8 @@ from telegram import (
     ProximityAlertTriggered,
     RefundedPayment,
     ReplyParameters,
+    RichBlockParagraph,
+    RichMessage,
     SharedUser,
     Sticker,
     Story,
@@ -498,6 +500,7 @@ def message(bot):
         {"guest_query_id": "This is a guest_query_id"},
         {"ton_wallet_transfer": TonWalletTransfer("tx", "peer", "-10")},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
+        {"rich_message": RichMessage(blocks=[RichBlockParagraph("text")])},
     ],
     ids=[
         "reply",
@@ -604,6 +607,7 @@ def message(bot):
         "guest_query_id",
         "ton_wallet_transfer",
         "live_photo",
+        "rich_message",
     ],
 )
 def message_params(bot, request):
@@ -839,7 +843,11 @@ class TestMessageWithoutRequest(MessageTestBase):
             assert message_thread_id is None
 
             # These methods do not accept `do_quote` as passed below
-            if bot_method_name in ["send_chat_action", "send_message_draft"]:
+            if bot_method_name in [
+                "send_chat_action",
+                "send_message_draft",
+                "send_rich_message_draft",
+            ]:
                 return
 
             message_thread_id = await method(
@@ -1974,6 +1982,80 @@ class TestMessageWithoutRequest(MessageTestBase):
 
         await self.check_thread_id_parsing(
             message, message.reply_text_draft, "send_message_draft", [1, "test"], monkeypatch
+        )
+
+    async def test_reply_rich_message(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            rich_message = kwargs["rich_message"] == "rich"
+            return id_ and rich_message
+
+        assert check_shortcut_signature(
+            Message.reply_rich_message,
+            Bot.send_rich_message,
+            [
+                "chat_id",
+                "reply_to_message_id",
+                "business_connection_id",
+                "direct_messages_topic_id",
+            ],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_rich_message,
+            message.get_bot(),
+            "send_rich_message",
+            skip_params=["reply_to_message_id"],
+            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_rich_message, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_rich_message", make_assertion)
+        assert await message.reply_rich_message(rich_message="rich")
+        await self.check_quote_parsing(
+            message, message.reply_rich_message, "send_rich_message", ["rich"], monkeypatch
+        )
+        await self.check_thread_id_parsing(
+            message, message.reply_rich_message, "send_rich_message", ["rich"], monkeypatch
+        )
+
+    async def test_reply_rich_message_draft(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            rich_message = kwargs["rich_message"] == "rich"
+            return id_ and rich_message
+
+        assert check_shortcut_signature(
+            Message.reply_rich_message_draft,
+            Bot.send_rich_message_draft,
+            ["chat_id"],
+            [],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_rich_message_draft,
+            message.get_bot(),
+            "send_rich_message_draft",
+            skip_params=[""],
+            shortcut_kwargs=["chat_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_rich_message_draft,
+            message.get_bot(),
+            no_default_kwargs={"message_thread_id"},
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_rich_message_draft", make_assertion)
+        assert await message.reply_rich_message_draft(draft_id=1, rich_message="rich")
+        await self.check_thread_id_parsing(
+            message,
+            message.reply_rich_message_draft,
+            "send_rich_message_draft",
+            [1, "rich"],
+            monkeypatch,
         )
 
     async def test_reply_media_group(self, monkeypatch, message):

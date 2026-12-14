@@ -339,7 +339,8 @@ class TelegramObject:
         * ``Sequence[TelegramObject]`` fields  → ``TargetCls.de_list(...)``
         * ``Sequence[Sequence[TelegramObject]]`` fields  → nested de_list
         * unions of plain values, arrays and one ``TelegramObject`` (e.g. ``RichText``) fields
-          → :func:`~telegram._utils.de_json.build_union_transformer`
+          → :func:`~telegram._utils.de_json.build_union_transformer`, also as items of a
+          ``Sequence``
         """
         init_fn = cls.__dict__.get("__init__")
         if init_fn is None:

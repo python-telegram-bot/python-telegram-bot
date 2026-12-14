@@ -40,6 +40,7 @@ from telegram import (
     InlineQuery,
     ManagedBotUpdated,
     Message,
+    MessageGenerationStopped,
     MessageReactionCountUpdated,
     MessageReactionUpdated,
     PaidMediaPurchased,
@@ -163,6 +164,7 @@ guest_message = Message(
     sender_chat=Chat(1, ""),
 )
 
+stopped_message_generation = MessageGenerationStopped(chat=Chat(1, ""), draft_id=2)
 
 params = [
     {"message": message},
@@ -219,6 +221,7 @@ params = [
     {"purchased_paid_media": purchased_paid_media},
     {"managed_bot": managed_bot},
     {"guest_message": guest_message},
+    {"stopped_message_generation": stopped_message_generation},
     # Must be last to conform with `ids` below!
     {"callback_query": CallbackQuery(1, User(1, "", False), "chat")},
 ]
@@ -249,6 +252,7 @@ all_types = (
     "purchased_paid_media",
     "managed_bot",
     "guest_message",
+    "stopped_message_generation",
 )
 
 ids = (*all_types, "callback_query_without_message")
@@ -341,6 +345,7 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.removed_chat_boost is not None
             or update.message_reaction_count is not None
             or update.deleted_business_messages is not None
+            or update.stopped_message_generation is not None
         ):
             assert user.id == 1
         else:
@@ -364,6 +369,7 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.removed_chat_boost is not None
             or update.message_reaction_count is not None
             or update.deleted_business_messages is not None
+            or update.stopped_message_generation is not None
         ):
             if update.channel_post or update.edited_channel_post:
                 assert isinstance(sender, Chat)
@@ -394,6 +400,7 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.removed_chat_boost is not None
             or update.message_reaction_count is not None
             or update.deleted_business_messages is not None
+            or update.stopped_message_generation is not None
         ):
             if (
                 update.message
@@ -449,6 +456,7 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.message_reaction is not None
             or update.message_reaction_count is not None
             or update.deleted_business_messages is not None
+            or update.stopped_message_generation is not None
             or update.business_connection is not None
             or update.purchased_paid_media is not None
             or update.managed_bot is not None

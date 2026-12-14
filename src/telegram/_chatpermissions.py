@@ -61,7 +61,7 @@ class ChatPermissions(TelegramObject):
 
     Args:
         can_send_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed to send text
-            messages, contacts, locations and venues.
+            messages, rich messages, contacts, locations and venues.
         can_send_polls (:obj:`bool`, optional): :obj:`True`, if the user is allowed to send polls.
         can_send_other_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed to
             send animations, games, stickers and use inline bots.

@@ -139,6 +139,22 @@ def build_sequence_transformer(
 
         return transform_object_sequence
 
+    union_transformer = build_union_transformer(
+        resolved_item_annotation, telegram_object_base_class
+    )
+    if union_transformer is not None:
+
+        def transform_union_sequence(
+            raw_value: object,
+            bot: "Bot | None",
+            item_transformer: DeJsonValueTransformer = union_transformer,
+        ) -> object:
+            if not isinstance(raw_value, list):
+                return raw_value
+            return [item_transformer(item, bot) for item in raw_value]
+
+        return transform_union_sequence
+
     return None
 
 

@@ -49,7 +49,7 @@ class LoginUrl(TelegramObject):
             <https://core.telegram.org/widgets/login-legacy#receiving-authorization-data>`_.
         forward_text (:obj:`str`, optional): New text of the button in forwarded messages.
         bot_username (:obj:`str`, optional): Username of a bot, which will be used for user
-            authorization. See
+            authorization; not supported in :class:`telegram.RichMessageButton`. See
             `Setting up a bot <https://core.telegram.org/widgets/login-legacy#setting-up-a-bot>`_
             for more details. If not specified, the current
             bot's username will be assumed. The url's domain must be the same as the domain linked

@@ -72,6 +72,7 @@ __all__ = (
     "PREMIUM_USER",
     "REPLY",
     "REPLY_TO_STORY",
+    "RICH_MESSAGE",
     "SENDER_BOOST_COUNT",
     "STORY",
     "SUCCESSFUL_PAYMENT",
@@ -3270,6 +3271,20 @@ class _ReplyToStory(MessageFilter):
 
 REPLY_TO_STORY = _ReplyToStory(name="filters.REPLY_TO_STORY")
 """Messages that contain :attr:`telegram.Message.reply_to_story`."""
+
+
+class _RichMessage(MessageFilter):
+    __slots__ = ()
+
+    def filter(self, message: Message) -> bool:
+        return bool(message.rich_message)
+
+
+RICH_MESSAGE = _RichMessage(name="filters.RICH_MESSAGE")
+"""Messages that contain :attr:`telegram.Message.rich_message`.
+
+.. versionadded:: NEXT.VERSION
+"""
 
 
 class _BoostAdded(MessageFilter):

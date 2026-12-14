@@ -290,7 +290,7 @@ class ChatMemberRestricted(ChatMember):
         can_pin_messages (:obj:`bool`): :obj:`True`, if the user is allowed
             to pin messages; groups and supergroups only.
         can_send_messages (:obj:`bool`): :obj:`True`, if the user is allowed
-            to send text messages, contacts, invoices, locations and venues.
+            to send text messages, rich messages, contacts, invoices, locations and venues.
         can_send_polls (:obj:`bool`): :obj:`True`, if the user is allowed
             to send polls.
         can_send_other_messages (:obj:`bool`): :obj:`True`, if the user is allowed
