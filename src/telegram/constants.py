@@ -57,6 +57,8 @@ __all__ = [
     "ChatBoostSources",
     "ChatID",
     "ChatInviteLinkLimit",
+    "ChatJoinRequestLimit",
+    "ChatJoinRequestQueryResult",
     "ChatLimit",
     "ChatMemberStatus",
     "ChatPhotoSize",
@@ -184,7 +186,7 @@ class _AccentColor(NamedTuple):
 #: :data:`telegram.__bot_api_version_info__`.
 #:
 #: .. versionadded:: 20.0
-BOT_API_VERSION_INFO: Final[_BotAPIVersion] = _BotAPIVersion(major=10, minor=0)
+BOT_API_VERSION_INFO: Final[_BotAPIVersion] = _BotAPIVersion(major=10, minor=5)
 #: :obj:`str`: Telegram Bot API
 #: version supported by this version of `python-telegram-bot`. Also available as
 #: :data:`telegram.__bot_api_version__`.
@@ -936,6 +938,42 @@ class ChatInviteLinkLimit(IntEnum):
     """
 
 
+class ChatJoinRequestLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatJoinRequest`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ANSWER_TIMEOUT = 10
+    """:obj:`int`: Number of seconds in which the bot must call
+    :meth:`~telegram.Bot.send_chat_join_request_web_app` or
+    :meth:`~telegram.Bot.answer_chat_join_request_query` for a received
+    :attr:`telegram.ChatJoinRequest.query_id`.
+    """
+
+
+class ChatJoinRequestQueryResult(StringEnum):
+    """This enum contains the available results for the
+    :paramref:`~telegram.Bot.answer_chat_join_request_query.result` parameter of
+    :meth:`telegram.Bot.answer_chat_join_request_query`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    APPROVE = "approve"
+    """:obj:`str`: Allow the user to join the chat."""
+    DECLINE = "decline"
+    """:obj:`str`: Do not allow the user to join the chat."""
+    QUEUE = "queue"
+    """:obj:`str`: Leave the decision to other administrators."""
+
+
 class ChatLimit(IntEnum):
     """This enum contains limitations for
     :meth:`telegram.Bot.set_chat_administrator_custom_title`,
@@ -1550,6 +1588,11 @@ class BaseInputMediaType(StringEnum):
     """:obj:`str`: Type of :class:`telegram.InputMediaVenue`."""
     LIVE_PHOTO = "live_photo"
     """:obj:`str`: Type of :class:`telegram.InputMediaLivePhoto`."""
+    LINK = "link"
+    """:obj:`str`: Type of :class:`telegram.InputMediaLink`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InputMediaType(StringEnum):
@@ -2313,6 +2356,21 @@ class MessageType(StringEnum):
     """
     CONNECTED_WEBSITE = "connected_website"
     """:obj:`str`: Messages with :attr:`telegram.Message.connected_website`."""
+    COMMUNITY_CHAT_ADDED = "community_chat_added"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_added`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    COMMUNITY_CHAT_JOINED = "community_chat_joined"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_joined`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    COMMUNITY_CHAT_REMOVED = "community_chat_removed"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_removed`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     CONTACT = "contact"
     """:obj:`str`: Messages with :attr:`telegram.Message.contact`."""
     DELETE_CHAT_PHOTO = "delete_chat_photo"

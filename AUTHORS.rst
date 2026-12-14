@@ -34,6 +34,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Bibo-Joshi <https://github.com/Bibo-Joshi>`_
 - `Biruk Alamirew <https://github.com/BAcode-X>`_
 - `bimmlerd <https://github.com/bimmlerd>`_
+- `Charlie Morrison <https://github.com/charlie-morrison>`_
 - `cyc8 <https://github.com/cyc8>`_ 
 - `d-qoi <https://github.com/d-qoi>`_
 - `daimajia <https://github.com/daimajia>`_

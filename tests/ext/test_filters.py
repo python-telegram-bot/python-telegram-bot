@@ -26,6 +26,10 @@ import pytest
 from telegram import (
     CallbackQuery,
     Chat,
+    Community,
+    CommunityChatAdded,
+    CommunityChatJoined,
+    CommunityChatRemoved,
     Dice,
     Document,
     File,
@@ -1187,6 +1191,21 @@ class TestFilters:
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.CHECKLIST_TASKS_DONE.check_update(update)
         update.message.checklist_tasks_done = None
+
+        update.message.community_chat_added = CommunityChatAdded(Community(1, "PTB"))
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.COMMUNITY_CHAT_ADDED.check_update(update)
+        update.message.community_chat_added = None
+
+        update.message.community_chat_joined = CommunityChatJoined(Community(1, "PTB"))
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.COMMUNITY_CHAT_JOINED.check_update(update)
+        update.message.community_chat_joined = None
+
+        update.message.community_chat_removed = CommunityChatRemoved()
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.COMMUNITY_CHAT_REMOVED.check_update(update)
+        update.message.community_chat_removed = None
 
         update.message.chat_owner_changed = "chat_owner_changed"
         assert filters.StatusUpdate.ALL.check_update(update)

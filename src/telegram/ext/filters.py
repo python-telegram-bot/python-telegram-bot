@@ -2007,6 +2007,9 @@ class StatusUpdate:
                 or StatusUpdate.CHAT_SHARED.check_update(update)
                 or StatusUpdate.CHECKLIST_TASKS_ADDED.check_update(update)
                 or StatusUpdate.CHECKLIST_TASKS_DONE.check_update(update)
+                or StatusUpdate.COMMUNITY_CHAT_ADDED.check_update(update)
+                or StatusUpdate.COMMUNITY_CHAT_JOINED.check_update(update)
+                or StatusUpdate.COMMUNITY_CHAT_REMOVED.check_update(update)
                 or StatusUpdate.CONNECTED_WEBSITE.check_update(update)
                 or StatusUpdate.DIRECT_MESSAGE_PRICE_CHANGED.check_update(update)
                 or StatusUpdate.DELETE_CHAT_PHOTO.check_update(update)
@@ -2133,6 +2136,44 @@ class StatusUpdate:
     """Messages that contain :attr:`telegram.Message.checklist_tasks_done`.
 
     .. versionadded:: 22.3
+    """
+
+    class _CommunityChatAdded(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.community_chat_added)
+
+    COMMUNITY_CHAT_ADDED = _CommunityChatAdded(name="filters.StatusUpdate.COMMUNITY_CHAT_ADDED")
+    """Messages that contain :attr:`telegram.Message.community_chat_added`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    class _CommunityChatJoined(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.community_chat_joined)
+
+    COMMUNITY_CHAT_JOINED = _CommunityChatJoined(name="filters.StatusUpdate.COMMUNITY_CHAT_JOINED")
+    """Messages that contain :attr:`telegram.Message.community_chat_joined`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    class _CommunityChatRemoved(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.community_chat_removed)
+
+    COMMUNITY_CHAT_REMOVED = _CommunityChatRemoved(
+        name="filters.StatusUpdate.COMMUNITY_CHAT_REMOVED"
+    )
+    """Messages that contain :attr:`telegram.Message.community_chat_removed`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
     class _ConnectedWebsite(MessageFilter):

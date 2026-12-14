@@ -31,6 +31,7 @@ from telegram import (
     ChatFullInfo,
     ChatLocation,
     ChatPermissions,
+    Community,
     Location,
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
@@ -87,6 +88,8 @@ def chat_full_info(bot):
         business_location=ChatFullInfoTestBase.business_location,
         business_opening_hours=ChatFullInfoTestBase.business_opening_hours,
         birthdate=ChatFullInfoTestBase.birthdate,
+        community=ChatFullInfoTestBase.community,
+        guard_bot=ChatFullInfoTestBase.guard_bot,
         personal_chat=ChatFullInfoTestBase.personal_chat,
         first_name=ChatFullInfoTestBase.first_name,
         last_name=ChatFullInfoTestBase.last_name,
@@ -151,6 +154,8 @@ class ChatFullInfoTestBase:
     unrestrict_boost_count = 100
     custom_emoji_sticker_set_name = "custom_emoji_sticker_set_name"
     birthdate = Birthdate(1, 1)
+    community = Community(2**48, "PTB")
+    guard_bot = User(4, "guard", True, username="guard_bot")
     personal_chat = Chat(3, "private", "private")
     first_name = "first_name"
     last_name = "last_name"
@@ -217,6 +222,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
             "unrestrict_boost_count": self.unrestrict_boost_count,
             "custom_emoji_sticker_set_name": self.custom_emoji_sticker_set_name,
             "birthdate": self.birthdate.to_dict(),
+            "community": self.community.to_dict(),
+            "guard_bot": self.guard_bot.to_dict(),
             "personal_chat": self.personal_chat.to_dict(),
             "first_name": self.first_name,
             "last_name": self.last_name,
@@ -271,6 +278,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi.unrestrict_boost_count == self.unrestrict_boost_count
         assert cfi.custom_emoji_sticker_set_name == self.custom_emoji_sticker_set_name
         assert cfi.birthdate == self.birthdate
+        assert cfi.community == self.community
+        assert cfi.guard_bot == self.guard_bot
         assert cfi.personal_chat == self.personal_chat
         assert cfi.first_name == self.first_name
         assert cfi.last_name == self.last_name
@@ -356,6 +365,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi_dict["custom_emoji_sticker_set_name"] == cfi.custom_emoji_sticker_set_name
         assert cfi_dict["unrestrict_boost_count"] == cfi.unrestrict_boost_count
         assert cfi_dict["birthdate"] == cfi.birthdate.to_dict()
+        assert cfi_dict["community"] == cfi.community.to_dict()
+        assert cfi_dict["guard_bot"] == cfi.guard_bot.to_dict()
         assert cfi_dict["personal_chat"] == cfi.personal_chat.to_dict()
         assert cfi_dict["first_name"] == cfi.first_name
         assert cfi_dict["last_name"] == cfi.last_name

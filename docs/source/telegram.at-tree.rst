@@ -71,6 +71,10 @@ Available Types
     telegram.chatpermissions
     telegram.chatphoto
     telegram.chatshared
+    telegram.community
+    telegram.communitychatadded
+    telegram.communitychatjoined
+    telegram.communitychatremoved
     telegram.contact
     telegram.dice
     telegram.directmessagepricechanged
@@ -102,6 +106,7 @@ Available Types
     telegram.inputmediaanimation
     telegram.inputmediaaudio
     telegram.inputmediadocument
+    telegram.inputmedialink
     telegram.inputmedialivephoto
     telegram.inputmedialocation
     telegram.inputmediaphoto
@@ -126,6 +131,7 @@ Available Types
     telegram.keyboardbuttonrequestchat
     telegram.keyboardbuttonrequestmanagedbot
     telegram.keyboardbuttonrequestusers
+    telegram.link
     telegram.linkpreviewoptions
     telegram.livephoto
     telegram.location

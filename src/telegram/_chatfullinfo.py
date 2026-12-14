@@ -25,11 +25,13 @@ from telegram._birthdate import Birthdate
 from telegram._chat import Chat, _ChatBase
 from telegram._chatlocation import ChatLocation
 from telegram._chatpermissions import ChatPermissions
+from telegram._community import Community
 from telegram._files.audio import Audio
 from telegram._files.chatphoto import ChatPhoto
 from telegram._gifts import AcceptedGiftTypes
 from telegram._reaction import ReactionType
 from telegram._uniquegift import UniqueGiftColors
+from telegram._user import User
 from telegram._userrating import UserRating
 from telegram._utils.argumentparsing import (
     int_to_timedelta,
@@ -247,6 +249,13 @@ class ChatFullInfo(_ChatBase):
             added to the profile of the user.
 
             .. versionadded:: 22.7
+        community (:class:`telegram.Community`, optional): The community to which the chat belongs.
+
+            .. versionadded:: NEXT.VERSION
+        guard_bot (:class:`telegram.User`, optional): The bot that processes join request queries
+            in the chat. The field is only available to chat administrators.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         slow_mode_delay (:obj:`int` | :class:`datetime.timedelta`): Optional. For supergroups,
@@ -323,6 +332,8 @@ class ChatFullInfo(_ChatBase):
     unique_gift_colors: UniqueGiftColors | None = tg_field(default=None)
     paid_message_star_count: int | None = tg_field(default=None)
     first_profile_audio: Audio | None = tg_field(default=None)
+    community: Community | None = tg_field(default=None)
+    guard_bot: User | None = tg_field(default=None)
 
     @property
     def slow_mode_delay(self) -> int | dtm.timedelta | None:

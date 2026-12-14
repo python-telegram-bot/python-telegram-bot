@@ -32,6 +32,7 @@ from telegram._files.photosize import PhotoSize
 from telegram._files.sticker import Sticker
 from telegram._files.venue import Venue
 from telegram._files.video import Video
+from telegram._link import Link
 from telegram._messageentity import MessageEntity
 from telegram._telegramobject import TelegramObject
 from telegram._user import User
@@ -77,6 +78,9 @@ class PollMedia(TelegramObject):
             sticker; currently, for poll options only
         venue (:class:`telegram.Venue`, optional): Media is a venue, information about the venue
         video (:class:`telegram.Video`, optional): Media is a video, information about the video
+        link (:class:`telegram.Link`, optional): The HTTP link attached to the poll option.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     animation: Animation | None = tg_field(compare=True, default=None)
@@ -90,6 +94,7 @@ class PollMedia(TelegramObject):
     sticker: Sticker | None = tg_field(compare=True, default=None)
     venue: Venue | None = tg_field(compare=True, default=None)
     video: Video | None = tg_field(compare=True, default=None)
+    link: Link | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
