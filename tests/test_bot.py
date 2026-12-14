@@ -3054,6 +3054,59 @@ class TestBotWithoutRequest:
             "query_id", "https://python-telegram-bot.org/join"
         )
 
+    async def test_edit_ephemeral_message_reply_markup(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageReplyMarkup")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_reply_markup(1, 2, 3, keyboard) is True
+
+    async def test_edit_ephemeral_message_reply_markup_callback_data(self, cdc_bot, monkeypatch):
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            button = request_data.parameters["reply_markup"]["inline_keyboard"][0][0]
+            assert button["callback_data"] != "data"
+            return True
+
+        try:
+            monkeypatch.setattr(cdc_bot.request, "post", make_assertion)
+            assert await cdc_bot.edit_ephemeral_message_reply_markup(1, 2, 3, keyboard) is True
+        finally:
+            cdc_bot.callback_data_cache.clear_callback_data()
+            cdc_bot.callback_data_cache.clear_callback_queries()
+
+    async def test_delete_ephemeral_message(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/deleteEphemeralMessage")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.delete_ephemeral_message(1, 2, 3) is True
+
     async def test_get_user_gifts_parameter_passing(self, offline_bot, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             for param in (
