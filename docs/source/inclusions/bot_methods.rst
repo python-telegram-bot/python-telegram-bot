@@ -108,6 +108,8 @@
       - Used for editing text messages
     * - :meth:`~telegram.Bot.edit_ephemeral_message_caption`
       - Used for editing captions of ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_media`
+      - Used for editing the media on ephemeral messages
     * - :meth:`~telegram.Bot.edit_ephemeral_message_reply_markup`
       - Used for editing the reply markup on ephemeral messages
     * - :meth:`~telegram.Bot.stop_poll`
