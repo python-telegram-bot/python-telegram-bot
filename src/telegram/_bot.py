@@ -6495,6 +6495,58 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             api_kwargs=api_kwargs,
         )
 
+    async def edit_ephemeral_message_media(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        media: "InputMedia",
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit the media of an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message edit event, especially if
+            they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to edit.
+            media (:class:`telegram.InputMedia`): An object for the new media content of the
+                message.
+            reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
+                inline keyboard.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+            "media": media,
+        }
+
+        return await self._send_message(
+            "editEphemeralMessageMedia",
+            data,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def edit_ephemeral_message_reply_markup(
         self,
         chat_id: int | str,
@@ -12524,6 +12576,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`send_chat_join_request_web_app`"""
     editEphemeralMessageCaption = edit_ephemeral_message_caption
     """Alias for :meth:`edit_ephemeral_message_caption`"""
+    editEphemeralMessageMedia = edit_ephemeral_message_media
+    """Alias for :meth:`edit_ephemeral_message_media`"""
     editEphemeralMessageReplyMarkup = edit_ephemeral_message_reply_markup
     """Alias for :meth:`edit_ephemeral_message_reply_markup`"""
     deleteEphemeralMessage = delete_ephemeral_message

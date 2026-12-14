@@ -3045,6 +3045,28 @@ class TestBotWithoutRequest:
             1, 2, 3, caption="new caption", caption_entities=entities
         )
 
+    async def test_edit_ephemeral_message_media(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        media = InputMediaPhoto("file_id", caption="new caption")
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageMedia")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "media": media.to_dict(),
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_media(1, 2, 3, media, keyboard) is True
+
     async def test_edit_ephemeral_message_reply_markup(self, offline_bot, monkeypatch):
         "No way to test this without an ephemeral message"
         keyboard = InlineKeyboardMarkup.from_button(
