@@ -43,6 +43,7 @@ def chat_join_request(bot, time):
         bio=ChatJoinRequestTestBase.bio,
         invite_link=ChatJoinRequestTestBase.invite_link,
         user_chat_id=ChatJoinRequestTestBase.from_user.id,
+        query_id=ChatJoinRequestTestBase.query_id,
     )
     cjr.set_bot(bot)
     return cjr
@@ -52,6 +53,7 @@ class ChatJoinRequestTestBase:
     chat = Chat(1, Chat.SUPERGROUP)
     from_user = User(2, "first_name", False)
     bio = "bio"
+    query_id = "query_id"
     invite_link = ChatInviteLink(
         "https://invite.link",
         User(42, "creator", False),
@@ -79,7 +81,15 @@ class TestChatJoinRequestWithoutRequest(ChatJoinRequestTestBase):
         assert to_timestamp(chat_join_request.date) == to_timestamp(time)
         assert chat_join_request.user_chat_id == self.from_user.id
 
-        json_dict.update({"bio": self.bio, "invite_link": self.invite_link.to_dict()})
+        assert chat_join_request.query_id is None
+
+        json_dict.update(
+            {
+                "bio": self.bio,
+                "invite_link": self.invite_link.to_dict(),
+                "query_id": self.query_id,
+            }
+        )
         chat_join_request = ChatJoinRequest.de_json(json_dict, offline_bot)
         assert chat_join_request.api_kwargs == {}
 
@@ -90,6 +100,7 @@ class TestChatJoinRequestWithoutRequest(ChatJoinRequestTestBase):
         assert chat_join_request.user_chat_id == self.from_user.id
         assert chat_join_request.bio == self.bio
         assert chat_join_request.invite_link == self.invite_link
+        assert chat_join_request.query_id == self.query_id
 
     def test_de_json_localization(self, tz_bot, offline_bot, raw_bot, time):
         json_dict = {
@@ -121,6 +132,7 @@ class TestChatJoinRequestWithoutRequest(ChatJoinRequestTestBase):
         assert chat_join_request_dict["bio"] == chat_join_request.bio
         assert chat_join_request_dict["invite_link"] == chat_join_request.invite_link.to_dict()
         assert chat_join_request_dict["user_chat_id"] == self.from_user.id
+        assert chat_join_request_dict["query_id"] == self.query_id
 
     def test_equality(self, chat_join_request, time):
         a = chat_join_request
