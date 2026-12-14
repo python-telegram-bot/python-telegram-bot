@@ -1217,6 +1217,40 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def edit_ephemeral_message_caption(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_ephemeral_message_caption(
+            chat_id=chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def edit_ephemeral_message_reply_markup(
         self,
         chat_id: int | str,
@@ -5975,6 +6009,7 @@ class ExtBot(Bot, Generic[RLARGS]):
     declineChatJoinRequest = decline_chat_join_request
     answerChatJoinRequestQuery = answer_chat_join_request_query
     sendChatJoinRequestWebApp = send_chat_join_request_web_app
+    editEphemeralMessageCaption = edit_ephemeral_message_caption
     editEphemeralMessageReplyMarkup = edit_ephemeral_message_reply_markup
     deleteEphemeralMessage = delete_ephemeral_message
     setChatPhoto = set_chat_photo

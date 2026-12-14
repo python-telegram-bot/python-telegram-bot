@@ -2997,6 +2997,54 @@ class TestBotWithoutRequest:
             "query_id", "https://python-telegram-bot.org/join"
         )
 
+    async def test_edit_ephemeral_message_caption(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageCaption")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "caption": "<b>new</b> caption",
+                "parse_mode": "HTML",
+                "show_caption_above_media": True,
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert (
+            await offline_bot.edit_ephemeral_message_caption(
+                1,
+                2,
+                3,
+                caption="<b>new</b> caption",
+                parse_mode="HTML",
+                show_caption_above_media=True,
+                reply_markup=keyboard,
+            )
+            is True
+        )
+
+    async def test_edit_ephemeral_message_caption_entities(self, offline_bot, monkeypatch):
+        entities = [MessageEntity(MessageEntity.BOLD, 0, 3)]
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters["caption_entities"] == [e.to_dict() for e in entities]
+            assert "parse_mode" not in request_data.parameters
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_caption(
+            1, 2, 3, caption="new caption", caption_entities=entities
+        )
+
     async def test_edit_ephemeral_message_reply_markup(self, offline_bot, monkeypatch):
         "No way to test this without an ephemeral message"
         keyboard = InlineKeyboardMarkup.from_button(
