@@ -128,6 +128,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Sam Mosleh <https://github.com/sam-mosleh>`_
 - `Sascha <https://github.com/saschalalala>`_
 - `Shahadat Islam Koyel <https://github.com/ShahadatTest>`_
+- `Shamil Nelli <https://github.com/shamilhabeebnelli>`_
 - `Shelomentsev D <https://github.com/shelomentsevd>`_
 - `Shivam <https://github.com/Starry69>`_
 - `Shivam Saini <https://github.com/shivamsn97>`_
