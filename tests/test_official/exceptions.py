@@ -159,7 +159,7 @@ PTB_EXTRA_PARAMS = {
     "PassportElementError": {"source", "type", "message"},
     "InputPoll(Option)?Media": {"media_type"},
     "InputMedia": {"caption", "caption_entities", "media", "media_type", "parse_mode"},
-    "InputMedia(Animation|Audio|Document|Photo|Sticker|Video|VideoNote|Voice)": {
+    "InputMedia(Animation|Audio|Document|Photo|Sticker|Video|VideoNote|Voice|VoiceNote)": {
         "filename",
         # tags: deprecated NEXT.VERSION
         "filename_depr",
@@ -181,6 +181,8 @@ PTB_EXTRA_PARAMS = {
     "StoryAreaType": {"type"},  # attributes common to all subclasses
     "InputProfilePhoto": {"type"},  # attributes common to all subclasses
     "RichText": {"type"},  # attributes common to all subclasses
+    "RichBlock": {"type"},  # attributes common to all subclasses
+    "InputRichBlock": {"type"},  # attributes common to all subclasses
     "InputPollOptionMedia": {"args", "kwargs"},  # UnionType's __init__ signature
     "InputPollMedia": {"args", "kwargs"},  # UnionType's __init__ signature
     # Moved to BotFullInfo by Bot API 10.5, kept for backwards compatibility
@@ -229,6 +231,9 @@ PTB_IGNORED_PARAMS = {
     r"InputStoryContent\w+": {"type"},
     r"StoryAreaType\w+": {"type"},
     r"RichText\w+": {"type"},
+    # ListItem has a real `type` field, Caption and TableCell have none
+    r"RichBlock(?!ListItem|Caption|TableCell)\w+": {"type"},
+    r"InputRichBlock(?!ListItem)\w+": {"type"},
 }
 
 

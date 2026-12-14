@@ -184,6 +184,13 @@ def _parse_rich_text(value: str | RichText | Sequence[str | RichText]) -> RichTe
     return tuple(_parse_rich_text(item) for item in value)  # type: ignore[misc]
 
 
+def _parse_optional_rich_text(
+    value: str | RichText | Sequence[str | RichText] | None,
+) -> RichTextValue | None:
+    """Same as :func:`_parse_rich_text`, but passes :obj:`None` through for optional fields."""
+    return None if value is None else _parse_rich_text(value)
+
+
 @tg_dataclass()
 class RichTextBold(RichText):
     """A bold text.
