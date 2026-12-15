@@ -180,6 +180,7 @@ PTB_EXTRA_PARAMS = {
     "InputStoryContent": {"type"},  # attributes common to all subclasses
     "StoryAreaType": {"type"},  # attributes common to all subclasses
     "InputProfilePhoto": {"type"},  # attributes common to all subclasses
+    "RichText": {"type"},  # attributes common to all subclasses
     "InputPollOptionMedia": {"args", "kwargs"},  # UnionType's __init__ signature
     "InputPollMedia": {"args", "kwargs"},  # UnionType's __init__ signature
 }
@@ -214,6 +215,7 @@ PTB_IGNORED_PARAMS = {
     r"OwnedGift\w+": {"type"},
     r"InputStoryContent\w+": {"type"},
     r"StoryAreaType\w+": {"type"},
+    r"RichText\w+": {"type"},
 }
 
 

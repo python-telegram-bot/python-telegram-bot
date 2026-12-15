@@ -140,3 +140,40 @@ def build_sequence_transformer(
         return transform_object_sequence
 
     return None
+
+
+def build_union_transformer(
+    annotation: object,
+    telegram_object_base_class: type["TelegramObject"],
+) -> DeJsonValueTransformer | None:
+    """Build the value transformer for a union of plain values, arrays and exactly one
+    :class:`telegram.TelegramObject` subclass, e.g. ``str | RichText | Sequence[...]``.
+
+    Dicts are converted with the subclass' ``de_json``, lists are converted item by item with the
+    same rules and returned as tuples, and all other values are kept as they are.
+    """
+    if get_origin(annotation) not in (Union, UnionType):
+        return None
+    # Without an array member this is a plain "value or object" union, such as
+    # ``str | InputFile | PhotoSize`` for input media. Those are not converted.
+    if not any(get_origin(member) is Sequence for member in get_args(annotation)):
+        return None
+
+    telegram_object_classes = [
+        member
+        for member in get_args(annotation)
+        if isinstance(member, type) and issubclass(member, telegram_object_base_class)
+    ]
+    # The items of the array member are assumed to be of the same union, as for RichText.
+    if len(telegram_object_classes) != 1:
+        return None
+    target_class = cast("type[TelegramObject]", telegram_object_classes[0])
+
+    def transform_union(raw_value: object, bot: "Bot | None") -> object:
+        if isinstance(raw_value, dict):
+            return target_class.de_json(raw_value, bot)
+        if isinstance(raw_value, list):
+            return tuple(transform_union(item, bot) for item in raw_value)
+        return raw_value
+
+    return transform_union
