@@ -31,9 +31,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import MISSING, dataclass, field, is_dataclass
 from enum import Enum
 from types import GenericAlias
-from typing import TYPE_CHECKING, Any, TypeVar, get_args, get_origin
-
-from typing_extensions import dataclass_transform
+from typing import TYPE_CHECKING, Any, TypeVar, dataclass_transform, get_args, get_origin
 
 from telegram._utils import enum as _enum
 from telegram._utils.de_json import unwrap_optional
