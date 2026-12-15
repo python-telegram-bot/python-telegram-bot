@@ -519,7 +519,8 @@ class TelegramObject:
 
     def _apply_api_kwargs(self, api_kwargs: JSONDict) -> None:
         """Loops through the api kwargs and for every key that exists as attribute of the
-        object (and is None), it moves the value from `api_kwargs` to the attribute.
+        object (and is None or not set at all), it moves the value from `api_kwargs` to the
+        attribute.
         *Edits `api_kwargs` in place!*
 
         This method is currently only called in the unpickling process, i.e. not on "normal" init.
@@ -539,7 +540,10 @@ class TelegramObject:
                 # if setattr fails, we'll just leave the value in api_kwargs:
                 with contextlib.suppress(AttributeError):
                     self._set(f"_{key}", api_kwargs.pop(key))
-            elif getattr(self, key, True) is None:
+            # If the attribute was added to the class after the object was pickled, the slot
+            # exists on the class but is not set on the unpickled object, so we can't just
+            # check `getattr(self, key) is None`
+            elif getattr(self, key, None) is None and hasattr(self.__class__, key):
                 self._set(key, api_kwargs.pop(key))
 
     def _is_deprecated_attr(self, attr: str) -> bool:

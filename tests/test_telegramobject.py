@@ -615,6 +615,36 @@ class TestTelegramObject:
         assert obj.foo == "bar"
         assert obj.api_kwargs == {}
 
+    def test_pickle_apply_api_kwargs_new_slotted_attribute(self):
+        """Same as above, but for a real (slotted) Telegram type that gains a new attribute.
+        The attribute is not part of the pickled state, so the unpickled object doesn't have it
+        set at all. The value from api_kwargs should still be moved to it."""
+        # The code below uses exec statements to simulate library changes, see
+        # test_pickle_handle_properties
+        v1 = """
+@tg_dataclass()
+class PickleNewAttributeTest(TelegramObject):
+    old_attr: Any = tg_field(default=None)
+"""
+        exec(v1, globals(), None)
+        old = PickleNewAttributeTest("old", api_kwargs={"new_attr": 1})  # noqa: F821
+        pickled = pickle.dumps(old)
+
+        # After PTB adds `new_attr` for a new Bot API version:
+        v2 = """
+@tg_dataclass()
+class PickleNewAttributeTest(TelegramObject):
+    old_attr: Any = tg_field(default=None)
+    new_attr: Any = tg_field(default=None)
+"""
+        exec(v2, globals(), None)
+        new = pickle.loads(pickled)
+
+        assert new.old_attr == "old"
+        assert new.new_attr == 1
+        assert new.api_kwargs == {}
+        assert new.to_dict() == {"old_attr": "old", "new_attr": 1}
+
     async def test_pickle_backwards_compatibility(self):
         """Test when newer versions of the library remove or add attributes from classes (which
         the old pickled versions still/don't have).
