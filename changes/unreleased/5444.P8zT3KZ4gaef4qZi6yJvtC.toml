@@ -1,0 +1,5 @@
+bugfixes = "Avoid retaining chat and user IDs in ``Application`` when persistence is disabled for the corresponding data."
+[[pull_requests]]
+uid = "5444"
+author_uids = ["ilyazheprog"]
+closes_threads = ["5443"]
