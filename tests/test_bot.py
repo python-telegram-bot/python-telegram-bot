@@ -3054,6 +3054,56 @@ class TestBotWithoutRequest:
             "query_id", "https://python-telegram-bot.org/join"
         )
 
+    async def test_edit_ephemeral_message_text(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+        lpo = LinkPreviewOptions(is_disabled=True)
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageText")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "text": "<b>new</b> text",
+                "parse_mode": "HTML",
+                "link_preview_options": lpo.to_dict(),
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert (
+            await offline_bot.edit_ephemeral_message_text(
+                1,
+                2,
+                3,
+                text="<b>new</b> text",
+                parse_mode="HTML",
+                link_preview_options=lpo,
+                reply_markup=keyboard,
+            )
+            is True
+        )
+
+    async def test_edit_ephemeral_message_text_entities(self, offline_bot, monkeypatch):
+        entities = [MessageEntity(MessageEntity.BOLD, 0, 3)]
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters["entities"] == [e.to_dict() for e in entities]
+            assert "parse_mode" not in request_data.parameters
+            assert "link_preview_options" not in request_data.parameters
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_text(
+            1, 2, 3, text="new text", entities=entities
+        )
+
     async def test_edit_ephemeral_message_caption(self, offline_bot, monkeypatch):
         "No way to test this without an ephemeral message"
         keyboard = InlineKeyboardMarkup.from_button(
