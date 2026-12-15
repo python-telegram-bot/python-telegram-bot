@@ -237,7 +237,11 @@ def ignored_param_requirements(object_name: str) -> set[str]:
 
 
 # Arguments that are optional arguments for now for backwards compatibility
-BACKWARDS_COMPAT_KWARGS: dict[str, set[str]] = {}
+BACKWARDS_COMPAT_KWARGS: dict[str, set[str]] = {
+    # TODO: Remove this in the next major version (API 10.3) when this can stop being optional
+    r"ChatAdministratorRights": {"can_send_welcome_messages"},
+    r"ChatMemberAdministrator": {"can_send_welcome_messages"},
+}
 
 
 def backwards_compat_kwargs(object_name: str) -> set[str]:

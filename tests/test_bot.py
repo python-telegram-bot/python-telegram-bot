@@ -2997,6 +2997,179 @@ class TestBotWithoutRequest:
             "query_id", "https://python-telegram-bot.org/join"
         )
 
+    async def test_edit_ephemeral_message_text(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+        lpo = LinkPreviewOptions(is_disabled=True)
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageText")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "text": "<b>new</b> text",
+                "parse_mode": "HTML",
+                "link_preview_options": lpo.to_dict(),
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert (
+            await offline_bot.edit_ephemeral_message_text(
+                1,
+                2,
+                3,
+                text="<b>new</b> text",
+                parse_mode="HTML",
+                link_preview_options=lpo,
+                reply_markup=keyboard,
+            )
+            is True
+        )
+
+    async def test_edit_ephemeral_message_text_entities(self, offline_bot, monkeypatch):
+        entities = [MessageEntity(MessageEntity.BOLD, 0, 3)]
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters["entities"] == [e.to_dict() for e in entities]
+            assert "parse_mode" not in request_data.parameters
+            assert "link_preview_options" not in request_data.parameters
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_text(
+            1, 2, 3, text="new text", entities=entities
+        )
+
+    async def test_edit_ephemeral_message_caption(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageCaption")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "caption": "<b>new</b> caption",
+                "parse_mode": "HTML",
+                "show_caption_above_media": True,
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert (
+            await offline_bot.edit_ephemeral_message_caption(
+                1,
+                2,
+                3,
+                caption="<b>new</b> caption",
+                parse_mode="HTML",
+                show_caption_above_media=True,
+                reply_markup=keyboard,
+            )
+            is True
+        )
+
+    async def test_edit_ephemeral_message_caption_entities(self, offline_bot, monkeypatch):
+        entities = [MessageEntity(MessageEntity.BOLD, 0, 3)]
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters["caption_entities"] == [e.to_dict() for e in entities]
+            assert "parse_mode" not in request_data.parameters
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_caption(
+            1, 2, 3, caption="new caption", caption_entities=entities
+        )
+
+    async def test_edit_ephemeral_message_media(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        media = InputMediaPhoto("file_id", caption="new caption")
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageMedia")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "media": media.to_dict(),
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_media(1, 2, 3, media, keyboard) is True
+
+    async def test_edit_ephemeral_message_reply_markup(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageReplyMarkup")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_reply_markup(1, 2, 3, keyboard) is True
+
+    async def test_edit_ephemeral_message_reply_markup_callback_data(self, cdc_bot, monkeypatch):
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            button = request_data.parameters["reply_markup"]["inline_keyboard"][0][0]
+            assert button["callback_data"] != "data"
+            return True
+
+        try:
+            monkeypatch.setattr(cdc_bot.request, "post", make_assertion)
+            assert await cdc_bot.edit_ephemeral_message_reply_markup(1, 2, 3, keyboard) is True
+        finally:
+            cdc_bot.callback_data_cache.clear_callback_data()
+            cdc_bot.callback_data_cache.clear_callback_queries()
+
+    async def test_delete_ephemeral_message(self, offline_bot, monkeypatch):
+        "No way to test this without an ephemeral message"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/deleteEphemeralMessage")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.delete_ephemeral_message(1, 2, 3) is True
+
     async def test_get_user_gifts_parameter_passing(self, offline_bot, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             for param in (
@@ -4176,6 +4349,7 @@ class TestBotWithRequest:
                 can_delete_stories=True,
                 can_manage_direct_messages=True,
                 can_manage_tags=True,
+                can_send_welcome_messages=True,
             )
 
         # Test that we pass the correct params to TG
@@ -4201,6 +4375,7 @@ class TestBotWithRequest:
                 and data.get("can_delete_stories") == 15
                 and data.get("can_manage_direct_messages") == 16
                 and data.get("can_manage_tags") == 17
+                and data.get("can_send_welcome_messages") == 18
             )
 
         monkeypatch.setattr(bot, "_post", make_assertion)
@@ -4224,6 +4399,7 @@ class TestBotWithRequest:
             can_delete_stories=15,
             can_manage_direct_messages=16,
             can_manage_tags=17,
+            can_send_welcome_messages=18,
         )
 
     async def test_export_chat_invite_link(self, bot, channel_id):
