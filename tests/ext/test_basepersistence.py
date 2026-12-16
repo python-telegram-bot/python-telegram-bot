@@ -1104,6 +1104,19 @@ class TestBasePersistence:
             assert papp.persistence.dropped_chat_ids == {1: 1}
             assert papp.persistence.updated_chat_ids == {2: 1}
 
+    @filled_papp
+    async def test_migrate_chat_data_twice(self, papp: Application):
+        # Telegram sends two service messages per migration, so `migrate_chat_data` is usually
+        # called twice. The second call must not override the moved data.
+        async with papp:
+            papp.migrate_chat_data(old_chat_id=1, new_chat_id=2)
+            papp.migrate_chat_data(old_chat_id=1, new_chat_id=2)
+
+            await papp.update_persistence()
+
+            assert papp.chat_data == {2: {"key": "value"}}
+            assert papp.persistence.chat_data == {2: {"key": "value"}}
+
     async def test_errors_while_persisting(self, bot_info, caplog):
         class ErrorPersistence(TrackingPersistence):
             def raise_error(self):
