@@ -345,6 +345,104 @@ class TestAIORateLimiter:
 
         await asyncio.gather(long_backoff, short_backoff, probe)
 
+    async def test_retry_after_does_not_cause_429_storm(self):
+        # In-memory mock of Telegram's global and per-chat flood limits. The client limiter
+        # allows a burst of 10 requests and then 200 requests/second; the mock server allows
+        # twice that burst budget at the same sustained rate.
+        max_rate = 10
+        time_period = 0.05
+
+        class TokenBucket:
+            def __init__(self, capacity: float, period: float) -> None:
+                self.capacity = capacity
+                self.rate = capacity / period
+                self.level = 0.0
+                self.last_check = 0.0
+
+            def _leak(self) -> None:
+                now = asyncio.get_running_loop().time()
+                if self.last_check:
+                    self.level = max(0.0, self.level - (now - self.last_check) * self.rate)
+                self.last_check = now
+
+            def has_capacity(self) -> bool:
+                self._leak()
+                return self.level + 1 <= self.capacity
+
+            def consume(self) -> None:
+                self._leak()
+                self.level += 1
+
+        global_bucket = TokenBucket(capacity=2 * max_rate, period=2 * time_period)
+        chat_bucket = TokenBucket(capacity=2 * max_rate, period=2 * time_period)
+        boundary_started = asyncio.Event()
+        fail_boundary = asyncio.Event()
+        halt_until = 0.0
+        retry_after_count = 0
+        accepted = 0
+
+        async def callback():
+            nonlocal halt_until, retry_after_count, accepted
+            if not boundary_started.is_set():
+                boundary_started.set()
+                # Let the burst queue up inside the limiters before the boundary RetryAfter
+                # is reported, mimicking a flood limit discovered while the request was in
+                # flight.
+                await fail_boundary.wait()
+                halt_until = asyncio.get_running_loop().time() + 0.15
+                retry_after_count += 1
+                raise RetryAfter(retry_after=dtm.timedelta(seconds=0.1))
+            if asyncio.get_running_loop().time() < halt_until or not (
+                global_bucket.has_capacity() and chat_bucket.has_capacity()
+            ):
+                retry_after_count += 1
+                raise RetryAfter(retry_after=dtm.timedelta(seconds=0.1))
+            global_bucket.consume()
+            chat_bucket.consume()
+            accepted += 1
+            return True
+
+        limiter = AIORateLimiter(
+            overall_max_rate=max_rate,
+            overall_time_period=time_period,
+            group_max_rate=max_rate,
+            group_time_period=time_period,
+            max_retries=1,
+        )
+        num_requests = 60
+        tasks = [
+            asyncio.create_task(
+                limiter.process_request(
+                    callback=callback,
+                    args=(),
+                    kwargs={},
+                    endpoint="sendMessage",
+                    data={"chat_id": -1},
+                    rate_limit_args=None,
+                )
+            )
+            for _ in range(num_requests)
+        ]
+        try:
+            await asyncio.wait_for(boundary_started.wait(), timeout=1)
+            # Give the other tasks a chance to fill up the limiter while the boundary
+            # request is still in flight.
+            for _ in range(5):
+                await asyncio.sleep(0)
+            fail_boundary.set()
+            results = await asyncio.wait_for(
+                asyncio.gather(*tasks, return_exceptions=True), timeout=3
+            )
+        finally:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+        assert retry_after_count == 1
+        assert all(result is True for result in results)
+        assert accepted == num_requests
+
     @pytest.mark.parametrize("group_id", [-1, "-1", "@username"])
     @pytest.mark.parametrize("chat_id", [1, "1"])
     async def test_basic_rate_limiting(self, bot, group_id, chat_id):
