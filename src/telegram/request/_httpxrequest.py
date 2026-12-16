@@ -18,8 +18,9 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains methods to make POST and GET requests using the httpx library."""
 
-from collections.abc import Collection
-from typing import Any
+from collections.abc import AsyncGenerator, Collection
+from http import HTTPStatus
+from typing import Any, NoReturn
 
 import httpx
 
@@ -239,6 +240,52 @@ class HTTPXRequest(BaseRequest):
 
         await self._client.aclose()
 
+    def _get_timeout(
+        self,
+        read_timeout: ODVInput[float],
+        write_timeout: ODVInput[float],
+        connect_timeout: ODVInput[float],
+        pool_timeout: ODVInput[float],
+        *,
+        has_files: bool,
+    ) -> httpx.Timeout:
+        # If user did not specify timeouts (for e.g. in a bot method), use the default ones when we
+        # created this instance.
+        if isinstance(read_timeout, DefaultValue):
+            read_timeout = self._client.timeout.read
+        if isinstance(connect_timeout, DefaultValue):
+            connect_timeout = self._client.timeout.connect
+        if isinstance(pool_timeout, DefaultValue):
+            pool_timeout = self._client.timeout.pool
+
+        if isinstance(write_timeout, DefaultValue):
+            write_timeout = (
+                self._client.timeout.write if not has_files else self._media_write_timeout
+            )
+
+        return httpx.Timeout(
+            connect=connect_timeout,
+            read=read_timeout,
+            write=write_timeout,
+            pool=pool_timeout,
+        )
+
+    @staticmethod
+    def _raise_for_httpx_error(err: httpx.HTTPError) -> NoReturn:
+        if isinstance(err, httpx.TimeoutException):
+            if isinstance(err, httpx.PoolTimeout):
+                raise TimedOut(
+                    message=(
+                        "Pool timeout: All connections in the connection pool are occupied. "
+                        "Request was *not* sent to Telegram. Consider adjusting the connection "
+                        "pool size or the pool timeout."
+                    )
+                ) from err
+            raise TimedOut from err
+        # We include the class name for easier debugging. Especially useful if the error
+        # message of `err` is empty.
+        raise NetworkError(f"httpx.{err.__class__.__name__}: {err}") from err
+
     async def do_request(
         self,
         url: str,
@@ -256,23 +303,12 @@ class HTTPXRequest(BaseRequest):
         files = request_data.multipart_data if request_data else None
         data = request_data.json_parameters if request_data else None
 
-        # If user did not specify timeouts (for e.g. in a bot method), use the default ones when we
-        # created this instance.
-        if isinstance(read_timeout, DefaultValue):
-            read_timeout = self._client.timeout.read
-        if isinstance(connect_timeout, DefaultValue):
-            connect_timeout = self._client.timeout.connect
-        if isinstance(pool_timeout, DefaultValue):
-            pool_timeout = self._client.timeout.pool
-
-        if isinstance(write_timeout, DefaultValue):
-            write_timeout = self._client.timeout.write if not files else self._media_write_timeout
-
-        timeout = httpx.Timeout(
-            connect=connect_timeout,
-            read=read_timeout,
-            write=write_timeout,
-            pool=pool_timeout,
+        timeout = self._get_timeout(
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            has_files=bool(files),
         )
 
         try:
@@ -284,22 +320,48 @@ class HTTPXRequest(BaseRequest):
                 files=files,
                 data=data,
             )
-        except httpx.TimeoutException as err:
-            if isinstance(err, httpx.PoolTimeout):
-                raise TimedOut(
-                    message=(
-                        "Pool timeout: All connections in the connection pool are occupied. "
-                        "Request was *not* sent to Telegram. Consider adjusting the connection "
-                        "pool size or the pool timeout."
-                    )
-                ) from err
-            raise TimedOut from err
         except httpx.HTTPError as err:
-            # HTTPError must come last as its the base httpx exception class
-            # TODO p4: do something smart here; for now just raise NetworkError
-
-            # We include the class name for easier debugging. Especially useful if the error
-            # message of `err` is empty.
-            raise NetworkError(f"httpx.{err.__class__.__name__}: {err}") from err
+            self._raise_for_httpx_error(err)
 
         return res.status_code, res.content
+
+    async def retrieve_stream(
+        self,
+        url: str,
+        read_timeout: ODVInput[float] = BaseRequest.DEFAULT_NONE,
+        write_timeout: ODVInput[float] = BaseRequest.DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = BaseRequest.DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = BaseRequest.DEFAULT_NONE,
+    ) -> AsyncGenerator[bytes, None]:
+        """See :meth:`BaseRequest.retrieve_stream`."""
+        if self._client.is_closed:
+            raise RuntimeError("This HTTPXRequest is not initialized!")
+
+        timeout = self._get_timeout(
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            has_files=False,
+        )
+
+        try:
+            async with self._client.stream(
+                method="GET",
+                url=url,
+                headers={"User-Agent": self.USER_AGENT},
+                timeout=timeout,
+            ) as response:
+                if not HTTPStatus.OK <= response.status_code <= 299:
+                    # Error responses are expected to be small JSON payloads. Read them in full
+                    # so that BaseRequest can raise the same informative exceptions as for
+                    # regular requests.
+                    payload = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        payload.extend(chunk)
+                    self._process_response(response.status_code, bytes(payload))
+
+                async for chunk in response.aiter_bytes():
+                    yield chunk
+        except httpx.HTTPError as err:
+            self._raise_for_httpx_error(err)

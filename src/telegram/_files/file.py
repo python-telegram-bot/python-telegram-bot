@@ -21,6 +21,7 @@
 import shutil
 import urllib.parse as urllib_parse
 from base64 import b64decode
+from contextlib import aclosing
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO
 
@@ -126,6 +127,10 @@ class File(TelegramObject):
             a :attr:`file_path` could never be downloaded, as this attribute is mandatory for that
             operation.
 
+        .. versionchanged:: NEXT.VERSION
+            The file is now streamed to disk in chunks instead of loading the complete file into
+            memory first.
+
         Args:
             custom_path (:class:`pathlib.Path` | :obj:`str` , optional): The path where the file
                 will be saved to. If not specified, will be saved in the current working directory
@@ -181,16 +186,31 @@ class File(TelegramObject):
         else:
             filename = Path(Path(self.file_path).name)
 
-        buf = await self.get_bot().request.retrieve(
+        request = self.get_bot().request
+        if self._credentials:
+            # Decryption verifies the hash over the complete file, so encrypted files still have
+            # to be buffered completely before they can be written to disk.
+            buf = await request.retrieve(
+                url,
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+            )
+            filename.write_bytes(self._prepare_decrypt(buf))
+            return filename
+
+        stream = request.retrieve_stream(
             url,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
             pool_timeout=pool_timeout,
         )
-        if self._credentials:
-            buf = self._prepare_decrypt(buf)
-        filename.write_bytes(buf)
+        async with aclosing(stream) as chunks:
+            with filename.open("wb") as out_file:  # noqa: ASYNC230
+                async for chunk in chunks:
+                    out_file.write(chunk)
         return filename
 
     async def download_to_memory(

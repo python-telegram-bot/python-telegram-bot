@@ -17,14 +17,17 @@
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import os
+from http import HTTPStatus
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryFile, mkstemp
+from types import SimpleNamespace
 
 import pytest
 
 from telegram import File, FileCredentials, Voice
 from telegram.error import TelegramError
+from telegram.request import BaseRequest
 from tests.auxil.files import data_file
 from tests.conftest import unfrozen
 
@@ -149,9 +152,9 @@ class TestFileWithoutRequest(FileTestBase):
 
     async def test_download(self, monkeypatch, file):
         async def test(*args, **kwargs):
-            return self.file_content
+            yield self.file_content
 
-        monkeypatch.setattr(file.get_bot().request, "retrieve", test)
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", test)
         out_file = await file.download_to_drive()
 
         try:
@@ -164,9 +167,9 @@ class TestFileWithoutRequest(FileTestBase):
     )
     async def test_download_custom_path(self, monkeypatch, file, custom_path_type):
         async def test(*args, **kwargs):
-            return self.file_content
+            yield self.file_content
 
-        monkeypatch.setattr(file.get_bot().request, "retrieve", test)
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", test)
         file_handle, custom_path = mkstemp()
         custom_path = Path(custom_path)
         try:
@@ -176,6 +179,86 @@ class TestFileWithoutRequest(FileTestBase):
         finally:
             os.close(file_handle)
             custom_path.unlink(missing_ok=True)
+
+    async def test_download_streams_chunks_to_drive(self, monkeypatch, file, tmp_path):
+        target = tmp_path / "streamed_file.bin"
+        chunks = [b"first-", b"second-", b"third"]
+        written_chunks = []
+        original_open = Path.open
+
+        class RecordingFile:
+            def __init__(self, file_obj):
+                self.file_obj = file_obj
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc_info):
+                self.file_obj.close()
+
+            def write(self, chunk):
+                written_chunks.append(chunk)
+                return self.file_obj.write(chunk)
+
+        def recording_open(path, mode="r", *args, **kwargs):
+            file_obj = original_open(path, mode, *args, **kwargs)
+            if path == target and mode == "wb":
+                return RecordingFile(file_obj)
+            return file_obj
+
+        async def retrieve_stream(*args, **kwargs):
+            for index, chunk in enumerate(chunks):
+                if index:
+                    # The previous chunks must already have been written.
+                    assert written_chunks == chunks[:index]
+                yield chunk
+
+        async def retrieve(*args, **kwargs):
+            pytest.fail("`retrieve` must not be used for unencrypted files")
+
+        monkeypatch.setattr(Path, "open", recording_open)
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+        monkeypatch.setattr(file.get_bot().request, "retrieve", retrieve)
+        result = await file.download_to_drive(target)
+
+        assert result == target
+        assert written_chunks == chunks
+        assert target.read_bytes() == b"".join(chunks)
+
+    async def test_download_custom_base_request_fallback(self, tmp_path):
+        content = b"fallback content"
+
+        class CustomRequest(BaseRequest):
+            async def initialize(self) -> None:
+                pass
+
+            async def shutdown(self) -> None:
+                pass
+
+            @property
+            def read_timeout(self) -> float | None:
+                return 5.0
+
+            async def do_request(
+                self,
+                url,
+                method,
+                request_data=None,
+                read_timeout=BaseRequest.DEFAULT_NONE,
+                write_timeout=BaseRequest.DEFAULT_NONE,
+                connect_timeout=BaseRequest.DEFAULT_NONE,
+                pool_timeout=BaseRequest.DEFAULT_NONE,
+            ):
+                return HTTPStatus.OK, content
+
+        custom_file = File(self.file_id, self.file_unique_id, file_path=self.file_path)
+        custom_file.set_bot(SimpleNamespace(request=CustomRequest()))  # type: ignore[arg-type]
+        target = tmp_path / "fallback.bin"
+
+        result = await custom_file.download_to_drive(target)
+
+        assert result == target
+        assert target.read_bytes() == content
 
     async def test_download_file_obj(self, monkeypatch, file):
         async def test(*args, **kwargs):
