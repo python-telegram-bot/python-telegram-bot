@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``Application.migrate_chat_data`` erasing the migrated chat data when it handles the second of the two service messages that Telegram sends for a group migration."
+[[pull_requests]]
+uid = "5450"
+author_uids = ["Pranavv-dev"]
+closes_threads = []
