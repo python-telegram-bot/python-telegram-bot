@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``AIORateLimiter`` accumulating requests during a ``RetryAfter`` halt and causing a burst of retries by waiting for the halt to lift before acquiring limiter capacity and re-checking it after entering the limiter context"
+[[pull_requests]]
+uid = "5449"
+author_uids = ["b1sted"]
+closes_threads = []
