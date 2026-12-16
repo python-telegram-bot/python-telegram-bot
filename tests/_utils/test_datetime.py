@@ -152,6 +152,15 @@ class TestDatetime:
             ref_t + (-utc_offset.total_seconds() % (24 * 60 * 60))
         )
 
+    @pytest.mark.skipif(not TEST_WITH_OPT_DEPS, reason="pytz not installed")
+    def test_to_float_timestamp_time_of_day_pytz_dst_change(self):
+        import pytz  # noqa: PLC0415
+
+        tzinfo = pytz.timezone("Europe/Berlin")
+        ref_t = tzinfo.localize(dtm.datetime(2026, 3, 28, 20)).timestamp()
+        expected = tzinfo.localize(dtm.datetime(2026, 3, 29, 9)).timestamp()
+        assert tg_dtm.to_float_timestamp(dtm.time(9), ref_t, tzinfo=tzinfo) == expected
+
     # see note on parametrization at the top of this file
     def test_to_float_timestamp_default_reference(self):
         """The reference timestamp for relative time specifications should default to now"""
