@@ -21,7 +21,7 @@
 import shutil
 import urllib.parse as urllib_parse
 from base64 import b64decode
-from contextlib import aclosing
+from contextlib import ExitStack, aclosing
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO
 
@@ -118,6 +118,10 @@ class File(TelegramObject):
             and parallel downloads. Encrypted files (e.g. passport files) are always downloaded
             completely before decryption, as decryption requires the full file contents.
 
+            When :paramref:`stream` is :obj:`True` and an error occurs before the first chunk
+            arrives, the target file is not created or modified. If an error occurs after writing
+            has started, the partial target file is removed.
+
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         .. versionchanged:: 20.0
@@ -206,10 +210,25 @@ class File(TelegramObject):
                 connect_timeout=connect_timeout,
                 pool_timeout=pool_timeout,
             )
-            async with aclosing(chunks):
-                with filename.open("wb") as out_file:  # noqa: ASYNC230
-                    async for chunk in chunks:
-                        out_file.write(chunk)
+            out_file: BinaryIO | None = None
+            with ExitStack() as stack:
+                try:
+                    async with aclosing(chunks):
+                        async for chunk in chunks:
+                            if out_file is None:
+                                out_file = stack.enter_context(
+                                    filename.open("wb")  # noqa: ASYNC230
+                                )
+                            out_file.write(chunk)
+                        if out_file is None:
+                            out_file = stack.enter_context(
+                                filename.open("wb")  # noqa: ASYNC230
+                            )
+                except BaseException:
+                    if out_file is not None:
+                        stack.close()
+                        filename.unlink(missing_ok=True)
+                    raise
             return filename
 
         # Decryption verifies the hash over the complete file, so encrypted files have to be

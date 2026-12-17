@@ -26,7 +26,7 @@ from types import SimpleNamespace
 import pytest
 
 from telegram import File, FileCredentials, Voice
-from telegram.error import TelegramError
+from telegram.error import NetworkError, TelegramError
 from telegram.request import BaseRequest
 from tests.auxil.files import data_file
 from tests.conftest import unfrozen
@@ -240,6 +240,62 @@ class TestFileWithoutRequest(FileTestBase):
         assert result == target
         assert written_chunks == chunks
         assert target.read_bytes() == b"".join(chunks)
+
+    @pytest.mark.parametrize("pre_existing", [False, True])
+    async def test_download_stream_error_before_first_chunk_keeps_target(
+        self, monkeypatch, file, tmp_path, pre_existing
+    ):
+        target = tmp_path / "target.bin"
+        if pre_existing:
+            target.write_bytes(b"existing content")
+
+        async def retrieve_stream(*args, **kwargs):
+            if False:
+                yield b""
+            raise NetworkError("not found")
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+
+        with pytest.raises(NetworkError, match="not found"):
+            await file.download_to_drive(target, stream=True)
+
+        if pre_existing:
+            assert target.read_bytes() == b"existing content"
+        else:
+            assert not target.exists()
+
+    @pytest.mark.parametrize("pre_existing", [False, True])
+    async def test_download_stream_error_mid_stream_removes_partial_file(
+        self, monkeypatch, file, tmp_path, pre_existing
+    ):
+        target = tmp_path / "target.bin"
+        if pre_existing:
+            target.write_bytes(b"existing content")
+
+        async def retrieve_stream(*args, **kwargs):
+            yield b"partial"
+            raise NetworkError("connection lost")
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+
+        with pytest.raises(NetworkError, match="connection lost"):
+            await file.download_to_drive(target, stream=True)
+
+        assert not target.exists()
+
+    async def test_download_stream_empty_file_creates_target(self, monkeypatch, file, tmp_path):
+        target = tmp_path / "empty.bin"
+
+        async def retrieve_stream(*args, **kwargs):
+            if False:
+                yield b""
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+
+        result = await file.download_to_drive(target, stream=True)
+
+        assert result == target
+        assert target.read_bytes() == b""
 
     async def test_download_custom_base_request_fallback(self, tmp_path):
         content = b"fallback content"
