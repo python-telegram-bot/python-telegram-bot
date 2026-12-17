@@ -25,6 +25,7 @@ import json
 import logging
 from collections import defaultdict
 from collections.abc import Callable, Coroutine
+from contextlib import aclosing, asynccontextmanager
 from dataclasses import dataclass
 from http import HTTPStatus
 from typing import Any
@@ -47,7 +48,7 @@ from telegram.error import (
     TelegramError,
     TimedOut,
 )
-from telegram.request import RequestData
+from telegram.request import BaseRequest, RequestData
 from telegram.request._httpxrequest import HTTPXRequest
 from telegram.request._requestparameter import RequestParameter
 from tests.auxil.envvars import TEST_WITH_OPT_DEPS
@@ -74,6 +75,39 @@ def mocker_factory(
         return return_code, response
 
     return make_assertion
+
+
+class StreamingResponseMock:
+    def __init__(self, status_code=HTTPStatus.OK, chunks=(), error=None):
+        self.status_code = status_code
+        self.chunks = chunks
+        self.error = error
+        self.closed = False
+
+    @property
+    def content(self):
+        raise AssertionError("The response content must not be accessed when streaming.")
+
+    async def aiter_bytes(self):
+        for chunk in self.chunks:
+            yield chunk
+        if self.error is not None:
+            raise self.error
+
+
+def monkeypatch_stream(monkeypatch, response, *, stream_kwargs=None, enter_error=None):
+    @asynccontextmanager
+    async def stream(self, **kwargs):
+        if stream_kwargs is not None:
+            stream_kwargs.update(kwargs)
+        if enter_error is not None:
+            raise enter_error
+        try:
+            yield response
+        finally:
+            response.closed = True
+
+    monkeypatch.setattr(httpx.AsyncClient, "stream", stream)
 
 
 @pytest.fixture
@@ -396,6 +430,61 @@ class TestRequestWithoutRequest:
 
         assert await httpx_request.retrieve(None, None) == server_response
 
+    async def test_retrieve_stream_base_request_fallback(self):
+        class CustomRequest(BaseRequest):
+            async def initialize(self) -> None:
+                pass
+
+            async def shutdown(self) -> None:
+                pass
+
+            @property
+            def read_timeout(self) -> float | None:
+                return 5.0
+
+            async def do_request(
+                self,
+                url,
+                method,
+                request_data=None,
+                read_timeout=BaseRequest.DEFAULT_NONE,
+                write_timeout=BaseRequest.DEFAULT_NONE,
+                connect_timeout=BaseRequest.DEFAULT_NONE,
+                pool_timeout=BaseRequest.DEFAULT_NONE,
+            ):
+                return HTTPStatus.OK, b"fallback payload"
+
+        request = CustomRequest()
+        chunks = [chunk async for chunk in request.retrieve_stream("url")]
+        assert chunks == [b"fallback payload"]
+
+    async def test_retrieve_stream_http_error(self, monkeypatch, httpx_request):
+        response = StreamingResponseMock(
+            status_code=HTTPStatus.BAD_REQUEST,
+            chunks=[b'{"ok": false, ', b'"description": "File not found"}'],
+        )
+        monkeypatch_stream(monkeypatch, response)
+
+        with pytest.raises(BadRequest, match="File not found"):
+            async for _ in httpx_request.retrieve_stream("url"):
+                pass
+
+        assert response.closed
+
+    async def test_retrieve_stream_retry_after(self, monkeypatch, httpx_request, PTB_TIMEDELTA):
+        chunks = [b'{"ok": false, "parameters": {"retry_after": 42}}']
+        response = StreamingResponseMock(status_code=HTTPStatus.BAD_REQUEST, chunks=chunks)
+        monkeypatch_stream(monkeypatch, response)
+
+        with pytest.raises(
+            RetryAfter, match="Retry in " + "0:00:42" if PTB_TIMEDELTA else "42"
+        ) as exc_info:
+            async for _ in httpx_request.retrieve_stream("url"):
+                pass
+
+        assert exc_info.value.retry_after == (dtm.timedelta(seconds=42) if PTB_TIMEDELTA else 42)
+        assert response.closed
+
     async def test_timeout_propagation_to_do_request(self, monkeypatch, httpx_request):
         async def make_assertion(*args, **kwargs):
             self.test_flag = (
@@ -494,6 +583,124 @@ class TestHTTPXRequestWithoutRequest:
         await httpx_request.shutdown()
         with pytest.raises(RuntimeError, match="not initialized"):
             await httpx_request.do_request(url="url", method="GET")
+
+    async def test_retrieve_stream_after_shutdown(self, httpx_request):
+        await httpx_request.shutdown()
+        with pytest.raises(RuntimeError, match="not initialized"):
+            async for _ in httpx_request.retrieve_stream(url="url"):
+                pass
+
+    async def test_retrieve_stream(self, monkeypatch, httpx_request):
+        response = StreamingResponseMock(chunks=[b"first", b"second", b"third"])
+        stream_kwargs = {}
+        monkeypatch_stream(monkeypatch, response, stream_kwargs=stream_kwargs)
+
+        async def request(*args, **kwargs):
+            pytest.fail("`request` must not be used for streaming")
+
+        monkeypatch.setattr(httpx.AsyncClient, "request", request)
+
+        chunks = [chunk async for chunk in httpx_request.retrieve_stream("url")]
+
+        assert chunks == [b"first", b"second", b"third"]
+        assert response.closed
+        assert stream_kwargs["method"] == "GET"
+        assert stream_kwargs["url"] == "url"
+        assert stream_kwargs["headers"] == {"User-Agent": httpx_request.USER_AGENT}
+        assert stream_kwargs["timeout"] == httpx.Timeout(connect=5, read=5, write=5, pool=1)
+
+    async def test_retrieve_stream_closes_response_on_early_exit(self, monkeypatch, httpx_request):
+        response = StreamingResponseMock(chunks=[b"first", b"second"])
+        monkeypatch_stream(monkeypatch, response)
+
+        async with aclosing(httpx_request.retrieve_stream("url")) as stream:
+            async for chunk in stream:
+                assert chunk == b"first"
+                break
+
+        assert response.closed
+
+    async def test_retrieve_stream_default_timeouts(self, monkeypatch):
+        default_timeouts = httpx.Timeout(connect=42, read=43, write=44, pool=45)
+        response = StreamingResponseMock()
+        stream_kwargs = {}
+        monkeypatch_stream(monkeypatch, response, stream_kwargs=stream_kwargs)
+
+        async with HTTPXRequest(
+            connect_timeout=default_timeouts.connect,
+            read_timeout=default_timeouts.read,
+            write_timeout=default_timeouts.write,
+            pool_timeout=default_timeouts.pool,
+        ) as httpx_request:
+            chunks = [chunk async for chunk in httpx_request.retrieve_stream("URL")]
+
+        assert chunks == []
+        assert stream_kwargs["timeout"] == default_timeouts
+
+    async def test_retrieve_stream_manual_timeouts(self, monkeypatch, httpx_request):
+        default_timeouts = httpx.Timeout(connect=42, read=43, write=44, pool=45)
+        manual_timeouts = httpx.Timeout(connect=52, read=53, write=54, pool=55)
+        response = StreamingResponseMock()
+        stream_kwargs = {}
+        monkeypatch_stream(monkeypatch, response, stream_kwargs=stream_kwargs)
+
+        async with HTTPXRequest(
+            connect_timeout=default_timeouts.connect,
+            read_timeout=default_timeouts.read,
+            write_timeout=default_timeouts.write,
+            pool_timeout=default_timeouts.pool,
+        ) as httpx_request_ctx:
+            chunks = [
+                chunk
+                async for chunk in httpx_request_ctx.retrieve_stream(
+                    "URL",
+                    connect_timeout=manual_timeouts.connect,
+                    read_timeout=manual_timeouts.read,
+                    write_timeout=manual_timeouts.write,
+                    pool_timeout=manual_timeouts.pool,
+                )
+            ]
+
+        assert chunks == []
+        assert stream_kwargs["timeout"] == manual_timeouts
+
+    @pytest.mark.parametrize(
+        ("raised_exception", "expected_class", "expected_message"),
+        [
+            (httpx.TimeoutException("timeout"), TimedOut, "Timed out"),
+            (httpx.PoolTimeout("pool timeout"), TimedOut, "Pool timeout"),
+            (httpx.ReadError("read_error"), NetworkError, "httpx.ReadError: read_error"),
+        ],
+    )
+    async def test_retrieve_stream_exceptions(
+        self,
+        monkeypatch,
+        httpx_request,
+        raised_exception,
+        expected_class,
+        expected_message,
+    ):
+        response = StreamingResponseMock()
+        monkeypatch_stream(monkeypatch, response, enter_error=raised_exception)
+
+        with pytest.raises(expected_class, match=expected_message) as exc_info:
+            async for _ in httpx_request.retrieve_stream("url"):
+                pass
+
+        assert exc_info.value.__cause__ is raised_exception
+
+    async def test_retrieve_stream_mid_stream_error(self, monkeypatch, httpx_request):
+        error = httpx.ReadError("connection lost")
+        response = StreamingResponseMock(chunks=[b"partial"], error=error)
+        monkeypatch_stream(monkeypatch, response)
+        stream = httpx_request.retrieve_stream("url")
+
+        assert await anext(stream) == b"partial"
+        with pytest.raises(NetworkError, match=r"httpx\.ReadError: connection lost") as exc_info:
+            await anext(stream)
+
+        assert exc_info.value.__cause__ is error
+        assert response.closed
 
     async def test_context_manager(self, monkeypatch):
         async def initialize():
