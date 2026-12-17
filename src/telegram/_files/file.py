@@ -96,6 +96,7 @@ class File(TelegramObject):
         write_timeout: ODVInput[float] = DEFAULT_NONE,
         connect_timeout: ODVInput[float] = DEFAULT_NONE,
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        stream: bool = False,
     ) -> Path:
         """
         Download this file. By default, the file is saved in the current working directory with
@@ -111,6 +112,11 @@ class File(TelegramObject):
             file with the prefix `decrypted_` will be created in the same directory as the
             original file in order to decrypt the file without changing the existing one
             in-place.
+
+            If :paramref:`stream` is set to :obj:`True`, the file is downloaded in chunks and
+            written to disk as the chunks arrive. This reduces peak memory usage for large files
+            and parallel downloads. Encrypted files (e.g. passport files) are always downloaded
+            completely before decryption, as decryption requires the full file contents.
 
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
@@ -128,8 +134,7 @@ class File(TelegramObject):
             operation.
 
         .. versionchanged:: NEXT.VERSION
-            The file is now streamed to disk in chunks instead of loading the complete file into
-            memory first.
+            Added the optional :paramref:`stream` parameter for chunked downloads.
 
         Args:
             custom_path (:class:`pathlib.Path` | :obj:`str` , optional): The path where the file
@@ -150,6 +155,12 @@ class File(TelegramObject):
             pool_timeout (:obj:`float` | :obj:`None`, optional): Value to pass to
                 :paramref:`telegram.request.BaseRequest.post.pool_timeout`. Defaults to
                 :attr:`~telegram.request.BaseRequest.DEFAULT_NONE`.
+            stream (:obj:`bool`, optional): If :obj:`True`, download the file in chunks using
+                :meth:`telegram.request.BaseRequest.retrieve_stream` and write each chunk to disk
+                as it arrives instead of loading the complete file into memory first. Defaults to
+                :obj:`False`.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :class:`pathlib.Path`: Returns the Path object the file was downloaded to.
@@ -187,30 +198,33 @@ class File(TelegramObject):
             filename = Path(Path(self.file_path).name)
 
         request = self.get_bot().request
-        if self._credentials:
-            # Decryption verifies the hash over the complete file, so encrypted files still have
-            # to be buffered completely before they can be written to disk.
-            buf = await request.retrieve(
+        if stream and not self._credentials:
+            chunks = request.retrieve_stream(
                 url,
                 read_timeout=read_timeout,
                 write_timeout=write_timeout,
                 connect_timeout=connect_timeout,
                 pool_timeout=pool_timeout,
             )
-            filename.write_bytes(self._prepare_decrypt(buf))
+            async with aclosing(chunks):
+                with filename.open("wb") as out_file:  # noqa: ASYNC230
+                    async for chunk in chunks:
+                        out_file.write(chunk)
             return filename
 
-        stream = request.retrieve_stream(
+        # Decryption verifies the hash over the complete file, so encrypted files have to be
+        # buffered completely before they can be written to disk. The same path is used by default
+        # to preserve backward compatibility.
+        buf = await request.retrieve(
             url,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
             pool_timeout=pool_timeout,
         )
-        async with aclosing(stream) as chunks:
-            with filename.open("wb") as out_file:  # noqa: ASYNC230
-                async for chunk in chunks:
-                    out_file.write(chunk)
+        if self._credentials:
+            buf = self._prepare_decrypt(buf)
+        filename.write_bytes(buf)
         return filename
 
     async def download_to_memory(

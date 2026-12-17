@@ -461,7 +461,7 @@ class TestRequestWithoutRequest:
     async def test_retrieve_stream_http_error(self, monkeypatch, httpx_request):
         response = StreamingResponseMock(
             status_code=HTTPStatus.BAD_REQUEST,
-            chunks=[b'{"ok": false, "description": "File not found"}'],
+            chunks=[b'{"ok": false, ', b'"description": "File not found"}'],
         )
         monkeypatch_stream(monkeypatch, response)
 
@@ -469,6 +469,20 @@ class TestRequestWithoutRequest:
             async for _ in httpx_request.retrieve_stream("url"):
                 pass
 
+        assert response.closed
+
+    async def test_retrieve_stream_retry_after(self, monkeypatch, httpx_request, PTB_TIMEDELTA):
+        chunks = [b'{"ok": false, "parameters": {"retry_after": 42}}']
+        response = StreamingResponseMock(status_code=HTTPStatus.BAD_REQUEST, chunks=chunks)
+        monkeypatch_stream(monkeypatch, response)
+
+        with pytest.raises(
+            RetryAfter, match="Retry in " + "0:00:42" if PTB_TIMEDELTA else "42"
+        ) as exc_info:
+            async for _ in httpx_request.retrieve_stream("url"):
+                pass
+
+        assert exc_info.value.retry_after == (dtm.timedelta(seconds=42) if PTB_TIMEDELTA else 42)
         assert response.closed
 
     async def test_timeout_propagation_to_do_request(self, monkeypatch, httpx_request):
@@ -654,6 +668,7 @@ class TestHTTPXRequestWithoutRequest:
         ("raised_exception", "expected_class", "expected_message"),
         [
             (httpx.TimeoutException("timeout"), TimedOut, "Timed out"),
+            (httpx.PoolTimeout("pool timeout"), TimedOut, "Pool timeout"),
             (httpx.ReadError("read_error"), NetworkError, "httpx.ReadError: read_error"),
         ],
     )

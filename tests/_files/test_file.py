@@ -152,9 +152,9 @@ class TestFileWithoutRequest(FileTestBase):
 
     async def test_download(self, monkeypatch, file):
         async def test(*args, **kwargs):
-            yield self.file_content
+            return self.file_content
 
-        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", test)
+        monkeypatch.setattr(file.get_bot().request, "retrieve", test)
         out_file = await file.download_to_drive()
 
         try:
@@ -167,9 +167,9 @@ class TestFileWithoutRequest(FileTestBase):
     )
     async def test_download_custom_path(self, monkeypatch, file, custom_path_type):
         async def test(*args, **kwargs):
-            yield self.file_content
+            return self.file_content
 
-        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", test)
+        monkeypatch.setattr(file.get_bot().request, "retrieve", test)
         file_handle, custom_path = mkstemp()
         custom_path = Path(custom_path)
         try:
@@ -179,6 +179,22 @@ class TestFileWithoutRequest(FileTestBase):
         finally:
             os.close(file_handle)
             custom_path.unlink(missing_ok=True)
+
+    async def test_download_default_does_not_stream(self, monkeypatch, file, tmp_path):
+        async def retrieve(*args, **kwargs):
+            return self.file_content
+
+        def retrieve_stream(*args, **kwargs):
+            pytest.fail("`retrieve_stream` must not be used by default")
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve", retrieve)
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+        target = tmp_path / "default.bin"
+
+        result = await file.download_to_drive(target)
+
+        assert result == target
+        assert target.read_bytes() == self.file_content
 
     async def test_download_streams_chunks_to_drive(self, monkeypatch, file, tmp_path):
         target = tmp_path / "streamed_file.bin"
@@ -219,7 +235,7 @@ class TestFileWithoutRequest(FileTestBase):
         monkeypatch.setattr(Path, "open", recording_open)
         monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
         monkeypatch.setattr(file.get_bot().request, "retrieve", retrieve)
-        result = await file.download_to_drive(target)
+        result = await file.download_to_drive(target, stream=True)
 
         assert result == target
         assert written_chunks == chunks
@@ -255,7 +271,7 @@ class TestFileWithoutRequest(FileTestBase):
         custom_file.set_bot(SimpleNamespace(request=CustomRequest()))  # type: ignore[arg-type]
         target = tmp_path / "fallback.bin"
 
-        result = await custom_file.download_to_drive(target)
+        result = await custom_file.download_to_drive(target, stream=True)
 
         assert result == target
         assert target.read_bytes() == content
@@ -298,6 +314,24 @@ class TestFileWithoutRequest(FileTestBase):
             assert out_file.read_bytes() == data_file("image_decrypted.jpg").read_bytes()
         finally:
             out_file.unlink(missing_ok=True)
+
+    async def test_download_encrypted_stream_falls_back_to_retrieve(
+        self, monkeypatch, encrypted_file, tmp_path
+    ):
+        async def retrieve(*args, **kwargs):
+            return data_file("image_encrypted.jpg").read_bytes()
+
+        def retrieve_stream(*args, **kwargs):
+            pytest.fail("`retrieve_stream` must not be used for encrypted files")
+
+        monkeypatch.setattr(encrypted_file.get_bot().request, "retrieve", retrieve)
+        monkeypatch.setattr(encrypted_file.get_bot().request, "retrieve_stream", retrieve_stream)
+        target = tmp_path / "decrypted_stream.jpg"
+
+        result = await encrypted_file.download_to_drive(target, stream=True)
+
+        assert result == target
+        assert target.read_bytes() == data_file("image_decrypted.jpg").read_bytes()
 
     async def test_download_file_obj_encrypted(self, monkeypatch, encrypted_file):
         async def test(*args, **kwargs):

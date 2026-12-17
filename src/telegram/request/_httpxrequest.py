@@ -360,6 +360,7 @@ class HTTPXRequest(BaseRequest):
                     async for chunk in response.aiter_bytes():
                         payload.extend(chunk)
                     self._process_response(response.status_code, bytes(payload))
+                    return
 
                 async for chunk in response.aiter_bytes():
                     yield chunk
