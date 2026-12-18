@@ -2671,6 +2671,35 @@ class TestFilters:
         result = (filters.COMMAND | DataFilter("blah")).check_update(update)
         assert result["test"] == ["blah"]
 
+    def test_merged_data_merging_does_not_mutate_outputs(self, update, base_class):
+        update.message.text = "test"
+
+        class DataFilter(base_class):
+            data_filter = True
+
+            def __init__(self, data):
+                self.output = {"test": [data]}
+
+            def filter(self, _):
+                return self.output
+
+        base_filter = DataFilter("blah1")
+        comp_filter = DataFilter("blah2")
+        merged = base_filter & comp_filter
+
+        assert merged.check_update(update) == {"test": ["blah1", "blah2"]}
+        # Checking again must not accumulate entries in the filters' outputs
+        assert merged.check_update(update) == {"test": ["blah1", "blah2"]}
+        assert base_filter.output == {"test": ["blah1"]}
+        assert comp_filter.output == {"test": ["blah2"]}
+
+    def test_xor_data_filter_flag(self, update):
+        update.message.text = "test"
+        xor_filter = filters.Regex("^test$") ^ filters.COMMAND
+        assert xor_filter.data_filter
+        assert isinstance(xor_filter.check_update(update), dict)
+        assert not (filters.TEXT ^ filters.COMMAND).data_filter
+
     def test_filters_via_bot_init(self):
         with pytest.raises(RuntimeError, match="in conjunction with"):
             filters.ViaBot(bot_id=1, username="bot")
