@@ -161,7 +161,7 @@ class PrefixHandler(BaseHandler[Update, CCT, RT]):
 
             if message.text:
                 text_list = message.text.split()
-                if text_list[0].lower() not in self.commands:
+                if not text_list or text_list[0].lower() not in self.commands:
                     return None
                 filter_result = self.filters.check_update(update)
                 if filter_result:
