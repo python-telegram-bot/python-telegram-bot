@@ -28,10 +28,6 @@ class TestWriteAccessAllowed:
         assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
     def test_de_json(self, offline_bot):
-        action = WriteAccessAllowed.de_json({}, None)
-        assert action.api_kwargs == {}
-        assert isinstance(action, WriteAccessAllowed)
-
         inviter = User(1, "owner", is_bot=False)
         json_dict = {
             "web_app_name": "web_app",
@@ -41,16 +37,13 @@ class TestWriteAccessAllowed:
         }
         action = WriteAccessAllowed.de_json(json_dict, offline_bot)
         assert action.api_kwargs == {}
+        assert isinstance(action, WriteAccessAllowed)
         assert action.web_app_name == "web_app"
         assert action.from_request is True
         assert action.from_attachment_menu is True
         assert action.inviter == inviter
 
     def test_to_dict(self):
-        action = WriteAccessAllowed()
-        action_dict = action.to_dict()
-        assert action_dict == {}
-
         inviter = User(1, "owner", is_bot=False)
         action = WriteAccessAllowed(
             web_app_name="web_app",

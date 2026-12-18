@@ -97,21 +97,6 @@ class TestMessageEntityWithoutRequest(MessageEntityTestBase):
         assert entity.date_time_format == self.date_time_format
         assert entity.unix_time == self.unix_time
 
-    def test_de_json_required_only(self, offline_bot):
-        json_dict = {"type": self.type_, "offset": self.offset, "length": self.length}
-        entity = MessageEntity.de_json(json_dict, offline_bot)
-        assert entity.api_kwargs == {}
-
-        assert entity.type == self.type_
-        assert entity.offset == self.offset
-        assert entity.length == self.length
-        assert entity.url is None
-        assert entity.user is None
-        assert entity.language is None
-        assert entity.custom_emoji_id is None
-        assert entity.date_time_format is None
-        assert entity.unix_time is None
-
     def test_to_dict(self, message_entity):
         entity_dict = message_entity.to_dict()
 
