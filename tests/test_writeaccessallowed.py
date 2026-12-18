@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
-from telegram import WriteAccessAllowed
+from telegram import User, WriteAccessAllowed
 from tests.auxil.slots import mro_slots
 
 
@@ -27,15 +27,36 @@ class TestWriteAccessAllowed:
             assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
         assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
-    def test_de_json(self):
-        action = WriteAccessAllowed.de_json({}, None)
+    def test_de_json(self, offline_bot):
+        inviter = User(1, "owner", is_bot=False)
+        json_dict = {
+            "web_app_name": "web_app",
+            "from_request": True,
+            "from_attachment_menu": True,
+            "inviter": inviter.to_dict(),
+        }
+        action = WriteAccessAllowed.de_json(json_dict, offline_bot)
         assert action.api_kwargs == {}
         assert isinstance(action, WriteAccessAllowed)
+        assert action.web_app_name == "web_app"
+        assert action.from_request is True
+        assert action.from_attachment_menu is True
+        assert action.inviter == inviter
 
     def test_to_dict(self):
-        action = WriteAccessAllowed()
-        action_dict = action.to_dict()
-        assert action_dict == {}
+        inviter = User(1, "owner", is_bot=False)
+        action = WriteAccessAllowed(
+            web_app_name="web_app",
+            from_request=True,
+            from_attachment_menu=True,
+            inviter=inviter,
+        )
+        assert action.to_dict() == {
+            "web_app_name": "web_app",
+            "from_request": True,
+            "from_attachment_menu": True,
+            "inviter": inviter.to_dict(),
+        }
 
     def test_equality(self):
         a = WriteAccessAllowed()
