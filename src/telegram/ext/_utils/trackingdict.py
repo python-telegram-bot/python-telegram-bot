@@ -123,6 +123,27 @@ class TrackingDict(UserDict, Generic[_KT, _VT]):
         self.__track_write(set(super().keys()))
         super().clear()
 
+    def __ior__(self, other: Mapping[_KT, _VT]) -> "TrackingDict[_KT, _VT]":
+        # UserDict.__ior__ writes to self.data directly, bypassing __setitem__
+        # and therefore the write tracking that persistence relies on.
+        if not isinstance(other, Mapping):
+            raise TypeError(f"unsupported operand type(s) for |=: {type(other).__name__!r}")
+        for key, value in other.items():
+            self[key] = value
+        return self
+
+    def __or__(self, other: Mapping[_KT, _VT]) -> dict[_KT, _VT]:
+        # UserDict.__or__ constructs type(self)(data), which TrackingDict
+        # does not support, so return a plain dict like dict.__or__ does.
+        if not isinstance(other, Mapping):
+            return NotImplemented  # type: ignore[return-value]
+        return {**self.data, **other}
+
+    def __ror__(self, other: Mapping[_KT, _VT]) -> dict[_KT, _VT]:
+        if not isinstance(other, Mapping):
+            return NotImplemented  # type: ignore[return-value]
+        return {**other, **self.data}
+
     # Mypy seems a bit inconsistent about what it wants as types for `default` and return value
     # so we just ignore a bit
     def setdefault(self: "TrackingDict[_KT, _T]", key: _KT, default: _T | None = None) -> _T:

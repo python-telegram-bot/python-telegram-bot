@@ -166,6 +166,25 @@ class TestTrackingDict:
         assert not td.pop_accessed_keys()
         assert list(iter(td)) == list(iter(data))
 
+    def test_ior(self, td):
+        td |= {2: 2, 3: 3}
+        assert td == {1: 1, 2: 2, 3: 3}
+        assert td.pop_accessed_keys() == {2, 3}
+
+        other = TrackingDict()
+        other.update_no_track({4: 4})
+        td |= other
+        assert td.pop_accessed_write_items() == [(4, 4)]
+
+        with pytest.raises(TypeError):
+            td |= [(5, 5)]  # type: ignore[arg-type]
+
+    def test_or(self, td):
+        assert td | {2: 2} == {1: 1, 2: 2}
+        assert {0: 0, 1: 9} | td == {0: 0, 1: 1}
+        assert td == {1: 1}
+        assert not td.pop_accessed_keys()
+
     def test_mark_as_accessed(self, td):
         td[1] = 2
         assert td.pop_accessed_keys() == {1}
