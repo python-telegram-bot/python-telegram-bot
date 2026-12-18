@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``TrackingDict`` not tracking writes made with the augmented assignment operator, which could prevent updated user, chat or bot data from being persisted."
+[[pull_requests]]
+uid = "5454"
+author_uids = ["amazon-yu"]
+closes_threads = []
