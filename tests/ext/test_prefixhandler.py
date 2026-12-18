@@ -112,6 +112,11 @@ class TestPrefixHandler(BaseTest):
         assert is_match(handler, make_message_update(text, chat=Chat(-23, Chat.GROUP)))
         assert not is_match(handler, make_message_update(text, chat=Chat(23, Chat.PRIVATE)))
 
+    @pytest.mark.parametrize("text", [" ", "   ", "\n\t "])
+    def test_whitespace_only_text(self, text):
+        handler = self.make_default_handler()
+        assert handler.check_update(make_message_update(text)) is None
+
     def test_other_update_types(self, false_update):
         handler = self.make_default_handler()
         assert not is_match(handler, false_update)
