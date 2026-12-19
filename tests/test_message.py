@@ -1531,6 +1531,15 @@ class TestMessageWithoutRequest(MessageTestBase):
         message.message_thread_id = 123
         assert message.link == f"https://t.me/c/3/{message.message_id}?thread=123"
 
+    @pytest.mark.parametrize("type_", argvalues=[Chat.SUPERGROUP, Chat.CHANNEL])
+    def test_link_with_reply_without_thread_id(self, message, type_):
+        message.chat.username = None
+        message.chat.id = -1003
+        message.chat.type = type_
+        message.reply_to_message = Message(7, self.from_user, self.date, self.chat, text="Reply")
+        message.message_thread_id = None
+        assert message.link == f"https://t.me/c/3/{message.message_id}"
+
     @pytest.mark.parametrize(("id_", "username"), argvalues=[(None, "username"), (-3, None)])
     def test_link_private_chats(self, message, id_, username):
         message.chat.type = Chat.PRIVATE
