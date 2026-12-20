@@ -316,6 +316,13 @@ class CallbackDataCache:
         """
         self.__process_message(message)
 
+    def __is_me(self, sender: User) -> bool:
+        """Checks whether ``sender`` is the bot of this cache. Compares by id, since
+        :attr:`telegram.Bot.bot` is a :class:`telegram.BotFullInfo` while ``sender`` is usually a
+        plain :class:`telegram.User`.
+        """
+        return sender.id == self.bot.bot.id
+
     def __process_message(self, message: Message) -> str | None:
         """As documented in process_message, but returns the uuid of the attached keyboard, if any,
         which is relevant for process_callback_query.
@@ -332,7 +339,7 @@ class CallbackDataCache:
         else:
             sender = None
 
-        if sender is not None and sender != self.bot.bot:
+        if sender is not None and not self.__is_me(sender):
             return None
 
         keyboard_uuid = None

@@ -182,6 +182,19 @@ PTB_EXTRA_PARAMS = {
     "InputProfilePhoto": {"type"},  # attributes common to all subclasses
     "InputPollOptionMedia": {"args", "kwargs"},  # UnionType's __init__ signature
     "InputPollMedia": {"args", "kwargs"},  # UnionType's __init__ signature
+    # Moved to BotFullInfo by Bot API 10.5, kept for backwards compatibility
+    "User": {
+        # tags: deprecated NEXT.VERSION
+        "can_join_groups",
+        "can_read_all_group_messages",
+        "supports_inline_queries",
+        "can_connect_to_business",
+        "has_main_web_app",
+        "has_topics_enabled",
+        "allows_users_to_create_topics",
+        "can_manage_bots",
+        "supports_guest_queries",
+    },
 }
 
 

@@ -1,6 +1,8 @@
 features = "Full Support for Bot API 10.1, 10.2, 10.3, 10.4 and 10.5."
+breaking = "Bot API 10.5 introduced :class:`telegram.BotFullInfo`, which is now returned by :meth:`telegram.Bot.get_me` and :attr:`telegram.Bot.bot` instead of :class:`telegram.User`. As :class:`telegram.BotFullInfo` is not a subclass of :class:`telegram.User`, comparisons like ``message.reply_to_message.from_user == bot.bot`` no longer hold. Please compare the ``id`` attributes instead."
 pull_requests = [
   { uid = "5425", author_uids = ["harshil21"], closes_threads = ["5424"] },
+  { uid = "5434", author_uids = ["emanueletech"] },
   { uid = "5426", author_uids = ["harshil21"] },
   { uid = "5435", author_uids = ["emanueletech"] },
   { uid = "5430", author_uids = ["charlie-morrison"] },
