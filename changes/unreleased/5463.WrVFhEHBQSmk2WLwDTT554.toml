@@ -1,0 +1,6 @@
+breaking = "Remove `pytz` support and simplify datetime handling"
+internal = "Remove `pytz` support and simplify datetime handling"
+[[pull_requests]]
+uid = "5463"
+author_uids = ["harshil21"]
+closes_threads = []
