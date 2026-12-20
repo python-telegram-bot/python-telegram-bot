@@ -1229,6 +1229,38 @@ class TestMessageWithoutRequest(MessageTestBase):
         assert expected == message.text_markdown
 
     @pytest.mark.parametrize(
+        ("text", "entity", "expected"),
+        [
+            ("snake_case", MessageEntity(MessageEntity.BOLD, 0, 10), "*snake_case*"),
+            ("snake_case", MessageEntity(MessageEntity.ITALIC, 0, 10), r"_snake_\__case_"),
+            ("2*2=4", MessageEntity(MessageEntity.BOLD, 0, 5), r"*2*\**2=4*"),
+            ("snake_case", MessageEntity(MessageEntity.CODE, 0, 10), "`snake_case`"),
+            ("a`b", MessageEntity(MessageEntity.CODE, 0, 3), r"`a`\``b`"),
+            ("*args", MessageEntity(MessageEntity.PRE, 0, 5), "```\n*args```"),
+            (
+                "snake_case",
+                MessageEntity(MessageEntity.TEXT_LINK, 0, 10, url="https://example.com"),
+                "[snake_case](https://example.com)",
+            ),
+            (
+                "snake_case",
+                MessageEntity(
+                    MessageEntity.TEXT_MENTION, 0, 10, user=User(1, "snake_case", False)
+                ),
+                "[snake_case](tg://user?id=1)",
+            ),
+        ],
+    )
+    @pytest.mark.parametrize("attribute", ["text", "caption"])
+    def test_markdown_no_escaping_inside_entities(self, text, entity, expected, attribute):
+        # Markdown V1 doesn't support escaping inside of entities, see
+        # https://core.telegram.org/bots/api#markdown-style
+        entities_key = "caption_entities" if attribute == "caption" else "entities"
+        message = Message(1, self.date, self.chat, **{attribute: text, entities_key: [entity]})
+        assert getattr(message, f"{attribute}_markdown") == expected
+        assert getattr(message, f"{attribute}_markdown_urled") == expected
+
+    @pytest.mark.parametrize(
         "type_",
         argvalues=[
             "text_markdown",
