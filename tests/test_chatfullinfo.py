@@ -35,6 +35,7 @@ from telegram import (
     Location,
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
+    TonWalletCard,
     UniqueGiftColors,
     User,
     UserRating,
@@ -99,6 +100,7 @@ def chat_full_info(bot):
         rating=ChatFullInfoTestBase.rating,
         unique_gift_colors=ChatFullInfoTestBase.unique_gift_colors,
         paid_message_star_count=ChatFullInfoTestBase.paid_message_star_count,
+        ton_wallet_card=ChatFullInfoTestBase.ton_wallet_card,
         first_profile_audio=ChatFullInfoTestBase.first_profile_audio,
     )
     chat.set_bot(bot)
@@ -173,6 +175,7 @@ class ChatFullInfoTestBase:
         dark_theme_other_colors=[0x900C3F, 0x581845],
     )
     paid_message_star_count = 1234
+    ton_wallet_card = TonWalletCard("wallet", "123", [])
     first_profile_audio = Audio(
         file_id="file_id",
         file_unique_id="file_unique_id",
@@ -233,6 +236,7 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
             "rating": self.rating.to_dict(),
             "unique_gift_colors": self.unique_gift_colors.to_dict(),
             "paid_message_star_count": self.paid_message_star_count,
+            "ton_wallet_card": self.ton_wallet_card.to_dict(),
             "first_profile_audio": self.first_profile_audio.to_dict(),
         }
 
@@ -290,6 +294,7 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi.rating == self.rating
         assert cfi.unique_gift_colors == self.unique_gift_colors
         assert cfi.paid_message_star_count == self.paid_message_star_count
+        assert cfi.ton_wallet_card == self.ton_wallet_card
         assert cfi.first_profile_audio == self.first_profile_audio
 
     def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
@@ -379,6 +384,7 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi_dict["rating"] == cfi.rating.to_dict()
         assert cfi_dict["unique_gift_colors"] == cfi.unique_gift_colors.to_dict()
         assert cfi_dict["paid_message_star_count"] == cfi.paid_message_star_count
+        assert cfi_dict["ton_wallet_card"] == cfi.ton_wallet_card.to_dict()
         assert cfi_dict["first_profile_audio"] == cfi.first_profile_audio.to_dict()
 
     def test_time_period_properties(self, PTB_TIMEDELTA, chat_full_info):

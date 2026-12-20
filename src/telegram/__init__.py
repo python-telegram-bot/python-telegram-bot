@@ -23,6 +23,7 @@ __all__ = (
     "AcceptedGiftTypes",
     "AffiliateInfo",
     "Animation",
+    "AreaPosition",
     "Audio",
     "BackgroundFill",
     "BackgroundFillFreeformGradient",
@@ -304,6 +305,11 @@ __all__ = (
     "SwitchInlineQueryChosenChat",
     "TelegramObject",
     "TextQuote",
+    "TonNft",
+    "TonNftAttribute",
+    "TonWalletCard",
+    "TonWalletCardSticker",
+    "TonWalletTransfer",
     "TransactionPartner",
     "TransactionPartnerAffiliateProgram",
     "TransactionPartnerChat",
@@ -360,6 +366,7 @@ import telegram.constants as constants  # noqa: PLR0402
 # lazy imports which work on Python 3.15+
 __lazy_modules__: list[str] = [
     "telegram",
+    "telegram._areaposition",
     "telegram._birthdate",
     "telegram._bot",
     "telegram._botaccesssettings",
@@ -501,6 +508,7 @@ __lazy_modules__: list[str] = [
     "telegram._suggestedpost",
     "telegram._switchinlinequerychosenchat",
     "telegram._telegramobject",
+    "telegram._tonwallet",
     "telegram._uniquegift",
     "telegram._update",
     "telegram._user",
@@ -515,6 +523,7 @@ __lazy_modules__: list[str] = [
 ]
 
 from . import error, helpers, request, warnings
+from ._areaposition import AreaPosition
 from ._birthdate import Birthdate
 from ._bot import Bot
 from ._botaccesssettings import BotAccessSettings
@@ -819,6 +828,13 @@ from ._suggestedpost import (
 )
 from ._switchinlinequerychosenchat import SwitchInlineQueryChosenChat
 from ._telegramobject import TelegramObject
+from ._tonwallet import (
+    TonNft,
+    TonNftAttribute,
+    TonWalletCard,
+    TonWalletCardSticker,
+    TonWalletTransfer,
+)
 from ._uniquegift import (
     UniqueGift,
     UniqueGiftBackdrop,
