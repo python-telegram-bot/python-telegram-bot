@@ -62,6 +62,7 @@ from telegram._chatfullinfo import ChatFullInfo
 from telegram._chatinvitelink import ChatInviteLink
 from telegram._chatmember import ChatMember
 from telegram._chatpermissions import ChatPermissions
+from telegram._chatsharetheme import ChatShareThemeBackdrops
 from telegram._files.animation import Animation
 from telegram._files.audio import Audio
 from telegram._files.chatphoto import ChatPhoto
@@ -11132,6 +11133,34 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
 
         return ChatInviteLink.de_json(result, self)
 
+    async def get_chat_share_theme_backdrops(
+        self,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> ChatShareThemeBackdrops:
+        """Use this method to get the list of backdrops, which can be used as the background
+        of a theme of the screen for sharing a link to a user or a chat. Requires no parameters.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :class:`telegram.ChatShareThemeBackdrops`
+        """
+        return ChatShareThemeBackdrops.de_json(
+            await self._post(
+                "getChatShareThemeBackdrops",
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+                api_kwargs=api_kwargs,
+            )
+        )
+
     async def get_available_gifts(
         self,
         *,
@@ -12563,6 +12592,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`create_chat_subscription_invite_link`"""
     editChatSubscriptionInviteLink = edit_chat_subscription_invite_link
     """Alias for :meth:`edit_chat_subscription_invite_link`"""
+    getChatShareThemeBackdrops = get_chat_share_theme_backdrops
+    """Alias for :meth:`get_chat_share_theme_backdrops`"""
     getAvailableGifts = get_available_gifts
     """Alias for :meth:`get_available_gifts`"""
     sendGift = send_gift

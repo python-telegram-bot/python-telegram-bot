@@ -54,6 +54,7 @@ from telegram import (
     ChatMember,
     ChatPermissions,
     ChatPhoto,
+    ChatShareThemeBackdrops,
     Document,
     File,
     ForumTopic,
@@ -5290,6 +5291,24 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def get_chat_share_theme_backdrops(
+        self,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> ChatShareThemeBackdrops:
+        return await super(ExtBot, self).get_chat_share_theme_backdrops(
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def get_available_gifts(
         self,
         *,
@@ -6017,6 +6036,7 @@ class ExtBot(Bot, Generic[RLARGS]):
     createChatSubscriptionInviteLink = create_chat_subscription_invite_link
     editChatSubscriptionInviteLink = edit_chat_subscription_invite_link
     sendPaidMedia = send_paid_media
+    getChatShareThemeBackdrops = get_chat_share_theme_backdrops
     getAvailableGifts = get_available_gifts
     sendGift = send_gift
     verifyChat = verify_chat

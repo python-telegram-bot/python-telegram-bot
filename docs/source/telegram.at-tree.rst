@@ -72,6 +72,11 @@ Available Types
     telegram.chatpermissions
     telegram.chatphoto
     telegram.chatshared
+    telegram.chatsharetheme
+    telegram.chatsharethemebackdrop
+    telegram.chatsharethemebackdrops
+    telegram.chatsharethemeemoji
+    telegram.chatsharethemeuniquegift
     telegram.community
     telegram.communitychatadded
     telegram.communitychatjoined
@@ -82,6 +87,9 @@ Available Types
     telegram.directmessagestopic
     telegram.disabledbutton
     telegram.document
+    telegram.emojitype
+    telegram.emojitypecustomemoji
+    telegram.emojitypeemoji
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply

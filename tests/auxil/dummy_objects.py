@@ -18,6 +18,8 @@ from telegram import (
     ChatFullInfo,
     ChatInviteLink,
     ChatMember,
+    ChatShareThemeBackdrop,
+    ChatShareThemeBackdrops,
     File,
     ForumTopic,
     GameHighScore,
@@ -40,6 +42,7 @@ from telegram import (
     StickerSet,
     Story,
     TelegramObject,
+    UniqueGiftBackdropColors,
     Update,
     User,
     UserChatBoosts,
@@ -101,6 +104,9 @@ _PREPARED_DUMMY_OBJECTS: dict[str, object] = {
         creates_join_request=False,
     ),
     "ChatMember": ChatMember(user=_DUMMY_USER, status="dummy_status"),
+    "ChatShareThemeBackdrops": ChatShareThemeBackdrops(
+        backdrops=[ChatShareThemeBackdrop(1, "Blue", UniqueGiftBackdropColors(1, 2, 3, 4))]
+    ),
     "File": File(file_id="dummy_file_id", file_unique_id="dummy_file_unique_id"),
     "ForumTopic": ForumTopic(message_thread_id=2, name="dummy_name", icon_color=1),
     "Gifts": Gifts(gifts=[Gift(id="dummy_id", sticker=_DUMMY_STICKER, star_count=1)]),

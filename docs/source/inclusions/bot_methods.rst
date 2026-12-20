@@ -514,6 +514,8 @@
       - Used for getting information about gifts available for sending
     * - :meth:`~telegram.Bot.get_chat_gifts`
       - Used for getting information about gifts owned and hosted by a chat
+    * - :meth:`~telegram.Bot.get_chat_share_theme_backdrops`
+      - Used for getting the list of backdrops for chat share themes
     * - :meth:`~telegram.Bot.get_managed_bot_token`
       - Used for getting the token of a managed bot
     * - :meth:`~telegram.Bot.replace_managed_bot_token`
