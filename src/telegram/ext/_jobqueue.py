@@ -979,11 +979,13 @@ class Job(Generic[CCT]):
     async def run(
         self, application: "Application[Any, CCT, Any, Any, Any, JobQueue[CCT]]"
     ) -> None:
-        """Executes the callback function independently of the jobs schedule. Also calls
-        :meth:`telegram.ext.Application.update_persistence`.
+        """Executes the callback function independently of the job's schedule.
 
         .. versionchanged:: 20.0
-            Calls :meth:`telegram.ext.Application.update_persistence`.
+            If the job has a :attr:`chat_id` or :attr:`user_id`, the application marks the
+            corresponding :attr:`~telegram.ext.Application.chat_data` or
+            :attr:`~telegram.ext.Application.user_data` entries for the next call to
+            :meth:`telegram.ext.Application.update_persistence`.
 
         Args:
             application (:class:`telegram.ext.Application`): The application this job is associated
