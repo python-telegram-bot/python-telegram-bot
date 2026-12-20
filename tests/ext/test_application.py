@@ -1187,6 +1187,28 @@ class TestApplication:
         assert effective_old_chat_id not in app.chat_data
         assert app.chat_data[effective_new_chat_id]["key"] == "test"
 
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("old_entry", ["missing", "empty"])
+    def test_migrate_chat_data_both_service_messages(self, app, reverse, old_entry):
+        # Telegram sends one service message in the old group and one in the new supergroup.
+        # Handling both must not erase the data that was moved by the first one.
+        migrate_to = Message(
+            message_id=1, chat=Chat(id=1, type="group"), migrate_to_chat_id=2, date=None
+        )
+        migrate_from = Message(
+            message_id=1, chat=Chat(id=2, type="supergroup"), migrate_from_chat_id=1, date=None
+        )
+        messages = [migrate_from, migrate_to] if reverse else [migrate_to, migrate_from]
+
+        app.chat_data[1]["key"] = "test"
+        app.migrate_chat_data(message=messages[0])
+        if old_entry == "empty":
+            # e.g. re-created by CallbackContext.refresh_data for the update in the old chat
+            assert app.chat_data[1] == {}
+        app.migrate_chat_data(message=messages[1])
+
+        assert app.chat_data == {2: {"key": "test"}}
+
     @pytest.mark.parametrize(
         ("c_id", "expected"),
         [(321, {222: "remove_me"}), (111, {321: {"not_empty": "no"}, 222: "remove_me"})],

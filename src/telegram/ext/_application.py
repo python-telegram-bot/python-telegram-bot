@@ -1533,7 +1533,7 @@ class Application(
 
         Warning:
             * Any data stored in :attr:`chat_data` at key :paramref:`new_chat_id` will be
-              overridden
+              overridden, unless there is no data stored at key :paramref:`old_chat_id`
             * The key :paramref:`old_chat_id` of :attr:`chat_data` will be deleted
             * This does not update the :attr:`~telegram.ext.Job.chat_id` attribute of any scheduled
               :class:`telegram.ext.Job`.
@@ -1563,6 +1563,11 @@ class Application(
 
         Raises:
             ValueError: Raised if the input is invalid.
+
+        .. versionchanged:: NEXT.VERSION
+            If there is no data stored at key :paramref:`old_chat_id`, the data at key
+            :paramref:`new_chat_id` is no longer overridden. This way, handling both service
+            messages that Telegram sends for a migration no longer erases the moved data.
         """
         if message and (old_chat_id or new_chat_id):
             raise ValueError("Message and chat_id pair are mutually exclusive")
@@ -1582,10 +1587,14 @@ class Application(
         elif not (isinstance(old_chat_id, int) and isinstance(new_chat_id, int)):
             raise ValueError("old_chat_id and new_chat_id must be integers")
 
-        self._chat_data[new_chat_id] = self._chat_data[old_chat_id]
+        # Telegram sends two service messages for one migration, one in the old and one in the
+        # new chat. When the second one is processed, the data was already moved and there is
+        # nothing left at old_chat_id, so we must not override the data at new_chat_id.
+        # `get` instead of `[]` so that the defaultdict doesn't create an entry.
+        if self._chat_data.get(old_chat_id):
+            self._chat_data[new_chat_id] = self._chat_data[old_chat_id]
+            self._chat_ids_to_be_updated_in_persistence.add(new_chat_id)
         self.drop_chat_data(old_chat_id)
-
-        self._chat_ids_to_be_updated_in_persistence.add(new_chat_id)
         # old_chat_id is marked for deletion by drop_chat_data above
 
     def _mark_for_persistence_update(
