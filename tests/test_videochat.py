@@ -59,6 +59,12 @@ class TestVideoChatStartedWithoutRequest(DeserializationTestBase):
         video_chat_dict = video_chat_started.to_dict()
         assert video_chat_dict == {}
 
+    def test_equality(self):
+        first = VideoChatStarted()
+        second = VideoChatStarted()
+        assert first == second
+        assert hash(first) == hash(second)
+
 
 class TestVideoChatEndedWithoutRequest(DeserializationTestBase):
     de_json_class = VideoChatEnded
