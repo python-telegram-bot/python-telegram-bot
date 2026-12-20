@@ -132,7 +132,7 @@ linting = [
     "prek",
     "ruff==0.17.6",
     "mypy==2.4.1",
-    "pylint==4.1.5"
+    "pylint==4.2.0"
 ]
 all = [{ include-group = "tests" }, { include-group = "docs" }, { include-group = "linting"}]
 
