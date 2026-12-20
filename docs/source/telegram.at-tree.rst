@@ -80,6 +80,7 @@ Available Types
     telegram.dice
     telegram.directmessagepricechanged
     telegram.directmessagestopic
+    telegram.disabledbutton
     telegram.document
     telegram.externalreplyinfo
     telegram.file
