@@ -1639,7 +1639,6 @@ all = [
     { name = "pytest-cov", marker = "python_full_version >= '3.13'" },
     { name = "pytest-socket", marker = "python_full_version >= '3.13'" },
     { name = "pytest-xdist", marker = "python_full_version >= '3.13'" },
-    { name = "pytz", marker = "python_full_version >= '3.13'" },
     { name = "ruff", marker = "python_full_version >= '3.13'" },
     { name = "sphinx", marker = "python_full_version >= '3.13'" },
     { name = "sphinx-build-compatibility", marker = "python_full_version >= '3.13'" },
@@ -1674,7 +1673,6 @@ tests = [
     { name = "pytest-cov" },
     { name = "pytest-socket" },
     { name = "pytest-xdist" },
-    { name = "pytz" },
     { name = "tzdata" },
 ]
 
@@ -1687,9 +1685,9 @@ requires-dist = [
     { name = "aiolimiter", marker = "extra == 'all'", specifier = ">=1.3,<1.4" },
     { name = "aiolimiter", marker = "extra == 'ext'", specifier = ">=1.3,<1.4" },
     { name = "aiolimiter", marker = "extra == 'rate-limiter'", specifier = ">=1.3,<1.4" },
-    { name = "apscheduler", marker = "extra == 'all'", specifier = ">=3.10.4,<3.12.0" },
-    { name = "apscheduler", marker = "extra == 'ext'", specifier = ">=3.10.4,<3.12.0" },
-    { name = "apscheduler", marker = "extra == 'job-queue'", specifier = ">=3.10.4,<3.12.0" },
+    { name = "apscheduler", marker = "extra == 'all'", specifier = ">=3.11.3,<3.12.0" },
+    { name = "apscheduler", marker = "extra == 'ext'", specifier = ">=3.11.3,<3.12.0" },
+    { name = "apscheduler", marker = "extra == 'job-queue'", specifier = ">=3.11.3,<3.12.0" },
     { name = "cachetools", marker = "extra == 'all'", specifier = ">=8.0.0,<8.1.0" },
     { name = "cachetools", marker = "extra == 'callback-data'", specifier = ">=8.0.0,<8.1.0" },
     { name = "cachetools", marker = "extra == 'ext'", specifier = ">=8.0.0,<8.1.0" },
@@ -1724,7 +1722,6 @@ all = [
     { name = "pytest-cov", marker = "python_full_version >= '3.13'" },
     { name = "pytest-socket", marker = "python_full_version >= '3.13'", specifier = "==0.8.1" },
     { name = "pytest-xdist", marker = "python_full_version >= '3.13'", specifier = "==3.8.0" },
-    { name = "pytz", marker = "python_full_version >= '3.13'" },
     { name = "ruff", marker = "python_full_version >= '3.13'", specifier = "==0.17.6" },
     { name = "sphinx", marker = "python_full_version >= '3.13'", specifier = "==9.2.0" },
     { name = "sphinx-build-compatibility", marker = "python_full_version >= '3.13'", git = "https://github.com/readthedocs/sphinx-build-compatibility.git?rev=58aabc5f207c6c2421f23d3578adc0b14af57047" },
@@ -1759,17 +1756,7 @@ tests = [
     { name = "pytest-cov" },
     { name = "pytest-socket", specifier = "==0.8.1" },
     { name = "pytest-xdist", specifier = "==3.8.0" },
-    { name = "pytz" },
     { name = "tzdata" },
-]
-
-[[package]]
-name = "pytz"
-version = "2026.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/b0/168030b0bfcc334cf09fa3313afdb888d892c8a0027324683d1de0ec277e/pytz-2026.6.tar.gz", hash = "sha256:3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284", size = 318520, upload-time = "2026-10-29T09:05:47.011Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl", hash = "sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3", size = 506321, upload-time = "2026-10-29T09:05:45.14Z" },
 ]
 
 [[package]]

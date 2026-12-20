@@ -108,7 +108,6 @@ from telegram import (
 )
 from telegram._directmessagestopic import DirectMessagesTopic
 from telegram._poll import PollOptionDeleted
-from telegram._utils.datetime import UTC
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.types import ODVInput
 from telegram.constants import ChatAction, ParseMode
@@ -870,22 +869,13 @@ class TestMessageWithoutRequest(MessageTestBase):
         message_bot = Message.de_json(json_dict, offline_bot)
         message_tz = Message.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        date_offset = message_tz.date.utcoffset()
-        date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(message_tz.date.replace(tzinfo=None))
+        assert message_raw.date.tzinfo is dtm.UTC
+        assert message_bot.date.tzinfo is dtm.UTC
+        assert message_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
-        edit_date_offset = message_tz.edit_date.utcoffset()
-        edit_date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            message_tz.edit_date.replace(tzinfo=None)
-        )
-
-        assert message_raw.date.tzinfo == UTC
-        assert message_bot.date.tzinfo == UTC
-        assert date_offset == date_tz_bot_offset
-
-        assert message_raw.edit_date.tzinfo == UTC
-        assert message_bot.edit_date.tzinfo == UTC
-        assert edit_date_offset == edit_date_tz_bot_offset
+        assert message_raw.edit_date.tzinfo is dtm.UTC
+        assert message_bot.edit_date.tzinfo is dtm.UTC
+        assert message_tz.edit_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_de_json_api_kwargs_backward_compatibility(self, offline_bot, message_params):
         message_dict = message_params.to_dict()

@@ -21,7 +21,7 @@ import datetime as dtm
 import pytest
 
 from telegram import OrderInfo, SuccessfulPayment
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -48,7 +48,7 @@ class SuccessfulPaymentTestBase:
     order_info = OrderInfo()
     telegram_payment_charge_id = "telegram_payment_charge_id"
     provider_payment_charge_id = "provider_payment_charge_id"
-    subscription_expiration_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    subscription_expiration_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     is_recurring = True
     is_first_recurring = True
 
@@ -94,15 +94,9 @@ class TestSuccessfulPaymentWithoutRequest(SuccessfulPaymentTestBase):
         successful_payment_raw = SuccessfulPayment.de_json(json_dict, raw_bot)
         successful_payment_tz = SuccessfulPayment.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        date_offset = successful_payment_tz.subscription_expiration_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            successful_payment_tz.subscription_expiration_date.replace(tzinfo=None)
-        )
-
-        assert successful_payment_raw.subscription_expiration_date.tzinfo == UTC
-        assert successful_payment.subscription_expiration_date.tzinfo == UTC
-        assert date_offset == tz_bot_offset
+        assert successful_payment_raw.subscription_expiration_date.tzinfo is dtm.UTC
+        assert successful_payment.subscription_expiration_date.tzinfo is dtm.UTC
+        assert successful_payment_tz.subscription_expiration_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, successful_payment):
         successful_payment_dict = successful_payment.to_dict()

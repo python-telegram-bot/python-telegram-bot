@@ -34,7 +34,6 @@ from telegram import (
     Update,
     User,
 )
-from telegram._utils.datetime import UTC
 from telegram.ext import BusinessConnectionHandler, CallbackContext, JobQueue
 from tests.auxil.slots import mro_slots
 from tests.conftest import unfrozen
@@ -73,7 +72,7 @@ def false_update(request):
 
 @pytest.fixture(scope="class")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="class")
@@ -82,7 +81,7 @@ def business_connection(bot):
         id="1",
         user_chat_id=1,
         user=User(1, "name", username="user_a", is_bot=False),
-        date=dtm.datetime.now(tz=UTC),
+        date=dtm.datetime.now(tz=dtm.UTC),
         is_enabled=True,
         rights=BusinessBotRights(can_reply=True),
     )
