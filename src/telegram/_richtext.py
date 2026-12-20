@@ -844,9 +844,13 @@ class RichMessageButton(TelegramObject):
     Note:
         * Exactly one of the fields other than :attr:`text` and :attr:`style` must be used to
           specify the type of the button.
-        * :attr:`callback_data` is not stored by :class:`telegram.ext.CallbackDataCache`. If
-          your bot allows arbitrary callback data, the :attr:`telegram.CallbackQuery.data` of a
-          press on this button will be an instance of :class:`telegram.ext.InvalidCallbackData`.
+        * If your bot allows for arbitrary callback data, in rich messages returned in a response
+          from telegram, :attr:`callback_data` may be an instance of
+          :class:`telegram.ext.InvalidCallbackData`. This will be the case, if the data
+          associated with the button was already deleted.
+        * If your bot allows for arbitrary callback data, the :attr:`callback_data` of buttons in
+          a draft sent with :meth:`telegram.Bot.send_rich_message_draft` is replaced with a random
+          placeholder and is not stored, because buttons in a draft can't be pressed.
 
     .. versionadded:: NEXT.VERSION
 
@@ -865,10 +869,13 @@ class RichMessageButton(TelegramObject):
         url (:obj:`str`, optional): HTTP or ``tg://`` URL to be opened when the button is
             pressed. Links ``tg://user?id=<user_id>`` can be used to mention a user by their
             identifier without using a username, if this is allowed by their privacy settings.
-        callback_data (:obj:`str`, optional): Data to be sent in a callback query to the bot when
-            the button is pressed, UTF-8
+        callback_data (:obj:`str` | :obj:`object`, optional): Data to be sent in a callback query
+            to the bot when the button is pressed, UTF-8
             :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MIN_CALLBACK_DATA`-
             :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MAX_CALLBACK_DATA` bytes.
+            If the bot instance allows arbitrary callback data, anything can be passed.
+
+            .. seealso:: :wiki:`Arbitrary callback_data <Arbitrary-callback_data>`
         web_app (:class:`telegram.WebAppInfo`, optional): Description of the `Web App
             <https://core.telegram.org/bots/webapps>`_ that will be launched when the user presses
             the button. The Web App will be able to send an arbitrary message on behalf of the
@@ -902,7 +909,7 @@ class RichMessageButton(TelegramObject):
     text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
     style: str | None = tg_field(compare=True, default=None)
     url: str | None = tg_field(compare=True, default=None)
-    callback_data: str | None = tg_field(compare=True, default=None)
+    callback_data: str | object | None = tg_field(compare=True, default=None)
     web_app: WebAppInfo | None = tg_field(compare=True, default=None)
     login_url: LoginUrl | None = tg_field(compare=True, default=None)
     switch_inline_query: str | None = tg_field(compare=True, default=None)

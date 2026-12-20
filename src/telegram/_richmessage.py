@@ -90,6 +90,13 @@ class InputRichMessage(TelegramObject):
     """Describes a rich message to be sent. Exactly one of the fields :paramref:`html`,
     :paramref:`markdown`, or :paramref:`blocks` must be used.
 
+    Note:
+        If your bot allows for arbitrary callback data, only the
+        :attr:`~telegram.RichMessageButton.callback_data` of buttons in :paramref:`blocks` is
+        stored. The data of callback buttons declared in :paramref:`html` or :paramref:`markdown`
+        is sent as is, and a press on such a button will have a
+        :class:`telegram.ext.InvalidCallbackData` as :attr:`telegram.CallbackQuery.data`.
+
     .. versionadded:: NEXT.VERSION
 
     Args:

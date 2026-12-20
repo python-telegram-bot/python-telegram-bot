@@ -96,7 +96,7 @@ class ParamTypeCheckingExceptions:
         "send_invoice|create_invoice_link": {
             "provider_data": str,  # actual: Union[str, obj]
         },
-        "InlineKeyboardButton": {
+        "InlineKeyboardButton|RichMessageButton": {
             "callback_data": str,  # actual: Union[str, obj]
         },
         "Input(Paid)?Media.*": {

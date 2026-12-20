@@ -67,6 +67,8 @@ from telegram import (
     InputPaidMedia,
     InputPollOption,
     InputProfilePhoto,
+    InputRichMessage,
+    InputRichMessageContent,
     KeyboardButton,
     LinkPreviewOptions,
     MaskPosition,
@@ -80,6 +82,7 @@ from telegram import (
     PreparedKeyboardButton,
     ReactionType,
     ReplyParameters,
+    RichMessageButton,
     SentGuestMessage,
     SentWebAppMessage,
     StarAmount,
@@ -111,7 +114,7 @@ from telegram._utils.types import (
     ReplyMarkup,
     TimePeriod,
 )
-from telegram.ext._callbackdatacache import CallbackDataCache
+from telegram.ext._callbackdatacache import CallbackDataCache, _map_rich_message_buttons
 from telegram.ext._utils.types import RLARGS
 from telegram.request import BaseRequest
 from telegram.warnings import PTBUserWarning
@@ -127,7 +130,6 @@ if TYPE_CHECKING:
         InputMediaPhoto,
         InputMediaVideo,
         InputPollMedia,
-        InputRichMessage,
         InputSticker,
         InputStoryContent,
         LabeledPrice,
@@ -554,6 +556,27 @@ class ExtBot(Bot, Generic[RLARGS]):
 
         return reply_markup
 
+    def _replace_rich_message(self, rich_message: InputRichMessage) -> InputRichMessage:
+        # If we allow arbitrary callback data, let the CallbackDataCache build a new rich message
+        # with the data of its buttons replaced. Otherwise return the input
+        if self.callback_data_cache is not None:
+            return self.callback_data_cache.process_rich_message(rich_message)
+        return rich_message
+
+    def _replace_draft_rich_message(self, rich_message: InputRichMessage) -> InputRichMessage:
+        # Buttons in a draft can't be pressed, so their callback data is not stored. A random
+        # placeholder keeps arbitrary objects out of the request, so the same rich message can be
+        # used for the draft and for the final message
+        if self.callback_data_cache is None:
+            return rich_message
+
+        def placeholder(button: RichMessageButton) -> RichMessageButton:
+            new_button = copy(button)
+            new_button._set("callback_data", uuid4().hex)  # pylint: disable=protected-access
+            return new_button
+
+        return _map_rich_message_buttons(rich_message, placeholder)
+
     def insert_callback_data(self, update: Update) -> None:
         """If this bot allows for arbitrary callback data, this inserts the cached data into all
         corresponding buttons within this update.
@@ -569,6 +592,9 @@ class ExtBot(Bot, Generic[RLARGS]):
 
         Warning:
             *In place*, i.e. the passed :class:`telegram.Message` will be changed!
+
+        .. versionchanged:: NEXT.VERSION
+            Also inserts the data into the buttons of :attr:`telegram.Message.rich_message`.
 
         Args:
             update (:class:`telegram.Update`): The update.
@@ -644,6 +670,8 @@ class ExtBot(Bot, Generic[RLARGS]):
     ) -> Any:
         # We override this method to call self._replace_keyboard and self._insert_callback_data.
         # This covers most methods that have a reply_markup
+        if isinstance(rich_message := data.get("rich_message"), InputRichMessage):
+            data["rich_message"] = self._replace_rich_message(rich_message)
         result = await super(ExtBot, self)._send_message(
             endpoint=endpoint,
             data=data,
@@ -733,6 +761,14 @@ class ExtBot(Bot, Generic[RLARGS]):
                 new_result = copy(result)
                 markup = self._replace_keyboard(result.reply_markup)
                 new_result._set("reply_markup", markup)
+                # Buttons of a rich message are replaced in the same way
+                content = getattr(result, "input_message_content", None)
+                if isinstance(content, InputRichMessageContent):
+                    new_content = copy(content)
+                    new_content._set(
+                        "rich_message", self._replace_rich_message(content.rich_message)
+                    )
+                    new_result._set("input_message_content", new_content)
 
                 results.append(new_result)
 
@@ -3321,10 +3357,11 @@ class ExtBot(Bot, Generic[RLARGS]):
         api_kwargs: JSONDict | None = None,
         rate_limit_args: RLARGS | None = None,
     ) -> bool:
+        # We override this method to call self._replace_draft_rich_message
         return await super(ExtBot, self).send_rich_message_draft(
             chat_id=chat_id,
             draft_id=draft_id,
-            rich_message=rich_message,
+            rich_message=self._replace_draft_rich_message(rich_message),
             message_thread_id=message_thread_id,
             can_stop=can_stop,
             keep_on_stop=keep_on_stop,
