@@ -1046,7 +1046,7 @@ class TestMessageWithoutRequest(MessageTestBase):
                 MessageEntity.TEXT_LINK,
                 0,
                 4,
-                url='https://example.com/?a=1&b="><b',
+                url='https://example.com/?a=1&b="&lt=10><b',
             ),
             MessageEntity(MessageEntity.PRE, 5, 4, language='py"><b'),
             MessageEntity(
@@ -1072,7 +1072,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             entities=entities,
         )
         assert message.text_html == (
-            '<a href="https://example.com/?a=1&amp;b=&quot;&gt;&lt;b">link</a> '
+            '<a href="https://example.com/?a=1&amp;b=&quot;&amp;lt=10&gt;&lt;b">link</a> '
             '<pre><code class="py&quot;&gt;&lt;b">code</code></pre> '
             '<tg-time unix="964742400" format="wDT&quot;&gt;&lt;b">time</tg-time> '
             '<tg-emoji emoji-id="1&quot;&gt;&lt;b">emoji</tg-emoji>'
