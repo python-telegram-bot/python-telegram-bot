@@ -30,6 +30,10 @@ class BotFullInfo(TelegramObject):
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if their :attr:`id` is equal.
 
+    Note:
+        To check whether a user, e.g. :attr:`telegram.Message.from_user`, is the bot itself,
+        compare the :attr:`id` attributes instead.
+
     .. versionadded:: NEXT.VERSION
 
     Args:
