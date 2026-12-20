@@ -130,7 +130,7 @@ docs = [
 ]
 linting = [
     "prek",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "mypy==2.4.1",
     "pylint==4.1.5"
 ]
