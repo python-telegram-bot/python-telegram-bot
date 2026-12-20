@@ -34,6 +34,7 @@ from telegram import (
     InputRichBlockAnimation,
     InputRichBlockAudio,
     InputRichBlockBlockQuotation,
+    InputRichBlockButtons,
     InputRichBlockCollage,
     InputRichBlockDetails,
     InputRichBlockDivider,
@@ -63,6 +64,7 @@ from telegram import (
     RichBlockAnimation,
     RichBlockAudio,
     RichBlockBlockQuotation,
+    RichBlockButtons,
     RichBlockCaption,
     RichBlockCollage,
     RichBlockDetails,
@@ -86,6 +88,7 @@ from telegram import (
     RichBlockVideo,
     RichBlockVoiceNote,
     RichMessage,
+    RichMessageButton,
     RichTextBold,
     RichTextItalic,
     Video,
@@ -116,6 +119,7 @@ class RichBlockTestBase:
     document = Document("document_id", "document_unique")
     video = Video("video_id", "video_unique", 10, 10, 1)
     voice = Voice("voice_id", "voice_unique", 1)
+    button = RichMessageButton("button", callback_data="data")
 
 
 B = RichBlockTestBase
@@ -149,6 +153,7 @@ CASES = {
         "height": 200,
         "caption": B.caption,
     },
+    RichBlockButtons: {"buttons": (B.button,), "align": RichBlockHorizontalAlignment.CENTER},
     RichBlockAnimation: {"animation": B.animation, "has_spoiler": True, "caption": B.caption},
     RichBlockAudio: {"audio": B.audio, "caption": B.caption},
     RichBlockDocument: {"document": B.document, "caption": B.caption},
@@ -422,6 +427,7 @@ INPUT_CASES = {
         "height": 300,
         "caption": B.caption,
     },
+    InputRichBlockButtons: {"buttons": (B.button,), "align": RichBlockHorizontalAlignment.RIGHT},
     InputRichBlockAnimation: {"animation": InputMediaAnimation("id"), "caption": B.caption},
     InputRichBlockAudio: {"audio": InputMediaAudio("id"), "caption": B.caption},
     InputRichBlockDocument: {"document": InputMediaDocument("id"), "caption": B.caption},

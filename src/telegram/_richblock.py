@@ -29,7 +29,12 @@ from telegram._files.location import Location
 from telegram._files.photosize import PhotoSize
 from telegram._files.video import Video
 from telegram._files.voice import Voice
-from telegram._richtext import RichTextValue, _parse_optional_rich_text, _parse_rich_text
+from telegram._richtext import (
+    RichMessageButton,
+    RichTextValue,
+    _parse_optional_rich_text,
+    _parse_rich_text,
+)
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
@@ -67,6 +72,7 @@ class RichBlock(TelegramObject):
     * :class:`telegram.RichBlockTable`
     * :class:`telegram.RichBlockDetails`
     * :class:`telegram.RichBlockMap`
+    * :class:`telegram.RichBlockButtons`
     * :class:`telegram.RichBlockAnimation`
     * :class:`telegram.RichBlockAudio`
     * :class:`telegram.RichBlockDocument`
@@ -104,6 +110,7 @@ class RichBlock(TelegramObject):
             constants.RichBlockType.TABLE: "RichBlockTable",
             constants.RichBlockType.DETAILS: "RichBlockDetails",
             constants.RichBlockType.MAP: "RichBlockMap",
+            constants.RichBlockType.BUTTONS: "RichBlockButtons",
             constants.RichBlockType.ANIMATION: "RichBlockAnimation",
             constants.RichBlockType.AUDIO: "RichBlockAudio",
             constants.RichBlockType.DOCUMENT: "RichBlockDocument",
@@ -146,6 +153,8 @@ class RichBlock(TelegramObject):
     """:const:`telegram.constants.RichBlockType.DETAILS`"""
     MAP: ClassVar[str] = constants.RichBlockType.MAP
     """:const:`telegram.constants.RichBlockType.MAP`"""
+    BUTTONS: ClassVar[str] = constants.RichBlockType.BUTTONS
+    """:const:`telegram.constants.RichBlockType.BUTTONS`"""
     ANIMATION: ClassVar[str] = constants.RichBlockType.ANIMATION
     """:const:`telegram.constants.RichBlockType.ANIMATION`"""
     AUDIO: ClassVar[str] = constants.RichBlockType.AUDIO
@@ -696,6 +705,37 @@ class RichBlockMap(RichBlock):
     height: int = tg_field(compare=True)
     # Optional
     caption: RichBlockCaption | None = tg_field(compare=True, default=None)
+
+
+@tg_dataclass()
+class RichBlockButtons(RichBlock):
+    """A block containing a list of buttons that are shown in one row, corresponding to the
+    custom HTML tag ``<tg-button-row>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`buttons` and :attr:`align` are equal.
+
+    .. versionadded:: NEXT.VERSION
+
+    Args:
+        buttons (Sequence[:class:`telegram.RichMessageButton`]): The buttons.
+            |sequenceclassargs|
+        align (:obj:`str`, optional): Horizontal alignment of the buttons. Currently, must be one
+            of :class:`telegram.constants.RichBlockHorizontalAlignment`.
+
+    Attributes:
+        type (:obj:`str`): Type of the block. Always
+            :tg-const:`~telegram.RichBlock.BUTTONS`.
+    """
+
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=RichBlock.BUTTONS)
+    # Required
+    buttons: tuple[RichMessageButton, ...] = tg_field(compare=True, converter=parse_sequence_arg)
+    # Optional
+    align: str | None = tg_field(
+        compare=True, default=None, enum=constants.RichBlockHorizontalAlignment
+    )
 
 
 @tg_dataclass()

@@ -829,7 +829,7 @@ class RichTextReferenceLink(RichText):
 
 @tg_dataclass()
 class RichMessageButton(TelegramObject):
-    """This object represents a button in a rich message.
+    """This object represents a button in a :class:`telegram.RichMessage`.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if all their attributes are equal.

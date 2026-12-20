@@ -3228,6 +3228,8 @@ class RichBlockType(StringEnum):
     """:obj:`str`: A :class:`telegram.RichBlockDetails`."""
     MAP = "map"
     """:obj:`str`: A :class:`telegram.RichBlockMap`."""
+    BUTTONS = "buttons"
+    """:obj:`str`: A :class:`telegram.RichBlockButtons`."""
     ANIMATION = "animation"
     """:obj:`str`: A :class:`telegram.RichBlockAnimation`."""
     AUDIO = "audio"
@@ -3353,6 +3355,12 @@ class RichBlockLimit(IntEnum):
     MAX_MAP_ASPECT_RATIO = 20
     """:obj:`int`: Maximum ratio of :paramref:`telegram.InputRichBlockMap.width` and
     :paramref:`telegram.InputRichBlockMap.height`."""
+    MIN_BUTTONS = 1
+    """:obj:`int`: Minimum number of buttons in
+    :paramref:`telegram.InputRichBlockButtons.buttons`."""
+    MAX_BUTTONS = 8
+    """:obj:`int`: Maximum number of buttons in
+    :paramref:`telegram.InputRichBlockButtons.buttons`."""
 
 
 class InputRichMessageMediaLimit(IntEnum):

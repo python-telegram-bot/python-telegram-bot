@@ -131,6 +131,7 @@ Available Types
     telegram.inputrichblockanchor
     telegram.inputrichblockanimation
     telegram.inputrichblockaudio
+    telegram.inputrichblockbuttons
     telegram.inputrichblockblockquotation
     telegram.inputrichblockcollage
     telegram.inputrichblockdetails
@@ -219,6 +220,7 @@ Available Types
     telegram.richblockanchor
     telegram.richblockanimation
     telegram.richblockaudio
+    telegram.richblockbuttons
     telegram.richblockblockquotation
     telegram.richblockcaption
     telegram.richblockcollage

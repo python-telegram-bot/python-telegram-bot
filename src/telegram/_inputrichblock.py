@@ -32,7 +32,12 @@ from telegram._files.inputmedia import (
 )
 from telegram._files.location import Location
 from telegram._richblock import RichBlockCaption, RichBlockTableCell, _parse_sequence_of_sequences
-from telegram._richtext import RichTextValue, _parse_optional_rich_text, _parse_rich_text
+from telegram._richtext import (
+    RichMessageButton,
+    RichTextValue,
+    _parse_optional_rich_text,
+    _parse_rich_text,
+)
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
@@ -60,6 +65,7 @@ class InputRichBlock(TelegramObject):
     * :class:`telegram.InputRichBlockTable`
     * :class:`telegram.InputRichBlockDetails`
     * :class:`telegram.InputRichBlockMap`
+    * :class:`telegram.InputRichBlockButtons`
     * :class:`telegram.InputRichBlockAnimation`
     * :class:`telegram.InputRichBlockAudio`
     * :class:`telegram.InputRichBlockDocument`
@@ -107,6 +113,8 @@ class InputRichBlock(TelegramObject):
     """:const:`telegram.constants.RichBlockType.DETAILS`"""
     MAP: ClassVar[str] = constants.RichBlockType.MAP
     """:const:`telegram.constants.RichBlockType.MAP`"""
+    BUTTONS: ClassVar[str] = constants.RichBlockType.BUTTONS
+    """:const:`telegram.constants.RichBlockType.BUTTONS`"""
     ANIMATION: ClassVar[str] = constants.RichBlockType.ANIMATION
     """:const:`telegram.constants.RichBlockType.ANIMATION`"""
     AUDIO: ClassVar[str] = constants.RichBlockType.AUDIO
@@ -542,6 +550,34 @@ class InputRichBlockMap(InputRichBlock):
     width: int | None = tg_field(default=None)
     height: int | None = tg_field(default=None)
     caption: RichBlockCaption | None = tg_field(default=None)
+
+
+@tg_dataclass()
+class InputRichBlockButtons(InputRichBlock):
+    """A block containing a list of buttons that are shown in one row, corresponding to the
+    custom HTML tag ``<tg-button-row>``.
+
+    .. versionadded:: NEXT.VERSION
+
+    Args:
+        buttons (Sequence[:class:`telegram.RichMessageButton`]): List of
+            :tg-const:`telegram.constants.RichBlockLimit.MIN_BUTTONS`-
+            :tg-const:`telegram.constants.RichBlockLimit.MAX_BUTTONS` buttons to send.
+            |sequenceclassargs|
+        align (:obj:`str`, optional): Horizontal alignment of the buttons. Currently, must be one
+            of :class:`telegram.constants.RichBlockHorizontalAlignment`.
+
+    Attributes:
+        type (:obj:`str`): Type of the block. Always
+            :tg-const:`~telegram.InputRichBlock.BUTTONS`.
+    """
+
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=InputRichBlock.BUTTONS)
+    # Required
+    buttons: tuple[RichMessageButton, ...] = tg_field(converter=parse_sequence_arg)
+    # Optional
+    align: str | None = tg_field(default=None, enum=constants.RichBlockHorizontalAlignment)
 
 
 @tg_dataclass()
