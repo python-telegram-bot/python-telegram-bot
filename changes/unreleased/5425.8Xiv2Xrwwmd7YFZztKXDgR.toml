@@ -5,4 +5,5 @@ pull_requests = [
   { uid = "5435", author_uids = ["emanueletech"] },
   { uid = "5430", author_uids = ["charlie-morrison"] },
   { uid = "5433", author_uids = ["charlie-morrison"] },
+  { uid = "5438", author_uids = ["harshil21"] },
 ]
