@@ -23,9 +23,14 @@ from collections.abc import Sequence
 from typing import ClassVar, TypeAlias
 
 from telegram import constants
+from telegram._copytextbutton import CopyTextButton
+from telegram._disabledbutton import DisabledButton
+from telegram._loginurl import LoginUrl
+from telegram._switchinlinequerychosenchat import SwitchInlineQueryChosenChat
 from telegram._telegramobject import TelegramObject
 from telegram._user import User
 from telegram._utils.dataclass import tg_dataclass, tg_field
+from telegram._webappinfo import WebAppInfo
 
 
 @tg_dataclass()
@@ -60,6 +65,7 @@ class RichText(TelegramObject):
     * :class:`telegram.RichTextAnchorLink`
     * :class:`telegram.RichTextReference`
     * :class:`telegram.RichTextReferenceLink`
+    * :class:`telegram.RichTextButton`
 
     In attributes of type rich text, PTB stores plain text as :obj:`str`, a sequence as
     :obj:`tuple` and all other rich texts as instances of the subclasses of this class.
@@ -103,6 +109,7 @@ class RichText(TelegramObject):
             constants.RichTextType.ANCHOR_LINK: "RichTextAnchorLink",
             constants.RichTextType.REFERENCE: "RichTextReference",
             constants.RichTextType.REFERENCE_LINK: "RichTextReferenceLink",
+            constants.RichTextType.BUTTON: "RichTextButton",
         },
     )
 
@@ -158,6 +165,8 @@ class RichText(TelegramObject):
     """:const:`telegram.constants.RichTextType.REFERENCE`"""
     REFERENCE_LINK: ClassVar[str] = constants.RichTextType.REFERENCE_LINK
     """:const:`telegram.constants.RichTextType.REFERENCE_LINK`"""
+    BUTTON: ClassVar[str] = constants.RichTextType.BUTTON
+    """:const:`telegram.constants.RichTextType.BUTTON`"""
 
     type: str = tg_field(compare=True, enum=constants.RichTextType)
 
@@ -809,3 +818,105 @@ class RichTextReferenceLink(RichText):
     type: str = tg_field(init=False, default=RichText.REFERENCE_LINK)
     text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
     reference_name: str = tg_field(compare=True)
+
+
+@tg_dataclass()
+class RichMessageButton(TelegramObject):
+    """This object represents a button in a rich message.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if all their attributes are equal.
+
+    Note:
+        * Exactly one of the fields other than :attr:`text` and :attr:`style` must be used to
+          specify the type of the button.
+        * :attr:`callback_data` is not stored by :class:`telegram.ext.CallbackDataCache`. If
+          your bot allows arbitrary callback data, the :attr:`telegram.CallbackQuery.data` of a
+          press on this button will be an instance of :class:`telegram.ext.InvalidCallbackData`.
+
+    .. versionadded:: NEXT.VERSION
+
+    Args:
+        text (:obj:`str` | :class:`telegram.RichText` | \
+            Sequence[:obj:`str` | :class:`telegram.RichText`]): Text of the button. May contain
+            only plain text, :class:`telegram.RichTextCustomEmoji` and
+            :class:`telegram.RichTextDateTime` entities.
+        style (:obj:`str`, optional): Style of the button. Must be one of
+            :tg-const:`telegram.constants.KeyboardButtonStyle.DANGER`,
+            :tg-const:`telegram.constants.KeyboardButtonStyle.SUCCESS`,
+            :tg-const:`telegram.constants.KeyboardButtonStyle.PRIMARY` or ``"link"`` (the button
+            is shown as a regular link without borders). Apps may use theme-specific colors for
+            the button background and text based on the style. The style ``"link"`` is allowed
+            only for callback buttons.
+        url (:obj:`str`, optional): HTTP or ``tg://`` URL to be opened when the button is
+            pressed. Links ``tg://user?id=<user_id>`` can be used to mention a user by their
+            identifier without using a username, if this is allowed by their privacy settings.
+        callback_data (:obj:`str`, optional): Data to be sent in a callback query to the bot when
+            the button is pressed, UTF-8
+            :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MIN_CALLBACK_DATA`-
+            :tg-const:`telegram.constants.InlineKeyboardButtonLimit.MAX_CALLBACK_DATA` bytes.
+        web_app (:class:`telegram.WebAppInfo`, optional): Description of the `Web App
+            <https://core.telegram.org/bots/webapps>`_ that will be launched when the user presses
+            the button. The Web App will be able to send an arbitrary message on behalf of the
+            user using the method :meth:`~telegram.Bot.answer_web_app_query`. Available only in
+            private chats between a user and the bot. Not supported for messages sent on behalf
+            of a Telegram Business account.
+        login_url (:class:`telegram.LoginUrl`, optional): An ``HTTPS`` URL used to automatically
+            authorize the user. Can be used as a replacement for the `Telegram Login Widget
+            <https://core.telegram.org/widgets/login>`_. Not supported for ephemeral messages.
+        switch_inline_query (:obj:`str`, optional): If set, pressing the button will prompt the
+            user to select one of their chats, open that chat and insert the bot's username and
+            the specified inline query in the input field. May be empty, in which case just the
+            bot's username will be inserted. Not supported for messages sent in channel direct
+            messages chats and on behalf of a Telegram Business account.
+        switch_inline_query_current_chat (:obj:`str`, optional): If set, pressing the button will
+            insert the bot's username and the specified inline query in the current chat's input
+            field. May be empty, in which case only the bot's username will be inserted. Not
+            supported in channels and for messages sent in channel direct messages chats and on
+            behalf of a Telegram Business account.
+        switch_inline_query_chosen_chat (:class:`telegram.SwitchInlineQueryChosenChat`, \
+            optional): If set, pressing the button will prompt the user to select one of their
+            chats of the specified type, open that chat and insert the bot's username and the
+            specified inline query in the input field. Not supported for messages sent in channel
+            direct messages chats and on behalf of a Telegram Business account.
+        copy_text (:class:`telegram.CopyTextButton`, optional): A button that copies the
+            specified text to the clipboard.
+        disabled (:class:`telegram.DisabledButton`, optional): If set, then the button is
+            disabled and does nothing.
+    """
+
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    style: str | None = tg_field(compare=True, default=None)
+    url: str | None = tg_field(compare=True, default=None)
+    callback_data: str | None = tg_field(compare=True, default=None)
+    web_app: WebAppInfo | None = tg_field(compare=True, default=None)
+    login_url: LoginUrl | None = tg_field(compare=True, default=None)
+    switch_inline_query: str | None = tg_field(compare=True, default=None)
+    switch_inline_query_current_chat: str | None = tg_field(compare=True, default=None)
+    switch_inline_query_chosen_chat: SwitchInlineQueryChosenChat | None = tg_field(
+        compare=True, default=None
+    )
+    copy_text: CopyTextButton | None = tg_field(compare=True, default=None)
+    disabled: DisabledButton | None = tg_field(compare=True, default=None)
+
+
+@tg_dataclass()
+class RichTextButton(RichText):
+    """A button.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`button` are equal.
+
+    .. versionadded:: NEXT.VERSION
+
+    Args:
+        button (:class:`telegram.RichMessageButton`): The button.
+
+    Attributes:
+        type (:obj:`str`): Type of the rich text. Always
+            :tg-const:`~telegram.RichText.BUTTON`.
+    """
+
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=RichText.BUTTON)
+    button: RichMessageButton = tg_field(compare=True)

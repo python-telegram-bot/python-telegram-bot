@@ -22,14 +22,19 @@ from collections.abc import Sequence
 import pytest
 
 from telegram import (
+    CopyTextButton,
     Dice,
+    DisabledButton,
+    LoginUrl,
     PhotoSize,
+    RichMessageButton,
     RichText,
     RichTextAnchor,
     RichTextAnchorLink,
     RichTextBankCardNumber,
     RichTextBold,
     RichTextBotCommand,
+    RichTextButton,
     RichTextCashtag,
     RichTextCode,
     RichTextCustomEmoji,
@@ -51,18 +56,22 @@ from telegram import (
     RichTextTonAddress,
     RichTextUnderline,
     RichTextUrl,
+    SwitchInlineQueryChosenChat,
     TelegramObject,
     User,
+    WebAppInfo,
 )
 from telegram._utils.datetime import UTC, to_timestamp
 from telegram._utils.de_json import build_union_transformer, unwrap_optional
 from telegram.constants import MessageEntityDateTimeFormats, RichTextType
+from tests.auxil.slots import mro_slots
 
 
 class RichTextTestBase:
     text = "text"
     date = dtm.datetime(2026, 12, 14, 11, 0, tzinfo=UTC)
     user = User(1, "name", is_bot=False)
+    button = RichMessageButton("button", callback_data="data")
 
 
 # class -> value of each field after de_json; the wire JSON is built from it by json_dict
@@ -97,6 +106,7 @@ CASES = {
     RichTextAnchorLink: {"text": RichTextTestBase.text, "anchor_name": "a"},
     RichTextReference: {"text": RichTextTestBase.text, "name": "n"},
     RichTextReferenceLink: {"text": RichTextTestBase.text, "reference_name": "n"},
+    RichTextButton: {"button": RichTextTestBase.button},
 }
 
 
@@ -113,6 +123,8 @@ def other_value(value):
         return value + dtm.timedelta(days=1)
     if isinstance(value, User):
         return User(2, "other", is_bot=False)
+    if isinstance(value, RichMessageButton):
+        return RichMessageButton("other", callback_data="other")
     return f"other {value}"
 
 
@@ -232,3 +244,86 @@ class TestRichTextWithoutRequest(RichTextTestBase):
     )
     def test_union_transformer_scope(self, annotation, converted):
         assert (build_union_transformer(annotation, TelegramObject) is not None) is converted
+
+
+class RichMessageButtonTestBase:
+    text = ("Open ", RichTextCustomEmoji("123", "x"))
+    style = "link"
+    url = "https://python-telegram-bot.org"
+    callback_data = "data"
+    web_app = WebAppInfo("https://python-telegram-bot.org/web_app")
+    login_url = LoginUrl("https://python-telegram-bot.org/login")
+    switch_inline_query = "query"
+    switch_inline_query_current_chat = "current"
+    switch_inline_query_chosen_chat = SwitchInlineQueryChosenChat("chosen", allow_user_chats=True)
+    copy_text = CopyTextButton("copy")
+    disabled = DisabledButton()
+
+
+@pytest.fixture(scope="module")
+def rich_message_button():
+    return RichMessageButton(
+        text=RichMessageButtonTestBase.text,
+        style=RichMessageButtonTestBase.style,
+        url=RichMessageButtonTestBase.url,
+        callback_data=RichMessageButtonTestBase.callback_data,
+        web_app=RichMessageButtonTestBase.web_app,
+        login_url=RichMessageButtonTestBase.login_url,
+        switch_inline_query=RichMessageButtonTestBase.switch_inline_query,
+        switch_inline_query_current_chat=RichMessageButtonTestBase.switch_inline_query_current_chat,
+        switch_inline_query_chosen_chat=RichMessageButtonTestBase.switch_inline_query_chosen_chat,
+        copy_text=RichMessageButtonTestBase.copy_text,
+        disabled=RichMessageButtonTestBase.disabled,
+    )
+
+
+class TestRichMessageButtonWithoutRequest(RichMessageButtonTestBase):
+    def test_slot_behaviour(self, rich_message_button):
+        for attr in rich_message_button.__slots__:
+            assert getattr(rich_message_button, attr, "err") != "err", f"got extra slot '{attr}'"
+        assert len(mro_slots(rich_message_button)) == len(set(mro_slots(rich_message_button)))
+
+    def test_de_json(self, rich_message_button, offline_bot):
+        json_dict = rich_message_button.to_dict()
+        button = RichMessageButton.de_json(json_dict, offline_bot)
+        assert button.api_kwargs == {}
+        assert button.text == self.text
+        assert button.style == self.style
+        assert button.url == self.url
+        assert button.callback_data == self.callback_data
+        assert button.web_app == self.web_app
+        assert button.login_url == self.login_url
+        assert button.switch_inline_query == self.switch_inline_query
+        assert button.switch_inline_query_current_chat == self.switch_inline_query_current_chat
+        assert button.switch_inline_query_chosen_chat == self.switch_inline_query_chosen_chat
+        assert button.copy_text == self.copy_text
+        assert button.disabled == self.disabled
+
+    def test_to_dict(self, rich_message_button):
+        assert rich_message_button.to_dict() == {
+            "text": ["Open ", self.text[1].to_dict()],
+            "style": self.style,
+            "url": self.url,
+            "callback_data": self.callback_data,
+            "web_app": self.web_app.to_dict(),
+            "login_url": self.login_url.to_dict(),
+            "switch_inline_query": self.switch_inline_query,
+            "switch_inline_query_current_chat": self.switch_inline_query_current_chat,
+            "switch_inline_query_chosen_chat": self.switch_inline_query_chosen_chat.to_dict(),
+            "copy_text": self.copy_text.to_dict(),
+            "disabled": {},
+        }
+
+    def test_equality(self):
+        a = RichMessageButton("text", callback_data="data")
+        b = RichMessageButton("text", callback_data="data")
+        c = RichMessageButton("text", callback_data="other")
+        d = RichMessageButton("other", callback_data="data")
+        e = RichMessageButton("text", callback_data="data", disabled=DisabledButton())
+        f = Dice(5, "test")
+
+        assert a == b
+        assert hash(a) == hash(b)
+        for other in (c, d, e, f):
+            assert a != other
+            assert hash(a) != hash(other)

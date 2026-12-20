@@ -3235,6 +3235,8 @@ class RichTextType(StringEnum):
     """:obj:`str`: A :class:`telegram.RichTextReference`."""
     REFERENCE_LINK = "reference_link"
     """:obj:`str`: A :class:`telegram.RichTextReferenceLink`."""
+    BUTTON = "button"
+    """:obj:`str`: A :class:`telegram.RichTextButton`."""
 
 
 class StarTransactionsLimit(IntEnum):

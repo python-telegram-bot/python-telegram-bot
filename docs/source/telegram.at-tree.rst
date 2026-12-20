@@ -187,12 +187,14 @@ Available Types
     telegram.replykeyboardmarkup
     telegram.replykeyboardremove
     telegram.replyparameters
+    telegram.richmessagebutton
     telegram.richtext
     telegram.richtextanchor
     telegram.richtextanchorlink
     telegram.richtextbankcardnumber
     telegram.richtextbold
     telegram.richtextbotcommand
+    telegram.richtextbutton
     telegram.richtextcashtag
     telegram.richtextcode
     telegram.richtextcustomemoji
