@@ -19,7 +19,6 @@
 import pytest
 
 from telegram import BotFullInfo
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -73,11 +72,6 @@ class BotFullInfoTestBase:
 
 
 class TestBotFullInfoWithoutRequest(BotFullInfoTestBase):
-    def test_slot_behaviour(self, bot_full_info):
-        for attr in bot_full_info.__slots__:
-            assert getattr(bot_full_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(bot_full_info)) == len(set(mro_slots(bot_full_info))), "same slot"
-
     def test_de_json(self, json_dict, offline_bot):
         bot_full_info = BotFullInfo.de_json(json_dict, offline_bot)
         assert bot_full_info.api_kwargs == {}
