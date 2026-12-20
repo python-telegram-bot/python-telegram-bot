@@ -578,7 +578,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             Bot API 10.5 no longer returns a last name for bots. This property will be removed in
             future versions.
         """
-        self.bot  # noqa: B018  # raises if the bot is not initialized
+        _ = self.bot  # raises if the bot is not initialized
         warn(
             PTBDeprecationWarning(
                 "NEXT.VERSION",
