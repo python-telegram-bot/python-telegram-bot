@@ -33,7 +33,15 @@ class WebAppInfo(TelegramObject):
     Examples:
         :any:`Webapp Bot <examples.webappbot>`
 
+    Note:
+        Since July 20, 2026, Mini App methods can't be called from origins other than the
+        original domain of the Mini App. Bots can opt out of this restriction via the @BotFather
+        Mini App. In that case, the bot is responsible for ensuring that the Mini App doesn't
+        contain links to untrusted websites.
+
     .. versionadded:: 20.0
+    .. versionchanged:: NEXT.VERSION
+        Documented the origin restriction for Mini App methods.
 
     Args:
         url (:obj:`str`): An HTTPS URL of a Web App to be opened with additional data as specified

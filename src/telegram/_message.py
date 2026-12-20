@@ -910,6 +910,12 @@ class Message(MaybeInaccessibleMessage):
             .. versionchanged:: 20.3
                 For messages that are replies or part of a forum topic, the link now points
                 to the corresponding thread view.
+
+        Tip:
+            Topics in private chats with a bot can be linked via
+            ``https://t.me/<bot_username>/<message_thread_id>``.
+
+            .. versionadded:: NEXT.VERSION
         """
         if self.chat.type not in [Chat.PRIVATE, Chat.GROUP]:
             # if username doesn't exist, remove the leading -100 for supergroups in link
