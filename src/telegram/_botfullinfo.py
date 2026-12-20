@@ -18,25 +18,23 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an object that represents the full information about the bot itself."""
 
-from telegram._user import User
+from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
-@tg_dataclass(eq=False)
-class BotFullInfo(User):
+@tg_dataclass()
+class BotFullInfo(TelegramObject):
     """This object contains full information about the bot itself.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
-    considered equal, if their :attr:`~telegram.User.id` is equal. For backwards compatibility,
-    an object of this class is also considered equal to a :class:`telegram.User` with the same
-    :attr:`~telegram.User.id`.
+    considered equal, if their :attr:`id` is equal.
 
     Note:
-        For backwards compatibility, this class inherits from :class:`telegram.User`. The
-        attributes :attr:`~telegram.User.last_name`, :attr:`~telegram.User.language_code`,
-        :attr:`~telegram.User.is_premium` and :attr:`~telegram.User.added_to_attachment_menu`
-        are never set by Telegram for this class.
+        This class is not a subclass of :class:`telegram.User`. In particular, an object of this
+        class is not considered equal to a :class:`telegram.User` with the same :attr:`id`. To
+        check whether a user, e.g. :attr:`telegram.Message.from_user`, is the bot itself,
+        compare the :attr:`id` attributes instead.
 
     .. versionadded:: NEXT.VERSION
 
@@ -44,57 +42,53 @@ class BotFullInfo(User):
         id (:obj:`int`): Unique identifier for this bot.
         is_bot (:obj:`bool`): Always :obj:`True`.
         first_name (:obj:`str`): Bot's first name.
-        username (:obj:`str`, optional): Bot's username.
-        can_join_groups (:obj:`bool`, optional): :obj:`True`, if the bot can be added to groups.
-        can_read_all_group_messages (:obj:`bool`, optional): :obj:`True`, if
+        can_join_groups (:obj:`bool`): :obj:`True`, if the bot can be added to groups.
+        can_read_all_group_messages (:obj:`bool`): :obj:`True`, if
             `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ is disabled for
             the bot.
-        supports_guest_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports guest
-            queries from chats it is not a member of.
-        supports_inline_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports inline
-            queries.
-        can_connect_to_business (:obj:`bool`, optional): :obj:`True`, if the bot can be connected
-            to a user account to manage it.
-        has_main_web_app (:obj:`bool`, optional): :obj:`True`, if the bot has a main Web App.
-        has_topics_enabled (:obj:`bool`, optional): :obj:`True`, if the bot has forum topic mode
-            enabled in private chats.
-        allows_users_to_create_topics (:obj:`bool`, optional): :obj:`True`, if the bot allows
-            users to create and delete topics in private chats.
-        can_manage_bots (:obj:`bool`, optional): :obj:`True`, if other bots can be created to be
-            controlled by the bot.
-        last_name (:obj:`str`, optional): Inherited from :class:`telegram.User`. Never set by
-            Telegram for this class.
-        language_code (:obj:`str`, optional): Inherited from :class:`telegram.User`. Never set by
-            Telegram for this class.
-        is_premium (:obj:`bool`, optional): Inherited from :class:`telegram.User`. Never set by
-            Telegram for this class.
-        added_to_attachment_menu (:obj:`bool`, optional): Inherited from :class:`telegram.User`.
-            Never set by Telegram for this class.
+        supports_guest_queries (:obj:`bool`): :obj:`True`, if the bot supports guest queries from
+            chats it is not a member of.
+        supports_inline_queries (:obj:`bool`): :obj:`True`, if the bot supports inline queries.
+        needs_inline_query_location (:obj:`bool`): :obj:`True`, if the bot requests the location
+            of the user with every inline query.
+        can_connect_to_business (:obj:`bool`): :obj:`True`, if the bot can be connected to a user
+            account to manage it.
+        has_main_web_app (:obj:`bool`): :obj:`True`, if the bot has a main Web App.
+        has_topics_enabled (:obj:`bool`): :obj:`True`, if the bot has forum topic mode enabled in
+            private chats.
+        allows_users_to_create_topics (:obj:`bool`): :obj:`True`, if the bot allows users to
+            create and delete topics in private chats.
+        has_topic_sidebar (:obj:`bool`): :obj:`True`, if topics in private chats with the bot are
+            shown in a sidebar.
+        can_manage_bots (:obj:`bool`): :obj:`True`, if other bots can be created to be controlled
+            by the bot.
+        supports_join_request_queries (:obj:`bool`): :obj:`True`, if the bot supports join request
+            queries and can be assigned to process them.
+        username (:obj:`str`, optional): Bot's username.
         active_usernames (Sequence[:obj:`str`], optional): If non-empty, the list of all active
             usernames of the bot.
         inline_query_placeholder (:obj:`str`, optional): Placeholder for inline queries, which is
             shown in the input field after the bot's username. Omitted if the default placeholder
             is used.
-        needs_inline_query_location (:obj:`bool`, optional): :obj:`True`, if the bot requests
-            the location of the user with every inline query.
-        has_topic_sidebar (:obj:`bool`, optional): :obj:`True`, if topics in private chats with
-            the bot are shown in a sidebar.
-        supports_join_request_queries (:obj:`bool`, optional): :obj:`True`, if the bot supports
-            join request queries and can be assigned to process them.
     """
 
+    # Required
+    id: int = tg_field(compare=True)
+    is_bot: bool = tg_field()
+    first_name: str = tg_field()
+    can_join_groups: bool = tg_field()
+    can_read_all_group_messages: bool = tg_field()
+    supports_guest_queries: bool = tg_field()
+    supports_inline_queries: bool = tg_field()
+    needs_inline_query_location: bool = tg_field()
+    can_connect_to_business: bool = tg_field()
+    has_main_web_app: bool = tg_field()
+    has_topics_enabled: bool = tg_field()
+    allows_users_to_create_topics: bool = tg_field()
+    has_topic_sidebar: bool = tg_field()
+    can_manage_bots: bool = tg_field()
+    supports_join_request_queries: bool = tg_field()
+    # Optional
+    username: str | None = tg_field(default=None)
     active_usernames: tuple[str, ...] = tg_field(default=None, converter=parse_sequence_arg)
     inline_query_placeholder: str | None = tg_field(default=None)
-    needs_inline_query_location: bool | None = tg_field(default=None)
-    has_topic_sidebar: bool | None = tg_field(default=None)
-    supports_join_request_queries: bool | None = tg_field(default=None)
-
-    # Equal to a `User` with the same id, so that e.g. `message.from_user == bot.bot` keeps working
-    def __eq__(self, other: object) -> bool:
-        if isinstance(other, User):
-            return self.id == other.id
-        return NotImplemented
-
-    def __hash__(self) -> int:
-        # Matches the hash generated for `User`
-        return hash((User, (self.id,)))

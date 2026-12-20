@@ -47,13 +47,22 @@ def _get_bot_user(token: str) -> BotFullInfo:
         "username",
     ).strip("@")
     return BotFullInfo(
-        user_id,
-        first_name,
+        id=user_id,
         is_bot=True,
-        username=username,
+        first_name=first_name,
         can_join_groups=True,
         can_read_all_group_messages=False,
+        supports_guest_queries=False,
         supports_inline_queries=True,
+        needs_inline_query_location=False,
+        can_connect_to_business=False,
+        has_main_web_app=False,
+        has_topics_enabled=False,
+        allows_users_to_create_topics=False,
+        has_topic_sidebar=False,
+        can_manage_bots=False,
+        supports_join_request_queries=False,
+        username=username,
     )
 
 

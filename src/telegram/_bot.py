@@ -122,7 +122,7 @@ from telegram.error import EndPointNotFound, InvalidToken
 from telegram.request import BaseRequest, RequestData
 from telegram.request._httpxrequest import HTTPXRequest
 from telegram.request._requestparameter import RequestParameter
-from telegram.warnings import PTBUserWarning
+from telegram.warnings import PTBDeprecationWarning, PTBUserWarning
 
 if TYPE_CHECKING:
     from telegram import (
@@ -540,8 +540,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         """:class:`telegram.BotFullInfo`: Information about the bot as returned by :meth:`get_me`.
 
         .. versionchanged:: NEXT.VERSION
-            Now a :class:`telegram.BotFullInfo` instance, which inherits from
-            :class:`telegram.User`.
+            |bot_full_info_breaking|
 
         Warning:
             This value is the cached return value of :meth:`get_me`. If the bots profile is
@@ -572,18 +571,29 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         return self.bot.first_name
 
     @property
-    def last_name(self) -> str:
-        """:obj:`str`: Optional. Bot's last name. Shortcut for the corresponding attribute of
-        :attr:`bot`.
+    def last_name(self) -> None:
+        """:obj:`None`: Always :obj:`None`, as bots don't have a last name.
+
+        .. deprecated:: NEXT.VERSION
+            Bot API 10.5 no longer returns a last name for bots. This property will be removed in
+            future versions.
         """
-        return self.bot.last_name  # type: ignore
+        self.bot  # noqa: B018  # raises if the bot is not initialized
+        warn(
+            PTBDeprecationWarning(
+                "NEXT.VERSION",
+                "`Bot.last_name` is deprecated, as Bot API 10.5 no longer returns a last name "
+                "for bots.",
+            ),
+            stacklevel=2,
+        )
 
     @property
     def username(self) -> str:
         """:obj:`str`: Bot's username. Shortcut for the corresponding attribute of
         :attr:`bot`.
         """
-        return self.bot.username  # type: ignore
+        return self.bot.username  # type: ignore[return-value]
 
     @property
     def link(self) -> str:
@@ -592,24 +602,24 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     @property
     def can_join_groups(self) -> bool:
-        """:obj:`bool`: Bot's :attr:`telegram.User.can_join_groups` attribute. Shortcut for the
-        corresponding attribute of :attr:`bot`.
+        """:obj:`bool`: Bot's :attr:`telegram.BotFullInfo.can_join_groups` attribute. Shortcut
+        for the corresponding attribute of :attr:`bot`.
         """
-        return self.bot.can_join_groups  # type: ignore
+        return self.bot.can_join_groups
 
     @property
     def can_read_all_group_messages(self) -> bool:
-        """:obj:`bool`: Bot's :attr:`telegram.User.can_read_all_group_messages` attribute.
-        Shortcut for the corresponding attribute of :attr:`bot`.
+        """:obj:`bool`: Bot's :attr:`telegram.BotFullInfo.can_read_all_group_messages`
+        attribute. Shortcut for the corresponding attribute of :attr:`bot`.
         """
-        return self.bot.can_read_all_group_messages  # type: ignore
+        return self.bot.can_read_all_group_messages
 
     @property
     def supports_inline_queries(self) -> bool:
-        """:obj:`bool`: Bot's :attr:`telegram.User.supports_inline_queries` attribute.
+        """:obj:`bool`: Bot's :attr:`telegram.BotFullInfo.supports_inline_queries` attribute.
         Shortcut for the corresponding attribute of :attr:`bot`.
         """
-        return self.bot.supports_inline_queries  # type: ignore
+        return self.bot.supports_inline_queries
 
     @property
     def name(self) -> str:
@@ -1000,9 +1010,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         """A simple method for testing your bot's auth token. Requires no parameters.
 
         .. versionchanged:: NEXT.VERSION
-            Returns a :class:`telegram.BotFullInfo` instead of a :class:`telegram.User`. As
-            :class:`telegram.BotFullInfo` inherits from :class:`telegram.User`, this is backwards
-            compatible.
+            |bot_full_info_breaking|
 
         Returns:
             :class:`telegram.BotFullInfo`: Full information about the bot.
@@ -9426,43 +9434,55 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
 
         Args:
             supports_inline_queries (:obj:`bool`, optional): Pass :obj:`True` to enable inline
-                mode for the bot, or :obj:`False` to disable it.
-            inline_query_placeholder (:obj:`str`, optional): Placeholder for the input field shown
-                after the bot's username when inline mode is used. Pass an empty string to use
-                the default placeholder.
+                mode for the bot or :obj:`False` to disable it.
+            inline_query_placeholder (:obj:`str`, optional): New placeholder for inline queries,
+                which is shown in the input field after the bot's username. Pass an empty string
+                to use the default placeholder.
             needs_inline_query_location (:obj:`bool`, optional): Pass :obj:`True` to request the
-                location of the user with every inline query.
-            inline_feedback_share_denominator (:obj:`int`, optional): The bot receives one of
-                every N inline results chosen by users, where N is this value. Must be one of
-                ``1``, ``10``, ``100`` or ``1000``. Pass ``0`` to stop receiving chosen inline
+                location of the user with every inline query to the bot or :obj:`False` to stop
+                requesting it.
+            inline_feedback_share_denominator (:obj:`int`, optional): Denominator of the share of
+                chosen inline results received by the bot; the bot receives ``1`` out of
+                :paramref:`inline_feedback_share_denominator` chosen results. Must be one of
+                ``1``, ``10``, ``100``, or ``1000``. Pass ``0`` to stop receiving chosen inline
                 results.
             can_join_groups (:obj:`bool`, optional): Pass :obj:`True` to allow adding the bot to
-                groups, or :obj:`False` to disallow it.
+                groups or :obj:`False` to disallow it.
             can_read_all_group_messages (:obj:`bool`, optional): Pass :obj:`True` to disable
-                privacy mode, or :obj:`False` to enable it.
+                `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ for the bot
+                or :obj:`False` to enable it.
             can_connect_to_business (:obj:`bool`, optional): Pass :obj:`True` to allow connecting
-                the bot to user accounts, or :obj:`False` to disallow it.
-            can_manage_bots (:obj:`bool`, optional): Pass :obj:`True` to allow the bot to create
-                bots controlled by it, or :obj:`False` to disallow it.
+                the bot to user accounts to manage them or :obj:`False` to disallow it.
+            can_manage_bots (:obj:`bool`, optional): Pass :obj:`True` to allow creating other bots
+                that will be controlled by the bot or :obj:`False` to disallow it.
             supports_guest_queries (:obj:`bool`, optional): Pass :obj:`True` to allow guest
-                queries from chats the bot is not a member of, or :obj:`False` to disallow them.
-            supports_join_request_queries (:obj:`bool`, optional): Pass :obj:`True` to allow the
-                bot to be assigned to process join request queries, or :obj:`False` to disallow
-                it.
+                queries to the bot from chats it isn't a member of or :obj:`False` to disallow
+                them.
+            supports_join_request_queries (:obj:`bool`, optional): Pass :obj:`True` to allow
+                assigning the bot to process join request queries or :obj:`False` to disallow it.
             has_topics_enabled (:obj:`bool`, optional): Pass :obj:`True` to enable forum topic
-                mode in private chats with the bot, or :obj:`False` to disable it.
+                mode in private chats with the bot or :obj:`False` to disable it.
             allows_users_to_create_topics (:obj:`bool`, optional): Pass :obj:`True` to allow
-                users to create and delete topics in private chats with the bot, or :obj:`False`
+                users to create and delete topics in private chats with the bot or :obj:`False`
                 to disallow it.
             has_topic_sidebar (:obj:`bool`, optional): Pass :obj:`True` to show topics in private
-                chats with the bot in a sidebar, or :obj:`False` to stop doing so.
+                chats with the bot in a sidebar or :obj:`False` to stop showing them in a sidebar.
             can_communicate_with_bots (:obj:`bool`, optional): Pass :obj:`True` to allow the bot
-                to communicate with other bots, or :obj:`False` to disallow it.
-            callback_query_mode (:obj:`str`, optional): The way callback queries from buttons of
-                messages sent by the bot are delivered. One of
-                :attr:`telegram.constants.CallbackQueryMode.DEFAULT`,
-                :attr:`telegram.constants.CallbackQueryMode.AUTO` or
-                :attr:`telegram.constants.CallbackQueryMode.INLINE`.
+                to communicate with other bots in groups, private chats, and through business
+                accounts or :obj:`False` to disallow it.
+            callback_query_mode (:obj:`str`, optional): Mode in which the bot receives callback
+                queries from buttons in messages sent by the bot. Must be one of
+                :attr:`~telegram.constants.CallbackQueryMode.DEFAULT` (the field
+                :attr:`telegram.CallbackQuery.message` is always used and contains a
+                :class:`telegram.InaccessibleMessage` if the message is inaccessible to the bot),
+                :attr:`~telegram.constants.CallbackQueryMode.AUTO` (the field
+                :attr:`telegram.CallbackQuery.inline_message_id` is used instead of the field
+                :attr:`telegram.CallbackQuery.message` if the message is inaccessible to the bot;
+                the field :attr:`telegram.CallbackQuery.message` can still contain an inaccessible
+                message if the message has just been deleted), or
+                :attr:`~telegram.constants.CallbackQueryMode.INLINE` (the field
+                :attr:`telegram.CallbackQuery.inline_message_id` is always used instead of the
+                field :attr:`telegram.CallbackQuery.message`).
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -12244,12 +12264,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
 
     def to_dict(self, recursive: bool = True) -> JSONDict:  # noqa: ARG002
         """See :meth:`telegram.TelegramObject.to_dict`."""
-        data: JSONDict = {"id": self.id, "username": self.username, "first_name": self.first_name}
-
-        if self.last_name:
-            data["last_name"] = self.last_name
-
-        return data
+        return {"id": self.id, "username": self.username, "first_name": self.first_name}
 
     # camelCase aliases
     getMe = get_me

@@ -109,7 +109,7 @@ from telegram.error import BadRequest, EndPointNotFound, InvalidToken, TimedOut
 from telegram.ext import ExtBot, InvalidCallbackData
 from telegram.helpers import escape_markdown
 from telegram.request import BaseRequest, HTTPXRequest, RequestData
-from telegram.warnings import PTBUserWarning
+from telegram.warnings import PTBDeprecationWarning, PTBUserWarning
 from tests.auxil.bot_method_checks import check_defaults_handling
 from tests.auxil.ci_bots import FALLBACKS
 from tests.auxil.envvars import GITHUB_ACTIONS
@@ -342,8 +342,7 @@ class TestBotWithoutRequest:
         assert to_dict_bot["id"] == offline_bot.id
         assert to_dict_bot["username"] == offline_bot.username
         assert to_dict_bot["first_name"] == offline_bot.first_name
-        if offline_bot.last_name:
-            assert to_dict_bot["last_name"] == offline_bot.last_name
+        assert "last_name" not in to_dict_bot
 
     async def test_initialize_and_shutdown(self, offline_bot: PytestExtBot, monkeypatch):
         async def initialize(*args, **kwargs):
@@ -542,20 +541,32 @@ class TestBotWithoutRequest:
         finally:
             await bot.shutdown()
 
-    async def test_get_me_and_properties(self, offline_bot):
+    async def test_get_me_and_properties(self, offline_bot, monkeypatch):
         get_me_bot = await offline_bot.get_me()
 
         assert isinstance(get_me_bot, BotFullInfo)
-        assert isinstance(get_me_bot, User)
         assert get_me_bot.id == offline_bot.id
         assert get_me_bot.username == offline_bot.username
         assert get_me_bot.first_name == offline_bot.first_name
-        assert get_me_bot.last_name == offline_bot.last_name
-        assert get_me_bot.name == offline_bot.name
+        assert f"@{get_me_bot.username}" == offline_bot.name
         assert get_me_bot.can_join_groups == offline_bot.can_join_groups
         assert get_me_bot.can_read_all_group_messages == offline_bot.can_read_all_group_messages
         assert get_me_bot.supports_inline_queries == offline_bot.supports_inline_queries
         assert f"https://t.me/{get_me_bot.username}" == offline_bot.link
+
+        with pytest.warns(PTBDeprecationWarning, match="`Bot.last_name` is deprecated") as record:
+            assert offline_bot.last_name is None
+        assert record[0].filename == __file__, "wrong stacklevel"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("getMe")
+            return get_me_bot.to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        # The offline bot overrides get_me with a cached value, so call the original method
+        result = await Bot.get_me(offline_bot)
+        assert type(result) is BotFullInfo
+        assert result.to_dict() == get_me_bot.to_dict()
 
     def test_bot_pickling_error(self, offline_bot):
         with pytest.raises(pickle.PicklingError, match="Bot objects cannot be pickled"):
@@ -890,28 +901,6 @@ class TestBotWithoutRequest:
             == copied_result.input_message_content.parse_mode
         )
 
-    async def test_get_me_returns_bot_full_info(self, offline_bot, monkeypatch):
-        bot_full_info = BotFullInfo(
-            1,
-            "first_name",
-            True,
-            username="username",
-            active_usernames=["username"],
-            has_topic_sidebar=True,
-        )
-
-        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
-            assert url.endswith("getMe")
-            return bot_full_info.to_dict()
-
-        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        # The offline bot overrides get_me with a cached value, so call the original method
-        result = await Bot.get_me(offline_bot)
-        assert type(result) is BotFullInfo
-        assert result == bot_full_info
-        assert result.active_usernames == ("username",)
-        assert result.has_topic_sidebar is True
-
     async def test_set_my_settings(self, offline_bot, monkeypatch):
         expected = {
             "supports_inline_queries": True,
@@ -938,14 +927,6 @@ class TestBotWithoutRequest:
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
         assert await offline_bot.set_my_settings(**expected)
-
-    async def test_set_my_settings_only_passed(self, offline_bot, monkeypatch):
-        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
-            assert request_data.parameters == {"has_topic_sidebar": False}
-            return True
-
-        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.set_my_settings(has_topic_sidebar=False)
 
     async def test_answer_guest_query(self, offline_bot, raw_bot, monkeypatch):
         params = False

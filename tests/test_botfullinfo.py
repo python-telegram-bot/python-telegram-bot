@@ -16,11 +16,10 @@
 #
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
-import warnings
-
 import pytest
 
-from telegram import BotFullInfo, User
+from telegram import BotFullInfo
+from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -74,6 +73,11 @@ class BotFullInfoTestBase:
 
 
 class TestBotFullInfoWithoutRequest(BotFullInfoTestBase):
+    def test_slot_behaviour(self, bot_full_info):
+        for attr in bot_full_info.__slots__:
+            assert getattr(bot_full_info, attr, "err") != "err", f"got extra slot '{attr}'"
+        assert len(mro_slots(bot_full_info)) == len(set(mro_slots(bot_full_info))), "same slot"
+
     def test_de_json(self, json_dict, offline_bot):
         bot_full_info = BotFullInfo.de_json(json_dict, offline_bot)
         assert bot_full_info.api_kwargs == {}
@@ -100,35 +104,17 @@ class TestBotFullInfoWithoutRequest(BotFullInfoTestBase):
     def test_to_dict(self, bot_full_info, json_dict):
         assert bot_full_info.to_dict() == json_dict
 
-    def test_is_user(self, bot_full_info):
-        assert isinstance(bot_full_info, User)
-        assert bot_full_info.name == f"@{self.username}"
-        assert bot_full_info.link == f"https://t.me/{self.username}"
-
-    def test_no_deprecation_warning(self, json_dict, offline_bot):
-        with warnings.catch_warnings():
-            warnings.simplefilter("error")
-            BotFullInfo(**json_dict)
-            BotFullInfo.de_json(json_dict, offline_bot)
-
-    def test_equality(self):
-        a = BotFullInfo(self.id_, self.first_name, self.is_bot)
-        b = BotFullInfo(self.id_, "other_name", self.is_bot, has_topic_sidebar=True)
-        c = BotFullInfo(2, self.first_name, self.is_bot)
+    def test_equality(self, json_dict):
+        a = BotFullInfo(**json_dict)
+        b = BotFullInfo(**{**json_dict, "first_name": "other_name", "has_topic_sidebar": False})
+        c = BotFullInfo(**{**json_dict, "id": 2})
+        d = BotFullInfo(**{**json_dict, "username": "other_username"})
 
         assert a == b
         assert hash(a) == hash(b)
+
         assert a != c
         assert hash(a) != hash(c)
 
-    def test_equality_with_user(self):
-        bot_full_info = BotFullInfo(self.id_, self.first_name, self.is_bot)
-        same_user = User(self.id_, "other_name", self.is_bot)
-        other_user = User(2, self.first_name, self.is_bot)
-
-        assert bot_full_info == same_user
-        assert same_user == bot_full_info
-        assert hash(bot_full_info) == hash(same_user)
-        assert bot_full_info != other_user
-        assert other_user != bot_full_info
-        assert bot_full_info != object()
+        assert a == d
+        assert hash(a) == hash(d)

@@ -195,8 +195,6 @@ PTB_EXTRA_PARAMS = {
         "can_manage_bots",
         "supports_guest_queries",
     },
-    # Inherited from User for backwards compatibility
-    "BotFullInfo": {"last_name", "language_code", "is_premium", "added_to_attachment_menu"},
 }
 
 
@@ -244,21 +242,6 @@ IGNORED_PARAM_REQUIREMENTS = {
     "send_venue": {"latitude", "longitude", "title", "address"},
     "send_contact": {"phone_number", "first_name"},
     # ---->
-    # Optional in User, from which BotFullInfo inherits for backwards compatibility
-    "BotFullInfo": {
-        "can_join_groups",
-        "can_read_all_group_messages",
-        "supports_inline_queries",
-        "can_connect_to_business",
-        "has_main_web_app",
-        "has_topics_enabled",
-        "allows_users_to_create_topics",
-        "can_manage_bots",
-        "supports_guest_queries",
-        "needs_inline_query_location",
-        "has_topic_sidebar",
-        "supports_join_request_queries",
-    },
 }
 
 

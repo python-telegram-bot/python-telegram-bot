@@ -27,7 +27,7 @@ from random import randrange
 
 import pytest
 
-from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update, User
 from telegram.error import InvalidToken, RetryAfter, TelegramError, TimedOut
 from telegram.ext import ExtBot, InvalidCallbackData, Updater
 from tests.auxil.build_messages import make_message, make_message_update
@@ -970,7 +970,7 @@ class TestUpdater:
                     message="test_webhook_arbitrary_callback_data",
                     message_factory=make_message,
                     reply_markup=reply_markup,
-                    user=updater.bot.bot,
+                    user=User(updater.bot.id, updater.bot.first_name, True),
                 )
 
                 await send_webhook_message(ip, port, update.to_json(), "TOKEN")

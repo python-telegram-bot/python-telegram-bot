@@ -51,8 +51,8 @@ class CallbackQuery(TelegramObject):
     This object represents an incoming callback query from a callback button in an inline keyboard.
 
     If the button that originated the query was attached to a message sent by the bot, the field
-    :attr:`message` will be present, unless :attr:`inline_message_id` is used instead according
-    to the :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` set via
+    :attr:`message` will be present, unless :attr:`inline_message_id` is used instead as specified
+    by the parameter :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` of the method
     :meth:`telegram.Bot.set_my_settings`. If the button was attached to a message sent via the bot
     (in inline mode), the field :attr:`inline_message_id` will be present.
 
@@ -91,8 +91,9 @@ class CallbackQuery(TelegramObject):
             message, which originated the query, can contain no callback buttons with this data.
         inline_message_id (:obj:`str`, optional): Identifier of the message sent via the bot in
             inline mode, that originated the query. Can also be present for messages sent by the
-            bot, depending on the :paramref:`~telegram.Bot.set_my_settings.callback_query_mode`
-            set via :meth:`telegram.Bot.set_my_settings`.
+            bot, as specified by the parameter
+            :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` of the method
+            :meth:`telegram.Bot.set_my_settings`.
 
             .. versionchanged:: NEXT.VERSION
                 Can also be present for messages sent by the bot.

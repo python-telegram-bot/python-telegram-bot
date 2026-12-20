@@ -212,18 +212,16 @@ class User(TelegramObject):
 
     def __post_init__(self) -> None:
         super(User, self).__post_init__()  # noqa: UP008  # pylint: disable=super-with-arguments
-        # BotFullInfo is the intended home of these attributes, so only plain Users warn
-        if self.__class__ is User:
-            for name in _BOT_FULL_INFO_ATTRS:
-                if getattr(self, name) is not None:
-                    warn(
-                        PTBDeprecationWarning(
-                            "NEXT.VERSION",
-                            f"The attribute `{name}` of `User` is deprecated, as Bot API 10.5 "
-                            "moved it to `BotFullInfo`.",
-                        ),
-                        stacklevel=3,
-                    )
+        for name in _BOT_FULL_INFO_ATTRS:
+            if getattr(self, name) is not None:
+                warn(
+                    PTBDeprecationWarning(
+                        "NEXT.VERSION",
+                        f"The attribute `{name}` of `User` is deprecated, as Bot API 10.5 "
+                        "moved it to `BotFullInfo`.",
+                    ),
+                    stacklevel=3,
+                )
 
     @property
     def name(self) -> str:
