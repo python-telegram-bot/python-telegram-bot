@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import ChosenInlineResult, Location, User, Voice
+from tests.auxil.deserialization import DeserializationTestBase
 from tests.conftest import unfrozen
 
 
@@ -40,35 +41,32 @@ def chosen_inline_result(user):
 class ChosenInlineResultTestBase:
     result_id = "result id"
     query = "query text"
+    location = Location(-42.003, 34.004)
+    inline_message_id = "a random id"
 
 
-class TestChosenInlineResultWithoutRequest(ChosenInlineResultTestBase):
-    def test_de_json_required(self, offline_bot, user):
-        json_dict = {"result_id": self.result_id, "from": user.to_dict(), "query": self.query}
-        result = ChosenInlineResult.de_json(json_dict, offline_bot)
-        assert result.api_kwargs == {}
+class TestChosenInlineResultWithoutRequest(ChosenInlineResultTestBase, DeserializationTestBase):
+    de_json_class = ChosenInlineResult
 
-        assert result.result_id == self.result_id
-        assert result.from_user == user
-        assert result.query == self.query
-
-    def test_de_json_all(self, offline_bot, user):
-        loc = Location(-42.003, 34.004)
-        json_dict = {
+    @pytest.fixture
+    def de_json_dict(self, user):
+        return {
             "result_id": self.result_id,
             "from": user.to_dict(),
             "query": self.query,
-            "location": loc.to_dict(),
-            "inline_message_id": "a random id",
+            "location": self.location.to_dict(),
+            "inline_message_id": self.inline_message_id,
         }
-        result = ChosenInlineResult.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict, user):
+        result = ChosenInlineResult.de_json(de_json_dict, offline_bot)
         assert result.api_kwargs == {}
 
         assert result.result_id == self.result_id
         assert result.from_user == user
         assert result.query == self.query
-        assert result.location == loc
-        assert result.inline_message_id == "a random id"
+        assert result.location == self.location
+        assert result.inline_message_id == self.inline_message_id
 
     def test_to_dict(self, chosen_inline_result):
         chosen_inline_result_dict = chosen_inline_result.to_dict()

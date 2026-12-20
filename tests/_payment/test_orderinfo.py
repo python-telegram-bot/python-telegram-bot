@@ -19,6 +19,7 @@
 import pytest
 
 from telegram import OrderInfo, ShippingAddress
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -38,15 +39,20 @@ class OrderInfoTestBase:
     shipping_address = ShippingAddress("GB", "", "London", "12 Grimmauld Place", "", "WC1")
 
 
-class TestOrderInfoWithoutRequest(OrderInfoTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
+class TestOrderInfoWithoutRequest(OrderInfoTestBase, DeserializationTestBase):
+    de_json_class = OrderInfo
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
             "name": self.name,
             "phone_number": self.phone_number,
             "email": self.email,
             "shipping_address": self.shipping_address.to_dict(),
         }
-        order_info = OrderInfo.de_json(json_dict, offline_bot)
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        order_info = OrderInfo.de_json(de_json_dict, offline_bot)
         assert order_info.api_kwargs == {}
 
         assert order_info.name == self.name

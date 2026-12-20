@@ -20,6 +20,7 @@
 import pytest
 
 from telegram import Dice, PaidMessagePriceChanged
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 class PaidMessagePriceChangedTestBase:
@@ -31,15 +32,22 @@ def paid_message_price_changed():
     return PaidMessagePriceChanged(PaidMessagePriceChangedTestBase.paid_message_star_count)
 
 
-class TestPaidMessagePriceChangedWithoutRequest(PaidMessagePriceChangedTestBase):
+class TestPaidMessagePriceChangedWithoutRequest(
+    PaidMessagePriceChangedTestBase, DeserializationTestBase
+):
+    de_json_class = PaidMessagePriceChanged
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"paid_message_star_count": self.paid_message_star_count}
+
     def test_to_dict(self, paid_message_price_changed):
         pmpc_dict = paid_message_price_changed.to_dict()
         assert isinstance(pmpc_dict, dict)
         assert pmpc_dict["paid_message_star_count"] == self.paid_message_star_count
 
-    def test_de_json(self, offline_bot):
-        json_dict = {"paid_message_star_count": self.paid_message_star_count}
-        pmpc = PaidMessagePriceChanged.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, de_json_dict):
+        pmpc = PaidMessagePriceChanged.de_json(de_json_dict, offline_bot)
         assert isinstance(pmpc, PaidMessagePriceChanged)
         assert pmpc.paid_message_star_count == self.paid_message_star_count
         assert pmpc.api_kwargs == {}

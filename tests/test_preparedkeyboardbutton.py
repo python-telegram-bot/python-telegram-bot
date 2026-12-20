@@ -19,6 +19,7 @@
 import pytest
 
 from telegram import PreparedKeyboardButton
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -30,12 +31,17 @@ class PreparedKeyboardButtonTestBase:
     id = "4"
 
 
-class TestPreparedKeyboardButtonWithoutRequest(PreparedKeyboardButtonTestBase):
-    def test_de_json(self, offline_bot):
-        json_dict = {
-            "id": self.id,
-        }
-        prepared_keyboard_button = PreparedKeyboardButton.de_json(json_dict, offline_bot)
+class TestPreparedKeyboardButtonWithoutRequest(
+    PreparedKeyboardButtonTestBase, DeserializationTestBase
+):
+    de_json_class = PreparedKeyboardButton
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {"id": self.id}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        prepared_keyboard_button = PreparedKeyboardButton.de_json(de_json_dict, offline_bot)
         assert prepared_keyboard_button.api_kwargs == {}
         assert prepared_keyboard_button.id == self.id
 

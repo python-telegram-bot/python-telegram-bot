@@ -19,6 +19,7 @@
 import pytest
 
 from telegram import LinkPreviewOptions
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +41,19 @@ class LinkPreviewOptionsTestBase:
     show_above_text = True
 
 
-class TestLinkPreviewOptionsWithoutRequest(LinkPreviewOptionsTestBase):
+class TestLinkPreviewOptionsWithoutRequest(LinkPreviewOptionsTestBase, DeserializationTestBase):
+    de_json_class = LinkPreviewOptions
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {
+            "is_disabled": self.is_disabled,
+            "url": self.url,
+            "prefer_small_media": self.prefer_small_media,
+            "prefer_large_media": self.prefer_large_media,
+            "show_above_text": self.show_above_text,
+        }
+
     def test_to_dict(self, link_preview_options):
         link_preview_options_dict = link_preview_options.to_dict()
 
@@ -51,16 +64,8 @@ class TestLinkPreviewOptionsWithoutRequest(LinkPreviewOptionsTestBase):
         assert link_preview_options_dict["prefer_large_media"] == self.prefer_large_media
         assert link_preview_options_dict["show_above_text"] == self.show_above_text
 
-    def test_de_json(self, link_preview_options):
-        link_preview_options_dict = {
-            "is_disabled": self.is_disabled,
-            "url": self.url,
-            "prefer_small_media": self.prefer_small_media,
-            "prefer_large_media": self.prefer_large_media,
-            "show_above_text": self.show_above_text,
-        }
-
-        link_preview_options = LinkPreviewOptions.de_json(link_preview_options_dict, bot=None)
+    def test_de_json(self, offline_bot, de_json_dict):
+        link_preview_options = LinkPreviewOptions.de_json(de_json_dict, offline_bot)
         assert link_preview_options.api_kwargs == {}
 
         assert link_preview_options.is_disabled == self.is_disabled

@@ -33,6 +33,7 @@ from telegram import (
 )
 from telegram.error import BadRequest
 from tests.auxil.constants import TEST_MSG_TEXT, TEST_TOPIC_ICON_COLOR, TEST_TOPIC_NAME
+from tests.auxil.deserialization import DeserializationTestBase
 
 
 @pytest.fixture(scope="module")
@@ -60,10 +61,22 @@ async def offline_forum_topic_object(forum_group_id, offline_emoji_id):
 class ForumTopicTestBase:
     TEST_TOPIC_NAME = TEST_TOPIC_NAME
     TEST_TOPIC_ICON_COLOR = TEST_TOPIC_ICON_COLOR
-    is_name_implicit = False
+    is_name_implicit = True
 
 
-class TestForumTopicWithoutRequest(ForumTopicTestBase):
+class TestForumTopicWithoutRequest(ForumTopicTestBase, DeserializationTestBase):
+    de_json_class = ForumTopic
+
+    @pytest.fixture
+    def de_json_dict(self, offline_emoji_id, forum_group_id):
+        return {
+            "message_thread_id": forum_group_id,
+            "name": self.TEST_TOPIC_NAME,
+            "icon_color": self.TEST_TOPIC_ICON_COLOR,
+            "icon_custom_emoji_id": offline_emoji_id,
+            "is_name_implicit": self.is_name_implicit,
+        }
+
     async def test_expected_values(
         self, offline_emoji_id, forum_group_id, offline_forum_topic_object
     ):
@@ -73,15 +86,8 @@ class TestForumTopicWithoutRequest(ForumTopicTestBase):
         assert offline_forum_topic_object.icon_custom_emoji_id == offline_emoji_id
         assert offline_forum_topic_object.is_name_implicit == self.is_name_implicit
 
-    def test_de_json(self, offline_bot, offline_emoji_id, forum_group_id):
-        json_dict = {
-            "message_thread_id": forum_group_id,
-            "name": self.TEST_TOPIC_NAME,
-            "icon_color": self.TEST_TOPIC_ICON_COLOR,
-            "icon_custom_emoji_id": offline_emoji_id,
-            "is_name_implicit": self.is_name_implicit,
-        }
-        topic = ForumTopic.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, offline_emoji_id, forum_group_id, de_json_dict):
+        topic = ForumTopic.de_json(de_json_dict, offline_bot)
         assert topic.api_kwargs == {}
 
         assert topic.message_thread_id == forum_group_id
@@ -316,26 +322,33 @@ def topic_created():
 class ForumTopicCreatedTestBase:
     TEST_TOPIC_NAME = TEST_TOPIC_NAME
     TEST_TOPIC_ICON_COLOR = TEST_TOPIC_ICON_COLOR
-    is_name_implicit = False
+    is_name_implicit = True
 
 
-class TestForumTopicCreatedWithoutRequest(ForumTopicCreatedTestBase):
+class TestForumTopicCreatedWithoutRequest(ForumTopicCreatedTestBase, DeserializationTestBase):
+    de_json_class = ForumTopicCreated
+
+    @pytest.fixture
+    def de_json_dict(self, offline_emoji_id):
+        return {
+            "name": self.TEST_TOPIC_NAME,
+            "icon_color": self.TEST_TOPIC_ICON_COLOR,
+            "icon_custom_emoji_id": offline_emoji_id,
+            "is_name_implicit": self.is_name_implicit,
+        }
+
     def test_expected_values(self, topic_created):
         assert topic_created.icon_color == self.TEST_TOPIC_ICON_COLOR
         assert topic_created.name == self.TEST_TOPIC_NAME
         assert topic_created.is_name_implicit == self.is_name_implicit
 
-    def test_de_json(self, offline_bot):
-        json_dict = {
-            "icon_color": self.TEST_TOPIC_ICON_COLOR,
-            "name": self.TEST_TOPIC_NAME,
-            "is_name_implicit": self.is_name_implicit,
-        }
-        action = ForumTopicCreated.de_json(json_dict, offline_bot)
+    def test_de_json(self, offline_bot, offline_emoji_id, de_json_dict):
+        action = ForumTopicCreated.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
 
         assert action.icon_color == self.TEST_TOPIC_ICON_COLOR
         assert action.name == self.TEST_TOPIC_NAME
+        assert action.icon_custom_emoji_id == offline_emoji_id
         assert action.is_name_implicit == self.is_name_implicit
 
     def test_to_dict(self, topic_created):
@@ -366,9 +379,15 @@ class TestForumTopicCreatedWithoutRequest(ForumTopicCreatedTestBase):
         assert hash(a) != hash(d)
 
 
-class TestForumTopicClosedWithoutRequest:
-    def test_de_json(self):
-        action = ForumTopicClosed.de_json({}, None)
+class TestForumTopicClosedWithoutRequest(DeserializationTestBase):
+    de_json_class = ForumTopicClosed
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        action = ForumTopicClosed.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
         assert isinstance(action, ForumTopicClosed)
 
@@ -378,9 +397,15 @@ class TestForumTopicClosedWithoutRequest:
         assert action_dict == {}
 
 
-class TestForumTopicReopenedWithoutRequest:
-    def test_de_json(self):
-        action = ForumTopicReopened.de_json({}, None)
+class TestForumTopicReopenedWithoutRequest(DeserializationTestBase):
+    de_json_class = ForumTopicReopened
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        action = ForumTopicReopened.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
         assert isinstance(action, ForumTopicReopened)
 
@@ -391,42 +416,49 @@ class TestForumTopicReopenedWithoutRequest:
 
 
 @pytest.fixture(scope="module")
-def topic_edited(emoji_id):
-    return ForumTopicEdited(name=TEST_TOPIC_NAME, icon_custom_emoji_id=emoji_id)
+def topic_edited(offline_emoji_id):
+    return ForumTopicEdited(name=TEST_TOPIC_NAME, icon_custom_emoji_id=offline_emoji_id)
 
 
-class TestForumTopicEdited:
-    def test_expected_values(self, topic_edited, emoji_id):
+class TestForumTopicEditedWithoutRequest(DeserializationTestBase):
+    de_json_class = ForumTopicEdited
+
+    @pytest.fixture
+    def de_json_dict(self, offline_emoji_id):
+        return {"name": TEST_TOPIC_NAME, "icon_custom_emoji_id": offline_emoji_id}
+
+    def test_expected_values(self, topic_edited, offline_emoji_id):
         assert topic_edited.name == TEST_TOPIC_NAME
-        assert topic_edited.icon_custom_emoji_id == emoji_id
+        assert topic_edited.icon_custom_emoji_id == offline_emoji_id
 
-    def test_de_json(self, bot, emoji_id):
-        json_dict = {"name": TEST_TOPIC_NAME, "icon_custom_emoji_id": emoji_id}
-        action = ForumTopicEdited.de_json(json_dict, bot)
+    def test_de_json(self, offline_bot, offline_emoji_id, de_json_dict):
+        action = ForumTopicEdited.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
 
         assert action.name == TEST_TOPIC_NAME
-        assert action.icon_custom_emoji_id == emoji_id
+        assert action.icon_custom_emoji_id == offline_emoji_id
+
+    def test_de_json_empty_icon_custom_emoji_id(self, offline_bot):
         # special test since it is mentioned in the docs that icon_custom_emoji_id can be an
         # empty string
         json_dict = {"icon_custom_emoji_id": ""}
-        action = ForumTopicEdited.de_json(json_dict, bot)
+        action = ForumTopicEdited.de_json(json_dict, offline_bot)
         assert not action.icon_custom_emoji_id
 
-    def test_to_dict(self, topic_edited, emoji_id):
+    def test_to_dict(self, topic_edited, offline_emoji_id):
         action_dict = topic_edited.to_dict()
 
         assert isinstance(action_dict, dict)
         assert action_dict["name"] == TEST_TOPIC_NAME
-        assert action_dict["icon_custom_emoji_id"] == emoji_id
+        assert action_dict["icon_custom_emoji_id"] == offline_emoji_id
 
-    def test_equality(self, emoji_id):
+    def test_equality(self, offline_emoji_id):
         a = ForumTopicEdited(name=TEST_TOPIC_NAME, icon_custom_emoji_id="")
         b = ForumTopicEdited(
             name=TEST_TOPIC_NAME,
             icon_custom_emoji_id="",
         )
-        c = ForumTopicEdited(name=f"{TEST_TOPIC_NAME}!", icon_custom_emoji_id=emoji_id)
+        c = ForumTopicEdited(name=f"{TEST_TOPIC_NAME}!", icon_custom_emoji_id=offline_emoji_id)
         d = ForumTopicEdited(icon_custom_emoji_id="")
 
         assert a == b
@@ -439,9 +471,15 @@ class TestForumTopicEdited:
         assert hash(a) != hash(d)
 
 
-class TestGeneralForumTopicHidden:
-    def test_de_json(self):
-        action = GeneralForumTopicHidden.de_json({}, None)
+class TestGeneralForumTopicHiddenWithoutRequest(DeserializationTestBase):
+    de_json_class = GeneralForumTopicHidden
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        action = GeneralForumTopicHidden.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
         assert isinstance(action, GeneralForumTopicHidden)
 
@@ -451,9 +489,15 @@ class TestGeneralForumTopicHidden:
         assert action_dict == {}
 
 
-class TestGeneralForumTopicUnhidden:
-    def test_de_json(self):
-        action = GeneralForumTopicUnhidden.de_json({}, None)
+class TestGeneralForumTopicUnhiddenWithoutRequest(DeserializationTestBase):
+    de_json_class = GeneralForumTopicUnhidden
+
+    @pytest.fixture
+    def de_json_dict(self):
+        return {}
+
+    def test_de_json(self, offline_bot, de_json_dict):
+        action = GeneralForumTopicUnhidden.de_json(de_json_dict, offline_bot)
         assert action.api_kwargs == {}
         assert isinstance(action, GeneralForumTopicUnhidden)
 
