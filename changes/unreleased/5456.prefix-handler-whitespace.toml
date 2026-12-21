@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``PrefixHandler`` raising ``IndexError`` for whitespace-only message texts instead of not matching."
+[[pull_requests]]
+uid = "5456"
+author_uids = ["amazon-yu"]
+closes_threads = []
