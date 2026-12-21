@@ -28,7 +28,8 @@ class InputMessageContent(TelegramObject):
 
     See: :class:`telegram.InputContactMessageContent`,
     :class:`telegram.InputInvoiceMessageContent`,
-    :class:`telegram.InputLocationMessageContent`, :class:`telegram.InputTextMessageContent` and
-    :class:`telegram.InputVenueMessageContent` for more details.
+    :class:`telegram.InputLocationMessageContent`, :class:`telegram.InputRichMessageContent`,
+    :class:`telegram.InputTextMessageContent` and :class:`telegram.InputVenueMessageContent` for
+    more details.
 
     """

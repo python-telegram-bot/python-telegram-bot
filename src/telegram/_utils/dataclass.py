@@ -27,11 +27,12 @@ Warning:
 import dataclasses
 import functools
 import inspect
+import operator
 from collections.abc import Callable, Sequence
 from dataclasses import MISSING, dataclass, field, is_dataclass
 from enum import Enum
-from types import GenericAlias
-from typing import TYPE_CHECKING, Any, TypeVar, get_args, get_origin
+from types import GenericAlias, UnionType
+from typing import TYPE_CHECKING, Any, TypeVar, Union, get_args, get_origin
 
 from typing_extensions import dataclass_transform
 
@@ -55,6 +56,7 @@ ENUM_KEY = object()
 def to_sequence_annotation(annotation: object) -> GenericAlias:
     """Given a `tuple[T, ...]` returns a corresponding `Sequence[T]` recursively on `T`.
     Recursion is need to support cases such as (`InlineKeyboardMarkup.inline_keyboard`, ..etc)
+    and tuples inside a union, such as the nested RichText values of `TextQuote.rich_texts`.
 
     `Sequence[T]` is returned so that :meth:`TelegramObject._build_plan` can build the appropriate
     transformer, see its docstring.
@@ -63,6 +65,14 @@ def to_sequence_annotation(annotation: object) -> GenericAlias:
 
     if get_origin(item_type) is tuple:
         item_type = to_sequence_annotation(item_type)
+    elif get_origin(item_type) in (Union, UnionType):
+        item_type = functools.reduce(
+            operator.or_,
+            (
+                to_sequence_annotation(member) if get_origin(member) is tuple else member
+                for member in get_args(item_type)
+            ),
+        )
 
     return GenericAlias(Sequence, item_type)
 

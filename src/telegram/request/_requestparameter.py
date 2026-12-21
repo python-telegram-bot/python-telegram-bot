@@ -20,10 +20,10 @@
 
 import datetime as dtm
 import json
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from copy import copy
 from dataclasses import dataclass
-from typing import final
+from typing import Any, final
 from uuid import uuid4
 
 from telegram._files.inputfile import InputFile
@@ -32,10 +32,36 @@ from telegram._files.inputprofilephoto import InputProfilePhoto, InputProfilePho
 from telegram._files.inputsticker import InputSticker
 from telegram._files.inputstorycontent import InputStoryContent
 from telegram._poll import InputPollOption
+from telegram._richmessage import InputRichMessage
 from telegram._telegramobject import TelegramObject
 from telegram._utils.datetime import to_timestamp
 from telegram._utils.enum import StringEnum
 from telegram._utils.types import UploadFileDict
+
+
+def _attach_nested_input_files(node: Any) -> list[InputFile]:
+    """Replaces every :class:`InputFile` inside the dicts and lists of ``node`` with its
+    ``attach://`` URI and returns the files to upload.
+    """
+    if isinstance(node, dict):
+        keys: Iterable[Any] = list(node)
+    elif isinstance(node, list):
+        keys = range(len(node))
+    else:
+        return []
+
+    input_files: list[InputFile] = []
+    for key in keys:
+        if isinstance(value := node[key], InputFile):
+            if not value.attach_name:
+                # Files inside JSON need a named part. Keep the caller's InputFile reusable.
+                value = copy(value)
+                value.attach_name = uuid4().hex
+            node[key] = value.attach_uri
+            input_files.append(value)
+        else:
+            input_files.extend(_attach_nested_input_files(value))
+    return input_files
 
 
 @final
@@ -157,6 +183,12 @@ class RequestParameter:
             data = value.to_dict()
             data[attr] = media.attach_uri
             return data, [media]
+
+        if isinstance(value, InputRichMessage):
+            # Media can be nested at any depth: in blocks, in collages and lists, and in `media`.
+            # We change the dict returned by to_dict, so that `value` can be reused.
+            data = value.to_dict()
+            return data, _attach_nested_input_files(data)
 
         if isinstance(value, InputSticker) and isinstance(value.sticker, InputFile):
             # We call to_dict and change the returned dict instead of overriding

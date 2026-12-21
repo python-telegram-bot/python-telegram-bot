@@ -67,6 +67,8 @@ from telegram import (
     InputPaidMedia,
     InputPollOption,
     InputProfilePhoto,
+    InputRichMessage,
+    InputRichMessageContent,
     KeyboardButton,
     LinkPreviewOptions,
     MaskPosition,
@@ -80,6 +82,7 @@ from telegram import (
     PreparedKeyboardButton,
     ReactionType,
     ReplyParameters,
+    RichMessageButton,
     SentGuestMessage,
     SentWebAppMessage,
     StarAmount,
@@ -111,7 +114,7 @@ from telegram._utils.types import (
     ReplyMarkup,
     TimePeriod,
 )
-from telegram.ext._callbackdatacache import CallbackDataCache
+from telegram.ext._callbackdatacache import CallbackDataCache, _map_rich_message_buttons
 from telegram.ext._utils.types import RLARGS
 from telegram.request import BaseRequest
 from telegram.warnings import PTBUserWarning
@@ -553,6 +556,27 @@ class ExtBot(Bot, Generic[RLARGS]):
 
         return reply_markup
 
+    def _replace_rich_message(self, rich_message: InputRichMessage) -> InputRichMessage:
+        # If we allow arbitrary callback data, let the CallbackDataCache build a new rich message
+        # with the data of its buttons replaced. Otherwise return the input
+        if self.callback_data_cache is not None:
+            return self.callback_data_cache.process_rich_message(rich_message)
+        return rich_message
+
+    def _replace_draft_rich_message(self, rich_message: InputRichMessage) -> InputRichMessage:
+        # Buttons in a draft can't be pressed, so their callback data is not stored. A random
+        # placeholder keeps arbitrary objects out of the request, so the same rich message can be
+        # used for the draft and for the final message
+        if self.callback_data_cache is None:
+            return rich_message
+
+        def placeholder(button: RichMessageButton) -> RichMessageButton:
+            new_button = copy(button)
+            new_button._set("callback_data", uuid4().hex)  # pylint: disable=protected-access
+            return new_button
+
+        return _map_rich_message_buttons(rich_message, placeholder)
+
     def insert_callback_data(self, update: Update) -> None:
         """If this bot allows for arbitrary callback data, this inserts the cached data into all
         corresponding buttons within this update.
@@ -568,6 +592,9 @@ class ExtBot(Bot, Generic[RLARGS]):
 
         Warning:
             *In place*, i.e. the passed :class:`telegram.Message` will be changed!
+
+        .. versionchanged:: NEXT.VERSION
+            Also inserts the data into the buttons of :attr:`telegram.Message.rich_message`.
 
         Args:
             update (:class:`telegram.Update`): The update.
@@ -643,6 +670,8 @@ class ExtBot(Bot, Generic[RLARGS]):
     ) -> Any:
         # We override this method to call self._replace_keyboard and self._insert_callback_data.
         # This covers most methods that have a reply_markup
+        if isinstance(rich_message := data.get("rich_message"), InputRichMessage):
+            data["rich_message"] = self._replace_rich_message(rich_message)
         result = await super(ExtBot, self)._send_message(
             endpoint=endpoint,
             data=data,
@@ -732,6 +761,14 @@ class ExtBot(Bot, Generic[RLARGS]):
                 new_result = copy(result)
                 markup = self._replace_keyboard(result.reply_markup)
                 new_result._set("reply_markup", markup)
+                # Buttons of a rich message are replaced in the same way
+                content = getattr(result, "input_message_content", None)
+                if isinstance(content, InputRichMessageContent):
+                    new_content = copy(content)
+                    new_content._set(
+                        "rich_message", self._replace_rich_message(content.rich_message)
+                    )
+                    new_result._set("input_message_content", new_content)
 
                 results.append(new_result)
 
@@ -1791,7 +1828,7 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def edit_message_text(
         self,
-        text: str,
+        text: str | None = None,
         chat_id: str | int | None = None,
         message_id: int | None = None,
         inline_message_id: str | None = None,
@@ -1800,6 +1837,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         entities: Sequence["MessageEntity"] | None = None,
         link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
         business_connection_id: str | None = None,
+        rich_message: "InputRichMessage | None" = None,
         *,
         disable_web_page_preview: bool | None = None,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -1819,6 +1857,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             reply_markup=reply_markup,
             entities=entities,
             business_connection_id=business_connection_id,
+            rich_message=rich_message,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -3230,6 +3269,8 @@ class ExtBot(Bot, Generic[RLARGS]):
         message_thread_id: int | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         entities: Sequence["MessageEntity"] | None = None,
+        can_stop: bool | None = None,
+        keep_on_stop: bool | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -3245,6 +3286,85 @@ class ExtBot(Bot, Generic[RLARGS]):
             message_thread_id=message_thread_id,
             parse_mode=parse_mode,
             entities=entities,
+            can_stop=can_stop,
+            keep_on_stop=keep_on_stop,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def send_rich_message(
+        self,
+        chat_id: int | str,
+        rich_message: "InputRichMessage",
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        reply_markup: "ReplyMarkup | None" = None,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        message_thread_id: int | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        business_connection_id: str | None = None,
+        message_effect_id: str | None = None,
+        allow_paid_broadcast: bool | None = None,
+        direct_messages_topic_id: int | None = None,
+        suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        *,
+        reply_to_message_id: int | None = None,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> Message:
+        return await super(ExtBot, self).send_rich_message(
+            chat_id=chat_id,
+            rich_message=rich_message,
+            disable_notification=disable_notification,
+            reply_to_message_id=reply_to_message_id,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            protect_content=protect_content,
+            message_thread_id=message_thread_id,
+            reply_parameters=reply_parameters,
+            business_connection_id=business_connection_id,
+            message_effect_id=message_effect_id,
+            allow_paid_broadcast=allow_paid_broadcast,
+            direct_messages_topic_id=direct_messages_topic_id,
+            suggested_post_parameters=suggested_post_parameters,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def send_rich_message_draft(
+        self,
+        chat_id: int,
+        draft_id: int,
+        rich_message: "InputRichMessage",
+        message_thread_id: int | None = None,
+        can_stop: bool | None = None,
+        keep_on_stop: bool | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        # We override this method to call self._replace_draft_rich_message
+        return await super(ExtBot, self).send_rich_message_draft(
+            chat_id=chat_id,
+            draft_id=draft_id,
+            rich_message=self._replace_draft_rich_message(rich_message),
+            message_thread_id=message_thread_id,
+            can_stop=can_stop,
+            keep_on_stop=keep_on_stop,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -5916,6 +6036,8 @@ class ExtBot(Bot, Generic[RLARGS]):
     getMe = get_me
     sendMessage = send_message
     sendMessageDraft = send_message_draft
+    sendRichMessage = send_rich_message
+    sendRichMessageDraft = send_rich_message_draft
     deleteMessage = delete_message
     deleteMessages = delete_messages
     forwardMessage = forward_message

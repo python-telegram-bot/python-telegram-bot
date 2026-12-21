@@ -20,9 +20,9 @@
 
 import datetime as dtm
 import time
-from collections.abc import MutableMapping
+from collections.abc import Callable, MutableMapping
 from copy import copy
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from uuid import uuid4
 
 try:
@@ -35,7 +35,15 @@ except ImportError:
 
 import contextlib
 
-from telegram import CallbackQuery, InlineKeyboardMarkup, Message, User
+from telegram import (
+    CallbackQuery,
+    InlineKeyboardMarkup,
+    InputRichMessage,
+    Message,
+    RichMessageButton,
+    TelegramObject,
+    User,
+)
 from telegram._utils.datetime import to_float_timestamp
 from telegram.error import TelegramError
 from telegram.ext._utils.types import CDCData
@@ -103,6 +111,36 @@ class _KeyboardData:
         return self.keyboard_uuid, self.access_time, self.button_data
 
 
+_T = TypeVar("_T")
+
+
+def _map_rich_message_buttons(
+    obj: _T, func: Callable[[RichMessageButton], RichMessageButton]
+) -> _T:
+    """Applies ``func`` to every :class:`telegram.RichMessageButton` with callback data in the
+    object tree of a rich message, at any depth: in button blocks, in rich texts and in nested
+    blocks. Objects are copied only where a button was replaced, so the input stays unchanged
+    unless ``func`` changes the buttons in place.
+    """
+    if isinstance(obj, RichMessageButton):
+        return func(obj) if obj.callback_data is not None else obj  # type: ignore[return-value]
+    if isinstance(obj, tuple):
+        items = tuple(_map_rich_message_buttons(item, func) for item in obj)
+        return obj if all(new is old for new, old in zip(items, obj, strict=True)) else items  # type: ignore[return-value]
+    if isinstance(obj, TelegramObject):
+        changed = {}
+        for name, value in obj._get_attrs().items():  # pylint: disable=protected-access
+            if (new_value := _map_rich_message_buttons(value, func)) is not value:
+                changed[name] = new_value
+        if not changed:
+            return obj
+        new_obj = copy(obj)
+        for name, new_value in changed.items():
+            new_obj._set(name, new_value)
+        return new_obj
+    return obj
+
+
 class CallbackDataCache:
     """A custom cache for storing the callback data of a :class:`telegram.ext.ExtBot`. Internally,
     it keeps two mappings with fixed maximum size:
@@ -133,6 +171,10 @@ class CallbackDataCache:
     .. versionchanged:: 20.0
         To use this class, PTB must be installed via
         ``pip install "python-telegram-bot[callback-data]"``.
+
+    .. versionchanged:: NEXT.VERSION
+        Also stores the callback data of :class:`telegram.RichMessageButton` objects in rich
+        messages.
 
     Args:
         bot (:class:`telegram.ext.ExtBot`): The bot this cache is for.
@@ -251,6 +293,42 @@ class CallbackDataCache:
         self._keyboard_data[keyboard_uuid] = keyboard_data
         return InlineKeyboardMarkup(buttons)  # type: ignore[arg-type]
 
+    def process_rich_message(self, rich_message: InputRichMessage) -> InputRichMessage:
+        """Registers the buttons of the rich message to the cache. If any of the
+        :class:`telegram.RichMessageButton` objects in it have
+        :attr:`~telegram.RichMessageButton.callback_data`, stores that data and builds a new rich
+        message with the correspondingly replaced buttons. Otherwise, does nothing and returns
+        the original rich message.
+
+        Note:
+            The data of the buttons is stored as one keyboard, separate from the
+            ``reply_markup`` of the same message. :meth:`drop_data` drops only the data of the
+            keyboard that the pressed button belongs to.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            rich_message (:class:`telegram.InputRichMessage`): The rich message.
+
+        Returns:
+            :class:`telegram.InputRichMessage`: The rich message to be passed to Telegram.
+        """
+        keyboard_data = _KeyboardData(uuid4().hex)
+
+        def replace(button: RichMessageButton) -> RichMessageButton:
+            # A new button instead of changing callback_data, in case the same object is used
+            # elsewhere
+            new_button = copy(button)
+            new_button._set(
+                "callback_data", self.__put_button(button.callback_data, keyboard_data)
+            )
+            return new_button
+
+        new_rich_message = _map_rich_message_buttons(rich_message, replace)
+        if keyboard_data.button_data:
+            self._keyboard_data[keyboard_data.keyboard_uuid] = keyboard_data
+        return new_rich_message
+
     @staticmethod
     def __put_button(callback_data: object, keyboard_data: _KeyboardData) -> str:
         """Stores the data for a single button in :attr:`keyboard_data`.
@@ -310,6 +388,9 @@ class CallbackDataCache:
               :attr:`telegram.Message.pinned_message`. Pass them to this method separately.
             * *In place*, i.e. the passed :class:`telegram.Message` will be changed!
 
+        .. versionchanged:: NEXT.VERSION
+            Also replaces the data in the buttons of :attr:`telegram.Message.rich_message`.
+
         Args:
             message (:class:`telegram.Message`): The message.
 
@@ -329,7 +410,7 @@ class CallbackDataCache:
 
         **IN PLACE**
         """
-        if not message.reply_markup:
+        if not message.reply_markup and not message.rich_message:
             return None
 
         if message.via_bot:
@@ -344,7 +425,21 @@ class CallbackDataCache:
 
         keyboard_uuid = None
 
-        for row in message.reply_markup.inline_keyboard:
+        def insert(button: RichMessageButton) -> RichMessageButton:
+            nonlocal keyboard_uuid
+            keyboard_id, callback_data = self.__get_keyboard_uuid_and_button_data(
+                cast("str", button.callback_data)
+            )
+            button._set("callback_data", callback_data)
+            if not keyboard_uuid and not isinstance(callback_data, InvalidCallbackData):
+                keyboard_uuid = keyboard_id
+            return button
+
+        if message.rich_message:
+            # The buttons are changed in place, like the inline keyboard below
+            _map_rich_message_buttons(message.rich_message, insert)
+
+        for row in message.reply_markup.inline_keyboard if message.reply_markup else ():
             for button in row:
                 if button.callback_data:
                     button_data = cast("str", button.callback_data)
@@ -373,6 +468,9 @@ class CallbackDataCache:
             Also considers inserts data into the buttons of
             :attr:`telegram.Message.reply_to_message` and :attr:`telegram.Message.pinned_message`
             if necessary.
+
+        .. versionchanged:: NEXT.VERSION
+            Also replaces the data in the buttons of :attr:`telegram.Message.rich_message`.
 
         Warning:
             *In place*, i.e. the passed :class:`telegram.CallbackQuery` will be changed!

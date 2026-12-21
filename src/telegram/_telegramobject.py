@@ -32,6 +32,7 @@ from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.datetime import extract_tzinfo_from_defaults, from_timestamp, to_timestamp
 from telegram._utils.de_json import (
     build_sequence_transformer,
+    build_union_transformer,
     get_telegram_namespace,
     resolve_annotation,
     unwrap_optional,
@@ -95,6 +96,7 @@ class TelegramObject:
     #   _DATETIME_FIELD sentinel  → from_timestamp(value, tzinfo)
     #   TelegramObject subclass   → cls.de_json(value, bot)
     #   callable(value, bot)      → Sequence transform (from build_sequence_transformer)
+    #                               or union transform (from build_union_transformer)
     __DE_JSON_PLAN__: ClassVar[dict[str, Any]] = {}
 
     # Cache of (field name, converter function) pairs. Built and set
@@ -330,12 +332,15 @@ class TelegramObject:
         imports are available for resolving the annotations that describe incoming fields.
 
         The resulting ``dict`` maps parameter names to their transform targets.
-        Four kinds of transforms are recognised:
+        Five kinds of transforms are recognised:
 
         * ``datetime`` fields  → :func:`~telegram._utils.datetime.from_timestamp`
         * ``TelegramObject`` fields  → ``TargetCls.de_json(...)``
         * ``Sequence[TelegramObject]`` fields  → ``TargetCls.de_list(...)``
         * ``Sequence[Sequence[TelegramObject]]`` fields  → nested de_list
+        * unions of plain values, arrays and one ``TelegramObject`` (e.g. ``RichText``) fields
+          → :func:`~telegram._utils.de_json.build_union_transformer`, also as items of a
+          ``Sequence``
         """
         init_fn = cls.__dict__.get("__init__")
         if init_fn is None:
@@ -380,6 +385,8 @@ class TelegramObject:
                 fn = build_sequence_transformer(args[0], globalns, tg_ns, TelegramObject)
                 if fn is not None:
                     plan[name] = fn
+            elif (union_fn := build_union_transformer(inner, TelegramObject)) is not None:
+                plan[name] = union_fn
 
         cls.__DE_JSON_PLAN__ = plan
         cls.__DE_JSON_COMPAT__ = MappingProxyType(compatibility_defaults)

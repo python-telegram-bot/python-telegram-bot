@@ -28,11 +28,16 @@ from telegram import (
     InputMediaPhoto,
     InputMediaSticker,
     InputMediaVideo,
+    InputMediaVoiceNote,
     InputPaidMediaLivePhoto,
     InputPaidMediaVideo,
     InputPollOption,
     InputProfilePhotoAnimated,
     InputProfilePhotoStatic,
+    InputRichBlockCollage,
+    InputRichBlockPhoto,
+    InputRichMessage,
+    InputRichMessageMedia,
     InputSticker,
     InputStoryContentPhoto,
     InputStoryContentVideo,
@@ -277,6 +282,50 @@ class TestRequestParameterWithoutRequest:
         request_parameter = RequestParameter.from_input("key", input_sticker)
         assert request_parameter.value == expected
         assert request_parameter.input_files == [input_sticker.sticker]
+
+    def test_from_input_rich_message(self):
+        # Files are nested in blocks, in blocks of blocks and in `media`
+        photo = InputMediaPhoto(data_file("telegram.jpg").read_bytes())
+        named = InputFile(b"voice", filename="v.ogg", attach=True)
+        rich_message = InputRichMessage(
+            blocks=[InputRichBlockCollage([InputRichBlockPhoto(photo)])],
+            media=[
+                InputRichMessageMedia("voice", InputMediaVoiceNote(named)),
+                InputRichMessageMedia("by_id", InputMediaPhoto("file_id")),
+            ],
+        )
+        request_parameter = RequestParameter.from_input("key", rich_message)
+
+        value = request_parameter.value
+        photo_uri = value["blocks"][0]["blocks"][0]["photo"]["media"]
+        assert photo_uri.startswith("attach://")
+        assert value["media"][0]["media"]["media"] == named.attach_uri
+        assert value["media"][1]["media"]["media"] == "file_id"
+
+        input_files = request_parameter.input_files
+        assert [f.attach_uri for f in input_files] == [photo_uri, named.attach_uri]
+        assert input_files[1] is named
+        assert photo_uri == photo.media.attach_uri
+        # The caller's object is unchanged, so it can be sent again
+        assert isinstance(
+            rich_message.to_dict()["blocks"][0]["blocks"][0]["photo"]["media"], InputFile
+        )
+
+    def test_from_input_rich_message_unnamed_input_file(self):
+        input_file = InputFile(b"photo")
+        rich_message = InputRichMessage(blocks=[InputRichBlockPhoto(InputMediaPhoto(input_file))])
+        request_parameter = RequestParameter.from_input("key", rich_message)
+
+        (sent_file,) = request_parameter.input_files
+        assert sent_file.attach_name
+        assert request_parameter.value["blocks"][0]["photo"]["media"] == sent_file.attach_uri
+        assert input_file.attach_name is None
+
+    def test_from_input_rich_message_without_files(self):
+        rich_message = InputRichMessage(markdown="text")
+        request_parameter = RequestParameter.from_input("key", rich_message)
+        assert request_parameter.value == {"markdown": "text"}
+        assert request_parameter.input_files is None
 
     def test_from_input_story_content_photo(self):
         input_story_content_photo = InputStoryContentPhoto(data_file("telegram.jpg").read_bytes())

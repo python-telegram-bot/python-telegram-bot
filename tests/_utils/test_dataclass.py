@@ -23,6 +23,7 @@ import inspect
 from collections.abc import Sequence
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
+from typing import Union
 
 import pytest
 
@@ -41,6 +42,7 @@ from telegram._utils.dataclass import (
     process_init,
     tg_dataclass,
     tg_field,
+    to_sequence_annotation,
 )
 
 
@@ -274,3 +276,16 @@ class TestProcessInit:
         assert params["type_opt_alias"].annotation == str | None
 
         assert hasattr(B.__init__, "__wrapped__")
+
+
+@pytest.mark.parametrize(
+    ("annotation", "expected"),
+    [
+        (tuple[int, ...], Sequence[int]),
+        (tuple[tuple[int, ...], ...], Sequence[Sequence[int]]),
+        (tuple[str | tuple[str, ...], ...], Sequence[str | Sequence[str]]),
+        (tuple[Union[str, tuple[str, ...]], ...], Sequence[str | Sequence[str]]),  # noqa: UP007
+    ],
+)
+def test_to_sequence_annotation(annotation, expected):
+    assert to_sequence_annotation(annotation) == expected

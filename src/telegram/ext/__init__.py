@@ -47,6 +47,7 @@ __all__ = (
     "Job",
     "JobQueue",
     "ManagedBotUpdatedHandler",
+    "MessageGenerationStoppedHandler",
     "MessageHandler",
     "MessageReactionHandler",
     "PaidMediaPurchasedHandler",
@@ -91,6 +92,7 @@ __lazy_modules__: list[str] = [
     "telegram.ext._handlers.conversationhandler",
     "telegram.ext._handlers.inlinequeryhandler",
     "telegram.ext._handlers.managedbotupdatedhandler",
+    "telegram.ext._handlers.messagegenerationstoppedhandler",
     "telegram.ext._handlers.messagehandler",
     "telegram.ext._handlers.messagereactionhandler",
     "telegram.ext._handlers.paidmediapurchasedhandler",
@@ -132,6 +134,7 @@ from ._handlers.commandhandler import CommandHandler
 from ._handlers.conversationhandler import ConversationHandler
 from ._handlers.inlinequeryhandler import InlineQueryHandler
 from ._handlers.managedbotupdatedhandler import ManagedBotUpdatedHandler
+from ._handlers.messagegenerationstoppedhandler import MessageGenerationStoppedHandler
 from ._handlers.messagehandler import MessageHandler
 from ._handlers.messagereactionhandler import MessageReactionHandler
 from ._handlers.paidmediapurchasedhandler import PaidMediaPurchasedHandler

@@ -285,6 +285,40 @@ class TestUserWithoutRequest(UserTestBase):
         monkeypatch.setattr(user.get_bot(), "send_message", make_assertion)
         assert await user.send_message("test")
 
+    async def test_instance_method_send_rich_message(self, monkeypatch, user):
+        async def make_assertion(*_, **kwargs):
+            return kwargs["chat_id"] == user.id and kwargs["rich_message"] == "rich"
+
+        assert check_shortcut_signature(
+            User.send_rich_message, Bot.send_rich_message, ["chat_id"], []
+        )
+        assert await check_shortcut_call(
+            user.send_rich_message, user.get_bot(), "send_rich_message"
+        )
+        assert await check_defaults_handling(user.send_rich_message, user.get_bot())
+
+        monkeypatch.setattr(user.get_bot(), "send_rich_message", make_assertion)
+        assert await user.send_rich_message(rich_message="rich")
+
+    async def test_instance_method_send_rich_message_draft(self, monkeypatch, user):
+        async def make_assertion(*_, **kwargs):
+            return (
+                kwargs["chat_id"] == user.id
+                and kwargs["draft_id"] == 1
+                and kwargs["rich_message"] == "rich"
+            )
+
+        assert check_shortcut_signature(
+            User.send_rich_message_draft, Bot.send_rich_message_draft, ["chat_id"], []
+        )
+        assert await check_shortcut_call(
+            user.send_rich_message_draft, user.get_bot(), "send_rich_message_draft"
+        )
+        assert await check_defaults_handling(user.send_rich_message_draft, user.get_bot())
+
+        monkeypatch.setattr(user.get_bot(), "send_rich_message_draft", make_assertion)
+        assert await user.send_rich_message_draft(draft_id=1, rich_message="rich")
+
     async def test_instance_method_send_message_draft(self, monkeypatch, user):
         async def make_assertion(*_, **kwargs):
             return (

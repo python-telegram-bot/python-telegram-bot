@@ -136,6 +136,7 @@ if TYPE_CHECKING:
         InputMediaVideo,
         InputPollMedia,
         InputProfilePhoto,
+        InputRichMessage,
         InputSticker,
         InputStoryContent,
         LabeledPrice,
@@ -1235,6 +1236,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         message_thread_id: int | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         entities: Sequence["MessageEntity"] | None = None,
+        can_stop: bool | None = None,
+        keep_on_stop: bool | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -1256,7 +1259,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         Args:
             chat_id (:obj:`int`): Unique identifier for the target private chat.
             draft_id (:obj:`int`): Unique identifier of the message draft; must be non-zero.
-                Changes of drafts with the same identifier are animated.
+                Changes of drafts with the same identifier are animated. Otherwise, the draft is
+                replaced without animation.
             text (:obj:`str`, optional): Text of the message to be sent,
                 0-:tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters after
                 entities parsing. Pass an empty text to show a "Thinking..." placeholder.
@@ -1272,6 +1276,18 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 :paramref:`parse_mode`.
 
                     |sequenceargs|
+            can_stop (:obj:`bool`, optional): Pass :obj:`True` to show the user a button to stop
+                further drafts. The bot will receive an update
+                :attr:`~telegram.Update.stopped_message_generation` if the user presses the
+                button.
+
+                .. versionadded:: NEXT.VERSION
+            keep_on_stop (:obj:`bool`, optional): Pass :obj:`True` to keep the draft in the chat
+                when the button is pressed. The draft will still disappear after a short time or
+                if the bot sends a message. To fully preserve the partial draft, the bot should
+                send it as a new message.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -1281,12 +1297,159 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             "draft_id": draft_id,
             "text": text,
             "entities": entities,
+            "can_stop": can_stop,
+            "keep_on_stop": keep_on_stop,
         }
         return await self._send_message(
             "sendMessageDraft",
             data,
             message_thread_id=message_thread_id,
             parse_mode=parse_mode,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def send_rich_message(
+        self,
+        chat_id: int | str,
+        rich_message: "InputRichMessage",
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        reply_markup: "ReplyMarkup | None" = None,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        message_thread_id: int | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        business_connection_id: str | None = None,
+        message_effect_id: str | None = None,
+        allow_paid_broadcast: bool | None = None,
+        direct_messages_topic_id: int | None = None,
+        suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """Use this method to send rich messages. If the message contains a block with a media
+        element, then the bot must have the right to send the media to the chat.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            rich_message (:class:`telegram.InputRichMessage`): The message to be sent.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options. An object for an inline keyboard, custom reply
+                keyboard, instructions to remove reply keyboard or to force a reply from the user.
+            protect_content (:obj:`bool`, optional): |protect_content|
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            business_connection_id (:obj:`str`, optional): |business_id_str| The bot can send
+                rich messages on behalf of a business account only if the corresponding user can
+                send rich messages.
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
+            suggested_post_parameters (:class:`telegram.SuggestedPostParameters`, optional):
+                |suggested_post_parameters|
+
+        Keyword Args:
+            allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+            reply_to_message_id (:obj:`int`, optional): |reply_to_msg_id|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent Message is returned.
+        """
+        data: JSONDict = {"chat_id": chat_id, "rich_message": rich_message}
+
+        return await self._send_message(
+            "sendRichMessage",
+            data,
+            reply_to_message_id=reply_to_message_id,
+            disable_notification=disable_notification,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            protect_content=protect_content,
+            message_thread_id=message_thread_id,
+            reply_parameters=reply_parameters,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+            business_connection_id=business_connection_id,
+            message_effect_id=message_effect_id,
+            allow_paid_broadcast=allow_paid_broadcast,
+            direct_messages_topic_id=direct_messages_topic_id,
+            suggested_post_parameters=suggested_post_parameters,
+        )
+
+    async def send_rich_message_draft(
+        self,
+        chat_id: int,
+        draft_id: int,
+        rich_message: "InputRichMessage",
+        message_thread_id: int | None = None,
+        can_stop: bool | None = None,
+        keep_on_stop: bool | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to stream a partial rich message to a user while the message is being
+        generated. Note that the streamed draft is ephemeral and acts as a temporary 30-second
+        preview - once the output is finalized, you must call :meth:`~Bot.send_rich_message`
+        with the complete message to persist it in the user's chat.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int`): Unique identifier for the target private chat.
+            draft_id (:obj:`int`): Unique identifier of the message draft; must be non-zero.
+                Changes to drafts with the same identifier are animated. Otherwise, the draft is
+                replaced without animation.
+            rich_message (:class:`telegram.InputRichMessage`): The partial message to be streamed.
+                Direct upload of new files and explicit upload of files by a URL aren't
+                supported.
+            message_thread_id (:obj:`int`, optional): Unique identifier for the target
+                message thread.
+            can_stop (:obj:`bool`, optional): Pass :obj:`True` to show the user a button to stop
+                further drafts. The bot will receive an update
+                :attr:`~telegram.Update.stopped_message_generation` if the user presses the
+                button.
+            keep_on_stop (:obj:`bool`, optional): Pass :obj:`True` to keep the draft in the chat
+                when the button is pressed. The draft will still disappear after a short time or
+                if the bot sends a message. To fully preserve the partial draft, the bot should
+                send it as a new message.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "draft_id": draft_id,
+            "rich_message": rich_message,
+            "message_thread_id": message_thread_id,
+            "can_stop": can_stop,
+            "keep_on_stop": keep_on_stop,
+        }
+        return await self._post(
+            "sendRichMessageDraft",
+            data,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -4328,9 +4491,9 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         api_kwargs: JSONDict | None = None,
     ) -> bool:
         """
-        Use this method to send answers to callback queries sent from inline keyboards. The answer
-        will be displayed to the user as a notification at the top of the chat screen or as an
-        alert.
+        Use this method to send answers to callback queries sent from inline keyboards or rich
+        messages. The answer will be displayed to the user as a notification at the top of the chat
+        screen or as an alert.
         Alternatively, the user can be redirected to the specified Game URL. For this option to
         work, you must first create a game for your bot via `@BotFather <https://t.me/BotFather>`_
         and accept the terms. Otherwise, you may use links like t.me/your_bot?start=XXXX that open
@@ -4380,7 +4543,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def edit_message_text(
         self,
-        text: str,
+        text: str | None = None,
         chat_id: str | int | None = None,
         message_id: int | None = None,
         inline_message_id: str | None = None,
@@ -4389,6 +4552,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         entities: Sequence["MessageEntity"] | None = None,
         link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
         business_connection_id: str | None = None,
+        rich_message: "InputRichMessage | None" = None,
         *,
         disable_web_page_preview: bool | None = None,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -4398,7 +4562,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         api_kwargs: JSONDict | None = None,
     ) -> "Message | bool":
         """
-        Use this method to edit text and game messages.
+        Use this method to edit text, rich and game messages.
+
+        .. versionchanged:: NEXT.VERSION
+            Added support for rich messages.
 
         Note:
             * |editreplymarkup|
@@ -4413,10 +4580,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 specified. Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
                 :paramref:`message_id` are not specified. Identifier of the inline message.
-            text (:obj:`str`): New text of the message,
+            text (:obj:`str`, optional): New text of the message,
                 :tg-const:`telegram.constants.MessageLimit.MIN_TEXT_LENGTH`-
                 :tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters after
-                entities parsing.
+                entities parsing; required if :paramref:`rich_message` isn't specified.
+
+                .. versionchanged:: NEXT.VERSION
+                    This argument is now optional, see :paramref:`rich_message`.
             parse_mode (:obj:`str`, optional): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
@@ -4436,6 +4606,12 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             business_connection_id (:obj:`str`, optional): |business_id_str_edit|
 
                 .. versionadded:: 21.4
+            rich_message (:class:`telegram.InputRichMessage`, optional): New rich content of the
+                message; required if :paramref:`text` isn't specified. Direct upload of new files
+                and explicit upload of files by a URL aren't supported when an inline message is
+                edited.
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             disable_web_page_preview (:obj:`bool`, optional): Disables link previews for links in
@@ -4467,6 +4643,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             "message_id": message_id,
             "inline_message_id": inline_message_id,
             "entities": entities,
+            "rich_message": rich_message,
         }
 
         link_preview_options = parse_lpo_and_dwpp(disable_web_page_preview, link_preview_options)
@@ -4578,7 +4755,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
     ) -> "Message | bool":
         """
         Use this method to edit animation, audio, document, live photo, photo, or video messages,
-        or to add media to text messages. If a message
+        or to replace a text or a rich message with media. If a message
         is part of a message album, then it can be edited only to an audio for audio albums, only
         to a document for document albums and to a photo, live photo, or a video otherwise.
         When an inline message is edited, a new file can't be uploaded; use a previously
@@ -12389,6 +12566,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`send_message`"""
     sendMessageDraft = send_message_draft
     """Alias for :meth:`send_message_draft`"""
+    sendRichMessage = send_rich_message
+    """Alias for :meth:`send_rich_message`"""
+    sendRichMessageDraft = send_rich_message_draft
+    """Alias for :meth:`send_rich_message_draft`"""
     deleteMessage = delete_message
     """Alias for :meth:`delete_message`"""
     deleteMessages = delete_messages

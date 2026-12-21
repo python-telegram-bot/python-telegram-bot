@@ -23,8 +23,25 @@ from uuid import uuid4
 
 import pytest
 
-from telegram import CallbackQuery, Chat, InlineKeyboardButton, InlineKeyboardMarkup, Message, User
+from telegram import (
+    CallbackQuery,
+    Chat,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    InputMediaPhoto,
+    InputRichBlockBlockQuotation,
+    InputRichBlockButtons,
+    InputRichBlockParagraph,
+    InputRichBlockPhoto,
+    InputRichMessage,
+    Message,
+    RichMessage,
+    RichMessageButton,
+    RichTextButton,
+    User,
+)
 from telegram._utils.datetime import UTC
+from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram.ext import ExtBot
 from telegram.ext._callbackdatacache import CallbackDataCache, InvalidCallbackData, _KeyboardData
 from tests.auxil.envvars import TEST_WITH_OPT_DEPS
@@ -292,6 +309,116 @@ class TestCallbackDataCache:
         callback_data_cache.process_message(message)
         # Here we can determine that the message is not from our bot, so no replacing
         assert message.reply_markup.inline_keyboard[0][0].callback_data == "callback_data"
+
+    @staticmethod
+    def rich_message_with_buttons():
+        """A rich message with buttons in a rich text, in a button block, in a nested block and
+        one without callback data."""
+        return InputRichMessage(
+            [
+                InputRichBlockParagraph(
+                    ["text ", RichTextButton(RichMessageButton("inline", callback_data="data 1"))]
+                ),
+                InputRichBlockButtons(
+                    [
+                        RichMessageButton("row", callback_data="data 2", style="success"),
+                        RichMessageButton("url", url="https://ptb.org"),
+                    ]
+                ),
+                InputRichBlockBlockQuotation(
+                    [InputRichBlockButtons([RichMessageButton("nested", callback_data="data 3")])]
+                ),
+                InputRichBlockPhoto(InputMediaPhoto("photo_id")),
+            ]
+        )
+
+    def test_process_rich_message(self, callback_data_cache):
+        rich_message = self.rich_message_with_buttons()
+        before = rich_message.to_dict()
+        out = callback_data_cache.process_rich_message(rich_message)
+
+        # The input is unchanged
+        assert rich_message.to_dict() == before
+        # Unchanged objects are reused, and default values are kept for ExtBot
+        assert out.blocks[1].buttons[1] is rich_message.blocks[1].buttons[1]
+        assert out.blocks[3] is rich_message.blocks[3]
+        assert out.blocks[3].photo.parse_mode is DEFAULT_NONE
+        assert out.blocks[1].buttons[0].style == "success"
+
+        changed = [
+            out.blocks[0].text[1].button,
+            out.blocks[1].buttons[0],
+            out.blocks[2].blocks[0].buttons[0],
+        ]
+        uuids = [callback_data_cache.extract_uuids(button.callback_data) for button in changed]
+        assert len({keyboard for keyboard, _ in uuids}) == 1
+        keyboard_data = callback_data_cache._keyboard_data[uuids[0][0]]
+        assert [keyboard_data.button_data[button] for _, button in uuids] == [
+            "data 1",
+            "data 2",
+            "data 3",
+        ]
+
+    def test_process_rich_message_no_changing_button(self, callback_data_cache):
+        rich_message = InputRichMessage(
+            [InputRichBlockButtons([RichMessageButton("url", url="https://ptb.org")])]
+        )
+        assert callback_data_cache.process_rich_message(rich_message) is rich_message
+        assert not callback_data_cache._keyboard_data
+
+    @pytest.mark.parametrize("invalid", [False, True])
+    def test_process_callback_query_rich_message(self, callback_data_cache, invalid):
+        out = callback_data_cache.process_rich_message(self.rich_message_with_buttons())
+        if invalid:
+            callback_data_cache.clear_callback_data()
+
+        # The rich message as Telegram returns it
+        message = Message(
+            1,
+            dtm.datetime.now(),
+            Chat(1, "private"),
+            rich_message=RichMessage.de_json(out.to_dict(), None),
+        )
+        cq_id = uuid4().hex
+        callback_query = CallbackQuery(
+            cq_id,
+            from_user=None,
+            chat_instance=None,
+            data=out.blocks[1].buttons[0].callback_data,
+            message=message,
+        )
+        callback_data_cache.process_callback_query(callback_query)
+
+        buttons = [
+            message.rich_message.blocks[0].text[1].button,
+            message.rich_message.blocks[1].buttons[0],
+            message.rich_message.blocks[2].blocks[0].buttons[0],
+        ]
+        assert message.rich_message.blocks[1].buttons[1].callback_data is None
+        if invalid:
+            assert isinstance(callback_query.data, InvalidCallbackData)
+            assert all(isinstance(b.callback_data, InvalidCallbackData) for b in buttons)
+        else:
+            assert callback_query.data == "data 2"
+            assert [b.callback_data for b in buttons] == ["data 1", "data 2", "data 3"]
+            assert callback_data_cache._callback_queries[cq_id] == next(
+                iter(callback_data_cache._keyboard_data)
+            )
+
+    def test_process_message_rich_message_wrong_sender(self, callback_data_cache):
+        out = callback_data_cache.process_rich_message(self.rich_message_with_buttons())
+        message = Message(
+            1,
+            None,
+            None,
+            from_user=User(1, "first", False),
+            rich_message=RichMessage.de_json(out.to_dict(), None),
+        )
+        callback_data_cache.process_message(message)
+        assert (
+            message.rich_message.blocks[1].buttons[0].callback_data
+            == out.blocks[1].buttons[0].callback_data
+        )
 
     def test_process_message_no_reply_markup(self, callback_data_cache):
         message = Message(1, None, None)
