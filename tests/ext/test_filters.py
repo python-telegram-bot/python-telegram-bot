@@ -39,6 +39,7 @@ from telegram import (
     MessageOriginChat,
     MessageOriginHiddenUser,
     MessageOriginUser,
+    PaidMessagesWaived,
     Sticker,
     SuccessfulPayment,
     TonWalletTransfer,
@@ -1183,6 +1184,11 @@ class TestFilters:
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.PAID_MESSAGE_PRICE_CHANGED.check_update(update)
         update.message.paid_message_price_changed = None
+
+        update.message.paid_messages_waived = PaidMessagesWaived()
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.PAID_MESSAGES_WAIVED.check_update(update)
+        update.message.paid_messages_waived = None
 
         update.message.direct_message_price_changed = "direct_message_price_changed"
         assert filters.StatusUpdate.ALL.check_update(update)

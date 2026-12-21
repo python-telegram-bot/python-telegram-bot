@@ -50,6 +50,7 @@ __all__ = [
     "BotCommandScopeType",
     "BotDescriptionLimit",
     "BotNameLimit",
+    "BotSubscriptionState",
     "BulkRequestLimit",
     "BusinessLimit",
     "CallbackQueryLimit",
@@ -716,6 +717,23 @@ class BotNameLimit(IntEnum):
     """:obj:`int`: Maximum length for the parameter :paramref:`~telegram.Bot.set_my_name.name` of
     :meth:`telegram.Bot.set_my_name`
     """
+
+
+class BotSubscriptionState(StringEnum):
+    """This enum contains the available states for :attr:`telegram.BotSubscriptionUpdated.state`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ACTIVE = "active"
+    """:obj:`str`: The user re-enabled a previously canceled subscription."""
+    CANCELED = "canceled"
+    """:obj:`str`: The user canceled the subscription."""
+    FAILED = "failed"
+    """:obj:`str`: Payment for the subscription failed."""
 
 
 class BulkRequestLimit(IntEnum):
@@ -2495,6 +2513,11 @@ class MessageType(StringEnum):
 
     .. versionadded:: v22.2
     """
+    PAID_MESSAGES_WAIVED = "paid_messages_waived"
+    """:obj:`str`: Messages with :attr:`telegram.Message.paid_messages_waived`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     POLL_OPTION_ADDED = "poll_option_added"
     """:obj:`str`: Messages with :attr:`telegram.Message.poll_option_added`.
 
@@ -3798,6 +3821,11 @@ class UpdateType(StringEnum):
     """:obj:`str`: Updates with :attr:`telegram.Update.guest_message`.
 
     .. versionadded:: 22.8
+    """
+    SUBSCRIPTION = "subscription"
+    """:obj:`str`: Updates with :attr:`telegram.Update.subscription`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
 

@@ -22,6 +22,7 @@ Available Types
     telegram.botdescription
     telegram.botname
     telegram.botshortdescription
+    telegram.botsubscriptionupdated
     telegram.businessbotrights
     telegram.businessconnection
     telegram.businessintro
@@ -169,6 +170,7 @@ Available Types
     telegram.paidmediapurchased
     telegram.paidmediavideo
     telegram.paidmessagepricechanged
+    telegram.paidmessageswaived
     telegram.photosize
     telegram.poll
     telegram.pollanswer

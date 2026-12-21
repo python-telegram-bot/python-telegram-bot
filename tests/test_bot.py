@@ -85,6 +85,7 @@ from telegram import (
     StarTransactions,
     SuggestedPostParameters,
     SuggestedPostPrice,
+    UniqueGift,
     Update,
     User,
     WebAppInfo,
@@ -3013,6 +3014,36 @@ class TestBotWithoutRequest:
             "query_id", "https://python-telegram-bot.org/join"
         )
 
+    async def test_get_unique_gift(self, offline_bot, monkeypatch):
+        expected = get_dummy_object(UniqueGift)
+
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/getUniqueGift")
+            assert request_data.parameters == {"name": expected.name}
+            return expected.to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        gift = await offline_bot.get_unique_gift(name=expected.name)
+        assert isinstance(gift, UniqueGift)
+        assert gift.get_bot() is offline_bot
+        assert gift.gift_id == expected.gift_id
+        assert gift == expected
+
+    async def test_delete_business_account_gift(self, offline_bot, monkeypatch):
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/deleteBusinessAccountGift")
+            assert request_data.parameters == {
+                "business_connection_id": "42",
+                "owned_gift_id": "gift_id",
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        result = await offline_bot.delete_business_account_gift(
+            business_connection_id="42", owned_gift_id="gift_id"
+        )
+        assert result is True
+
     async def test_get_user_gifts_parameter_passing(self, offline_bot, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             for param in (
@@ -5201,6 +5232,12 @@ class TestBotWithRequest:
         balance = await bot.get_my_star_balance()
         assert isinstance(balance, StarAmount)
         assert balance.amount == 0
+
+    async def test_get_unique_gift(self, bot):
+        gift = await bot.get_unique_gift(name="PlushPepe-1")
+        assert isinstance(gift, UniqueGift)
+        assert gift.name == "PlushPepe-1"
+        assert gift.number == 1
 
     async def test_get_user_gifts_basic(self, bot):
         gifts = await bot.get_user_gifts(bot.bot.id)

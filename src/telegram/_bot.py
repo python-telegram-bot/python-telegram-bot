@@ -98,6 +98,7 @@ from telegram._sentguestmessage import SentGuestMessage
 from telegram._sentwebappmessage import SentWebAppMessage
 from telegram._story import Story
 from telegram._telegramobject import TelegramObject
+from telegram._uniquegift import UniqueGift
 from telegram._update import Update
 from telegram._user import User
 from telegram._userprofilephotos import UserProfilePhotos
@@ -10410,6 +10411,37 @@ MAX_UNIQUE_GIFT_AREAS` of :class:`telegram.StoryAreaTypeUniqueGift`.
             api_kwargs=api_kwargs,
         )
 
+    async def get_unique_gift(
+        self,
+        name: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> UniqueGift:
+        """Use this method to get information about a unique gift by its name.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            name (:obj:`str`): Unique name of the gift.
+
+        Returns:
+            :class:`telegram.UniqueGift`
+        """
+        result = await self._post(
+            "getUniqueGift",
+            {"name": name},
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+        return UniqueGift.de_json(result, self)
+
     async def convert_gift_to_stars(
         self,
         business_connection_id: str,
@@ -10442,6 +10474,46 @@ MAX_UNIQUE_GIFT_AREAS` of :class:`telegram.StoryAreaTypeUniqueGift`.
         }
         return await self._post(
             "convertGiftToStars",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def delete_business_account_gift(
+        self,
+        business_connection_id: str,
+        owned_gift_id: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Deletes a regular gift owned by a managed business account without receiving Telegram
+        Stars for it. Requires the :attr:`~telegram.BusinessBotRights.can_convert_gifts_to_stars`
+        business bot right. The gift can be deleted only if it isn't limited (the field
+        :attr:`telegram.Gift.total_count` is omitted) and wasn't refunded.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            business_connection_id (:obj:`str`): Unique identifier of the business connection.
+            owned_gift_id (:obj:`str`): Unique identifier of the regular gift that should be
+                deleted.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "business_connection_id": business_connection_id,
+            "owned_gift_id": owned_gift_id,
+        }
+        return await self._post(
+            "deleteBusinessAccountGift",
             data,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
@@ -12541,8 +12613,12 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`set_business_account_profile_photo`"""
     removeBusinessAccountProfilePhoto = remove_business_account_profile_photo
     """Alias for :meth:`remove_business_account_profile_photo`"""
+    getUniqueGift = get_unique_gift
+    """Alias for :meth:`get_unique_gift`"""
     convertGiftToStars = convert_gift_to_stars
     """Alias for :meth:`convert_gift_to_stars`"""
+    deleteBusinessAccountGift = delete_business_account_gift
+    """Alias for :meth:`delete_business_account_gift`"""
     upgradeGift = upgrade_gift
     """Alias for :meth:`upgrade_gift`"""
     transferGift = transfer_gift
