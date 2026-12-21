@@ -1143,6 +1143,28 @@ class TestMessageWithoutRequest(MessageTestBase):
 
         message.entities = []
 
+    @pytest.mark.parametrize(
+        ("text", "entities", "expected"),
+        [
+            # italic and underline on the same text, in both orders
+            ("ab", [("italic", 0, 2), ("underline", 0, 2)], "_**__ab___"),
+            ("ab", [("underline", 0, 2), ("italic", 0, 2)], "___ab_**__"),
+            # italic directly followed by underline
+            ("ab", [("italic", 0, 1), ("underline", 1, 1)], "_a_**__b__"),
+            # italic at the end of an underline
+            ("abc", [("underline", 0, 3), ("italic", 1, 2)], "__a_bc_**__"),
+            # an escaped underscore is not an italic delimiter
+            ("a_", [("underline", 0, 2)], r"__a\___"),
+            ("ab", [("underline", 0, 1), ("italic", 1, 1)], "__a___b_"),
+        ],
+    )
+    def test_text_markdown_v2_italic_underline_ambiguity(self, message, text, entities, expected):
+        # "___" is ambiguous in MarkdownV2, since "__" is always parsed as underline first.
+        # Telegram rejects e.g. "___ab___", so an empty bold entity is used as a separator.
+        message.text = text
+        message.entities = [MessageEntity(t, offset=o, length=length) for t, o, length in entities]
+        assert message.text_markdown_v2 == expected
+
     def test_text_markdown_empty(self, message):
         message.text = None
         message.caption = "test"
