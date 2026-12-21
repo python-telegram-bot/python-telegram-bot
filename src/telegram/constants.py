@@ -85,6 +85,7 @@ __all__ = [
     "InputMediaType",
     "InputPaidMediaType",
     "InputProfilePhotoType",
+    "InputRichMessageMediaLimit",
     "InputStoryContentLimit",
     "InputStoryContentType",
     "InvoiceLimit",
@@ -116,6 +117,13 @@ __all__ = [
     "ReactionType",
     "ReplyLimit",
     "RevenueWithdrawalStateType",
+    "RichBlockHorizontalAlignment",
+    "RichBlockLimit",
+    "RichBlockListItemType",
+    "RichBlockType",
+    "RichBlockVerticalAlignment",
+    "RichMessageLimit",
+    "RichTextType",
     "StarTransactionsLimit",
     "StickerFormat",
     "StickerLimit",
@@ -1613,6 +1621,11 @@ class BaseInputMediaType(StringEnum):
     """:obj:`str`: Type of :class:`telegram.InputMediaLivePhoto`."""
     LINK = "link"
     """:obj:`str`: Type of :class:`telegram.InputMediaLink`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    VOICE_NOTE = "voice_note"
+    """:obj:`str`: Type of :class:`telegram.InputMediaVoiceNote`.
 
     .. versionadded:: NEXT.VERSION
     """
@@ -3171,6 +3184,263 @@ class RevenueWithdrawalStateType(StringEnum):
     """:obj:`str`: A withdrawal succeeded."""
     FAILED = "failed"
     """:obj:`str`: A withdrawal failed and the transaction was refunded."""
+
+
+class RichBlockType(StringEnum):
+    """This enum contains the available types of :class:`telegram.RichBlock` and
+    :class:`telegram.InputRichBlock`. The enum members of this enumeration are instances of
+    :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    PARAGRAPH = "paragraph"
+    """:obj:`str`: A :class:`telegram.RichBlockParagraph`."""
+    HEADING = "heading"
+    """:obj:`str`: A :class:`telegram.RichBlockSectionHeading`."""
+    PRE = "pre"
+    """:obj:`str`: A :class:`telegram.RichBlockPreformatted`."""
+    FOOTER = "footer"
+    """:obj:`str`: A :class:`telegram.RichBlockFooter`."""
+    DIVIDER = "divider"
+    """:obj:`str`: A :class:`telegram.RichBlockDivider`."""
+    MATHEMATICAL_EXPRESSION = "mathematical_expression"
+    """:obj:`str`: A :class:`telegram.RichBlockMathematicalExpression`."""
+    ANCHOR = "anchor"
+    """:obj:`str`: A :class:`telegram.RichBlockAnchor`."""
+    LIST = "list"
+    """:obj:`str`: A :class:`telegram.RichBlockList`."""
+    BLOCKQUOTE = "blockquote"
+    """:obj:`str`: A :class:`telegram.RichBlockBlockQuotation`."""
+    EXPANDABLE_BLOCKQUOTE = "expandable_blockquote"
+    """:obj:`str`: A :class:`telegram.RichBlockExpandableBlockQuotation`."""
+    PULLQUOTE = "pullquote"
+    """:obj:`str`: A :class:`telegram.RichBlockPullQuotation`."""
+    COLLAGE = "collage"
+    """:obj:`str`: A :class:`telegram.RichBlockCollage`."""
+    SLIDESHOW = "slideshow"
+    """:obj:`str`: A :class:`telegram.RichBlockSlideshow`."""
+    TABLE = "table"
+    """:obj:`str`: A :class:`telegram.RichBlockTable`."""
+    DETAILS = "details"
+    """:obj:`str`: A :class:`telegram.RichBlockDetails`."""
+    MAP = "map"
+    """:obj:`str`: A :class:`telegram.RichBlockMap`."""
+    BUTTONS = "buttons"
+    """:obj:`str`: A :class:`telegram.RichBlockButtons`."""
+    ANIMATION = "animation"
+    """:obj:`str`: A :class:`telegram.RichBlockAnimation`."""
+    AUDIO = "audio"
+    """:obj:`str`: A :class:`telegram.RichBlockAudio`."""
+    DOCUMENT = "document"
+    """:obj:`str`: A :class:`telegram.RichBlockDocument`."""
+    PHOTO = "photo"
+    """:obj:`str`: A :class:`telegram.RichBlockPhoto`."""
+    VIDEO = "video"
+    """:obj:`str`: A :class:`telegram.RichBlockVideo`."""
+    VOICE_NOTE = "voice_note"
+    """:obj:`str`: A :class:`telegram.RichBlockVoiceNote`."""
+    THINKING = "thinking"
+    """:obj:`str`: A :class:`telegram.RichBlockThinking`."""
+
+
+class RichBlockHorizontalAlignment(StringEnum):
+    """This enum contains the available horizontal alignments of
+    :attr:`telegram.RichBlockTableCell.align`. The enum members of this enumeration are
+    instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    LEFT = "left"
+    """:obj:`str`: Content is aligned to the left."""
+    CENTER = "center"
+    """:obj:`str`: Content is centered."""
+    RIGHT = "right"
+    """:obj:`str`: Content is aligned to the right."""
+
+
+class RichBlockVerticalAlignment(StringEnum):
+    """This enum contains the available vertical alignments of
+    :attr:`telegram.RichBlockTableCell.valign`. The enum members of this enumeration are
+    instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    TOP = "top"
+    """:obj:`str`: Content is aligned to the top."""
+    MIDDLE = "middle"
+    """:obj:`str`: Content is aligned to the middle."""
+    BOTTOM = "bottom"
+    """:obj:`str`: Content is aligned to the bottom."""
+
+
+class RichBlockListItemType(StringEnum):
+    """This enum contains the available label types of items of ordered lists, see
+    :attr:`telegram.RichBlockListItem.type` and :attr:`telegram.InputRichBlockListItem.type`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as
+    such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    LOWERCASE_LETTERS = "a"
+    """:obj:`str`: Lowercase letters."""
+    UPPERCASE_LETTERS = "A"
+    """:obj:`str`: Uppercase letters."""
+    LOWERCASE_ROMAN_NUMERALS = "i"
+    """:obj:`str`: Lowercase Roman numerals."""
+    UPPERCASE_ROMAN_NUMERALS = "I"
+    """:obj:`str`: Uppercase Roman numerals."""
+    DECIMAL_NUMBERS = "1"
+    """:obj:`str`: Decimal numbers."""
+
+
+class RichMessageLimit(IntEnum):
+    """This enum contains limitations for rich messages, see :class:`telegram.InputRichMessage`.
+    The enum members of this enumeration are instances of :class:`int` and can be treated as
+    such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MAX_TEXT_LENGTH = 32768
+    """:obj:`int`: Maximum number of UTF-8 characters in the text of a rich message, including
+    custom emoji alternative text and formula source."""
+    MAX_BLOCK_COUNT = 500
+    """:obj:`int`: Maximum number of blocks in a rich message, including nested blocks, list
+    items, ordered list items, table rows, quotation blocks and details blocks."""
+    MAX_NESTING_LEVEL = 16
+    """:obj:`int`: Maximum number of levels of nested formatting and blocks."""
+    MAX_MEDIA_COUNT = 50
+    """:obj:`int`: Maximum number of media attachments in a rich message."""
+    MAX_TABLE_COLUMN_COUNT = 20
+    """:obj:`int`: Maximum number of columns in a table."""
+
+
+class RichBlockLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.RichBlock` and
+    :class:`telegram.InputRichBlock`. The enum members of this enumeration are instances of
+    :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MIN_HEADING_SIZE = 1
+    """:obj:`int`: Minimum value of :paramref:`telegram.RichBlockSectionHeading.size`, the
+    largest size."""
+    MAX_HEADING_SIZE = 6
+    """:obj:`int`: Maximum value of :paramref:`telegram.RichBlockSectionHeading.size`, the
+    smallest size."""
+    MIN_MAP_ZOOM = 0
+    """:obj:`int`: Minimum value of :paramref:`telegram.InputRichBlockMap.zoom`."""
+    MAX_MAP_ZOOM = 24
+    """:obj:`int`: Maximum value of :paramref:`telegram.InputRichBlockMap.zoom`."""
+    MAX_MAP_SIZE = 10000
+    """:obj:`int`: Maximum value of :paramref:`telegram.InputRichBlockMap.width` and
+    :paramref:`telegram.InputRichBlockMap.height`, and of both together."""
+    MAX_MAP_ASPECT_RATIO = 20
+    """:obj:`int`: Maximum ratio of :paramref:`telegram.InputRichBlockMap.width` and
+    :paramref:`telegram.InputRichBlockMap.height`."""
+    MIN_BUTTONS = 1
+    """:obj:`int`: Minimum number of buttons in
+    :paramref:`telegram.InputRichBlockButtons.buttons`."""
+    MAX_BUTTONS = 8
+    """:obj:`int`: Maximum number of buttons in
+    :paramref:`telegram.InputRichBlockButtons.buttons`."""
+
+
+class InputRichMessageMediaLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.InputRichMessageMedia`. The enum members
+    of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MIN_ID_LENGTH = 1
+    """:obj:`int`: Minimum length of :paramref:`telegram.InputRichMessageMedia.id`."""
+    MAX_ID_LENGTH = 64
+    """:obj:`int`: Maximum length of :paramref:`telegram.InputRichMessageMedia.id`."""
+
+
+class RichTextType(StringEnum):
+    """This enum contains the available types of :class:`telegram.RichText`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    BOLD = "bold"
+    """:obj:`str`: A :class:`telegram.RichTextBold`."""
+    ITALIC = "italic"
+    """:obj:`str`: A :class:`telegram.RichTextItalic`."""
+    UNDERLINE = "underline"
+    """:obj:`str`: A :class:`telegram.RichTextUnderline`."""
+    STRIKETHROUGH = "strikethrough"
+    """:obj:`str`: A :class:`telegram.RichTextStrikethrough`."""
+    SPOILER = "spoiler"
+    """:obj:`str`: A :class:`telegram.RichTextSpoiler`."""
+    DATE_TIME = "date_time"
+    """:obj:`str`: A :class:`telegram.RichTextDateTime`."""
+    TEXT_MENTION = "text_mention"
+    """:obj:`str`: A :class:`telegram.RichTextTextMention`."""
+    SUBSCRIPT = "subscript"
+    """:obj:`str`: A :class:`telegram.RichTextSubscript`."""
+    SUPERSCRIPT = "superscript"
+    """:obj:`str`: A :class:`telegram.RichTextSuperscript`."""
+    MARKED = "marked"
+    """:obj:`str`: A :class:`telegram.RichTextMarked`."""
+    CODE = "code"
+    """:obj:`str`: A :class:`telegram.RichTextCode`."""
+    CUSTOM_EMOJI = "custom_emoji"
+    """:obj:`str`: A :class:`telegram.RichTextCustomEmoji`."""
+    MATHEMATICAL_EXPRESSION = "mathematical_expression"
+    """:obj:`str`: A :class:`telegram.RichTextMathematicalExpression`."""
+    URL = "url"
+    """:obj:`str`: A :class:`telegram.RichTextUrl`."""
+    EMAIL_ADDRESS = "email_address"
+    """:obj:`str`: A :class:`telegram.RichTextEmailAddress`."""
+    PHONE_NUMBER = "phone_number"
+    """:obj:`str`: A :class:`telegram.RichTextPhoneNumber`."""
+    BANK_CARD_NUMBER = "bank_card_number"
+    """:obj:`str`: A :class:`telegram.RichTextBankCardNumber`."""
+    TON_ADDRESS = "ton_address"
+    """:obj:`str`: A :class:`telegram.RichTextTonAddress`."""
+    MENTION = "mention"
+    """:obj:`str`: A :class:`telegram.RichTextMention`."""
+    HASHTAG = "hashtag"
+    """:obj:`str`: A :class:`telegram.RichTextHashtag`."""
+    CASHTAG = "cashtag"
+    """:obj:`str`: A :class:`telegram.RichTextCashtag`."""
+    BOT_COMMAND = "bot_command"
+    """:obj:`str`: A :class:`telegram.RichTextBotCommand`."""
+    ANCHOR = "anchor"
+    """:obj:`str`: A :class:`telegram.RichTextAnchor`."""
+    ANCHOR_LINK = "anchor_link"
+    """:obj:`str`: A :class:`telegram.RichTextAnchorLink`."""
+    REFERENCE = "reference"
+    """:obj:`str`: A :class:`telegram.RichTextReference`."""
+    REFERENCE_LINK = "reference_link"
+    """:obj:`str`: A :class:`telegram.RichTextReferenceLink`."""
+    BUTTON = "button"
+    """:obj:`str`: A :class:`telegram.RichTextButton`."""
 
 
 class StarTransactionsLimit(IntEnum):
