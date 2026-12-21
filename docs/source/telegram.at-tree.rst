@@ -20,6 +20,7 @@ Available Types
     telegram.botcommandscopechatmember
     telegram.botcommandscopedefault
     telegram.botdescription
+    telegram.botfullinfo
     telegram.botname
     telegram.botshortdescription
     telegram.botsubscriptionupdated

@@ -107,3 +107,5 @@
 .. |time-period-input| replace:: :class:`datetime.timedelta` objects are accepted in addition to plain :obj:`int` values.
 
 .. |time-period-int-deprecated| replace:: In a future major version this attribute will be of type :obj:`datetime.timedelta`. You can opt-in early by setting `PTB_TIMEDELTA=true`  or ``PTB_TIMEDELTA=1`` as an environment variable.
+
+.. |bot_full_info_breaking| replace:: This is now a :class:`telegram.BotFullInfo` instead of a :class:`telegram.User`. This is a breaking change: :class:`telegram.BotFullInfo` is not a subclass of :class:`telegram.User`, so e.g. ``message.reply_to_message.from_user == bot.bot`` no longer holds. Compare the ``id`` attributes instead.
