@@ -443,11 +443,19 @@ class _MergedFilter(UpdateFilter):
 
     @staticmethod
     def _merge(base_output: bool | dict, comp_output: bool | dict) -> FilterDataDict:
-        base = base_output if isinstance(base_output, dict) else {}
+        # Copy the dict and its lists so that merging does not mutate the
+        # outputs returned by the individual filters. A filter may return
+        # the same dict on every check, in which case in-place merging
+        # would accumulate entries across updates.
+        base = (
+            {k: list(v) if isinstance(v, list) else v for k, v in base_output.items()}
+            if isinstance(base_output, dict)
+            else {}
+        )
         comp = comp_output if isinstance(comp_output, dict) else {}
         for k in comp:
             # Make sure comp values are lists
-            comp_value = comp[k] if isinstance(comp[k], list) else []
+            comp_value = list(comp[k]) if isinstance(comp[k], list) else []
             try:
                 # If base is a list then merge
                 if isinstance(base[k], list):
@@ -513,6 +521,8 @@ class _XORFilter(UpdateFilter):
 
     def __init__(self, base_filter: BaseFilter, xor_filter: BaseFilter):
         super().__init__()
+        if base_filter.data_filter or xor_filter.data_filter:
+            self.data_filter = True
         self.base_filter = base_filter
         self.xor_filter = xor_filter
         self.merged_filter = (base_filter & ~xor_filter) | (~base_filter & xor_filter)
