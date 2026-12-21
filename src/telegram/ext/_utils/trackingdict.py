@@ -62,8 +62,8 @@ class TrackingDict(UserDict, Generic[_KT, _VT]):
         super().__setitem__(key, value)
 
     def __delitem__(self, key: _KT) -> None:
-        self.__track_write(key)
         super().__delitem__(key)
+        self.__track_write(key)
 
     def __track_write(self, key: _KT | set[_KT]) -> None:
         if isinstance(key, set):
