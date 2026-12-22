@@ -50,7 +50,7 @@ class TestBotCommandWithoutRequest:
         a = BotCommand("start", "some description")
         b = BotCommand("start", "some description")
         c = BotCommand("start", "some other description")
-        d = BotCommand("hepl", "some description")
+        d = BotCommand("help", "some description")
         e = Dice(4, "emoji")
 
         assert a == b

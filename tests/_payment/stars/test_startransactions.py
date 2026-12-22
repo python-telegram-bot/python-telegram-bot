@@ -99,7 +99,7 @@ class TestStarTransactionWithoutRequest(StarTransactionTestBase):
         st_bot = StarTransaction.de_json(json_dict, offline_bot)
         st_tz = StarTransaction.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         st_offset = st_tz.date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(st_tz.date.replace(tzinfo=None))
 

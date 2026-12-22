@@ -84,7 +84,7 @@ class TestMaybeInaccessibleMessageWithoutRequest(MaybeInaccessibleMessageTestBas
         maybe_inaccessible_message_bot = MaybeInaccessibleMessage.de_json(json_dict, offline_bot)
         maybe_inaccessible_message_bot_tz = MaybeInaccessibleMessage.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         maybe_inaccessible_message_bot_tz_offset = (
             maybe_inaccessible_message_bot_tz.date.utcoffset()
         )

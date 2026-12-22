@@ -332,7 +332,7 @@ class TestChatMemberBannedWithoutRequest(ChatMemberTestBase):
         cmb_bot = ChatMemberBanned.de_json(json_dict, offline_bot)
         cmb_bot_tz = ChatMemberBanned.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         cmb_bot_tz_offset = cmb_bot_tz.until_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             cmb_bot_tz.until_date.replace(tzinfo=None)
@@ -436,7 +436,7 @@ class TestChatMemberMemberWithoutRequest(ChatMemberTestBase):
         cmm_bot = ChatMemberMember.de_json(json_dict, offline_bot)
         cmm_bot_tz = ChatMemberMember.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         cmm_bot_tz_offset = cmm_bot_tz.until_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             cmm_bot_tz.until_date.replace(tzinfo=None)
@@ -606,7 +606,7 @@ class TestChatMemberRestrictedWithoutRequest(ChatMemberTestBase):
         cmr_bot = ChatMemberRestricted.de_json(json_dict, offline_bot)
         cmr_bot_tz = ChatMemberRestricted.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         cmr_bot_tz_offset = cmr_bot_tz.until_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             cmr_bot_tz.until_date.replace(tzinfo=None)

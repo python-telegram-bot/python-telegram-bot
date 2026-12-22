@@ -554,7 +554,7 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
         unique_gift_info_offline = UniqueGiftInfo.de_json(json_dict, offline_bot)
         unique_gift_info_tz = UniqueGiftInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         unique_gift_info_tz_offset = unique_gift_info_tz.next_transfer_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             unique_gift_info_tz.next_transfer_date.replace(tzinfo=None)

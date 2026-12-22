@@ -103,7 +103,7 @@ class TestChatJoinRequestWithoutRequest(ChatJoinRequestTestBase):
         chatjoin_req_bot = ChatJoinRequest.de_json(json_dict, offline_bot)
         chatjoin_req_tz = ChatJoinRequest.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         chatjoin_req_offset = chatjoin_req_tz.date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(chatjoin_req_tz.date.replace(tzinfo=None))
 

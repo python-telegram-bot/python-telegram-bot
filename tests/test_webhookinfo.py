@@ -108,7 +108,7 @@ class TestWebhookInfoWithoutRequest(WebhookInfoTestBase):
         webhook_info_raw = WebhookInfo.de_json(json_dict, raw_bot)
         webhook_info_tz = WebhookInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         last_error_date_offset = webhook_info_tz.last_error_date.utcoffset()
         last_error_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             webhook_info_tz.last_error_date.replace(tzinfo=None)

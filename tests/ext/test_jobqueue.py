@@ -520,7 +520,7 @@ class TestJobQueue:
         callback = self.job_run_once
 
         job1 = job_queue.run_once(callback, 10, name="is|a|match")
-        await asyncio.sleep(0.03)  # To stablize tests on windows
+        await asyncio.sleep(0.03)  # To stabilize tests on windows
         job2 = job_queue.run_once(callback, 10, name="is|a|match")
         await asyncio.sleep(0.03)
         job3 = job_queue.run_once(callback, 10, name="not|is|a|match")

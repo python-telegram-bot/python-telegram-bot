@@ -76,7 +76,7 @@ class TestPassportFileWithoutRequest(PassportFileTestBase):
         pf_raw = PassportFile.de_json(json_dict, raw_bot)
         pf_tz = PassportFile.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         date_offset = pf_tz.file_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(pf_tz.file_date.replace(tzinfo=None))
 

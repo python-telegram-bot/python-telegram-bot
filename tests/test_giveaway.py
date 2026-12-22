@@ -105,7 +105,7 @@ class TestGiveawayWithoutRequest:
         giveaway_bot = Giveaway.de_json(json_dict, offline_bot)
         giveaway_bot_tz = Giveaway.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         giveaway_bot_tz_offset = giveaway_bot_tz.winners_selection_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             giveaway_bot_tz.winners_selection_date.replace(tzinfo=None)
@@ -270,7 +270,7 @@ class TestGiveawayWinnersWithoutRequest:
         giveaway_winners_bot = GiveawayWinners.de_json(json_dict, offline_bot)
         giveaway_winners_bot_tz = GiveawayWinners.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         giveaway_winners_bot_tz_offset = giveaway_winners_bot_tz.winners_selection_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             giveaway_winners_bot_tz.winners_selection_date.replace(tzinfo=None)

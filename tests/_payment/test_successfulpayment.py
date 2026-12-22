@@ -94,7 +94,7 @@ class TestSuccessfulPaymentWithoutRequest(SuccessfulPaymentTestBase):
         successful_payment_raw = SuccessfulPayment.de_json(json_dict, raw_bot)
         successful_payment_tz = SuccessfulPayment.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         date_offset = successful_payment_tz.subscription_expiration_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             successful_payment_tz.subscription_expiration_date.replace(tzinfo=None)

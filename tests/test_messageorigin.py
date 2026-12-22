@@ -164,7 +164,7 @@ class TestMessageOriginTypesWithoutRequest:
         msgorigin_bot = MessageOrigin.de_json(json_dict, offline_bot)
         msgorigin_tz = MessageOrigin.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         msgorigin_offset = msgorigin_tz.date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(msgorigin_tz.date.replace(tzinfo=None))
 

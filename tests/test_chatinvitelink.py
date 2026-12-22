@@ -127,7 +127,7 @@ class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase):
         invite_link_bot = ChatInviteLink.de_json(json_dict, offline_bot)
         invite_link_tz = ChatInviteLink.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         invite_offset = invite_link_tz.expire_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             invite_link_tz.expire_date.replace(tzinfo=None)

@@ -167,7 +167,7 @@ class TestChatMemberUpdatedWithoutRequest(ChatMemberUpdatedTestBase):
         chat_member_updated_raw = ChatMemberUpdated.de_json(json_dict, raw_bot)
         chat_member_updated_tz = ChatMemberUpdated.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         message_offset = chat_member_updated_tz.date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             chat_member_updated_tz.date.replace(tzinfo=None)

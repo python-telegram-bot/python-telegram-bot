@@ -171,7 +171,7 @@ class TestConstantsWithoutRequest:
         # Return False if the attribute doesn't generate a message type, i.e. only message
         # metadata. Manually excluding a lot of attributes here is a bit of work, but it makes
         # sure that we don't miss any new message types in the future.
-        patters = {
+        patterns = {
             "(text|caption)_(markdown|html)",
             "caption_(entities|html|markdown)",
             "(edit_)?date",
@@ -179,7 +179,7 @@ class TestConstantsWithoutRequest:
             "has_",
         }
 
-        if any(re.match(pattern, name) for pattern in patters):
+        if any(re.match(pattern, name) for pattern in patterns):
             return False
         return name not in {
             "author_signature",

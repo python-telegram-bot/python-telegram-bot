@@ -554,7 +554,7 @@ class TestPollWithoutRequest(PollTestBase):
         poll_bot = Poll.de_json(json_dict, offline_bot)
         poll_bot_tz = Poll.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
+        # comparing utcoffsets because comparing timezones is unpredictable
         poll_bot_tz_offset = poll_bot_tz.close_date.utcoffset()
         tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
             poll_bot_tz.close_date.replace(tzinfo=None)
