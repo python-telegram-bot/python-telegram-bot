@@ -190,6 +190,7 @@ class TestConstantsWithoutRequest:
             "direct_messages_topic",
             "effective_attachment",
             "entities",
+            "ephemeral_message_id",
             "from_user",
             "id",
             "is_automatic_forward",
@@ -206,6 +207,7 @@ class TestConstantsWithoutRequest:
             "sender_tag",
             "is_accessible",
             "quote",
+            "receiver_user",
             "external_reply",
             "via_bot",
             "is_from_offline",
@@ -278,8 +280,8 @@ class TestConstantsWithRequest:
         good_text = "a" * constants.MessageLimit.MAX_TEXT_LENGTH
         bad_text = good_text + "Z"
         tasks = asyncio.gather(
-            bot.send_message(chat_id, text=good_text),
-            bot.send_message(chat_id, text=bad_text),
+            bot.send_message(chat_id=chat_id, text=good_text),
+            bot.send_message(chat_id=chat_id, text=bad_text),
             return_exceptions=True,
         )
         good_msg, bad_msg = await tasks
@@ -296,8 +298,12 @@ class TestConstantsWithRequest:
         good_caption = "a" * constants.MessageLimit.CAPTION_LENGTH
         bad_caption = good_caption + "Z"
         tasks = asyncio.gather(
-            bot.send_photo(chat_id, data_file("telegram.png").read_bytes(), good_caption),
-            bot.send_photo(chat_id, data_file("telegram.png").read_bytes(), bad_caption),
+            bot.send_photo(
+                chat_id=chat_id, photo=data_file("telegram.png").read_bytes(), caption=good_caption
+            ),
+            bot.send_photo(
+                chat_id=chat_id, photo=data_file("telegram.png").read_bytes(), caption=bad_caption
+            ),
             return_exceptions=True,
         )
         good_msg, bad_msg = await tasks
