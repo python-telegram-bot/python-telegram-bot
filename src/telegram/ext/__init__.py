@@ -56,12 +56,14 @@ __all__ = (
     "PollHandler",
     "PreCheckoutQueryHandler",
     "PrefixHandler",
+    "SharedWidgetQueryHandler",
     "ShippingQueryHandler",
     "SimpleUpdateProcessor",
     "StringCommandHandler",
     "StringRegexHandler",
     "TypeHandler",
     "Updater",
+    "WidgetQueryHandler",
     "filters",
 )
 
@@ -98,10 +100,12 @@ __lazy_modules__: list[str] = [
     "telegram.ext._handlers.pollhandler",
     "telegram.ext._handlers.precheckoutqueryhandler",
     "telegram.ext._handlers.prefixhandler",
+    "telegram.ext._handlers.sharedwidgetqueryhandler",
     "telegram.ext._handlers.shippingqueryhandler",
     "telegram.ext._handlers.stringcommandhandler",
     "telegram.ext._handlers.stringregexhandler",
     "telegram.ext._handlers.typehandler",
+    "telegram.ext._handlers.widgetqueryhandler",
     "telegram.ext._jobqueue",
     "telegram.ext._picklepersistence",
     "telegram.ext._updater",
@@ -139,10 +143,12 @@ from ._handlers.pollanswerhandler import PollAnswerHandler
 from ._handlers.pollhandler import PollHandler
 from ._handlers.precheckoutqueryhandler import PreCheckoutQueryHandler
 from ._handlers.prefixhandler import PrefixHandler
+from ._handlers.sharedwidgetqueryhandler import SharedWidgetQueryHandler
 from ._handlers.shippingqueryhandler import ShippingQueryHandler
 from ._handlers.stringcommandhandler import StringCommandHandler
 from ._handlers.stringregexhandler import StringRegexHandler
 from ._handlers.typehandler import TypeHandler
+from ._handlers.widgetqueryhandler import WidgetQueryHandler
 from ._jobqueue import Job, JobQueue
 from ._picklepersistence import PicklePersistence
 from ._updater import Updater

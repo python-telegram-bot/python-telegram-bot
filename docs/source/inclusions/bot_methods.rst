@@ -55,6 +55,10 @@
           - Used for sending video notes
         * - :meth:`~telegram.Bot.send_voice`
           - Used for sending voice messages
+        * - :meth:`~telegram.Bot.send_widget`
+          - Used for sending HTML widgets
+        * - :meth:`~telegram.Bot.send_shared_widget`
+          - Used for resending a shared HTML widget
         * - :meth:`~telegram.Bot.copy_message`
           - Used for copying the contents of an arbitrary message
         * - :meth:`~telegram.Bot.copy_messages`
@@ -90,6 +94,8 @@
       - Used for answering a shipping query
     * - :meth:`~telegram.Bot.answer_web_app_query`
       - Used for answering a web app query
+    * - :meth:`~telegram.Bot.answer_widget_query`
+      - Used for answering a query from an HTML widget
     * - :meth:`~telegram.Bot.delete_message`
       - Used for deleting messages.
     * - :meth:`~telegram.Bot.delete_messages`
@@ -104,6 +110,10 @@
       - Used for editing the reply markup on messages
     * - :meth:`~telegram.Bot.edit_message_text`
       - Used for editing text messages
+    * - :meth:`~telegram.Bot.edit_message_widget_data`
+      - Used for editing the data of an HTML widget in a message
+    * - :meth:`~telegram.Bot.edit_shared_widget_data`
+      - Used for editing the public data of a shared HTML widget
     * - :meth:`~telegram.Bot.stop_poll`
       - Used for stopping the running poll
     * - :meth:`~telegram.Bot.set_message_reaction`

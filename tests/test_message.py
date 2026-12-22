@@ -110,6 +110,7 @@ from telegram import (
     VideoNote,
     Voice,
     WebAppData,
+    Widget,
 )
 from telegram._directmessagestopic import DirectMessagesTopic
 from telegram._poll import PollOptionDeleted
@@ -498,6 +499,7 @@ def message(bot):
         {"guest_query_id": "This is a guest_query_id"},
         {"ton_wallet_transfer": TonWalletTransfer("tx", "peer", "-10")},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
+        {"widget": Widget("<b>widget</b>", "widget_id", 300, 200, "public", "chat")},
     ],
     ids=[
         "reply",
@@ -604,6 +606,7 @@ def message(bot):
         "guest_query_id",
         "ton_wallet_transfer",
         "live_photo",
+        "widget",
     ],
 )
 def message_params(bot, request):
@@ -1551,6 +1554,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             "video_note",
             "voice",
             "venue",
+            "widget",
         ]
 
         for _ in range(3):
@@ -2535,6 +2539,80 @@ class TestMessageWithoutRequest(MessageTestBase):
             message, message.reply_poll, "send_poll", ["test_poll", ["1", "2", "3"]], monkeypatch
         )
 
+    async def test_reply_widget(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            html = kwargs["html"] == "<b>widget</b>"
+            return id_ and html
+
+        assert check_shortcut_signature(
+            Message.reply_widget,
+            Bot.send_widget,
+            ["chat_id", "reply_to_message_id"],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_widget,
+            message.get_bot(),
+            "send_widget",
+            skip_params=["reply_to_message_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_widget, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_widget", make_assertion)
+        assert await message.reply_widget(html="<b>widget</b>")
+        await self.check_quote_parsing(
+            message,
+            message.reply_widget,
+            "send_widget",
+            ["<b>widget</b>"],
+            monkeypatch,
+        )
+
+        await self.check_thread_id_parsing(
+            message, message.reply_widget, "send_widget", ["<b>widget</b>"], monkeypatch
+        )
+
+    async def test_reply_shared_widget(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            widget_id = kwargs["widget_id"] == "widget_id"
+            return id_ and widget_id
+
+        assert check_shortcut_signature(
+            Message.reply_shared_widget,
+            Bot.send_shared_widget,
+            ["chat_id", "reply_to_message_id"],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_shared_widget,
+            message.get_bot(),
+            "send_shared_widget",
+            skip_params=["reply_to_message_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_shared_widget, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_shared_widget", make_assertion)
+        assert await message.reply_shared_widget(widget_id="widget_id")
+        await self.check_quote_parsing(
+            message,
+            message.reply_shared_widget,
+            "send_shared_widget",
+            ["widget_id"],
+            monkeypatch,
+        )
+
+        await self.check_thread_id_parsing(
+            message, message.reply_shared_widget, "send_shared_widget", ["widget_id"], monkeypatch
+        )
+
     async def test_reply_dice(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
             id_ = kwargs["chat_id"] == message.chat_id
@@ -2985,6 +3063,33 @@ class TestMessageWithoutRequest(MessageTestBase):
 
         monkeypatch.setattr(message.get_bot(), "edit_message_caption", make_assertion)
         assert await message.edit_caption(caption="new caption")
+
+    async def test_edit_widget_data(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            return (
+                kwargs["chat_id"] == message.chat_id
+                and kwargs["message_id"] == message.message_id
+                and kwargs["public_data"] == "public"
+                and kwargs["chat_data"] == "chat"
+            )
+
+        assert check_shortcut_signature(
+            Message.edit_widget_data,
+            Bot.edit_message_widget_data,
+            ["chat_id", "message_id", "inline_message_id"],
+            [],
+        )
+        assert await check_shortcut_call(
+            message.edit_widget_data,
+            message.get_bot(),
+            "edit_message_widget_data",
+            shortcut_kwargs=["chat_id", "message_id"],
+            skip_params=["inline_message_id"],
+        )
+        assert await check_defaults_handling(message.edit_widget_data, message.get_bot())
+
+        monkeypatch.setattr(message.get_bot(), "edit_message_widget_data", make_assertion)
+        assert await message.edit_widget_data(public_data="public", chat_data="chat")
 
     async def test_edit_checklist(self, monkeypatch, message):
         checklist = InputChecklist(title="My Checklist", tasks=[InputChecklistTask(1, "Task 1")])

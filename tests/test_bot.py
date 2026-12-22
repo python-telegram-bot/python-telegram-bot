@@ -3054,6 +3054,141 @@ class TestBotWithoutRequest:
             "query_id", "https://python-telegram-bot.org/join"
         )
 
+    async def test_send_widget(self, offline_bot, monkeypatch):
+        "No way to test this without a bot that is allowed to send widgets"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/sendWidget")
+            params = request_data.parameters
+            assert params == {
+                "chat_id": 1234,
+                "html": "<b>widget</b>",
+                "message_thread_id": 2,
+                "width": 300,
+                "height": 200,
+                "public_data": "public",
+                "chat_data": "chat",
+                "caption": "caption",
+                "parse_mode": ParseMode.HTML,
+                "show_caption_above_media": True,
+                "allow_queries": True,
+                "is_shared": True,
+                "disable_notification": True,
+                "protect_content": True,
+                "allow_paid_broadcast": True,
+                "message_effect_id": "effect",
+                "reply_parameters": {"message_id": 5},
+            }
+            return make_message(text="").to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.send_widget(
+            1234,
+            "<b>widget</b>",
+            message_thread_id=2,
+            width=300,
+            height=200,
+            public_data="public",
+            chat_data="chat",
+            caption="caption",
+            parse_mode=ParseMode.HTML,
+            show_caption_above_media=True,
+            allow_queries=True,
+            is_shared=True,
+            disable_notification=True,
+            protect_content=True,
+            allow_paid_broadcast=True,
+            message_effect_id="effect",
+            reply_to_message_id=5,
+        )
+
+    async def test_send_shared_widget(self, offline_bot, monkeypatch):
+        "No way to test this without a bot that is allowed to send widgets"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/sendSharedWidget")
+            assert request_data.parameters == {
+                "chat_id": 1234,
+                "widget_id": "widget_id",
+                "chat_data": "chat",
+                "caption": "caption",
+                "show_caption_above_media": False,
+            }
+            return make_message(text="").to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.send_shared_widget(
+            1234,
+            "widget_id",
+            chat_data="chat",
+            caption="caption",
+            show_caption_above_media=False,
+        )
+
+    @pytest.mark.parametrize("data", [None, "answer"])
+    async def test_answer_widget_query(self, offline_bot, monkeypatch, data):
+        "No way to test this without receiving widget queries"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/answerWidgetQuery")
+            expected = {"widget_query_id": "query_id"}
+            if data is not None:
+                expected["data"] = data
+            assert request_data.parameters == expected
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.answer_widget_query("query_id", data=data)
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"),
+        [
+            (
+                {"chat_id": 1234, "message_id": 5, "public_data": "", "chat_data": "chat"},
+                {"chat_id": 1234, "message_id": 5, "public_data": "", "chat_data": "chat"},
+            ),
+            (
+                {"inline_message_id": "inline_id", "chat_data": "chat"},
+                {"inline_message_id": "inline_id", "chat_data": "chat"},
+            ),
+        ],
+    )
+    async def test_edit_message_widget_data(self, offline_bot, monkeypatch, kwargs, expected):
+        "No way to test this without a bot that is allowed to send widgets"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editMessageWidgetData")
+            assert request_data.parameters == expected
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_message_widget_data(**kwargs)
+
+    @pytest.mark.parametrize(
+        ("cache_time", "expected"),
+        [(None, None), (60, 60), (dtm.timedelta(minutes=2), 120)],
+    )
+    async def test_edit_shared_widget_data(self, offline_bot, monkeypatch, cache_time, expected):
+        "No way to test this without a bot that is allowed to send widgets"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editSharedWidgetData")
+            params = {"widget_id": "widget_id", "public_data": "public"}
+            if expected is not None:
+                params["cache_time"] = expected
+            assert request_data.parameters == params
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_shared_widget_data(
+            "widget_id", "public", cache_time=cache_time
+        )
+
     async def test_get_user_gifts_parameter_passing(self, offline_bot, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             for param in (
