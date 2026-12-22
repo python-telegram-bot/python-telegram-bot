@@ -264,7 +264,7 @@ class TestStickerWithoutRequest(StickerTestBase):
 
     async def test_error_without_required_args(self, offline_bot, chat_id):
         with pytest.raises(TypeError):
-            await offline_bot.send_sticker(chat_id)
+            await offline_bot.send_sticker(chat_id=chat_id)
 
     async def test_send_with_sticker(self, monkeypatch, offline_bot, chat_id, offline_sticker):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
@@ -293,7 +293,7 @@ class TestStickerWithoutRequest(StickerTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_sticker(chat_id, file)
+            await offline_bot.send_sticker(chat_id=chat_id, sticker=file)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -322,14 +322,14 @@ class TestStickerWithoutRequest(StickerTestBase):
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
         await default_bot.send_sticker(
-            chat_id, offline_sticker, reply_parameters=ReplyParameters(**kwargs)
+            chat_id=chat_id, sticker=offline_sticker, reply_parameters=ReplyParameters(**kwargs)
         )
 
 
 class TestStickerWithRequest(StickerTestBase):
     async def test_send_all_args(self, bot, chat_id, sticker_file, sticker):
         message = await bot.send_sticker(
-            chat_id, sticker=sticker_file, disable_notification=False, protect_content=True
+            chat_id=chat_id, sticker=sticker_file, disable_notification=False, protect_content=True
         )
 
         assert isinstance(message.sticker, Sticker)
@@ -421,32 +421,34 @@ class TestStickerWithRequest(StickerTestBase):
     async def test_send_sticker_default_allow_sending_without_reply(
         self, default_bot, chat_id, sticker, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_sticker(
-                chat_id,
-                sticker,
+                chat_id=chat_id,
+                sticker=sticker,
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_sticker(
-                chat_id, sticker, reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id, sticker=sticker, reply_to_message_id=reply_to_message.message_id
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_sticker(
-                    chat_id, sticker, reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id,
+                    sticker=sticker,
+                    reply_to_message_id=reply_to_message.message_id,
                 )
 
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_sticker_default_protect_content(self, chat_id, sticker, default_bot):
         tasks = asyncio.gather(
-            default_bot.send_sticker(chat_id, sticker),
-            default_bot.send_sticker(chat_id, sticker, protect_content=False),
+            default_bot.send_sticker(chat_id=chat_id, sticker=sticker),
+            default_bot.send_sticker(chat_id=chat_id, sticker=sticker, protect_content=False),
         )
         protected, unprotected = await tasks
         assert protected.has_protected_content
@@ -498,11 +500,11 @@ class TestStickerWithRequest(StickerTestBase):
 
     async def test_error_send_empty_file(self, bot, chat_id):
         with Path(os.devnull).open("rb") as file, pytest.raises(TelegramError):
-            await bot.send_sticker(chat_id, file)
+            await bot.send_sticker(chat_id=chat_id, sticker=file)
 
     async def test_error_send_empty_file_id(self, bot, chat_id):
         with pytest.raises(TelegramError):
-            await bot.send_sticker(chat_id, "")
+            await bot.send_sticker(chat_id=chat_id, sticker="")
 
 
 class StickerSetTestBase:

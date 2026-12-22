@@ -119,6 +119,7 @@ from telegram.warnings import PTBUserWarning
 if TYPE_CHECKING:
     from telegram import (
         Contact,
+        EphemeralMessageParameters,
         Gift,
         InlineQueryResult,
         InputMediaAudio,
@@ -632,6 +633,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -667,6 +669,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
         if isinstance(result, Message):
             self._insert_callback_data(result)
@@ -2706,8 +2709,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_animation(
         self,
-        chat_id: int | str,
         animation: "FileInput | Animation",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         width: int | None = None,
         height: int | None = None,
@@ -2727,6 +2730,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2768,12 +2772,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_audio(
         self,
-        chat_id: int | str,
         audio: "FileInput | Audio",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         performer: str | None = None,
         title: str | None = None,
@@ -2791,6 +2796,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2830,6 +2836,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_chat_action(
@@ -2860,7 +2867,7 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_contact(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         phone_number: str | None = None,
         first_name: str | None = None,
         last_name: str | None = None,
@@ -2875,6 +2882,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2910,6 +2918,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             direct_messages_topic_id=direct_messages_topic_id,
             allow_paid_broadcast=allow_paid_broadcast,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_checklist(
@@ -3026,8 +3035,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_document(
         self,
-        chat_id: int | str,
         document: "FileInput | Document",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -3043,6 +3052,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3080,6 +3090,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_game(
@@ -3210,7 +3221,7 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_location(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3227,6 +3238,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3264,6 +3276,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_media_group(
@@ -3318,8 +3331,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_message(
         self,
-        chat_id: int | str,
         text: str,
+        chat_id: int | str | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         entities: Sequence["MessageEntity"] | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3333,6 +3346,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         disable_web_page_preview: bool | None = None,
         reply_to_message_id: int | None = None,
@@ -3368,6 +3382,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_message_draft(
@@ -3402,8 +3417,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_photo(
         self,
-        chat_id: int | str,
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -3419,6 +3434,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3456,6 +3472,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_poll(
@@ -3550,8 +3567,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_sticker(
         self,
-        chat_id: int | str,
         sticker: "FileInput | Sticker",
+        chat_id: int | str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
         protect_content: ODVInput[bool] = DEFAULT_NONE,
@@ -3563,6 +3580,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3594,11 +3612,12 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_venue(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         title: str | None = None,
@@ -3617,6 +3636,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3656,12 +3676,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video(
         self,
-        chat_id: int | str,
         video: "FileInput | Video",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3684,6 +3705,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         start_timestamp: int | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3728,12 +3750,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video_note(
         self,
-        chat_id: int | str,
         video_note: "FileInput | VideoNote",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         length: int | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3747,6 +3770,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3782,12 +3806,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_voice(
         self,
-        chat_id: int | str,
         voice: "FileInput | Voice",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3802,6 +3827,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3838,6 +3864,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             direct_messages_topic_id=direct_messages_topic_id,
             allow_paid_broadcast=allow_paid_broadcast,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def set_chat_administrator_custom_title(
@@ -5951,9 +5978,9 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_live_photo(
         self,
-        chat_id: int | str,
         live_photo: "FileInput | LivePhoto",
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         business_connection_id: str | None = None,
         message_thread_id: int | None = None,
         direct_messages_topic_id: int | None = None,
@@ -5969,6 +5996,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
         reply_parameters: "ReplyParameters | None" = None,
         reply_markup: "ReplyMarkup | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -6008,6 +6036,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             connect_timeout=connect_timeout,
             pool_timeout=pool_timeout,
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def delete_message_reaction(

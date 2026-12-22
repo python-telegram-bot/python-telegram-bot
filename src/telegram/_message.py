@@ -107,6 +107,7 @@ from telegram.warnings import PTBDeprecationWarning
 if TYPE_CHECKING:
     from telegram import (
         Bot,
+        EphemeralMessageParameters,
         ExternalReplyInfo,
         GameHighScore,
         Giveaway,
@@ -1298,6 +1299,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1312,7 +1314,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_message(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1363,6 +1365,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_text_draft(
@@ -1430,6 +1433,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1444,7 +1448,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
             await bot.send_message(
-                update.effective_message.chat_id,
+                chat_id=update.effective_message.chat_id,
                 message_thread_id=update.effective_message.message_thread_id,
                 parse_mode=ParseMode.MARKDOWN,
                 business_connection_id=self.business_connection_id,
@@ -1501,6 +1505,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_markdown_v2(
@@ -1516,6 +1521,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1530,7 +1536,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
             await bot.send_message(
-                update.effective_message.chat_id,
+                chat_id=update.effective_message.chat_id,
                 message_thread_id=update.effective_message.message_thread_id,
                 parse_mode=ParseMode.MARKDOWN_V2,
                 direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1583,6 +1589,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_html(
@@ -1598,6 +1605,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1612,7 +1620,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
             await bot.send_message(
-                update.effective_message.chat_id,
+                chat_id=update.effective_message.chat_id,
                 message_thread_id=update.effective_message.message_thread_id,
                 parse_mode=ParseMode.HTML,
                 direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1665,6 +1673,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_media_group(
@@ -1762,6 +1771,7 @@ class Message(MaybeInaccessibleMessage):
         allow_paid_broadcast: bool | None = None,
         show_caption_above_media: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1776,7 +1786,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_photo(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1829,6 +1839,7 @@ class Message(MaybeInaccessibleMessage):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_live_photo(
@@ -1848,6 +1859,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1862,7 +1874,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_live_photo(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1910,6 +1922,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_audio(
@@ -1930,6 +1943,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1944,7 +1958,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_audio(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1999,6 +2013,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_document(
@@ -2017,6 +2032,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2031,7 +2047,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_document(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2084,6 +2100,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_animation(
@@ -2106,6 +2123,7 @@ class Message(MaybeInaccessibleMessage):
         allow_paid_broadcast: bool | None = None,
         show_caption_above_media: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2120,7 +2138,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_animation(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2177,6 +2195,7 @@ class Message(MaybeInaccessibleMessage):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_sticker(
@@ -2191,6 +2210,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2204,7 +2224,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_sticker(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2252,6 +2272,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_video(
@@ -2277,6 +2298,7 @@ class Message(MaybeInaccessibleMessage):
         cover: "FileInput | None" = None,
         start_timestamp: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2291,7 +2313,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_video(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2351,6 +2373,7 @@ class Message(MaybeInaccessibleMessage):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_video_note(
@@ -2367,6 +2390,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2381,7 +2405,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_video_note(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2432,6 +2456,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_voice(
@@ -2449,6 +2474,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2463,7 +2489,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_voice(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2515,6 +2541,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_location(
@@ -2533,6 +2560,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2600,6 +2628,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_venue(
@@ -2620,6 +2649,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2689,6 +2719,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_contact(
@@ -2705,6 +2736,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2770,6 +2802,7 @@ class Message(MaybeInaccessibleMessage):
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             allow_paid_broadcast=allow_paid_broadcast,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_poll(

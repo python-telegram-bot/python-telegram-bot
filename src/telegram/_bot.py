@@ -126,6 +126,7 @@ from telegram.warnings import PTBDeprecationWarning, PTBUserWarning
 
 if TYPE_CHECKING:
     from telegram import (
+        EphemeralMessageParameters,
         InlineKeyboardMarkup,
         InlineQueryResult,
         InputFile,
@@ -781,6 +782,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -825,6 +827,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 "caption_entities": caption_entities,
                 "direct_messages_topic_id": direct_messages_topic_id,
                 "disable_notification": disable_notification,
+                "ephemeral_message_parameters": ephemeral_message_parameters,
                 "link_preview_options": link_preview_options,
                 "message_thread_id": message_thread_id,
                 "message_effect_id": message_effect_id,
@@ -1029,8 +1032,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_message(
         self,
-        chat_id: int | str,
         text: str,
+        chat_id: int | str | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         entities: Sequence["MessageEntity"] | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -1044,6 +1047,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1057,10 +1061,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         """Use this method to send text messages.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             text (:obj:`str`): Text of the message to be sent. Max
                 :tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters after
                 entities parsing.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             parse_mode (:obj:`str`): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
@@ -1105,6 +1112,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1171,6 +1182,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             connect_timeout=connect_timeout,
             pool_timeout=pool_timeout,
             api_kwargs=api_kwargs,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def delete_message(
@@ -1489,8 +1501,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_photo(
         self,
-        chat_id: int | str,
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -1506,6 +1518,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1521,7 +1534,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             photo (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | :obj:`bytes` \
                 | :class:`pathlib.Path` | :class:`telegram.PhotoSize`): Photo to send.
                 |fileinput|
@@ -1538,6 +1550,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             caption (:obj:`str`, optional): Photo caption (may also be used when resending photos
                 by file_id), 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH`
                 characters after entities parsing.
@@ -1585,6 +1601,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1645,12 +1665,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_audio(
         self,
-        chat_id: int | str,
         audio: "FileInput | Audio",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         performer: str | None = None,
         title: str | None = None,
@@ -1668,6 +1689,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1694,7 +1716,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             audio (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Audio`): Audio file to
                 send. |fileinput|
@@ -1706,6 +1727,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             caption (:obj:`str`, optional): Audio caption,
                 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
                 entities parsing.
@@ -1757,6 +1782,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1819,12 +1848,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_document(
         self,
-        chat_id: int | str,
         document: "FileInput | Document",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -1840,6 +1870,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1863,7 +1894,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             document (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Document`): File to send.
                 |fileinput|
@@ -1878,6 +1908,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             caption (:obj:`str`, optional): Document caption (may also be used when resending
                 documents by file_id), 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH`
                 characters after entities parsing.
@@ -1924,6 +1958,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1982,12 +2020,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_sticker(
         self,
-        chat_id: int | str,
         sticker: "FileInput | Sticker",
+        chat_id: int | str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
         protect_content: ODVInput[bool] = DEFAULT_NONE,
@@ -1999,6 +2038,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2014,7 +2054,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             sticker (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Sticker`): Sticker to send.
                 |fileinput| Video stickers can only be sent by a ``file_id``. Video and animated
@@ -2028,6 +2067,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             emoji (:obj:`str`, optional): Emoji associated with the sticker; only for just
                 uploaded stickers
 
@@ -2063,6 +2106,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2112,12 +2159,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video(
         self,
-        chat_id: int | str,
         video: "FileInput | Video",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -2140,6 +2188,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         start_timestamp: int | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2168,7 +2217,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             video (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | :obj:`bytes` \
                 | :class:`pathlib.Path` | :class:`telegram.Video`): Video file to send.
                 |fileinput|
@@ -2180,6 +2228,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent video
                 in seconds.
 
@@ -2247,6 +2299,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2313,12 +2369,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video_note(
         self,
-        chat_id: int | str,
         video_note: "FileInput | VideoNote",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         length: int | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -2332,6 +2389,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2357,7 +2415,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             video_note (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.VideoNote`): Video note
                 to send.
@@ -2373,6 +2430,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent video
                 in seconds.
 
@@ -2415,6 +2476,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2472,12 +2537,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_animation(
         self,
-        chat_id: int | str,
         animation: "FileInput | Animation",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         width: int | None = None,
         height: int | None = None,
@@ -2497,6 +2563,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2524,7 +2591,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             animation (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Animation`): Animation to
                 send. |fileinput|
@@ -2532,6 +2598,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
                 .. versionchanged:: 13.2
                    Accept :obj:`bytes` as input.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent
                 animation in seconds.
 
@@ -2591,6 +2661,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2654,12 +2728,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_voice(
         self,
-        chat_id: int | str,
         voice: "FileInput | Voice",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -2674,6 +2749,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2702,7 +2778,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             voice (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | :obj:`bytes` \
                 | :class:`pathlib.Path` | :class:`telegram.Voice`): Voice file to send.
                 |fileinput|
@@ -2714,6 +2789,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             caption (:obj:`str`, optional): Voice message caption,
                 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
                 entities parsing.
@@ -2759,6 +2838,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2817,6 +2900,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_media_group(
@@ -3003,7 +3087,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_location(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3020,6 +3104,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -3037,7 +3122,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             :paramref:`location`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional.
             latitude (:obj:`float`, optional): Latitude of location.
             longitude (:obj:`float`, optional): Longitude of location.
             horizontal_accuracy (:obj:`int`, optional): The radius of uncertainty for the location,
@@ -3093,6 +3181,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -3162,6 +3254,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def edit_message_live_location(
@@ -3332,7 +3425,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_venue(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         title: str | None = None,
@@ -3351,6 +3444,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -3372,7 +3466,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
               behaviour is undocumented and might be changed by Telegram.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional.
             latitude (:obj:`float`, optional): Latitude of venue.
             longitude (:obj:`float`, optional): Longitude of venue.
             title (:obj:`str`, optional): Name of the venue.
@@ -3416,6 +3513,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -3496,11 +3597,12 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_contact(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         phone_number: str | None = None,
         first_name: str | None = None,
         last_name: str | None = None,
@@ -3515,6 +3617,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -3533,7 +3636,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             :paramref:`vcard`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional.
             phone_number (:obj:`str`, optional): Contact's phone number.
             first_name (:obj:`str`, optional): Contact's first name.
             last_name (:obj:`str`, optional): Contact's last name.
@@ -3570,6 +3676,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -3641,6 +3751,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_game(
@@ -12436,9 +12547,9 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
 
     async def send_live_photo(
         self,
-        chat_id: int | str,
         live_photo: "FileInput | LivePhoto",
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         business_connection_id: str | None = None,
         message_thread_id: int | None = None,
         direct_messages_topic_id: int | None = None,
@@ -12454,6 +12565,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
         reply_parameters: "ReplyParameters | None" = None,
         reply_markup: "ReplyMarkup | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -12472,7 +12584,6 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 22.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             live_photo (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.LivePhoto`): Live photo
                 video to send. Pass a ``file_id`` to send a file that exists on the Telegram
@@ -12492,6 +12603,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 Pass a ``file_id`` to send a file that exists on the Telegram servers (recommended)
                 . |uploadinputnopath| Sending live photos by a URL is currently unsupported.
                 Lastly you can pass an existing :class:`telegram.PhotoSize` object to send.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    Now optional and placed after the required arguments.
             business_connection_id (:obj:`str`, optional): |business_id_str|
             message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
@@ -12515,6 +12630,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
                 Additional interface options. An object for an inline keyboard, custom reply
                 keyboard, instructions to remove reply keyboard or to force a reply from the user.
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -12564,6 +12683,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
             suggested_post_parameters=suggested_post_parameters,
             allow_sending_without_reply=allow_sending_without_reply,
             reply_to_message_id=reply_to_message_id,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def delete_message_reaction(

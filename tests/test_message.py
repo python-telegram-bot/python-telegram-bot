@@ -1765,7 +1765,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -1813,7 +1813,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -1870,7 +1870,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -1930,7 +1930,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2050,7 +2050,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_photo",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_photo, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2090,7 +2090,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_live_photo",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_live_photo, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2137,7 +2137,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_audio",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_audio, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2176,7 +2176,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_document",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_document, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2215,7 +2215,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_animation",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_animation, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2254,7 +2254,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_sticker",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_sticker, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2293,7 +2293,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_video",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_video, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2332,7 +2332,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_video_note",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_video_note, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2371,7 +2371,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_voice",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_voice, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2410,7 +2410,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_location",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_location, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2449,7 +2449,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_venue",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_venue, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2488,7 +2488,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_contact",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_contact, message.get_bot(), no_default_kwargs={"message_thread_id"}

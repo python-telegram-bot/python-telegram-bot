@@ -1772,7 +1772,7 @@ class TestSendMediaGroupWithRequest:
         ext_bot = bot
         # We need to test 1) below both the bot and raw_bot and setting this up with
         # pytest.parametrize appears to be difficult ...
-        aws = {b.send_message(chat_id, text="test") for b in (ext_bot, raw_bot)}
+        aws = {b.send_message(chat_id=chat_id, text="test") for b in (ext_bot, raw_bot)}
         for msg_task in asyncio.as_completed(aws):
             m1 = await msg_task
             copied_media_group = copy.copy(media_group)
@@ -1858,7 +1858,7 @@ class TestSendMediaGroupWithRequest:
     async def test_send_media_group_default_allow_sending_without_reply(
         self, default_bot, chat_id, media_group, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             messages = await default_bot.send_media_group(
@@ -1985,7 +1985,7 @@ class TestSendMediaGroupWithRequest:
                 return InputMediaLivePhoto(video, photo, **kwargs)
             return None
 
-        message = await default_bot.send_photo(chat_id, photo)
+        message = await default_bot.send_photo(chat_id=chat_id, photo=photo)
 
         media = build_media(parse_mode=ParseMode.HTML, med_type=media_type)
         copied_media = copy.copy(media)

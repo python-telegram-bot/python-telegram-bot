@@ -26,6 +26,8 @@
 
 .. |chat_id_channel| replace:: Unique identifier for the target chat or username of the target channel (in the format ``@channelusername``).
 
+.. |chat_id_ephemeral| replace:: |chat_id_channel| Required unless the message is sent as an ephemeral reply to a callback query.
+
 .. |chat_id_group| replace:: Unique identifier for the target chat or username of the target supergroup (in the format ``@supergroupusername``).
 
 .. |message_thread_id| replace:: Unique identifier for the target message thread of the forum topic.
@@ -99,6 +101,8 @@
 .. |direct_messages_topic_id| replace:: Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat.
 
 .. |suggested_post_parameters| replace:: An object containing the parameters of the suggested post to send; for direct messages chats only. If the message is sent as a reply to another suggested post, then that suggested post is automatically declined.
+
+.. |ephemeral_message_parameters| replace:: An object containing the parameters of the ephemeral message to send.
 
 .. |tz-naive-dtms| replace:: For timezone naive :obj:`datetime.datetime` objects, the default timezone of the bot will be used, which is UTC unless :attr:`telegram.ext.Defaults.tzinfo` is used.
 

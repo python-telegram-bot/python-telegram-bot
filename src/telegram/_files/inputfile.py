@@ -76,7 +76,7 @@ class InputFile:
                         input_file = InputFile(file, read_file_handle=False)
 
                     # here the file handle is already closed and the upload will fail
-                    await bot.send_document(chat_id, input_file)
+                    await bot.send_document(chat_id=chat_id, document=input_file)
 
             .. versionadded:: 21.5
 
