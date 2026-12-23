@@ -172,6 +172,9 @@ PTB_EXTRA_PARAMS = {
     "BackgroundType": {"type"},  # attributes common to all subclasses
     "BackgroundFill": {"type"},  # attributes common to all subclasses
     "OwnedGift": {"type"},  # attributes common to all subclasses
+    "RichText": {"type"},  # attributes common to all subclasses
+    "RichBlock": {"type"},  # attributes common to all subclasses
+    "InputRichBlock": {"type"},  # attributes common to all subclasses
     "InputTextMessageContent": {"disable_web_page_preview"},  # convenience arg, here for bw compat
     "RevenueWithdrawalState": {"type"},  # attributes common to all subclasses
     "TransactionPartner": {"type"},  # attributes common to all subclasses
@@ -227,6 +230,9 @@ PTB_IGNORED_PARAMS = {
     r"OwnedGift\w+": {"type"},
     r"InputStoryContent\w+": {"type"},
     r"StoryAreaType\w+": {"type"},
+    r"RichText\w+": {"type"},
+    r"RichBlock(?!ListItem|TableCell|Caption)\w+": {"type"},
+    r"InputRichBlock(?!ListItem)\w+": {"type"},
 }
 
 
@@ -238,6 +244,7 @@ IGNORED_PARAM_REQUIREMENTS = {
     # Ignore these since there's convenience params in them (eg. Venue)
     # <----
     "send_location": {"latitude", "longitude"},
+    "send_rich_message": {"chat_id"},
     "edit_message_live_location": {"latitude", "longitude"},
     "send_venue": {"latitude", "longitude", "title", "address"},
     "send_contact": {"phone_number", "first_name"},

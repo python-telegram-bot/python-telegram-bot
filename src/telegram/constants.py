@@ -3822,6 +3822,11 @@ class UpdateType(StringEnum):
 
     .. versionadded:: 22.8
     """
+    STOPPED_MESSAGE_GENERATION = "stopped_message_generation"
+    """:obj:`str`: Updates with :attr:`telegram.Update.stopped_message_generation`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InvoiceLimit(IntEnum):

@@ -35,6 +35,7 @@ from telegram._files.inputfile import InputFile
 from telegram._files.photosize import PhotoSize
 from telegram._files.sticker import Sticker
 from telegram._files.video import Video
+from telegram._files.voice import Voice
 from telegram._messageentity import MessageEntity
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import int_to_timedelta, parse_sequence_arg
@@ -70,6 +71,10 @@ def _parse_sticker_input(value: "FileInput | Sticker") -> str | InputFile:
 
 def _parse_video_input(value: "FileInput | Video") -> str | InputFile:
     return parse_file_input(value, Video, attach=True, local_mode=True)
+
+
+def _parse_voice_input(value: "FileInput | Voice") -> str | InputFile:
+    return parse_file_input(value, Voice, attach=True, local_mode=True)
 
 
 def _parse_optional_file_input(value: FileInput | None) -> str | InputFile | None:
@@ -1206,6 +1211,39 @@ class InputMediaLivePhoto(InputMedia):
     )
     show_caption_above_media: bool | None = tg_field(default=None)
     has_spoiler: bool | None = tg_field(default=None)
+
+
+@tg_dataclass()
+class InputMediaVoiceNote(InputMedia):
+    """Represents a voice note to be sent in a rich message.
+
+    .. versionadded:: NEXT.VERSION
+
+    Args:
+        media (:obj:`str` | :class:`telegram.InputFile` | :class:`telegram.Voice`): File to send.
+        caption (:obj:`str`, optional): Caption of the voice note to be sent,
+            0-:tg-const:`telegram.constants.MessageLimit.MAX_CAPTION_LENGTH` characters after
+            entities parsing.
+        parse_mode (:obj:`str`, optional): |parse_mode|
+        caption_entities (Sequence[:class:`telegram.MessageEntity`], optional): |caption_entities|
+        duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of the voice note
+            in seconds.
+    """
+
+    type: str = tg_field(init=False, default="voice_note")
+    media: "str | InputFile" = tg_field(converter=_parse_voice_input)
+    caption: str | None = tg_field(default=None)
+    parse_mode: ODVInput[str] = tg_field(default=DEFAULT_NONE)
+    caption_entities: tuple[MessageEntity, ...] = tg_field(
+        default=None, converter=parse_sequence_arg
+    )
+    _duration: dtm.timedelta | None = tg_field(
+        default=None, alias="duration", converter=int_to_timedelta
+    )
+
+    @property
+    def duration(self) -> int | dtm.timedelta | None:
+        return get_timedelta_value(self._duration, attribute="duration")
 
 
 InputPollMedia: TypeAlias = (

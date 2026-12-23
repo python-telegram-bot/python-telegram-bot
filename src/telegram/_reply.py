@@ -41,6 +41,7 @@ from telegram._messageorigin import MessageOrigin
 from telegram._paidmedia import PaidMediaInfo
 from telegram._payment.invoice import Invoice
 from telegram._poll import Poll
+from telegram._richtext import RichText
 from telegram._story import Story
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
@@ -181,6 +182,7 @@ class TextQuote(TelegramObject):
     # Optional
     entities: tuple[MessageEntity, ...] = tg_field(default=None, converter=parse_sequence_arg)
     is_manual: bool | None = tg_field(default=None)
+    rich_texts: tuple[RichText, ...] = tg_field(default=None, converter=parse_sequence_arg)
 
 
 @tg_dataclass()
@@ -245,3 +247,4 @@ class ReplyParameters(TelegramObject):
     quote_position: int | None = tg_field(default=None)
     checklist_task_id: int | None = tg_field(default=None)
     poll_option_id: str | None = tg_field(default=None)
+    quote_rich_texts: tuple[RichText, ...] = tg_field(default=None, converter=parse_sequence_arg)

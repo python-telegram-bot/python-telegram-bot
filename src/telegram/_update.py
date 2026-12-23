@@ -35,6 +35,7 @@ from telegram._paidmedia import PaidMediaPurchased
 from telegram._payment.precheckoutquery import PreCheckoutQuery
 from telegram._payment.shippingquery import ShippingQuery
 from telegram._poll import Poll, PollAnswer
+from telegram._richmessage import MessageGenerationStopped
 from telegram._telegramobject import TelegramObject
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.warnings import warn
@@ -174,6 +175,11 @@ class Update(TelegramObject):
             :meth:`telegram.Bot.answer_guest_query` to send a message in response.
 
             .. versionadded:: 22.8
+
+        stopped_message_generation (:class:`telegram.MessageGenerationStopped`, optional): A user
+            stopped generation of a message draft.
+
+            .. versionadded:: NEXT.VERSION
 
     """
 
@@ -316,6 +322,7 @@ class Update(TelegramObject):
     purchased_paid_media: PaidMediaPurchased | None = tg_field(default=None)
     managed_bot: ManagedBotUpdated | None = tg_field(default=None)
     guest_message: Message | None = tg_field(default=None)
+    stopped_message_generation: MessageGenerationStopped | None = tg_field(default=None)
 
     _effective_user: "User | None" = tg_field(init=False, default=None)
     _effective_sender: "User | Chat | None" = tg_field(init=False, default=None)
