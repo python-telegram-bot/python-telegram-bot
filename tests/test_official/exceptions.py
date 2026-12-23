@@ -237,10 +237,20 @@ def ptb_ignored_params(object_name: str) -> set[str]:
 IGNORED_PARAM_REQUIREMENTS = {
     # Ignore these since there's convenience params in them (eg. Venue)
     # <----
-    "send_location": {"latitude", "longitude"},
+    "send_message": {"chat_id"},
+    "send_animation": {"chat_id"},
+    "send_audio": {"chat_id"},
+    "send_contact": {"chat_id", "phone_number", "first_name"},
+    "send_document": {"chat_id"},
+    "send_live_photo": {"chat_id"},
+    "send_location": {"chat_id", "latitude", "longitude"},
     "edit_message_live_location": {"latitude", "longitude"},
-    "send_venue": {"latitude", "longitude", "title", "address"},
-    "send_contact": {"phone_number", "first_name"},
+    "send_photo": {"chat_id"},
+    "send_sticker": {"chat_id"},
+    "send_venue": {"chat_id", "latitude", "longitude", "title", "address"},
+    "send_video": {"chat_id"},
+    "send_video_note": {"chat_id"},
+    "send_voice": {"chat_id"},
     # ---->
 }
 

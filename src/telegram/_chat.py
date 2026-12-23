@@ -609,6 +609,7 @@ class _ChatBase(TelegramObject):
         can_delete_stories: bool | None = None,
         can_manage_direct_messages: bool | None = None,
         can_manage_tags: bool | None = None,
+        can_send_welcome_messages: bool | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -661,6 +662,7 @@ class _ChatBase(TelegramObject):
             can_delete_stories=can_delete_stories,
             can_manage_direct_messages=can_manage_direct_messages,
             can_manage_tags=can_manage_tags,
+            can_send_welcome_messages=can_send_welcome_messages,
         )
 
     async def restrict_member(

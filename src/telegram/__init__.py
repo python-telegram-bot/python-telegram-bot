@@ -107,6 +107,7 @@ __all__ = (
     "Document",
     "EncryptedCredentials",
     "EncryptedPassportElement",
+    "EphemeralMessageParameters",
     "ExternalReplyInfo",
     "File",
     "FileCredentials",
@@ -398,6 +399,7 @@ __lazy_modules__: list[str] = [
     "telegram._directmessagepricechanged",
     "telegram._directmessagestopic",
     "telegram._disabledbutton",
+    "telegram._ephemeralmessageparameters",
     "telegram._files.animation",
     "telegram._files.audio",
     "telegram._files.chatphoto",
@@ -602,6 +604,7 @@ from ._dice import Dice
 from ._directmessagepricechanged import DirectMessagePriceChanged
 from ._directmessagestopic import DirectMessagesTopic
 from ._disabledbutton import DisabledButton
+from ._ephemeralmessageparameters import EphemeralMessageParameters
 from ._files.animation import Animation
 from ._files.audio import Audio
 from ._files.chatphoto import ChatPhoto

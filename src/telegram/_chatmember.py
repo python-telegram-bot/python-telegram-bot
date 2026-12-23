@@ -203,6 +203,10 @@ class ChatMemberAdministrator(ChatMember):
             value of :attr:`can_pin_messages`.
 
             .. versionadded:: 22.7
+        can_send_welcome_messages (:obj:`bool`): :obj:`True`, if the administrator can manage chat
+            welcome messages or directly send them in the case of bots.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         status (:obj:`str`): The member's status in the chat,
@@ -224,6 +228,7 @@ class ChatMemberAdministrator(ChatMember):
     can_post_stories: bool = tg_field()
     can_edit_stories: bool = tg_field()
     can_delete_stories: bool = tg_field()
+    can_send_welcome_messages: bool = tg_field()
 
     # Optionals
     can_post_messages: bool | None = tg_field(default=None)

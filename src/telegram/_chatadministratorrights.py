@@ -118,6 +118,10 @@ class ChatAdministratorRights(TelegramObject):
             value of :attr:`can_pin_messages`.
 
             .. versionadded:: 22.7
+        can_send_welcome_messages (:obj:`bool`): :obj:`True`, if the administrator can manage chat
+            welcome messages or directly send them in the case of bots.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     # Required
@@ -132,6 +136,7 @@ class ChatAdministratorRights(TelegramObject):
     can_post_stories: bool = tg_field(compare=True)
     can_edit_stories: bool = tg_field(compare=True)
     can_delete_stories: bool = tg_field(compare=True)
+    can_send_welcome_messages: bool = tg_field(compare=True)
     # Optionals
     can_post_messages: bool | None = tg_field(compare=True, default=None)
     can_edit_messages: bool | None = tg_field(compare=True, default=None)

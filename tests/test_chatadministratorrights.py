@@ -41,6 +41,7 @@ def chat_admin_rights():
         can_delete_stories=True,
         can_manage_direct_messages=True,
         can_manage_tags=True,
+        can_send_welcome_messages=True,
     )
 
 
@@ -64,6 +65,7 @@ class TestChatAdministratorRightsWithoutRequest:
             "can_delete_stories": True,
             "can_manage_direct_messages": True,
             "can_manage_tags": True,
+            "can_send_welcome_messages": True,
         }
         chat_administrator_rights_de = ChatAdministratorRights.de_json(json_dict, offline_bot)
         assert chat_administrator_rights_de.api_kwargs == {}

@@ -40,10 +40,15 @@ class BotCommand(TelegramObject):
         description (:obj:`str`): Description of the command;
             :tg-const:`telegram.BotCommand.MIN_DESCRIPTION`-
             :tg-const:`telegram.BotCommand.MAX_DESCRIPTION` characters.
+        is_ephemeral (:obj:`bool`, optional): :obj:`True`, if the command sends an ephemeral
+            message, which can be seen only by the sender of the message and the bot.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     command: str = tg_field(compare=True)
     description: str = tg_field(compare=True)
+    is_ephemeral: bool | None = None
 
     MIN_COMMAND: ClassVar[int] = constants.BotCommandLimit.MIN_COMMAND
     """:const:`telegram.constants.BotCommandLimit.MIN_COMMAND`
