@@ -12378,6 +12378,314 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
             api_kwargs=api_kwargs,
         )
 
+    async def send_widget(
+        self,
+        chat_id: int | str,
+        html: str,
+        message_thread_id: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        allow_queries: bool | None = None,
+        is_shared: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """
+        Use this method to send a message with an HTML widget.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_supergroup|
+            html (:obj:`str`): HTML code of the widget, 1-32768 bytes.
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            width (:obj:`int`, optional): Width of the widget in logical pixels.
+            height (:obj:`int`, optional): Height of the widget in logical pixels.
+            public_data (:obj:`str`, optional): Public data of the widget, 0-1024 bytes.
+            chat_data (:obj:`str`, optional): Data of the widget, specific to the message,
+                0-1024 bytes.
+            caption (:obj:`str`, optional): Widget caption,
+                0-:tg-const:`telegram.constants.MessageLimit.MAX_CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional): |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True` if the caption must
+                be shown above the widget.
+            allow_queries (:obj:`bool`, optional): Pass :obj:`True` to allow the widget to send
+                queries to the bot.
+            is_shared (:obj:`bool`, optional): Pass :obj:`True` to create a shared widget.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            protect_content (:obj:`bool`, optional): |protect_content|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options.
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent message is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "html": html,
+            "width": width,
+            "height": height,
+            "public_data": public_data,
+            "chat_data": chat_data,
+            "show_caption_above_media": show_caption_above_media,
+            "allow_queries": allow_queries,
+            "is_shared": is_shared,
+        }
+
+        return await self._send_message(
+            "sendWidget",
+            data,
+            message_thread_id=message_thread_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def send_shared_widget(
+        self,
+        chat_id: int | str,
+        widget_id: str,
+        message_thread_id: int | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """
+        Use this method to resend a shared widget created by the bot.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_supergroup|
+            widget_id (:obj:`str`): Unique identifier of the shared widget.
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            chat_data (:obj:`str`, optional): Data of the widget, specific to the message,
+                0-1024 bytes.
+            caption (:obj:`str`, optional): Widget caption,
+                0-:tg-const:`telegram.constants.MessageLimit.MAX_CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional): |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True` if the caption must
+                be shown above the widget.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            protect_content (:obj:`bool`, optional): |protect_content|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options.
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent message is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "widget_id": widget_id,
+            "chat_data": chat_data,
+            "show_caption_above_media": show_caption_above_media,
+        }
+
+        return await self._send_message(
+            "sendSharedWidget",
+            data,
+            message_thread_id=message_thread_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def answer_widget_query(
+        self,
+        widget_query_id: str,
+        data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """
+        Use this method to send an answer to a query from a widget.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            widget_query_id (:obj:`str`): Unique identifier for the query to be answered.
+            data (:obj:`str`, optional): Data to be returned to the widget, 0-1024 bytes.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        request_data: JSONDict = {
+            "widget_query_id": widget_query_id,
+            "data": data,
+        }
+
+        return await self._post(
+            "answerWidgetQuery",
+            request_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_message_widget_data(
+        self,
+        chat_id: int | str | None = None,
+        message_id: int | None = None,
+        inline_message_id: str | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """
+        Use this method to edit data of a widget in a message sent by the bot or via the bot
+        (for inline bots).
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`, optional): Required if
+                :paramref:`inline_message_id` is not specified. |chat_id_supergroup|
+            message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
+                specified. Identifier of the message with the widget.
+            inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
+                :paramref:`message_id` are not specified. Identifier of the inline message.
+            public_data (:obj:`str`, optional): New public data of the widget, 0-1024 bytes.
+            chat_data (:obj:`str`, optional): New data of the widget, specific to the message,
+                0-1024 bytes.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "inline_message_id": inline_message_id,
+            "public_data": public_data,
+            "chat_data": chat_data,
+        }
+
+        return await self._post(
+            "editMessageWidgetData",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_shared_widget_data(
+        self,
+        widget_id: str,
+        public_data: str,
+        cache_time: TimePeriod | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """
+        Use this method to edit public data of a shared widget created by the bot.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            widget_id (:obj:`str`): Unique identifier of the shared widget.
+            public_data (:obj:`str`): New public data of the widget, 0-1024 bytes.
+            cache_time (:obj:`int`, optional): The maximum amount of time in seconds that the
+                public data of the widget may be cached client-side; 5-3600.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "widget_id": widget_id,
+            "public_data": public_data,
+            "cache_time": cache_time,
+        }
+
+        return await self._post(
+            "editSharedWidgetData",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     def to_dict(self, recursive: bool = True) -> JSONDict:  # noqa: ARG002
         """See :meth:`telegram.TelegramObject.to_dict`."""
         return {"id": self.id, "username": self.username, "first_name": self.first_name}
@@ -12737,5 +13045,15 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`get_user_personal_chat_messages`"""
     deleteMessageReaction = delete_message_reaction
     """Alias for :meth:`delete_message_reaction`"""
+    sendWidget = send_widget
+    """Alias for :meth:`send_widget`"""
+    sendSharedWidget = send_shared_widget
+    """Alias for :meth:`send_shared_widget`"""
+    answerWidgetQuery = answer_widget_query
+    """Alias for :meth:`answer_widget_query`"""
+    editMessageWidgetData = edit_message_widget_data
+    """Alias for :meth:`edit_message_widget_data`"""
+    editSharedWidgetData = edit_shared_widget_data
+    """Alias for :meth:`edit_shared_widget_data`"""
     deleteAllMessageReactions = delete_all_message_reactions
     """Alias for :meth:`delete_all_message_reactions`"""

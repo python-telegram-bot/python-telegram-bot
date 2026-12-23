@@ -3822,6 +3822,16 @@ class UpdateType(StringEnum):
 
     .. versionadded:: 22.8
     """
+    WIDGET_QUERY = "widget_query"
+    """:obj:`str`: Updates with :attr:`telegram.Update.widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    SHARED_WIDGET_QUERY = "shared_widget_query"
+    """:obj:`str`: Updates with :attr:`telegram.Update.shared_widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InvoiceLimit(IntEnum):

@@ -38,6 +38,7 @@ from telegram._poll import Poll, PollAnswer
 from telegram._telegramobject import TelegramObject
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.warnings import warn
+from telegram._widget import SharedWidgetQuery, WidgetQuery
 
 if TYPE_CHECKING:
     from telegram import Chat, User
@@ -174,6 +175,15 @@ class Update(TelegramObject):
             :meth:`telegram.Bot.answer_guest_query` to send a message in response.
 
             .. versionadded:: 22.8
+
+        widget_query (:class:`telegram.WidgetQuery`, optional): New incoming query from a widget.
+
+            .. versionadded:: NEXT.VERSION
+
+        shared_widget_query (:class:`telegram.SharedWidgetQuery`, optional): New incoming query
+            from a shared widget.
+
+            .. versionadded:: NEXT.VERSION
 
     """
 
@@ -316,6 +326,8 @@ class Update(TelegramObject):
     purchased_paid_media: PaidMediaPurchased | None = tg_field(default=None)
     managed_bot: ManagedBotUpdated | None = tg_field(default=None)
     guest_message: Message | None = tg_field(default=None)
+    widget_query: WidgetQuery | None = tg_field(default=None)
+    shared_widget_query: SharedWidgetQuery | None = tg_field(default=None)
 
     _effective_user: "User | None" = tg_field(init=False, default=None)
     _effective_sender: "User | Chat | None" = tg_field(init=False, default=None)
@@ -412,6 +424,12 @@ class Update(TelegramObject):
 
         elif self.managed_bot:
             user = self.managed_bot.user
+
+        elif self.widget_query:
+            user = self.widget_query.from_user
+
+        elif self.shared_widget_query:
+            user = self.shared_widget_query.from_user
 
         self._set("_effective_user", user)
         return user
