@@ -1,0 +1,5 @@
+bugfixes = "Report newly scheduled jobs as enabled in ``Job.enabled``"
+[[pull_requests]]
+uid = "5476"
+author_uids = ["AdamT77"]
+closes_threads = []
