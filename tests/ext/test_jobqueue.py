@@ -551,6 +551,7 @@ class TestJobQueue:
 
     async def test_enable_disable_job(self, job_queue):
         job = job_queue.run_repeating(self.job_run_once, 0.2)
+        assert job.enabled
         await asyncio.sleep(0.5)
         assert self.result == 2
         job.enabled = False
