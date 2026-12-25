@@ -18,7 +18,7 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 
 import datetime as dtm
-from copy import copy, deepcopy
+from copy import copy
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -46,6 +46,7 @@ from telegram import (
     Dice,
     DirectMessagePriceChanged,
     Document,
+    EphemeralMessageParameters,
     ExternalReplyInfo,
     Game,
     Gift,
@@ -116,6 +117,7 @@ from telegram import (
 from telegram._directmessagestopic import DirectMessagesTopic
 from telegram._poll import PollOptionDeleted
 from telegram._utils.defaultvalue import DEFAULT_NONE
+from telegram._utils.strings import to_camel_case
 from telegram._utils.types import ODVInput
 from telegram.constants import ChatAction, ParseMode
 from telegram.ext import Defaults
@@ -923,21 +925,23 @@ class TestMessageWithoutRequest(MessageTestBase):
         a = Message(id_, self.date, self.chat, from_user=self.from_user)
         b = Message(id_, self.date, self.chat, from_user=self.from_user)
         c = Message(id_, self.date, Chat(123, Chat.GROUP), from_user=User(0, "", False))
-        d = Message(0, self.date, self.chat, from_user=self.from_user)
-        e = Update(id_)
+        scheduled = Message(0, self.date, self.chat, from_user=self.from_user)
+        ephemeral = Message(0, self.date, self.chat, ephemeral_message_id=31)
+        edited = Message(0, self.date, self.chat, ephemeral_message_id=31, text="edited")
+        other_ephemeral = Message(0, self.date, self.chat, ephemeral_message_id=32)
 
-        assert a == b
-        assert hash(a) == hash(b)
         assert a is not b
+        for first, second in ((a, b), (ephemeral, edited)):
+            assert first == second
+            assert hash(first) == hash(second)
 
-        assert a != c
-        assert hash(a) != hash(c)
+        for other in (c, scheduled, Update(id_)):
+            assert a != other
+            assert hash(a) != hash(other)
 
-        assert a != d
-        assert hash(a) != hash(d)
-
-        assert a != e
-        assert hash(a) != hash(e)
+        for other in (other_ephemeral, scheduled):
+            assert ephemeral != other
+            assert hash(ephemeral) != hash(other)
 
     def test_bool(self, message, recwarn):
         # Relevant as long as we override MaybeInaccessibleMessage.__bool__
@@ -1718,20 +1722,32 @@ class TestMessageWithoutRequest(MessageTestBase):
         )
 
     @pytest.mark.parametrize(
-        ("target_chat_id", "expected"),
-        argvalues=[
-            (None, 3),
-            (3, 3),
-            (-1003, -1003),
-            ("@username", "@username"),
+        ("target_chat_id", "expected", "ephemeral_message_id"),
+        [
+            (None, 3, None),
+            (3, 3, None),
+            (-1003, -1003, None),
+            ("@username", "@username", None),
+            (None, 3, 31),
         ],
     )
-    def test_build_reply_arguments_chat_id_and_message_id(self, message, target_chat_id, expected):
+    def test_build_reply_arguments_chat_id_and_message_id(
+        self, message, target_chat_id, expected, ephemeral_message_id
+    ):
         message.chat.id = 3
-        reply_kwargs = message.build_reply_arguments(target_chat_id=target_chat_id)
-        assert reply_kwargs["chat_id"] == expected
-        assert reply_kwargs["reply_parameters"].chat_id == (None if expected == 3 else 3)
-        assert reply_kwargs["reply_parameters"].message_id == message.message_id
+        message.text = "Hello!"
+        message.ephemeral_message_id = ephemeral_message_id
+        if ephemeral_message_id is not None:
+            message.message_id = 0
+
+        args = message.build_reply_arguments(quote="Hello", target_chat_id=target_chat_id)
+        assert args["chat_id"] == expected
+        params = args["reply_parameters"]
+        assert params.chat_id == (None if expected == 3 else 3)
+        assert params.message_id == (message.message_id if ephemeral_message_id is None else None)
+        assert params.ephemeral_message_id == ephemeral_message_id
+        assert params.quote == "Hello"
+        assert params.quote_position == 0
 
     @pytest.mark.parametrize(
         ("target_chat_id", "message_thread_id", "expected"),
@@ -1805,6 +1821,28 @@ class TestMessageWithoutRequest(MessageTestBase):
         assert reply_parameters.quote_entities is quote_entities
         assert reply_parameters.quote_position is quote_position
         assert not reply_parameters.quote_parse_mode
+
+    @pytest.mark.parametrize("do_quote", [None, True, False])
+    async def test_reply_to_ephemeral_message(self, message, monkeypatch, do_quote):
+        message.chat.type = Chat.SUPERGROUP
+        message.business_connection_id = None
+        message.message_id = 0
+        message.ephemeral_message_id = 31
+        ephemeral = EphemeralMessageParameters(receiver_user_id=message.from_user.id)
+
+        async def make_assertion(url, request_data, **kwargs):
+            params = request_data.parameters
+            assert params["ephemeral_message_parameters"] == ephemeral.to_dict()
+            if do_quote is False:
+                assert "reply_parameters" not in params
+            else:
+                assert params["reply_parameters"] == {"ephemeral_message_id": 31}
+            return message.to_dict()
+
+        monkeypatch.setattr(message.get_bot().request, "post", make_assertion)
+        assert await message.reply_text(
+            "reply", do_quote=do_quote, ephemeral_message_parameters=ephemeral
+        )
 
     async def test_reply_text(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
@@ -3078,6 +3116,42 @@ class TestMessageWithoutRequest(MessageTestBase):
             monkeypatch,
         )
 
+    @pytest.mark.parametrize("field", ["text", "caption", "media", "reply_markup"])
+    async def test_edit_ephemeral(self, offline_ephemeral_message, monkeypatch, field):
+        message = offline_ephemeral_message
+        shortcut_name = f"edit_ephemeral_{field}"
+        shortcut = getattr(message, shortcut_name)
+        bot_method = f"edit_ephemeral_message_{field}"
+        bot = message.get_bot()
+
+        assert check_shortcut_signature(
+            getattr(Message, shortcut_name),
+            getattr(Bot, bot_method),
+            ["chat_id", "receiver_user_id", "ephemeral_message_id"],
+            [],
+        )
+        assert await check_shortcut_call(shortcut, bot, bot_method)
+        assert await check_defaults_handling(shortcut, bot)
+
+        async def make_assertion(**kwargs):
+            assert kwargs["chat_id"] == message.chat_id
+            assert kwargs["receiver_user_id"] == message.receiver_user.id
+            assert kwargs["ephemeral_message_id"] == message.ephemeral_message_id
+            assert kwargs[field] == "new"
+            return True
+
+        monkeypatch.setattr(bot, bot_method, make_assertion)
+        assert await shortcut("new") is True
+
+    async def test_ephemeral_shortcut_missing_ids(self, message):
+        with pytest.raises(RuntimeError, match="ephemeral_message_id"):
+            await message.edit_ephemeral_text("edited")
+
+        message.message_id = 0
+        message.ephemeral_message_id = 31
+        with pytest.raises(RuntimeError, match="receiver_user"):
+            await message.delete()
+
     async def test_edit_text(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
             chat_id = kwargs["chat_id"] == message.chat_id
@@ -3335,50 +3409,39 @@ class TestMessageWithoutRequest(MessageTestBase):
         monkeypatch.setattr(message.get_bot(), "get_game_high_scores", make_assertion)
         assert await message.get_game_high_scores(user_id=1)
 
-    @pytest.mark.parametrize("business_connection_id", [None, "123456789"])
-    async def test_delete(self, monkeypatch, message, business_connection_id):
-        message = deepcopy(message)
-        with unfrozen(message):
-            message.business_connection_id = business_connection_id
-
-        async def make_assertion(*_, **kwargs):
-            url: str = kwargs.get("url")
-            data = kwargs.get("request_data").parameters
-
-            if not message.business_connection_id:
-                endpoint = url.endswith("deleteMessage")
-                chat_id = data.get("chat_id") == message.chat_id
-                message_id = data.get("message_id") == message.message_id
-                return endpoint and chat_id and message_id
-
-            endpoint = url.endswith("deleteBusinessMessages")
-            business_connection_id = (
-                data.get("business_connection_id") == message.business_connection_id
-            )
-            message_ids = data.get("message_ids") == [message.message_id]
-            return business_connection_id and message_ids and endpoint
-
-        monkeypatch.setattr(message.get_bot().request, "post", make_assertion)
-
-        if not message.business_connection_id:
-            assert check_shortcut_signature(
-                Message.delete, Bot.delete_message, ["chat_id", "message_id"], []
-            )
-            assert await check_shortcut_call(message.delete, message.get_bot(), "delete_message")
-            assert await check_defaults_handling(message.delete, message.get_bot())
-            assert await message.delete()
+    @pytest.mark.parametrize(
+        "bot_method",
+        [Bot.delete_message, Bot.delete_business_messages, Bot.delete_ephemeral_message],
+    )
+    async def test_delete(self, monkeypatch, message, offline_ephemeral_message, bot_method):
+        if bot_method is Bot.delete_business_messages:
+            expected = {
+                "business_connection_id": message.business_connection_id,
+                "message_ids": [message.message_id],
+            }
+        elif bot_method is Bot.delete_ephemeral_message:
+            message = offline_ephemeral_message
+            expected = {
+                "chat_id": message.chat_id,
+                "receiver_user_id": message.receiver_user.id,
+                "ephemeral_message_id": message.ephemeral_message_id,
+            }
         else:
-            assert check_shortcut_signature(
-                Message.delete,
-                Bot.delete_business_messages,
-                ["business_connection_id", "message_ids"],
-                [],
-            )
-            assert await check_shortcut_call(
-                message.delete, message.get_bot(), "delete_business_messages"
-            )
-            assert await check_defaults_handling(message.delete, message.get_bot())
-            assert await message.delete()
+            message.business_connection_id = None
+            expected = {"chat_id": message.chat_id, "message_id": message.message_id}
+
+        bot = message.get_bot()
+        assert check_shortcut_signature(Message.delete, bot_method, list(expected), [])
+        assert await check_shortcut_call(message.delete, bot, bot_method.__name__)
+        assert await check_defaults_handling(message.delete, bot)
+
+        async def make_assertion(url, request_data, **kwargs):
+            assert url.endswith(f"/{to_camel_case(bot_method.__name__)}")
+            assert request_data.parameters == expected
+            return True
+
+        monkeypatch.setattr(bot.request, "post", make_assertion)
+        assert await message.delete() is True
 
     async def test_stop_poll(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):

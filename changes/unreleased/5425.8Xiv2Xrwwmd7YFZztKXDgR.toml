@@ -5,6 +5,8 @@ and :attr:`telegram.Bot.bot` instead of :class:`telegram.User`. As :class:`teleg
 :class:`telegram.User`, comparisons like ``message.reply_to_message.from_user == bot.bot`` no longer hold. Please compare
 the ``id`` attributes instead.
 
+Bot API 10.3 added ``can_send_welcome_messages``, which is now required by :class:`telegram.ChatAdministratorRights` and :class:`telegram.ChatMemberAdministrator`.
+
 Bot API 10.4 made ``chat_id`` optional for the methods that can send an ephemeral reply to a callback query. The following methods therefore now have ``chat_id`` after their required arguments, e.g. ``send_message(text, chat_id=None, ...)`` instead of ``send_message(chat_id, text, ...)``:
 
 - :meth:`telegram.Bot.send_message`
@@ -18,7 +20,7 @@ Bot API 10.4 made ``chat_id`` optional for the methods that can send an ephemera
 - :meth:`telegram.Bot.send_video_note`
 - :meth:`telegram.Bot.send_sticker`
 
-Please adapt your code accordingly or use keyword arguments. The shortcuts, e.g. :meth:`telegram.Message.reply_text`, are not affected.
+Please adapt your code accordingly or use keyword arguments.
 """
 
 bugfixes = "Prevent :class:`telegram.ext.ExtBot` from modifying the original inline message content when applying defaults for ``parse_mode`` and ``link_preview_options``."
@@ -31,7 +33,7 @@ pull_requests = [
   { uid = "5430", author_uids = ["charlie-morrison"] },
   { uid = "5433", author_uids = ["charlie-morrison"] },
   { uid = "5438", author_uids = ["harshil21"] },
-  { uid = "5439", author_uids = ["charlie-morrison"] },
+  { uid = "5439", author_uids = ["charlie-morrison", "harshil21"] },
   { uid = "5462", author_uids = ["harshil21"] },
   { uid = "5465", author_uids = ["harshil21"] },
   { uid = "5470", author_uids = ["2ale2"] },

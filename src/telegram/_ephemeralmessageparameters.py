@@ -32,6 +32,19 @@ class EphemeralMessageParameters(TelegramObject):
 
     .. versionadded:: NEXT.VERSION
 
+    Note:
+        Any bot can send an ephemeral reply within 15 seconds of receiving a callback query
+        or an ephemeral message. Pass :paramref:`callback_query_id` for a callback query or
+        :attr:`telegram.ReplyParameters.ephemeral_message_id` for an incoming ephemeral message.
+        Telegram sends the reply to the client that triggered the action.
+
+        A bot that is a chat administrator can also send an ephemeral message to any non-bot
+        member of the chat at any time without either identifier. In this case, the message
+        may reach several of the user's active clients.
+
+    .. seealso:: `Ephemeral Messages and Commands
+        <https://core.telegram.org/bots/api#ephemeral-messages-and-commands>`__
+
     Args:
         receiver_user_id (:obj:`int`, optional): Identifier of the user who will receive the
             message; required unless the message is sent as an ephemeral reply to a callback

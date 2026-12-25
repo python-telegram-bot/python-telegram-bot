@@ -77,7 +77,7 @@ class ChatMemberTestBase:
     is_member = True
     can_manage_direct_messages = True
     can_manage_tags = True
-    can_send_welcome_messages = True
+    can_send_welcome_messages = False
     can_edit_tag = True
     tag = "test_tag"
 
@@ -150,28 +150,29 @@ class TestChatMemberWithoutRequest(ChatMemberTestBase):
 
 @pytest.fixture
 def chat_member_administrator():
+    admin = TestChatMemberAdministratorWithoutRequest
     return ChatMemberAdministrator(
-        TestChatMemberAdministratorWithoutRequest.user,
-        TestChatMemberAdministratorWithoutRequest.can_be_edited,
-        TestChatMemberAdministratorWithoutRequest.can_change_info,
-        TestChatMemberAdministratorWithoutRequest.can_delete_messages,
-        TestChatMemberAdministratorWithoutRequest.can_delete_stories,
-        TestChatMemberAdministratorWithoutRequest.can_edit_messages,
-        TestChatMemberAdministratorWithoutRequest.can_edit_stories,
-        TestChatMemberAdministratorWithoutRequest.can_invite_users,
-        TestChatMemberAdministratorWithoutRequest.can_manage_chat,
-        TestChatMemberAdministratorWithoutRequest.can_manage_topics,
-        TestChatMemberAdministratorWithoutRequest.can_manage_video_chats,
-        TestChatMemberAdministratorWithoutRequest.can_pin_messages,
-        TestChatMemberAdministratorWithoutRequest.can_post_messages,
-        TestChatMemberAdministratorWithoutRequest.can_post_stories,
-        TestChatMemberAdministratorWithoutRequest.can_promote_members,
-        TestChatMemberAdministratorWithoutRequest.can_restrict_members,
-        TestChatMemberAdministratorWithoutRequest.custom_title,
-        TestChatMemberAdministratorWithoutRequest.is_anonymous,
-        TestChatMemberAdministratorWithoutRequest.can_manage_direct_messages,
-        TestChatMemberAdministratorWithoutRequest.can_manage_tags,
-        TestChatMemberAdministratorWithoutRequest.can_send_welcome_messages,
+        user=admin.user,
+        can_be_edited=admin.can_be_edited,
+        can_change_info=admin.can_change_info,
+        can_delete_messages=admin.can_delete_messages,
+        can_delete_stories=admin.can_delete_stories,
+        can_edit_messages=admin.can_edit_messages,
+        can_edit_stories=admin.can_edit_stories,
+        can_invite_users=admin.can_invite_users,
+        can_manage_chat=admin.can_manage_chat,
+        can_manage_topics=admin.can_manage_topics,
+        can_manage_video_chats=admin.can_manage_video_chats,
+        can_pin_messages=admin.can_pin_messages,
+        can_post_messages=admin.can_post_messages,
+        can_post_stories=admin.can_post_stories,
+        can_promote_members=admin.can_promote_members,
+        can_restrict_members=admin.can_restrict_members,
+        custom_title=admin.custom_title,
+        is_anonymous=admin.is_anonymous,
+        can_manage_direct_messages=admin.can_manage_direct_messages,
+        can_manage_tags=admin.can_manage_tags,
+        can_send_welcome_messages=admin.can_send_welcome_messages,
     )
 
 

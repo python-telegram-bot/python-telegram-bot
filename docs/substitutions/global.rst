@@ -24,11 +24,19 @@
 
 .. |toapikwargsattr| replace:: Optional. Arbitrary keyword arguments. Used to store data for which there are no dedicated attributes. |toapikwargsbase|
 
-.. |chat_id_channel| replace:: Unique identifier for the target chat or username of the target channel (in the format ``@channelusername``).
+.. |chat_id| replace:: Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format ``@username``.
 
-.. |chat_id_ephemeral| replace:: |chat_id_channel| Required unless the message is sent as an ephemeral reply to a callback query.
+.. |chat_id_ephemeral| replace:: |chat_id| Required unless the message is sent as an ephemeral reply to a callback query.
 
-.. |chat_id_group| replace:: Unique identifier for the target chat or username of the target supergroup (in the format ``@supergroupusername``).
+.. |chat_id_channel| replace:: Unique identifier for the target chat or username of the target channel in the format ``@username``.
+
+.. |chat_id_group| replace:: Unique identifier for the target chat or username of the target supergroup in the format ``@username``.
+
+.. |chat_id_command_scope| replace:: |chat_id_group| Channel direct messages chats and channel chats aren't supported.
+
+.. |chat_id_group_channel| replace:: Unique identifier for the target chat or username of the target supergroup or channel in the format ``@username``.
+
+.. |from_chat_id| replace:: Unique identifier for the chat where the original message was sent or username of the bot, supergroup, or channel in the format ``@username``.
 
 .. |message_thread_id| replace:: Unique identifier for the target message thread of the forum topic.
 

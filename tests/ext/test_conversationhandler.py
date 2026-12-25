@@ -19,6 +19,7 @@
 """Persistence of conversations is tested in test_basepersistence.py"""
 
 import asyncio
+import datetime as dtm
 import functools
 import logging
 from copy import copy
@@ -900,6 +901,38 @@ class TestConversationHandler:
             cbq_2._set("from_user", user1)
             assert not handler.check_update(Update(0, callback_query=cbq_1))
             assert handler.check_update(Update(0, callback_query=cbq_2))
+
+    async def test_per_message_ephemeral_callbacks(self, app, user1):
+        async def start(update, context):
+            return 1
+
+        handler = ConversationHandler(
+            entry_points=[CallbackQueryHandler(start, pattern="^start$")],
+            states={1: [CallbackQueryHandler(start, pattern="^next$")]},
+            fallbacks=[],
+            per_message=True,
+        )
+        app.add_handler(handler)
+
+        def callback(data, ephemeral_id, date=100):
+            message = Message(
+                0 if ephemeral_id is not None else 31,
+                dtm.datetime.fromtimestamp(date, dtm.UTC),
+                self.group,
+                receiver_user=user1 if ephemeral_id is not None else None,
+                ephemeral_message_id=ephemeral_id,
+            )
+            query = CallbackQuery("id", user1, "chat", message=message, data=data)
+            return Update(0, callback_query=query)
+
+        async with app:
+            await app.process_update(callback("start", 31))
+            assert handler.check_update(callback("next", 31))
+            assert not handler.check_update(callback("next", 32))
+            # A regular message can have the same numeric ID.
+            assert not handler.check_update(callback("next", None))
+            # Telegram can reuse an ephemeral ID once the previous message expires.
+            assert not handler.check_update(callback("next", 31, date=200))
 
     async def test_end_on_first_message(self, app, bot, user1):
         handler = ConversationHandler(

@@ -3301,7 +3301,6 @@ class TestBotWithoutRequest:
         assert await bot_method(*required.values(), 2, **convenience)
 
     async def test_edit_ephemeral_message_text(self, offline_bot, monkeypatch):
-        "No way to test this without an ephemeral message"
         keyboard = InlineKeyboardMarkup.from_button(
             InlineKeyboardButton("text", callback_data="data")
         )
@@ -3351,7 +3350,6 @@ class TestBotWithoutRequest:
         )
 
     async def test_edit_ephemeral_message_caption(self, offline_bot, monkeypatch):
-        "No way to test this without an ephemeral message"
         keyboard = InlineKeyboardMarkup.from_button(
             InlineKeyboardButton("text", callback_data="data")
         )
@@ -3399,7 +3397,6 @@ class TestBotWithoutRequest:
         )
 
     async def test_edit_ephemeral_message_media(self, offline_bot, monkeypatch):
-        "No way to test this without an ephemeral message"
         media = InputMediaPhoto("file_id", caption="new caption")
         keyboard = InlineKeyboardMarkup.from_button(
             InlineKeyboardButton("text", callback_data="data")
@@ -3421,7 +3418,6 @@ class TestBotWithoutRequest:
         assert await offline_bot.edit_ephemeral_message_media(1, 2, 3, media, keyboard) is True
 
     async def test_edit_ephemeral_message_reply_markup(self, offline_bot, monkeypatch):
-        "No way to test this without an ephemeral message"
         keyboard = InlineKeyboardMarkup.from_button(
             InlineKeyboardButton("text", callback_data="data")
         )
@@ -3458,8 +3454,6 @@ class TestBotWithoutRequest:
             cdc_bot.callback_data_cache.clear_callback_queries()
 
     async def test_delete_ephemeral_message(self, offline_bot, monkeypatch):
-        "No way to test this without an ephemeral message"
-
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/deleteEphemeralMessage")
             assert request_data.parameters == {
@@ -4206,6 +4200,44 @@ class TestBotWithRequest:
         user_profile_photos = await bot.get_user_profile_photos(chat_id, offset=0, limit=1)
         assert user_profile_photos.total_count == 1
         assert user_profile_photos.photos[0][0].file_size == 5403
+
+    async def test_ephemeral_message_text(self, bot, super_group_id, chat_id):
+        # The bot is an admin in the supergroup, so it can target the test user directly.
+        message = await bot.send_message(
+            chat_id=super_group_id,
+            text="Ephemeral test message",
+            ephemeral_message_parameters=EphemeralMessageParameters(receiver_user_id=int(chat_id)),
+            disable_notification=True,
+        )
+        try:
+            assert message.message_id == 0
+            assert message.receiver_user.id == int(chat_id)
+            assert isinstance(message.ephemeral_message_id, int)
+            assert await message.edit_ephemeral_text("Edited text") is True
+            keyboard = InlineKeyboardMarkup.from_button(
+                InlineKeyboardButton("Test", callback_data="test")
+            )
+            assert await message.edit_ephemeral_reply_markup(keyboard) is True
+        finally:
+            assert await message.delete() is True
+
+    async def test_ephemeral_message_media(self, bot, super_group_id, chat_id):
+        message = await bot.send_photo(
+            chat_id=super_group_id,
+            photo=data_file("telegram.jpg"),
+            caption="Ephemeral test photo",
+            ephemeral_message_parameters=EphemeralMessageParameters(receiver_user_id=int(chat_id)),
+            disable_notification=True,
+        )
+        try:
+            assert message.message_id == 0
+            assert message.receiver_user.id == int(chat_id)
+            assert isinstance(message.ephemeral_message_id, int)
+            assert await message.edit_ephemeral_caption("Edited caption") is True
+            media = InputMediaPhoto(data_file("telegram.png").read_bytes())
+            assert await message.edit_ephemeral_media(media) is True
+        finally:
+            assert await message.delete() is True
 
     async def test_edit_message_text(self, bot, one_time_message):
         message = await bot.edit_message_text(

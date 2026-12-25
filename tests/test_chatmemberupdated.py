@@ -66,6 +66,7 @@ def new_chat_member(user):
         True,
         True,
         True,
+        can_send_welcome_messages=True,
         custom_title=ChatMemberUpdatedTestBase.new_status,
     )
 
@@ -306,6 +307,7 @@ class TestChatMemberUpdatedWithoutRequest(ChatMemberUpdatedTestBase):
             can_delete_stories=True,
             can_edit_stories=True,
             can_post_stories=True,
+            can_send_welcome_messages=True,
         )
         new_chat_member = ChatMemberAdministrator(
             user,
@@ -314,6 +316,7 @@ class TestChatMemberUpdatedWithoutRequest(ChatMemberUpdatedTestBase):
             can_delete_stories=True,
             can_edit_stories=True,
             can_post_stories=True,
+            can_send_welcome_messages=True,
         )
         chat_member_updated = ChatMemberUpdated(
             chat,

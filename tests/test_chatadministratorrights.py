@@ -132,7 +132,7 @@ class TestChatAdministratorRightsWithoutRequest:
         assert d == e
         assert hash(d) == hash(e)
 
-        f = ChatAdministratorRights(True, *((False,) * 11), can_send_welcome_messages=True)
+        f = ChatAdministratorRights(True, *((False,) * 10), can_send_welcome_messages=True)
         assert a != f
         assert hash(a) != hash(f)
 

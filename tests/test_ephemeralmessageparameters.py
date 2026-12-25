@@ -58,7 +58,6 @@ class TestEphemeralMessageParametersWithoutRequest(EphemeralMessageParametersTes
             "replace_callback_query_message": self.replace_callback_query_message,
         }
 
-    def test_to_dict_omits_unset(self):
         assert EphemeralMessageParameters(callback_query_id="id").to_dict() == {
             "callback_query_id": "id"
         }

@@ -162,14 +162,6 @@ class ChatMemberAdministrator(ChatMember):
             the chat title, photo and other settings.
         can_invite_users (:obj:`bool`): :obj:`True`, if the user can invite
             new users to the chat.
-        can_post_messages (:obj:`bool`, optional): :obj:`True`, if the
-            administrator can post messages in the channel, or access channel statistics;
-            for channels only.
-        can_edit_messages (:obj:`bool`, optional): :obj:`True`, if the
-            administrator can edit messages of other users and can pin
-            messages; for channels only.
-        can_pin_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed
-            to pin messages; for groups and supergroups only.
         can_post_stories (:obj:`bool`): :obj:`True`, if the administrator can post
             stories to the chat.
 
@@ -189,6 +181,18 @@ class ChatMemberAdministrator(ChatMember):
             .. versionadded:: 20.6
             .. versionchanged:: 21.0
                 |non_optional_story_argument|
+        can_send_welcome_messages (:obj:`bool`): :obj:`True`, if the administrator can manage
+            chat welcome messages or directly send them in the case of bots.
+
+            .. versionadded:: NEXT.VERSION
+        can_post_messages (:obj:`bool`, optional): :obj:`True`, if the
+            administrator can post messages in the channel, or access channel statistics;
+            for channels only.
+        can_edit_messages (:obj:`bool`, optional): :obj:`True`, if the
+            administrator can edit messages of other users and can pin
+            messages; for channels only.
+        can_pin_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed
+            to pin messages; for groups and supergroups only.
         can_manage_topics (:obj:`bool`, optional): :obj:`True`, if the user is allowed
             to create, rename, close, and reopen forum topics; for supergroups only.
 
@@ -203,10 +207,6 @@ class ChatMemberAdministrator(ChatMember):
             value of :attr:`can_pin_messages`.
 
             .. versionadded:: 22.7
-        can_send_welcome_messages (:obj:`bool`, optional): :obj:`True`, if the administrator can
-            manage chat welcome messages or directly send them in the case of bots.
-
-            .. versionadded:: NEXT.VERSION
 
     Attributes:
         status (:obj:`str`): The member's status in the chat,
@@ -228,6 +228,7 @@ class ChatMemberAdministrator(ChatMember):
     can_post_stories: bool = tg_field()
     can_edit_stories: bool = tg_field()
     can_delete_stories: bool = tg_field()
+    can_send_welcome_messages: bool = tg_field()
 
     # Optionals
     can_post_messages: bool | None = tg_field(default=None)
@@ -237,7 +238,6 @@ class ChatMemberAdministrator(ChatMember):
     custom_title: str | None = tg_field(default=None)
     can_manage_direct_messages: bool | None = tg_field(default=None)
     can_manage_tags: bool | None = tg_field(default=None)
-    can_send_welcome_messages: bool | None = tg_field(default=None)
 
 
 @tg_dataclass()

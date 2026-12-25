@@ -261,7 +261,11 @@ class Message(MaybeInaccessibleMessage):
     """This object represents a message.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
-    considered equal, if their :attr:`message_id` and :attr:`chat` are equal.
+    considered equal if their :attr:`message_id`, :attr:`ephemeral_message_id` and :attr:`chat`
+    are equal.
+
+    .. versionchanged:: NEXT.VERSION
+        Equality now also takes :attr:`ephemeral_message_id` into account.
 
     Note:
         In Python :keyword:`from` is a reserved word. Use :paramref:`from_user` instead.
@@ -291,7 +295,8 @@ class Message(MaybeInaccessibleMessage):
           and notice that some positional arguments changed position as a result.
 
     Args:
-        message_id (:obj:`int`): Unique message identifier inside this chat. In specific instances
+        message_id (:obj:`int`): Unique message identifier inside this chat. For ephemeral
+            messages this is ``0``. Use :attr:`ephemeral_message_id` instead. In specific instances
             (e.g., message containing a video sent to a big chat), the server might automatically
             schedule a message instead of sending it immediately. In such cases, this field will be
             ``0`` and the relevant message will be unusable until it is actually sent.
@@ -313,9 +318,10 @@ class Message(MaybeInaccessibleMessage):
             post that was automatically forwarded to the connected discussion group.
 
             .. versionadded:: 13.9
-        reply_to_message (:class:`telegram.Message`, optional): For replies, the original message.
-            Note that the Message object in this field will not contain further
-            ``reply_to_message`` fields even if it itself is a reply.
+        reply_to_message (:class:`telegram.Message`, optional): For replies in the same chat and
+            message thread, the original message. The :class:`telegram.Message` object in this
+            field will not contain further ``reply_to_message`` fields even if it is itself a
+            reply. Telegram may omit this field for replies to ephemeral messages.
         edit_date (:class:`datetime.datetime`, optional): Date the message was last edited in Unix
             time. Converted to :class:`datetime.datetime`.
 
@@ -916,7 +922,7 @@ class Message(MaybeInaccessibleMessage):
     paid_messages_waived: PaidMessagesWaived | None = tg_field(default=None)
     widget: Widget | None = tg_field(default=None)
     receiver_user: User | None = tg_field(default=None)
-    ephemeral_message_id: int | None = tg_field(default=None)
+    ephemeral_message_id: int | None = tg_field(compare=True, default=None)
 
     _effective_attachment: Any = tg_field(init=False, default=DEFAULT_NONE)
 
@@ -1057,25 +1063,20 @@ class Message(MaybeInaccessibleMessage):
         """Modify kwargs for replying with or without quoting."""
         # `Defaults` handling for allow_sending_without_reply is not necessary, as
         # `ReplyParameters` have special defaults handling in (ExtBot)._insert_defaults
-        if do_quote is not None:
-            if do_quote:
-                return ReplyParameters(
-                    self.message_id, allow_sending_without_reply=allow_sending_without_reply
-                )
+        if do_quote is None:
+            # ExtBot may override the default of quoting outside private chats.
+            defaults = getattr(self.get_bot(), "defaults", None)
+            do_quote = defaults.do_quote if defaults else None
+            if do_quote is None:
+                do_quote = self.chat.type != Chat.PRIVATE
 
-        else:
-            # Unfortunately we need some ExtBot logic here because it's hard to move shortcut
-            # logic into ExtBot
-            if hasattr(self.get_bot(), "defaults") and self.get_bot().defaults:  # type: ignore
-                default_quote = self.get_bot().defaults.do_quote  # type: ignore[attr-defined]
-            else:
-                default_quote = None
-            if (default_quote is None and self.chat.type != Chat.PRIVATE) or default_quote:
-                return ReplyParameters(
-                    self.message_id, allow_sending_without_reply=allow_sending_without_reply
-                )
+        if not do_quote:
+            return None
 
-        return None
+        return self.build_reply_arguments(
+            allow_sending_without_reply=allow_sending_without_reply,
+            message_thread_id=self.message_thread_id,
+        )["reply_parameters"]
 
     def compute_quote_position_and_entities(
         self, quote: str, index: int | None = None
@@ -1163,6 +1164,13 @@ class Message(MaybeInaccessibleMessage):
         Builds a dictionary with the keys ``chat_id`` and ``reply_parameters``. This dictionary can
         be used to reply to a message with the given quote and target chat.
 
+        .. versionchanged:: NEXT.VERSION
+            For ephemeral messages, this method and the ``reply_*`` shortcuts now use
+            :attr:`ephemeral_message_id`. To reply, pass
+            :class:`telegram.EphemeralMessageParameters` to the send method or shortcut.
+            The reply must be sent in the same chat within 15 seconds. Telegram ignores the
+            quoted text for ephemeral messages.
+
         Examples:
 
             Usage with :meth:`telegram.Bot.send_message`:
@@ -1205,7 +1213,7 @@ class Message(MaybeInaccessibleMessage):
                 :meth:`compute_quote_position_and_entities` as parameter
                 :paramref:`~compute_quote_position_and_entities.quote_index` to compute quote
                 position. Defaults to :obj:`None`.
-            target_chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_channel|
+            target_chat_id (:obj:`int` | :obj:`str`, optional): |chat_id|
                 Defaults to :attr:`chat_id`.
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
                 Will be applied only if the reply happens in the same chat and forum topic.
@@ -1231,7 +1239,8 @@ class Message(MaybeInaccessibleMessage):
         return {  # type: ignore[typeddict-item]
             "reply_parameters": ReplyParameters(
                 chat_id=None if target_chat_is_self else self.chat_id,
-                message_id=self.message_id,
+                message_id=self.message_id if self.ephemeral_message_id is None else None,
+                ephemeral_message_id=self.ephemeral_message_id,
                 quote=quote,
                 quote_position=quote_position,
                 quote_entities=quote_entities,
@@ -3784,6 +3793,8 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_text`.
+
         Returns:
             :class:`telegram.Message`: On success, if edited message is sent by the bot, the
             edited Message is returned, otherwise ``True`` is returned.
@@ -3840,6 +3851,8 @@ class Message(MaybeInaccessibleMessage):
 
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
+
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_caption`.
 
         Returns:
             :class:`telegram.Message`: On success, if edited message is sent by the bot, the
@@ -3986,6 +3999,8 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_media`.
+
         Returns:
             :class:`telegram.Message`: On success, if edited message is not an inline message, the
             edited Message is returned, otherwise ``True`` is returned.
@@ -4035,6 +4050,8 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_reply_markup`.
+
         Returns:
             :class:`telegram.Message`: On success, if edited message is sent by the bot, the
             edited Message is returned, otherwise ``True`` is returned.
@@ -4050,6 +4067,200 @@ class Message(MaybeInaccessibleMessage):
             api_kwargs=api_kwargs,
             inline_message_id=None,
             business_connection_id=self.business_connection_id,
+        )
+
+    def _get_ephemeral_message_ids(self) -> tuple[int, int]:
+        """Return the recipient and message IDs needed to edit or delete an ephemeral message."""
+        if self.ephemeral_message_id is None:
+            raise RuntimeError("This message has no ephemeral_message_id.")
+        if self.receiver_user is None:
+            raise RuntimeError("This ephemeral message has no receiver_user.")
+        return self.receiver_user.id, self.ephemeral_message_id
+
+    async def edit_ephemeral_text(
+        self,
+        text: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        entities: Sequence["MessageEntity"] | None = None,
+        link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_text(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_text`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_text(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            text=text,
+            parse_mode=parse_mode,
+            entities=entities,
+            link_preview_options=link_preview_options,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_caption(
+        self,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_caption(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_caption`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_caption(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_media(
+        self,
+        media: "InputMedia",
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_media(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_media`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_media(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            media=media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_reply_markup(
+        self,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_reply_markup(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_reply_markup`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_reply_markup(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
         )
 
     async def edit_live_location(
@@ -4253,33 +4464,40 @@ class Message(MaybeInaccessibleMessage):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
     ) -> bool:
-        """Shortcut for either::
+        """Delete this message using the appropriate bot method.
 
-              await bot.delete_message(
-                  chat_id=message.chat_id, message_id=message.message_id, *args, **kwargs
-              )
-
-        or::
-
-              await bot.delete_business_messages(
-                  business_connection_id=self.business_connection_id,
-                  message_ids=[self.message_id],
-                  *args,
-                  **kwargs,
-              )
-
-        For the documentation of the arguments, please see
-        :meth:`telegram.Bot.delete_message` and :meth:`telegram.Bot.delete_business_messages`.
+        * For ephemeral messages, calls :meth:`telegram.Bot.delete_ephemeral_message` with
+          :attr:`chat_id`, the ID of :attr:`receiver_user` and :attr:`ephemeral_message_id`.
+        * For business messages, calls :meth:`telegram.Bot.delete_business_messages` with
+          :attr:`business_connection_id` and a list containing :attr:`message_id`.
+        * Otherwise, calls :meth:`telegram.Bot.delete_message` with :attr:`chat_id` and
+          :attr:`message_id`.
 
         .. versionchanged:: 22.4
-           Calls either :meth:`telegram.Bot.delete_message`
-           or :meth:`telegram.Bot.delete_business_messages` based
-           on :attr:`business_connection_id`.
+           Calls :meth:`telegram.Bot.delete_business_messages` for business messages.
+
+        .. versionchanged:: NEXT.VERSION
+           Calls :meth:`telegram.Bot.delete_ephemeral_message` for ephemeral messages.
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
 
+        Raises:
+            :exc:`RuntimeError`: If the message is ephemeral and :attr:`receiver_user` is missing.
         """
+        if self.ephemeral_message_id is not None:
+            receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+            return await self.get_bot().delete_ephemeral_message(
+                chat_id=self.chat_id,
+                receiver_user_id=receiver_user_id,
+                ephemeral_message_id=ephemeral_message_id,
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+                api_kwargs=api_kwargs,
+            )
+
         if self.business_connection_id:
             return await self.get_bot().delete_business_messages(
                 business_connection_id=self.business_connection_id,

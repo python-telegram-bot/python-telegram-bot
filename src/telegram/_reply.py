@@ -216,17 +216,17 @@ class ReplyParameters(TelegramObject):
 
             .. versionchanged:: NEXT.VERSION
                 This argument is now optional.
-        chat_id (:obj:`int` | :obj:`str`, optional): If the message to be replied to is from a
-            different chat, |chat_id_channel|
-            Not supported for messages sent on behalf of a business account and messages from
-            channel direct messages chats.
-        allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply| Can be
-            used only for replies in the same chat and forum topic.
+        chat_id (:obj:`int` | :obj:`str`, optional): |from_chat_id| Use this if the message to be
+            replied to is from a different chat. Not supported for messages sent on behalf of a
+            business account, messages from channel direct messages chats or ephemeral messages.
+        allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+            Always :obj:`False` for replies in another chat or forum topic and for sent ephemeral
+            messages. Always :obj:`True` for messages sent on behalf of a business account.
         quote (:obj:`str`, optional): Quoted part of the message to be replied to; 0-1024
             characters after entities parsing. The quote must be an exact substring of the message
             to be replied to, including bold, italic, underline, strikethrough, spoiler,
             custom_emoji, and date_time entities. The message will fail to send if the quote isn't
-            found in the original message.
+            found in the original message. Ignored for ephemeral messages.
         quote_parse_mode (:obj:`str`, optional): Mode for parsing entities in the quote. See
             :wiki:`formatting options <Code-snippets#message-formatting-bold-italic-code->` for
             more details.

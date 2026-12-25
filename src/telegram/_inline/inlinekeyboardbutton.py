@@ -91,6 +91,7 @@ class InlineKeyboardButton(TelegramObject):
                You can now mention a user using ``tg://user?id=<user_id>``.
         login_url (:class:`telegram.LoginUrl`, optional): An ``HTTPS`` URL used to automatically
             authorize the user. Can be used as a replacement for the Telegram Login Widget.
+            Not supported for ephemeral messages.
 
             Caution:
                 Only ``HTTPS`` links are allowed after Bot API 6.1.
@@ -110,7 +111,7 @@ class InlineKeyboardButton(TelegramObject):
             the button. The Web App will be able to send an arbitrary message on behalf of the user
             using the method :meth:`~telegram.Bot.answer_web_app_query`. Available only in
             private chats between a user and the bot. Not supported for messages sent on behalf of
-            a Telegram Business account.
+            a business account or for ephemeral messages.
 
             .. versionadded:: 20.0
         switch_inline_query (:obj:`str`, optional): If set, pressing the button will prompt the

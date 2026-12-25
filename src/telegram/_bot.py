@@ -1070,7 +1070,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
                 .. versionchanged:: NEXT.VERSION
                     Now optional and placed after the required arguments.
-            parse_mode (:obj:`str`): |parse_mode|
+            parse_mode (:obj:`str`, optional): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
                 :paramref:`parse_mode`.
@@ -1224,7 +1224,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             indirectly, via :meth:`telegram.Message.delete`)
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_id (:obj:`int`): Identifier of the message to delete.
 
         Returns:
@@ -1280,7 +1280,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
             message_thread_id (:obj:`int`, optional): Unique identifier for the target
                 message thread.
-            parse_mode (:obj:`str`): |parse_mode|
+            parse_mode (:obj:`str`, optional): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
                 :paramref:`parse_mode`.
@@ -1326,7 +1326,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_ids (Sequence[:obj:`int`]): A list of
                 :tg-const:`telegram.constants.BulkRequestLimit.MIN_LIMIT`-
                 :tg-const:`telegram.constants.BulkRequestLimit.MAX_LIMIT` identifiers of messages
@@ -1378,9 +1378,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             behaviour is undocumented and might be changed by Telegram.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_id (:obj:`int`): Message identifier in the chat specified in
                 :paramref:`from_chat_id`.
             video_start_timestamp (:obj:`int`, optional): New start timestamp for the
@@ -1459,9 +1458,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_ids (Sequence[:obj:`int`]): A list of
                 :tg-const:`telegram.constants.BulkRequestLimit.MIN_LIMIT`-
                 :tg-const:`telegram.constants.BulkRequestLimit.MAX_LIMIT` identifiers of messages
@@ -2945,7 +2943,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             Returns a tuple instead of a list.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             media (Sequence[:class:`telegram.InputMediaAudio`,\
                 :class:`telegram.InputMediaDocument`, :class:`telegram.InputMediaPhoto`,\
                 :class:`telegram.InputMediaVideo`, :class:`telegram.InputMediaLivePhoto`]): An
@@ -3117,7 +3115,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
     ) -> Message:
-        """Use this method to send point on the map.
+        """Use this method to send a point on the map.
 
         Note:
             You can either supply a :paramref:`latitude` and :paramref:`longitude` or a
@@ -3133,13 +3131,12 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             horizontal_accuracy (:obj:`int`, optional): The radius of uncertainty for the location,
                 measured in meters;
                 0-:tg-const:`telegram.constants.LocationLimit.HORIZONTAL_ACCURACY`.
-            live_period (:obj:`int` | :class:`datetime.timedelta`, optional): Period in seconds for
-                which the location will be
-                updated, should be between
+            live_period (:obj:`int` | :class:`datetime.timedelta`, optional): Period in seconds
+                during which the location will be updated. Must be between
                 :tg-const:`telegram.constants.LocationLimit.MIN_LIVE_PERIOD` and
                 :tg-const:`telegram.constants.LocationLimit.MAX_LIVE_PERIOD`, or
                 :tg-const:`telegram.constants.LocationLimit.LIVE_PERIOD_FOREVER` for live
-                locations that can be edited indefinitely.
+                locations that can be edited indefinitely. Must be ``0`` for ephemeral messages.
 
                 .. versionchanged:: 21.11
                     |time-period-input|
@@ -3290,7 +3287,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
-                is not specified. |chat_id_channel|
+                is not specified. |chat_id|
             message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
                 specified. Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
@@ -3392,7 +3389,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
-                is not specified. |chat_id_channel|
+                is not specified. |chat_id|
             message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
                 specified. Identifier of the sent message with live location to stop.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
@@ -3874,7 +3871,9 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         a response from the bot will take a noticeable amount of time to arrive.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): Unique identifier for the target chat or username
+                of the target bot or supergroup in the format ``@username``. Channel chats and
+                channel direct messages chats aren't supported.
             action(:obj:`str`): Type of action to broadcast. Choose one, depending on what the user
                 is about to receive. For convenience look at the constants in
                 :class:`telegram.constants.ChatAction`.
@@ -4276,8 +4275,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 13.7
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): Unique identifier for the target group or username
-                of the target supergroup or channel (in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             user_id (:obj:`int`): Unique identifier of the target user.
             until_date (:obj:`int` | :obj:`datetime.datetime`, optional): Date when the user will
                 be unbanned, unix time. If user is banned for more than 366 days or less than 30
@@ -4331,8 +4329,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 13.9
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): Unique identifier for the target group or username
-                of the target supergroup or channel (in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             sender_chat_id (:obj:`int`): Unique identifier of the target sender chat.
 
         Returns:
@@ -4371,7 +4368,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         If you don't want this, use the parameter :paramref:`only_if_banned`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             user_id (:obj:`int`): Unique identifier of the target user.
             only_if_banned (:obj:`bool`, optional): Do nothing if the user is not banned.
 
@@ -4521,7 +4518,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
-                is not specified. |chat_id_channel|
+                is not specified. |chat_id|
             message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
                 specified. Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
@@ -4625,7 +4622,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if inline_message_id is not
-                specified. |chat_id_channel|
+                specified. |chat_id|
             message_id (:obj:`int`, optional): Required if inline_message_id is not specified.
                 Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if chat_id and message_id are not
@@ -4708,7 +4705,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             media (:class:`telegram.InputMedia`): An object for a new media content
                 of the message.
             chat_id (:obj:`int` | :obj:`str`, optional): Required if inline_message_id is not
-                specified. |chat_id_channel|
+                specified. |chat_id|
             message_id (:obj:`int`, optional): Required if inline_message_id is not specified.
                 Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if chat_id and message_id are not
@@ -4766,7 +4763,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if inline_message_id is not
-                specified. |chat_id_channel|
+                specified. |chat_id|
             message_id (:obj:`int`, optional): Required if inline_message_id is not specified.
                 Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if chat_id and message_id are not
@@ -5078,7 +5075,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         """Use this method for your bot to leave a group, supergroup or channel.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel| Channel direct messages
+                chats aren't supported. Leave the corresponding channel instead.
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -5113,7 +5111,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             In accordance to Bot API 7.3, this method now returns a :class:`telegram.ChatFullInfo`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
 
         Returns:
             :class:`telegram.ChatFullInfo`
@@ -5150,7 +5148,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             Returns a tuple instead of a list.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             return_bots (:obj:`bool`, optional): Pass :obj:`True` to additionally receive all bots
                 that are administrators of the chat. By default, bots other than the current bot
                 are omitted.
@@ -5190,7 +5188,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 13.7
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
 
         Returns:
             :obj:`int`: Number of members in the chat.
@@ -5221,7 +5219,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         guaranteed to work for other users if the bot is an administrator in the chat.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             user_id (:obj:`int`): Unique identifier of the target user.
 
         Returns:
@@ -5507,7 +5505,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             As of Bot API 5.2, the parameter :paramref:`start_parameter` is optional.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             title (:obj:`str`): Product name. :tg-const:`telegram.Invoice.MIN_TITLE_LENGTH`-
                 :tg-const:`telegram.Invoice.MAX_TITLE_LENGTH` characters.
             description (:obj:`str`): Product description.
@@ -7906,7 +7904,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         Use this method to send a native poll.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id| Polls can't be sent to channel direct
+                messages chats.
             question (:obj:`str`): Poll question, :tg-const:`telegram.Poll.MIN_QUESTION_LENGTH`-
                 :tg-const:`telegram.Poll.MAX_QUESTION_LENGTH` characters.
             options (Sequence[:obj:`str` | :class:`telegram.InputPollOption`]): Sequence of
@@ -8145,7 +8144,7 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         Use this method to stop a poll which was sent by the bot.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_id (:obj:`int`): Identifier of the original message with the poll.
             reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for a new
                 message inline keyboard.
@@ -8689,7 +8688,7 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         Use this method to send an animated emoji that will display a random value.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             disable_notification (:obj:`bool`, optional): |disable_notification|
             reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
                 :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
@@ -9110,9 +9109,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
             Widget messages can't be copied.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_id (:obj:`int`): Message identifier in the chat specified in from_chat_id.
             video_start_timestamp (:obj:`int`, optional): New start timestamp for the
                 copied video in the message
@@ -9262,9 +9260,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_ids (Sequence[:obj:`int`]): A list of
                 :tg-const:`telegram.constants.BulkRequestLimit.MIN_LIMIT` -
                 :tg-const:`telegram.constants.BulkRequestLimit.MAX_LIMIT` identifiers of messages
@@ -10462,7 +10459,7 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_id (:obj:`int`): Identifier of the target message. If the message belongs to a
                 media group, the reaction is set to the first non-deleted message in the group
                 instead.
@@ -11903,7 +11900,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 21.4
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel| If the chat is a channel, all
+            chat_id (:obj:`int` | :obj:`str`): |chat_id| If the chat is a channel, all
                 Telegram Star proceeds from this media will be credited to the chat's balance.
                 Otherwise, they will be credited to the bot's balance.
             star_count (:obj:`int`): The number of Telegram Stars that must be paid to buy access
@@ -12254,7 +12251,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 21.10
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id| Channel direct messages chats can't be
+                verified.
             custom_description (:obj:`str`, optional): Custom description for the verification;
                 0- :tg-const:`telegram.constants.VerifyLimit.MAX_TEXT_LENGTH` characters. Must be
                 empty if the organization isn't allowed to provide a custom verification
@@ -12362,7 +12360,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 21.10
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
