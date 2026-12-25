@@ -229,7 +229,9 @@ class TestInlineKeyboardMarkupWithoutRequest(InlineKeyboardMarkupTestBase):
             inline_keyboard_markup.inline_keyboard[0][1].switch_inline_query_current_chat = ""
 
         monkeypatch.setattr(offline_bot, "_send_message", make_assertion)
-        await offline_bot.send_message(123, "test", reply_markup=inline_keyboard_markup)
+        await offline_bot.send_message(
+            chat_id=123, text="test", reply_markup=inline_keyboard_markup
+        )
 
 
 class TestInlineKeyborardMarkupWithRequest(InlineKeyboardMarkupTestBase):
@@ -237,7 +239,9 @@ class TestInlineKeyborardMarkupWithRequest(InlineKeyboardMarkupTestBase):
         self, bot, chat_id, inline_keyboard_markup
     ):
         message = await bot.send_message(
-            chat_id, "Testing InlineKeyboardMarkup", reply_markup=inline_keyboard_markup
+            chat_id=chat_id,
+            text="Testing InlineKeyboardMarkup",
+            reply_markup=inline_keyboard_markup,
         )
 
         assert message.text == "Testing InlineKeyboardMarkup"
@@ -255,8 +259,8 @@ class TestInlineKeyborardMarkupWithRequest(InlineKeyboardMarkupTestBase):
             ]
         )
         message = await bot.send_message(
-            chat_id,
-            "Testing colored InlineKeyboardButton",
+            chat_id=chat_id,
+            text="Testing colored InlineKeyboardButton",
             reply_markup=markup,
         )
         assert message.text == "Testing colored InlineKeyboardButton"

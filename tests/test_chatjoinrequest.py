@@ -21,7 +21,7 @@ import datetime as dtm
 import pytest
 
 from telegram import Bot, Chat, ChatInviteLink, ChatJoinRequest, User
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from tests.auxil.bot_method_checks import (
     check_defaults_handling,
     check_shortcut_call,
@@ -31,7 +31,7 @@ from tests.auxil.bot_method_checks import (
 
 @pytest.fixture(scope="module")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="module")
@@ -114,13 +114,9 @@ class TestChatJoinRequestWithoutRequest(ChatJoinRequestTestBase):
         chatjoin_req_bot = ChatJoinRequest.de_json(json_dict, offline_bot)
         chatjoin_req_tz = ChatJoinRequest.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        chatjoin_req_offset = chatjoin_req_tz.date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(chatjoin_req_tz.date.replace(tzinfo=None))
-
-        assert chatjoin_req_raw.date.tzinfo == UTC
-        assert chatjoin_req_bot.date.tzinfo == UTC
-        assert chatjoin_req_offset == tz_bot_offset
+        assert chatjoin_req_raw.date.tzinfo is dtm.UTC
+        assert chatjoin_req_bot.date.tzinfo is dtm.UTC
+        assert chatjoin_req_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_join_request, time):
         chat_join_request_dict = chat_join_request.to_dict()

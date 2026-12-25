@@ -196,7 +196,7 @@ class TestVideoWithoutRequest(VideoTestBase):
             return request_data.json_parameters["video"] == offline_video.file_id
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_video(chat_id, video=offline_video)
+        assert await offline_bot.send_video(chat_id=chat_id, video=offline_video)
 
     async def test_send_video_custom_filename(self, offline_bot, chat_id, video_file, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
@@ -204,7 +204,9 @@ class TestVideoWithoutRequest(VideoTestBase):
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
-        assert await offline_bot.send_video(chat_id, video_file, filename="custom_filename")
+        assert await offline_bot.send_video(
+            chat_id=chat_id, video=video_file, filename="custom_filename"
+        )
 
     @pytest.mark.parametrize("local_mode", [True, False])
     async def test_send_video_local_files(
@@ -228,7 +230,7 @@ class TestVideoWithoutRequest(VideoTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_video(chat_id, file, thumbnail=file)
+            await offline_bot.send_video(chat_id=chat_id, video=file, thumbnail=file)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -270,7 +272,7 @@ class TestVideoWithoutRequest(VideoTestBase):
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
         await default_bot.send_video(
-            chat_id, offline_video, reply_parameters=ReplyParameters(**kwargs)
+            chat_id=chat_id, video=offline_video, reply_parameters=ReplyParameters(**kwargs)
         )
 
 
@@ -280,8 +282,8 @@ class TestVideoWithRequest(VideoTestBase):
         self, bot, chat_id, video_file, video, thumb_file, photo_file, duration
     ):
         message = await bot.send_video(
-            chat_id,
-            video_file,
+            chat_id=chat_id,
+            video=video_file,
             duration=duration,
             caption=self.caption,
             supports_streaming=self.supports_streaming,
@@ -335,7 +337,9 @@ class TestVideoWithRequest(VideoTestBase):
         assert tmp_file.is_file()
 
     async def test_send_mp4_file_url(self, bot, chat_id, video):
-        message = await bot.send_video(chat_id, self.video_file_url, caption=self.caption)
+        message = await bot.send_video(
+            chat_id=chat_id, video=self.video_file_url, caption=self.caption
+        )
 
         assert isinstance(message.video, Video)
         assert isinstance(message.video.file_id, str)
@@ -366,14 +370,14 @@ class TestVideoWithRequest(VideoTestBase):
             MessageEntity(MessageEntity.ITALIC, 12, 4),
         ]
         message = await bot.send_video(
-            chat_id, video, caption=test_string, caption_entities=entities
+            chat_id=chat_id, video=video, caption=test_string, caption_entities=entities
         )
 
         assert message.caption == test_string
         assert message.caption_entities == tuple(entities)
 
     async def test_resend(self, bot, chat_id, video):
-        message = await bot.send_video(chat_id, video.file_id)
+        message = await bot.send_video(chat_id=chat_id, video=video.file_id)
         assert message.video == video
 
     @pytest.mark.parametrize("default_bot", [{"parse_mode": "Markdown"}], indirect=True)
@@ -381,7 +385,9 @@ class TestVideoWithRequest(VideoTestBase):
         test_string = "Italic Bold Code"
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
-        message = await default_bot.send_video(chat_id, video, caption=test_markdown_string)
+        message = await default_bot.send_video(
+            chat_id=chat_id, video=video, caption=test_markdown_string
+        )
         assert message.caption_markdown == test_markdown_string
         assert message.caption == test_string
 
@@ -390,7 +396,7 @@ class TestVideoWithRequest(VideoTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_video(
-            chat_id, video, caption=test_markdown_string, parse_mode=None
+            chat_id=chat_id, video=video, caption=test_markdown_string, parse_mode=None
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -400,7 +406,7 @@ class TestVideoWithRequest(VideoTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_video(
-            chat_id, video, caption=test_markdown_string, parse_mode="HTML"
+            chat_id=chat_id, video=video, caption=test_markdown_string, parse_mode="HTML"
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -408,8 +414,8 @@ class TestVideoWithRequest(VideoTestBase):
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_video_default_protect_content(self, chat_id, default_bot, video):
         tasks = asyncio.gather(
-            default_bot.send_video(chat_id, video),
-            default_bot.send_video(chat_id, video, protect_content=False),
+            default_bot.send_video(chat_id=chat_id, video=video),
+            default_bot.send_video(chat_id=chat_id, video=video, protect_content=False),
         )
         protected, unprotected = await tasks
         assert protected.has_protected_content
@@ -427,31 +433,31 @@ class TestVideoWithRequest(VideoTestBase):
     async def test_send_video_default_allow_sending_without_reply(
         self, default_bot, chat_id, video, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_video(
-                chat_id,
-                video,
+                chat_id=chat_id,
+                video=video,
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_video(
-                chat_id, video, reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id, video=video, reply_to_message_id=reply_to_message.message_id
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_video(
-                    chat_id, video, reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id, video=video, reply_to_message_id=reply_to_message.message_id
                 )
 
     async def test_error_send_empty_file(self, bot, chat_id):
         with Path(os.devnull).open("rb") as file, pytest.raises(TelegramError):
-            await bot.send_video(chat_id, file)
+            await bot.send_video(chat_id=chat_id, video=file)
 
     async def test_error_send_empty_file_id(self, bot, chat_id):
         with pytest.raises(TelegramError):
-            await bot.send_video(chat_id, "")
+            await bot.send_video(chat_id=chat_id, video="")

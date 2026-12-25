@@ -39,6 +39,7 @@ from telegram import (
     MessageOriginChat,
     MessageOriginHiddenUser,
     MessageOriginUser,
+    PaidMessagesWaived,
     Sticker,
     SuccessfulPayment,
     TonWalletTransfer,
@@ -1183,6 +1184,11 @@ class TestFilters:
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.PAID_MESSAGE_PRICE_CHANGED.check_update(update)
         update.message.paid_message_price_changed = None
+
+        update.message.paid_messages_waived = PaidMessagesWaived()
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.PAID_MESSAGES_WAIVED.check_update(update)
+        update.message.paid_messages_waived = None
 
         update.message.direct_message_price_changed = "direct_message_price_changed"
         assert filters.StatusUpdate.ALL.check_update(update)
@@ -2959,6 +2965,13 @@ class TestFilters:
         update.message.checklist = "test"
         assert filters.CHECKLIST.check_update(update)
         assert str(filters.CHECKLIST) == "filters.CHECKLIST"
+
+    def test_filters_widget(self, update):
+        assert not filters.WIDGET.check_update(update)
+
+        update.message.widget = "test"
+        assert filters.WIDGET.check_update(update)
+        assert str(filters.WIDGET) == "filters.WIDGET"
 
     def test_filters_direct_messages(self, update):
         assert not filters.DIRECT_MESSAGES.check_update(update)

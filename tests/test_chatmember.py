@@ -33,7 +33,7 @@ from telegram import (
     Dice,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ChatMemberStatus
 
 
@@ -63,7 +63,7 @@ class ChatMemberTestBase:
     can_react_to_messages = True
     can_delete_stories = True
     can_manage_topics = True
-    until_date = dtm.datetime.now(UTC).replace(microsecond=0)
+    until_date = dtm.datetime.now(dtm.UTC).replace(microsecond=0)
     can_send_polls = True
     can_send_other_messages = True
     can_add_web_page_previews = True
@@ -77,6 +77,7 @@ class ChatMemberTestBase:
     is_member = True
     can_manage_direct_messages = True
     can_manage_tags = True
+    can_send_welcome_messages = False
     can_edit_tag = True
     tag = "test_tag"
 
@@ -149,27 +150,29 @@ class TestChatMemberWithoutRequest(ChatMemberTestBase):
 
 @pytest.fixture
 def chat_member_administrator():
+    admin = TestChatMemberAdministratorWithoutRequest
     return ChatMemberAdministrator(
-        TestChatMemberAdministratorWithoutRequest.user,
-        TestChatMemberAdministratorWithoutRequest.can_be_edited,
-        TestChatMemberAdministratorWithoutRequest.can_change_info,
-        TestChatMemberAdministratorWithoutRequest.can_delete_messages,
-        TestChatMemberAdministratorWithoutRequest.can_delete_stories,
-        TestChatMemberAdministratorWithoutRequest.can_edit_messages,
-        TestChatMemberAdministratorWithoutRequest.can_edit_stories,
-        TestChatMemberAdministratorWithoutRequest.can_invite_users,
-        TestChatMemberAdministratorWithoutRequest.can_manage_chat,
-        TestChatMemberAdministratorWithoutRequest.can_manage_topics,
-        TestChatMemberAdministratorWithoutRequest.can_manage_video_chats,
-        TestChatMemberAdministratorWithoutRequest.can_pin_messages,
-        TestChatMemberAdministratorWithoutRequest.can_post_messages,
-        TestChatMemberAdministratorWithoutRequest.can_post_stories,
-        TestChatMemberAdministratorWithoutRequest.can_promote_members,
-        TestChatMemberAdministratorWithoutRequest.can_restrict_members,
-        TestChatMemberAdministratorWithoutRequest.custom_title,
-        TestChatMemberAdministratorWithoutRequest.is_anonymous,
-        TestChatMemberAdministratorWithoutRequest.can_manage_direct_messages,
-        TestChatMemberAdministratorWithoutRequest.can_manage_tags,
+        user=admin.user,
+        can_be_edited=admin.can_be_edited,
+        can_change_info=admin.can_change_info,
+        can_delete_messages=admin.can_delete_messages,
+        can_delete_stories=admin.can_delete_stories,
+        can_edit_messages=admin.can_edit_messages,
+        can_edit_stories=admin.can_edit_stories,
+        can_invite_users=admin.can_invite_users,
+        can_manage_chat=admin.can_manage_chat,
+        can_manage_topics=admin.can_manage_topics,
+        can_manage_video_chats=admin.can_manage_video_chats,
+        can_pin_messages=admin.can_pin_messages,
+        can_post_messages=admin.can_post_messages,
+        can_post_stories=admin.can_post_stories,
+        can_promote_members=admin.can_promote_members,
+        can_restrict_members=admin.can_restrict_members,
+        custom_title=admin.custom_title,
+        is_anonymous=admin.is_anonymous,
+        can_manage_direct_messages=admin.can_manage_direct_messages,
+        can_manage_tags=admin.can_manage_tags,
+        can_send_welcome_messages=admin.can_send_welcome_messages,
     )
 
 
@@ -198,6 +201,7 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
             "is_anonymous": self.is_anonymous,
             "can_manage_direct_messages": self.can_manage_direct_messages,
             "can_manage_tags": self.can_manage_tags,
+            "can_send_welcome_messages": self.can_send_welcome_messages,
         }
         chat_member = ChatMemberAdministrator.de_json(data, offline_bot)
 
@@ -224,6 +228,7 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
         assert chat_member.is_anonymous == self.is_anonymous
         assert chat_member.can_manage_direct_messages == self.can_manage_direct_messages
         assert chat_member.can_manage_tags == self.can_manage_tags
+        assert chat_member.can_send_welcome_messages == self.can_send_welcome_messages
 
     def test_to_dict(self, chat_member_administrator):
         assert chat_member_administrator.to_dict() == {
@@ -248,6 +253,7 @@ class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
             "is_anonymous": chat_member_administrator.is_anonymous,
             "can_manage_direct_messages": chat_member_administrator.can_manage_direct_messages,
             "can_manage_tags": chat_member_administrator.can_manage_tags,
+            "can_send_welcome_messages": chat_member_administrator.can_send_welcome_messages,
         }
 
     def test_equality(self, chat_member_administrator):
@@ -332,15 +338,9 @@ class TestChatMemberBannedWithoutRequest(ChatMemberTestBase):
         cmb_bot = ChatMemberBanned.de_json(json_dict, offline_bot)
         cmb_bot_tz = ChatMemberBanned.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        cmb_bot_tz_offset = cmb_bot_tz.until_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            cmb_bot_tz.until_date.replace(tzinfo=None)
-        )
-
-        assert cmb_raw.until_date.tzinfo == UTC
-        assert cmb_bot.until_date.tzinfo == UTC
-        assert cmb_bot_tz_offset == tz_bot_offset
+        assert cmb_raw.until_date.tzinfo is dtm.UTC
+        assert cmb_bot.until_date.tzinfo is dtm.UTC
+        assert cmb_bot_tz.until_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_banned):
         assert chat_member_banned.to_dict() == {
@@ -352,10 +352,10 @@ class TestChatMemberBannedWithoutRequest(ChatMemberTestBase):
     def test_equality(self, chat_member_banned):
         a = chat_member_banned
         b = ChatMemberBanned(
-            User(1, "test_user", is_bot=False), dtm.datetime.now(UTC).replace(microsecond=0)
+            User(1, "test_user", is_bot=False), dtm.datetime.now(dtm.UTC).replace(microsecond=0)
         )
         c = ChatMemberBanned(
-            User(2, "test_bot", is_bot=True), dtm.datetime.now(UTC).replace(microsecond=0)
+            User(2, "test_bot", is_bot=True), dtm.datetime.now(dtm.UTC).replace(microsecond=0)
         )
         d = Dice(5, "test")
 
@@ -436,15 +436,9 @@ class TestChatMemberMemberWithoutRequest(ChatMemberTestBase):
         cmm_bot = ChatMemberMember.de_json(json_dict, offline_bot)
         cmm_bot_tz = ChatMemberMember.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        cmm_bot_tz_offset = cmm_bot_tz.until_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            cmm_bot_tz.until_date.replace(tzinfo=None)
-        )
-
-        assert cmm_raw.until_date.tzinfo == UTC
-        assert cmm_bot.until_date.tzinfo == UTC
-        assert cmm_bot_tz_offset == tz_bot_offset
+        assert cmm_raw.until_date.tzinfo is dtm.UTC
+        assert cmm_bot.until_date.tzinfo is dtm.UTC
+        assert cmm_bot_tz.until_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_member):
         assert chat_member_member.to_dict() == {
@@ -606,15 +600,9 @@ class TestChatMemberRestrictedWithoutRequest(ChatMemberTestBase):
         cmr_bot = ChatMemberRestricted.de_json(json_dict, offline_bot)
         cmr_bot_tz = ChatMemberRestricted.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        cmr_bot_tz_offset = cmr_bot_tz.until_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            cmr_bot_tz.until_date.replace(tzinfo=None)
-        )
-
-        assert cmr_raw.until_date.tzinfo == UTC
-        assert cmr_bot.until_date.tzinfo == UTC
-        assert cmr_bot_tz_offset == tz_bot_offset
+        assert cmr_raw.until_date.tzinfo is dtm.UTC
+        assert cmr_bot.until_date.tzinfo is dtm.UTC
+        assert cmr_bot_tz.until_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_restricted):
         assert chat_member_restricted.to_dict() == {

@@ -229,7 +229,9 @@ class TestForumMethodsWithRequest:
         pin_msg_tasks = set()
 
         awaitables = {
-            bot.send_message(forum_group_id, TEST_MSG_TEXT, message_thread_id=message_thread_id)
+            bot.send_message(
+                chat_id=forum_group_id, text=TEST_MSG_TEXT, message_thread_id=message_thread_id
+            )
             for _ in range(2)
         }
         for coro in asyncio.as_completed(awaitables):
@@ -245,7 +247,9 @@ class TestForumMethodsWithRequest:
         # We need 2 or more pinned msgs for this to work, else we get Chat_not_modified error
         pin_msg_tasks = set()
 
-        awaitables = {bot.send_message(forum_group_id, TEST_MSG_TEXT) for _ in range(2)}
+        awaitables = {
+            bot.send_message(chat_id=forum_group_id, text=TEST_MSG_TEXT) for _ in range(2)
+        }
         for coro in asyncio.as_completed(awaitables):
             msg = await coro
             pin_msg_tasks.add(asyncio.create_task(msg.pin()))

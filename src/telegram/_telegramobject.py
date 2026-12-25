@@ -31,8 +31,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, Self, cast, get_args, get_origi
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.datetime import extract_tzinfo_from_defaults, from_timestamp, to_timestamp
 from telegram._utils.de_json import (
+    DeJsonValueTransformer,
     build_sequence_transformer,
-    build_union_transformer,
     get_telegram_namespace,
     resolve_annotation,
     unwrap_optional,
@@ -95,12 +95,11 @@ class TelegramObject:
     # Maps parameter name → transform target:
     #   _DATETIME_FIELD sentinel  → from_timestamp(value, tzinfo)
     #   TelegramObject subclass   → cls.de_json(value, bot)
-    #   callable(value, bot)      → Sequence transform (from build_sequence_transformer)
-    #                               or union transform (from build_union_transformer)
+    #   callable(value, bot)      → Sequence transform or explicit field decoder
     __DE_JSON_PLAN__: ClassVar[dict[str, Any]] = {}
 
-    # Cache of (field name, converter function) pairs. Built and set
-    # by :func:`~telegram._utils.dataclass.tg_dataclass`
+    # Collected by tg_dataclass for deserialization and construction, respectively.
+    __FIELD_DECODERS__: ClassVar[dict[str, DeJsonValueTransformer]] = {}
     __FIELD_CONVERTERS__: ClassVar[tuple[tuple[str, Callable[[Any], Any]], ...]] = ()
 
     # Forward-compatibility defaults for required __init__ parameters. If the Bot API stops
@@ -332,14 +331,14 @@ class TelegramObject:
         imports are available for resolving the annotations that describe incoming fields.
 
         The resulting ``dict`` maps parameter names to their transform targets.
-        Five kinds of transforms are recognised:
+        Four kinds of transforms are inferred:
 
         * ``datetime`` fields  → :func:`~telegram._utils.datetime.from_timestamp`
         * ``TelegramObject`` fields  → ``TargetCls.de_json(...)``
         * ``Sequence[TelegramObject]`` fields  → ``TargetCls.de_list(...)``
         * ``Sequence[Sequence[TelegramObject]]`` fields  → nested de_list
-        * unions of plain values, arrays and one ``TelegramObject`` (e.g. ``RichText``) fields
-          → :func:`~telegram._utils.de_json.build_union_transformer`
+
+        Explicit decoders declared with ``tg_field(decoder=...)`` take precedence.
         """
         init_fn = cls.__dict__.get("__init__")
         if init_fn is None:
@@ -384,9 +383,8 @@ class TelegramObject:
                 fn = build_sequence_transformer(args[0], globalns, tg_ns, TelegramObject)
                 if fn is not None:
                     plan[name] = fn
-            elif (union_fn := build_union_transformer(inner, TelegramObject)) is not None:
-                plan[name] = union_fn
 
+        plan.update(cls.__FIELD_DECODERS__)
         cls.__DE_JSON_PLAN__ = plan
         cls.__DE_JSON_COMPAT__ = MappingProxyType(compatibility_defaults)
 
@@ -495,7 +493,7 @@ class TelegramObject:
                     elif isinstance(target, type):  # Target is a TelegramObject subclass → de_json
                         data[key] = target.de_json(data[key], bot)  # type: ignore[attr-defined]
                     else:
-                        # Sequence transform callable (e.g. de_list)
+                        # Sequence transform or explicit field decoder
                         data[key] = target(data[key], bot)
 
         return cls._de_json(data=data, bot=bot, api_kwargs=api_kwargs)

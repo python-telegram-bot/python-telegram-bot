@@ -20,6 +20,9 @@
 import dataclasses
 import datetime as dtm
 import inspect
+import os
+import subprocess
+import sys
 from collections.abc import Sequence
 from dataclasses import FrozenInstanceError
 from types import MappingProxyType
@@ -42,6 +45,7 @@ from telegram._utils.dataclass import (
     tg_dataclass,
     tg_field,
 )
+from tests.auxil.files import SOURCE_ROOT_PATH
 
 
 class TestTGDataclass:
@@ -110,6 +114,22 @@ class TestTGDataclass:
 
         assert A.__getstate__ is TelegramObject.__getstate__
         assert A.__setstate__ is TelegramObject.__setstate__
+
+    def test_works_without_typing_extensions(self):
+        # `typing_extensions` is not a dependency of PTB. It is only pulled in transitively on
+        # some Python versions (e.g. by anyio on Python < 3.15), so the library must not need it.
+        code = (
+            "import sys; sys.modules['typing_extensions'] = None; "
+            "from telegram import User; User(id=1, first_name='name', is_bot=False)"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**os.environ, "PYTHONPATH": str(SOURCE_ROOT_PATH.parent)},
+        )
+        assert result.returncode == 0, result.stderr
 
 
 class TestTGField:

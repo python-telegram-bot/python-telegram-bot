@@ -1280,7 +1280,9 @@ class ApplicationBuilder(Generic[BT, CCT, UD, CD, BD, JQ]):
             .. code::
 
                 async def post_stop(application: Application) -> None:
-                    await application.bot.send_message(123456, "Shutting down...")
+                    await application.bot.send_message(
+                        chat_id=123456, text="Shutting down..."
+                    )
 
                 application = Application.builder()
                                         .token("TOKEN")

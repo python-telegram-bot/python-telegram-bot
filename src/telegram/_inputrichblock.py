@@ -32,9 +32,13 @@ from telegram._files.inputmedia import (
 )
 from telegram._files.location import Location
 from telegram._richblock import RichBlockCaption, RichBlockTableCell, _parse_sequence_of_sequences
-from telegram._richtext import (
+
+# get_type_hints resolves RichTextInput in the generated constructor's module.
+from telegram._richtext import (  # pylint: disable=unused-import
     RichMessageButton,
+    RichTextInput,  # noqa: F401
     RichTextValue,
+    _decode_text,
     _parse_optional_rich_text,
     _parse_rich_text,
 )
@@ -176,7 +180,7 @@ class InputRichBlockParagraph(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.PARAGRAPH)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -203,7 +207,7 @@ class InputRichBlockSectionHeading(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.HEADING)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)
     size: int = tg_field()
 
 
@@ -226,7 +230,7 @@ class InputRichBlockPreformatted(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.PRE)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)
     # Optional
     language: str | None = tg_field(default=None)
 
@@ -249,7 +253,7 @@ class InputRichBlockFooter(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.FOOTER)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -352,7 +356,9 @@ class InputRichBlockBlockQuotation(InputRichBlock):
     # Required
     blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
     # Optional
-    credit: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    credit: RichTextValue | None = tg_field(
+        default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
@@ -378,7 +384,9 @@ class InputRichBlockExpandableBlockQuotation(InputRichBlock):
     # Required
     blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
     # Optional
-    credit: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    credit: RichTextValue | None = tg_field(
+        default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
@@ -401,9 +409,11 @@ class InputRichBlockPullQuotation(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.PULLQUOTE)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)
     # Optional
-    credit: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    credit: RichTextValue | None = tg_field(
+        default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
@@ -485,7 +495,9 @@ class InputRichBlockTable(InputRichBlock):
     is_bordered: bool | None = tg_field(default=None)
     is_striped: bool | None = tg_field(default=None)
     is_compact: bool | None = tg_field(default=None)
-    caption: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    caption: RichTextValue | None = tg_field(
+        default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
@@ -510,7 +522,7 @@ class InputRichBlockDetails(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.DETAILS)
     # Required
-    summary: RichTextValue = tg_field(converter=_parse_rich_text)
+    summary: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)
     blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
     # Optional
     is_open: bool | None = tg_field(default=None)
@@ -741,4 +753,4 @@ class InputRichBlockThinking(InputRichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=InputRichBlock.THINKING)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(converter=_parse_rich_text, decoder=_decode_text)

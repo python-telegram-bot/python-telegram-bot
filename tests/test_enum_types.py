@@ -32,6 +32,7 @@ exclude_patterns = {
     re.compile(re.escape("type: ReactionType = tg_field(")),
     re.compile(re.escape("type: BackgroundType = tg_field(")),
     re.compile(re.escape("type: StoryAreaType = tg_field(")),
+    re.compile(re.escape("type: WidgetQueryType = tg_field(")),
 }
 
 

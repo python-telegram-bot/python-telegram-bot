@@ -513,7 +513,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["text"] == "test"
 
         assert check_shortcut_signature(Chat.send_message, Bot.send_message, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_message, chat.get_bot(), "send_message")
+        assert await check_shortcut_call(
+            chat.send_message, chat.get_bot(), "send_message", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_message, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_message", make_assertion)
@@ -552,7 +554,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["photo"] == "test_photo"
 
         assert check_shortcut_signature(Chat.send_photo, Bot.send_photo, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_photo, chat.get_bot(), "send_photo")
+        assert await check_shortcut_call(
+            chat.send_photo, chat.get_bot(), "send_photo", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_photo, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_photo", make_assertion)
@@ -567,7 +571,9 @@ class TestChatWithoutRequest(ChatTestBase):
             )
 
         assert check_shortcut_signature(Chat.send_live_photo, Bot.send_live_photo, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_live_photo, chat.get_bot(), "send_live_photo")
+        assert await check_shortcut_call(
+            chat.send_live_photo, chat.get_bot(), "send_live_photo", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_live_photo, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_live_photo", make_assertion)
@@ -578,7 +584,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["phone_number"] == "test_contact"
 
         assert check_shortcut_signature(Chat.send_contact, Bot.send_contact, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_contact, chat.get_bot(), "send_contact")
+        assert await check_shortcut_call(
+            chat.send_contact, chat.get_bot(), "send_contact", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_contact, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_contact", make_assertion)
@@ -589,7 +597,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["audio"] == "test_audio"
 
         assert check_shortcut_signature(Chat.send_audio, Bot.send_audio, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_audio, chat.get_bot(), "send_audio")
+        assert await check_shortcut_call(
+            chat.send_audio, chat.get_bot(), "send_audio", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_audio, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_audio", make_assertion)
@@ -600,11 +610,39 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["document"] == "test_document"
 
         assert check_shortcut_signature(Chat.send_document, Bot.send_document, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_document, chat.get_bot(), "send_document")
+        assert await check_shortcut_call(
+            chat.send_document, chat.get_bot(), "send_document", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_document, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_document", make_assertion)
         assert await chat.send_document(document="test_document")
+
+    async def test_instance_method_send_widget(self, monkeypatch, chat):
+        async def make_assertion(*_, **kwargs):
+            return kwargs["chat_id"] == chat.id and kwargs["html"] == "<b>widget</b>"
+
+        assert check_shortcut_signature(Chat.send_widget, Bot.send_widget, ["chat_id"], [])
+        assert await check_shortcut_call(chat.send_widget, chat.get_bot(), "send_widget")
+        assert await check_defaults_handling(chat.send_widget, chat.get_bot())
+
+        monkeypatch.setattr(chat.get_bot(), "send_widget", make_assertion)
+        assert await chat.send_widget(html="<b>widget</b>")
+
+    async def test_instance_method_send_shared_widget(self, monkeypatch, chat):
+        async def make_assertion(*_, **kwargs):
+            return kwargs["chat_id"] == chat.id and kwargs["widget_id"] == "widget_id"
+
+        assert check_shortcut_signature(
+            Chat.send_shared_widget, Bot.send_shared_widget, ["chat_id"], []
+        )
+        assert await check_shortcut_call(
+            chat.send_shared_widget, chat.get_bot(), "send_shared_widget"
+        )
+        assert await check_defaults_handling(chat.send_shared_widget, chat.get_bot())
+
+        monkeypatch.setattr(chat.get_bot(), "send_shared_widget", make_assertion)
+        assert await chat.send_shared_widget(widget_id="widget_id")
 
     async def test_instance_method_send_dice(self, monkeypatch, chat):
         async def make_assertion(*_, **kwargs):
@@ -675,7 +713,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["latitude"] == "test_location"
 
         assert check_shortcut_signature(Chat.send_location, Bot.send_location, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_location, chat.get_bot(), "send_location")
+        assert await check_shortcut_call(
+            chat.send_location, chat.get_bot(), "send_location", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_location, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_location", make_assertion)
@@ -686,7 +726,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["sticker"] == "test_sticker"
 
         assert check_shortcut_signature(Chat.send_sticker, Bot.send_sticker, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_sticker, chat.get_bot(), "send_sticker")
+        assert await check_shortcut_call(
+            chat.send_sticker, chat.get_bot(), "send_sticker", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_sticker, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_sticker", make_assertion)
@@ -697,7 +739,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["title"] == "test_venue"
 
         assert check_shortcut_signature(Chat.send_venue, Bot.send_venue, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_venue, chat.get_bot(), "send_venue")
+        assert await check_shortcut_call(
+            chat.send_venue, chat.get_bot(), "send_venue", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_venue, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_venue", make_assertion)
@@ -708,7 +752,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["video"] == "test_video"
 
         assert check_shortcut_signature(Chat.send_video, Bot.send_video, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_video, chat.get_bot(), "send_video")
+        assert await check_shortcut_call(
+            chat.send_video, chat.get_bot(), "send_video", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_video, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_video", make_assertion)
@@ -719,7 +765,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["video_note"] == "test_video_note"
 
         assert check_shortcut_signature(Chat.send_video_note, Bot.send_video_note, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_video_note, chat.get_bot(), "send_video_note")
+        assert await check_shortcut_call(
+            chat.send_video_note, chat.get_bot(), "send_video_note", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_video_note, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_video_note", make_assertion)
@@ -730,7 +778,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["voice"] == "test_voice"
 
         assert check_shortcut_signature(Chat.send_voice, Bot.send_voice, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_voice, chat.get_bot(), "send_voice")
+        assert await check_shortcut_call(
+            chat.send_voice, chat.get_bot(), "send_voice", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_voice, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_voice", make_assertion)
@@ -741,7 +791,9 @@ class TestChatWithoutRequest(ChatTestBase):
             return kwargs["chat_id"] == chat.id and kwargs["animation"] == "test_animation"
 
         assert check_shortcut_signature(Chat.send_animation, Bot.send_animation, ["chat_id"], [])
-        assert await check_shortcut_call(chat.send_animation, chat.get_bot(), "send_animation")
+        assert await check_shortcut_call(
+            chat.send_animation, chat.get_bot(), "send_animation", shortcut_kwargs=["chat_id"]
+        )
         assert await check_defaults_handling(chat.send_animation, chat.get_bot())
 
         monkeypatch.setattr(chat.get_bot(), "send_animation", make_assertion)

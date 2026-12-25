@@ -153,7 +153,7 @@ class BotCommandScopeChat(BotCommandScope):
     .. versionadded:: 13.7
 
     Args:
-        chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
+        chat_id (:obj:`str` | :obj:`int`): |chat_id_command_scope|
 
     Attributes:
         type (:obj:`str`): Scope type :tg-const:`telegram.BotCommandScope.CHAT`.
@@ -176,7 +176,7 @@ class BotCommandScopeChatAdministrators(BotCommandScope):
     .. versionadded:: 13.7
 
     Args:
-        chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
+        chat_id (:obj:`str` | :obj:`int`): |chat_id_command_scope|
     Attributes:
         type (:obj:`str`): Scope type :tg-const:`telegram.BotCommandScope.CHAT_ADMINISTRATORS`.
     """
@@ -198,7 +198,7 @@ class BotCommandScopeChatMember(BotCommandScope):
     .. versionadded:: 13.7
 
     Args:
-        chat_id (:obj:`str` | :obj:`int`): |chat_id_group|
+        chat_id (:obj:`str` | :obj:`int`): |chat_id_command_scope|
         user_id (:obj:`int`): Unique identifier of the target user.
 
     Attributes:

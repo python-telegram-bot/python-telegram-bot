@@ -28,12 +28,14 @@ from bs4 import PageElement, Tag
 import telegram
 import telegram._utils.defaultvalue
 import telegram._utils.types
+from telegram._richtext import RichTextInput
 
 if TYPE_CHECKING:
     from tests.test_official.scraper import TelegramParameter
 
 
-tg_objects = vars(telegram)
+# Resolve recursive rich text annotations without adding the private alias to telegram.
+tg_objects = {**vars(telegram), "RichTextInput": RichTextInput}
 tg_objects.update(vars(telegram._utils.types))
 tg_objects.update(vars(telegram._utils.defaultvalue))
 

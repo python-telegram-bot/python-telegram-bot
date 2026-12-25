@@ -25,6 +25,7 @@ from telegram._birthdate import Birthdate
 from telegram._chat import Chat, _ChatBase
 from telegram._chatlocation import ChatLocation
 from telegram._chatpermissions import ChatPermissions
+from telegram._chatsharetheme import ChatShareTheme
 from telegram._community import Community
 from telegram._files.audio import Audio
 from telegram._files.chatphoto import ChatPhoto
@@ -261,6 +262,11 @@ class ChatFullInfo(_ChatBase):
             wallet card of the user, which is shown on their profile page.
 
             .. versionadded:: NEXT.VERSION
+        share_theme (:class:`telegram.ChatShareTheme`, optional): For private chats, supergroups
+            and channels, the theme of the screen for sharing a link to the user or the chat;
+            omitted if the default theme is used.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         slow_mode_delay (:obj:`int` | :class:`datetime.timedelta`): Optional. For supergroups,
@@ -340,6 +346,7 @@ class ChatFullInfo(_ChatBase):
     community: Community | None = tg_field(default=None)
     guard_bot: User | None = tg_field(default=None)
     ton_wallet_card: TonWalletCard | None = tg_field(default=None)
+    share_theme: ChatShareTheme | None = tg_field(default=None)
 
     @property
     def slow_mode_delay(self) -> int | dtm.timedelta | None:

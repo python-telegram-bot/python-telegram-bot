@@ -30,7 +30,7 @@ from telegram import (
     MessageEntity,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ZERO_DATE
 from tests.auxil.build_messages import make_message
 
@@ -44,7 +44,7 @@ class ChecklistTaskTestBase:
     ]
     completed_by_user = User(id=1, first_name="Test", last_name="User", is_bot=False)
     completed_by_chat = Chat(id=-100, type=Chat.SUPERGROUP, title="Test Chat")
-    completion_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    completion_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 @pytest.fixture(scope="module")
@@ -113,22 +113,16 @@ class TestChecklistTaskWithoutRequest(ChecklistTaskTestBase):
         clt_bot_raw = ChecklistTask.de_json(json_dict, raw_bot)
         clt_bot_tz = ChecklistTask.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        completion_date_offset = clt_bot_tz.completion_date.utcoffset()
-        completion_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            clt_bot_tz.completion_date.replace(tzinfo=None)
-        )
-
-        assert clt_bot.completion_date.tzinfo == UTC
-        assert clt_bot_raw.completion_date.tzinfo == UTC
-        assert completion_date_offset_tz == completion_date_offset
+        assert clt_bot.completion_date.tzinfo is dtm.UTC
+        assert clt_bot_raw.completion_date.tzinfo is dtm.UTC
+        assert clt_bot_tz.completion_date.tzinfo is tz_bot.defaults.tzinfo
 
     @pytest.mark.parametrize(
         ("completion_date", "expected"),
         [
             (None, None),
             (0, ZERO_DATE),
-            (1735689600, dtm.datetime(2025, 1, 1, tzinfo=UTC)),
+            (1735689600, dtm.datetime(2025, 1, 1, tzinfo=dtm.UTC)),
         ],
     )
     def test_de_json_completion_date(self, offline_bot, completion_date, expected):

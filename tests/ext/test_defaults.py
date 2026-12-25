@@ -24,11 +24,10 @@ import pytest
 
 from telegram import User
 from telegram.ext import Defaults
-from telegram.warnings import PTBDeprecationWarning
-from tests.auxil.envvars import TEST_WITH_OPT_DEPS
 from tests.auxil.slots import mro_slots
 
 
+@pytest.mark.no_req
 class TestDefaults:
     def test_slot_behaviour(self):
         a = Defaults(parse_mode="HTML", do_quote=True)
@@ -40,15 +39,8 @@ class TestDefaults:
         defaults = Defaults()
         assert defaults.tzinfo is dtm.UTC
 
-    @pytest.mark.skipif(not TEST_WITH_OPT_DEPS, reason="pytz not installed")
-    def test_pytz_deprecation(self, recwarn):
-        import pytz  # noqa: PLC0415
-
-        with pytest.warns(PTBDeprecationWarning, match="pytz") as record:
-            Defaults(tzinfo=pytz.timezone("Europe/Berlin"))
-
-        assert record[0].category == PTBDeprecationWarning
-        assert record[0].filename == __file__, "wrong stacklevel!"
+    def test_timezone(self, timezone):
+        assert Defaults(tzinfo=timezone).tzinfo is timezone
 
     def test_data_assignment(self):
         defaults = Defaults()
