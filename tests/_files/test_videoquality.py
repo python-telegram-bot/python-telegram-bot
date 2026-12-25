@@ -166,7 +166,7 @@ class TestVideoWithRequest(VideoQualityTestBase):
         assert tmp_file.is_file()
 
     async def test_resend(self, bot, chat_id, video_quality):
-        message = await bot.send_video(chat_id, video_quality.file_id)
+        message = await bot.send_video(chat_id=chat_id, video=video_quality.file_id)
 
         assert message.video.file_id == video_quality.file_id
         assert message.video.file_unique_id == video_quality.file_unique_id

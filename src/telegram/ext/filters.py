@@ -84,6 +84,7 @@ __all__ = (
     "VIDEO",
     "VIDEO_NOTE",
     "VOICE",
+    "WIDGET",
     "BaseFilter",
     "Caption",
     "CaptionEntity",
@@ -2007,6 +2008,9 @@ class StatusUpdate:
                 or StatusUpdate.CHAT_SHARED.check_update(update)
                 or StatusUpdate.CHECKLIST_TASKS_ADDED.check_update(update)
                 or StatusUpdate.CHECKLIST_TASKS_DONE.check_update(update)
+                or StatusUpdate.COMMUNITY_CHAT_ADDED.check_update(update)
+                or StatusUpdate.COMMUNITY_CHAT_JOINED.check_update(update)
+                or StatusUpdate.COMMUNITY_CHAT_REMOVED.check_update(update)
                 or StatusUpdate.CONNECTED_WEBSITE.check_update(update)
                 or StatusUpdate.DIRECT_MESSAGE_PRICE_CHANGED.check_update(update)
                 or StatusUpdate.DELETE_CHAT_PHOTO.check_update(update)
@@ -2028,6 +2032,7 @@ class StatusUpdate:
                 or StatusUpdate.NEW_CHAT_PHOTO.check_update(update)
                 or StatusUpdate.NEW_CHAT_TITLE.check_update(update)
                 or StatusUpdate.PAID_MESSAGE_PRICE_CHANGED.check_update(update)
+                or StatusUpdate.PAID_MESSAGES_WAIVED.check_update(update)
                 or StatusUpdate.PINNED_MESSAGE.check_update(update)
                 or StatusUpdate.POLL_OPTION_ADDED.check_update(update)
                 or StatusUpdate.POLL_OPTION_DELETED.check_update(update)
@@ -2038,6 +2043,7 @@ class StatusUpdate:
                 or StatusUpdate.SUGGESTED_POST_DECLINED.check_update(update)
                 or StatusUpdate.SUGGESTED_POST_PAID.check_update(update)
                 or StatusUpdate.SUGGESTED_POST_REFUNDED.check_update(update)
+                or StatusUpdate.TON_WALLET_TRANSFER.check_update(update)
                 or StatusUpdate.UNIQUE_GIFT.check_update(update)
                 or StatusUpdate.USERS_SHARED.check_update(update)
                 or StatusUpdate.VIDEO_CHAT_ENDED.check_update(update)
@@ -2133,6 +2139,44 @@ class StatusUpdate:
     """Messages that contain :attr:`telegram.Message.checklist_tasks_done`.
 
     .. versionadded:: 22.3
+    """
+
+    class _CommunityChatAdded(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.community_chat_added)
+
+    COMMUNITY_CHAT_ADDED = _CommunityChatAdded(name="filters.StatusUpdate.COMMUNITY_CHAT_ADDED")
+    """Messages that contain :attr:`telegram.Message.community_chat_added`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    class _CommunityChatJoined(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.community_chat_joined)
+
+    COMMUNITY_CHAT_JOINED = _CommunityChatJoined(name="filters.StatusUpdate.COMMUNITY_CHAT_JOINED")
+    """Messages that contain :attr:`telegram.Message.community_chat_joined`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    class _CommunityChatRemoved(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.community_chat_removed)
+
+    COMMUNITY_CHAT_REMOVED = _CommunityChatRemoved(
+        name="filters.StatusUpdate.COMMUNITY_CHAT_REMOVED"
+    )
+    """Messages that contain :attr:`telegram.Message.community_chat_removed`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
     class _ConnectedWebsite(MessageFilter):
@@ -2373,6 +2417,18 @@ class StatusUpdate:
     .. versionadded:: 22.1
     """
 
+    class _PaidMessagesWaived(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.paid_messages_waived)
+
+    PAID_MESSAGES_WAIVED = _PaidMessagesWaived(name="filters.StatusUpdate.PAID_MESSAGES_WAIVED")
+    """Messages that contain :attr:`telegram.Message.paid_messages_waived`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
     class _PinnedMessage(MessageFilter):
         __slots__ = ()
 
@@ -2487,6 +2543,18 @@ class StatusUpdate:
     )
     """Messages that contain :attr:`telegram.Message.suggested_post_refunded`.
     .. versionadded:: 22.4
+    """
+
+    class _TonWalletTransfer(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.ton_wallet_transfer)
+
+    TON_WALLET_TRANSFER = _TonWalletTransfer(name="filters.StatusUpdate.TON_WALLET_TRANSFER")
+    """Messages that contain :attr:`telegram.Message.ton_wallet_transfer`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
     class _UniqueGift(MessageFilter):
@@ -3205,6 +3273,20 @@ class _Voice(MessageFilter):
 
 VOICE = _Voice("filters.VOICE")
 """Messages that contain :attr:`telegram.Message.voice`."""
+
+
+class _Widget(MessageFilter):
+    __slots__ = ()
+
+    def filter(self, message: Message) -> bool:
+        return bool(message.widget)
+
+
+WIDGET = _Widget(name="filters.WIDGET")
+"""Messages that contain :attr:`telegram.Message.widget`.
+
+.. versionadded:: NEXT.VERSION
+"""
 
 
 class _ReplyToStory(MessageFilter):

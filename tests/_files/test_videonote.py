@@ -68,7 +68,9 @@ def offline_video_note(offline_bot):
 @pytest.fixture(scope="module")
 async def video_note(bot, chat_id):
     with data_file("telegram2.mp4").open("rb") as f:
-        return (await bot.send_video_note(chat_id, video_note=f, read_timeout=50)).video_note
+        return (
+            await bot.send_video_note(chat_id=chat_id, video_note=f, read_timeout=50)
+        ).video_note
 
 
 class VideoNoteTestBase:
@@ -180,7 +182,7 @@ class TestVideoNoteWithoutRequest(VideoNoteTestBase):
             return request_data.json_parameters["video_note"] == offline_video_note.file_id
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_video_note(chat_id, video_note=offline_video_note)
+        assert await offline_bot.send_video_note(chat_id=chat_id, video_note=offline_video_note)
 
     async def test_send_video_note_custom_filename(
         self, offline_bot, chat_id, video_note_file, monkeypatch
@@ -191,7 +193,7 @@ class TestVideoNoteWithoutRequest(VideoNoteTestBase):
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
         assert await offline_bot.send_video_note(
-            chat_id, video_note_file, filename="custom_filename"
+            chat_id=chat_id, video_note=video_note_file, filename="custom_filename"
         )
 
     @pytest.mark.parametrize("local_mode", [True, False])
@@ -218,7 +220,7 @@ class TestVideoNoteWithoutRequest(VideoNoteTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_video_note(chat_id, file, thumbnail=file)
+            await offline_bot.send_video_note(chat_id=chat_id, video_note=file, thumbnail=file)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -262,7 +264,9 @@ class TestVideoNoteWithoutRequest(VideoNoteTestBase):
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
         await default_bot.send_video_note(
-            chat_id, offline_video_note, reply_parameters=ReplyParameters(**kwargs)
+            chat_id=chat_id,
+            video_note=offline_video_note,
+            reply_parameters=ReplyParameters(**kwargs),
         )
 
 
@@ -272,8 +276,8 @@ class TestVideoNoteWithRequest(VideoNoteTestBase):
         self, bot, chat_id, video_note_file, video_note, thumb_file, duration
     ):
         message = await bot.send_video_note(
-            chat_id,
-            video_note_file,
+            chat_id=chat_id,
+            video_note=video_note_file,
             duration=duration,
             length=self.length,
             disable_notification=False,
@@ -307,7 +311,7 @@ class TestVideoNoteWithRequest(VideoNoteTestBase):
         assert tmp_file.is_file()
 
     async def test_resend(self, bot, chat_id, video_note):
-        message = await bot.send_video_note(chat_id, video_note.file_id)
+        message = await bot.send_video_note(chat_id=chat_id, video_note=video_note.file_id)
         assert message.video_note == video_note
 
     @pytest.mark.parametrize(
@@ -322,32 +326,38 @@ class TestVideoNoteWithRequest(VideoNoteTestBase):
     async def test_send_video_note_default_allow_sending_without_reply(
         self, default_bot, chat_id, video_note, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_video_note(
-                chat_id,
-                video_note,
+                chat_id=chat_id,
+                video_note=video_note,
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_video_note(
-                chat_id, video_note, reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id,
+                video_note=video_note,
+                reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_video_note(
-                    chat_id, video_note, reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id,
+                    video_note=video_note,
+                    reply_to_message_id=reply_to_message.message_id,
                 )
 
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_video_note_default_protect_content(self, chat_id, default_bot, video_note):
         tasks = asyncio.gather(
-            default_bot.send_video_note(chat_id, video_note),
-            default_bot.send_video_note(chat_id, video_note, protect_content=False),
+            default_bot.send_video_note(chat_id=chat_id, video_note=video_note),
+            default_bot.send_video_note(
+                chat_id=chat_id, video_note=video_note, protect_content=False
+            ),
         )
         protected, unprotected = await tasks
         assert protected.has_protected_content
@@ -355,8 +365,8 @@ class TestVideoNoteWithRequest(VideoNoteTestBase):
 
     async def test_error_send_empty_file(self, bot, chat_id):
         with Path(os.devnull).open("rb") as file, pytest.raises(TelegramError):
-            await bot.send_video_note(chat_id, file)
+            await bot.send_video_note(chat_id=chat_id, video_note=file)
 
     async def test_error_send_empty_file_id(self, bot, chat_id):
         with pytest.raises(TelegramError):
-            await bot.send_video_note(chat_id, "")
+            await bot.send_video_note(chat_id=chat_id, video_note="")

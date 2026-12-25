@@ -29,6 +29,7 @@ from telegram import (
     InputMediaAnimation,
     InputMediaAudio,
     InputMediaDocument,
+    InputMediaLink,
     InputMediaLivePhoto,
     InputMediaLocation,
     InputMediaPhoto,
@@ -126,6 +127,11 @@ def input_media_document(class_thumb_file):
         caption_entities=InputMediaDocumentTestBase.caption_entities,
         disable_content_type_detection=InputMediaDocumentTestBase.disable_content_type_detection,
     )
+
+
+@pytest.fixture(scope="module")
+def input_media_link():
+    return InputMediaLink(url=InputMediaLinkTestBase.url)
 
 
 @pytest.fixture(scope="module")
@@ -967,6 +973,24 @@ class TestInputMediaLocationWithoutRequest(InputMediaLocationTestBase):
         )
 
 
+class InputMediaLinkTestBase:
+    type_ = "link"
+    url = "https://python-telegram-bot.org"
+
+
+class TestInputMediaLinkWithoutRequest(InputMediaLinkTestBase):
+    def test_expected_values(self, input_media_link):
+        assert input_media_link.type == self.type_
+        assert input_media_link.url == self.url
+
+        assert isinstance(input_media_link, InputPollOptionMedia)
+        assert not isinstance(input_media_link, InputPollMedia)
+        assert not isinstance(input_media_link, InputMedia)
+
+    def test_to_dict(self, input_media_link):
+        assert input_media_link.to_dict() == {"type": self.type_, "url": self.url}
+
+
 class InputMediaVenueTestBase:
     type_ = "venue"
     latitude = 1.0
@@ -1748,7 +1772,7 @@ class TestSendMediaGroupWithRequest:
         ext_bot = bot
         # We need to test 1) below both the bot and raw_bot and setting this up with
         # pytest.parametrize appears to be difficult ...
-        aws = {b.send_message(chat_id, text="test") for b in (ext_bot, raw_bot)}
+        aws = {b.send_message(chat_id=chat_id, text="test") for b in (ext_bot, raw_bot)}
         for msg_task in asyncio.as_completed(aws):
             m1 = await msg_task
             copied_media_group = copy.copy(media_group)
@@ -1834,7 +1858,7 @@ class TestSendMediaGroupWithRequest:
     async def test_send_media_group_default_allow_sending_without_reply(
         self, default_bot, chat_id, media_group, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             messages = await default_bot.send_media_group(
@@ -1961,7 +1985,7 @@ class TestSendMediaGroupWithRequest:
                 return InputMediaLivePhoto(video, photo, **kwargs)
             return None
 
-        message = await default_bot.send_photo(chat_id, photo)
+        message = await default_bot.send_photo(chat_id=chat_id, photo=photo)
 
         media = build_media(parse_mode=ParseMode.HTML, med_type=media_type)
         copied_media = copy.copy(media)

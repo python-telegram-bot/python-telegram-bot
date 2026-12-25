@@ -44,6 +44,7 @@ from telegram import (
     BotCommand,
     BotCommandScope,
     BotDescription,
+    BotFullInfo,
     BotName,
     BotShortDescription,
     BusinessConnection,
@@ -54,6 +55,7 @@ from telegram import (
     ChatMember,
     ChatPermissions,
     ChatPhoto,
+    ChatShareThemeBackdrops,
     Document,
     File,
     ForumTopic,
@@ -87,8 +89,8 @@ from telegram import (
     StickerSet,
     Story,
     TelegramObject,
+    UniqueGift,
     Update,
-    User,
     UserChatBoosts,
     UserProfileAudios,
     UserProfilePhotos,
@@ -119,6 +121,7 @@ from telegram.warnings import PTBUserWarning
 if TYPE_CHECKING:
     from telegram import (
         Contact,
+        EphemeralMessageParameters,
         Gift,
         InlineQueryResult,
         InputMediaAudio,
@@ -632,6 +635,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -667,6 +671,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
         if isinstance(result, Message):
             self._insert_callback_data(result)
@@ -753,28 +758,24 @@ class ExtBot(Bot, Generic[RLARGS]):
             res = copy(res)
             copied = True
             res._set("parse_mode", self.defaults.parse_mode)
-        if hasattr(res, "input_message_content") and res.input_message_content:
-            if (
-                hasattr(res.input_message_content, "parse_mode")
-                and res.input_message_content.parse_mode is DEFAULT_NONE
-            ):
-                if not copied:
-                    res = copy(res)
-                    copied = True
-                res.input_message_content._set("parse_mode", self.defaults.parse_mode)
-            if hasattr(res.input_message_content, "link_preview_options"):
-                if not copied:
-                    res = copy(res)
-                if res.input_message_content.link_preview_options is DEFAULT_NONE:
-                    res.input_message_content._set(
-                        "link_preview_options", self.defaults.link_preview_options
-                    )
-                else:
-                    # merge the existing options with the defaults
-                    res.input_message_content._set(
-                        "link_preview_options",
-                        self._merge_lpo_defaults(res.input_message_content.link_preview_options),
-                    )
+        content = getattr(res, "input_message_content", None)
+        use_parse_mode = getattr(content, "parse_mode", None) is DEFAULT_NONE
+        has_link_preview = hasattr(content, "link_preview_options")
+        if use_parse_mode or has_link_preview:
+            if not copied:
+                res = copy(res)
+            # A shallow copy of the result still shares its input message content.
+            content = copy(content)
+            res._set("input_message_content", content)
+            if use_parse_mode:
+                content._set("parse_mode", self.defaults.parse_mode)
+            if has_link_preview:
+                content._set(
+                    "link_preview_options",
+                    self.defaults.link_preview_options
+                    if content.link_preview_options is DEFAULT_NONE
+                    else self._merge_lpo_defaults(content.link_preview_options),
+                )
 
         return res
 
@@ -1166,6 +1167,196 @@ class ExtBot(Bot, Generic[RLARGS]):
         return await super(ExtBot, self).approve_chat_join_request(
             chat_id=chat_id,
             user_id=user_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def answer_chat_join_request_query(
+        self,
+        chat_join_request_query_id: str,
+        result: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).answer_chat_join_request_query(
+            chat_join_request_query_id=chat_join_request_query_id,
+            result=result,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def send_chat_join_request_web_app(
+        self,
+        chat_join_request_query_id: str,
+        web_app_url: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).send_chat_join_request_web_app(
+            chat_join_request_query_id=chat_join_request_query_id,
+            web_app_url=web_app_url,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def edit_ephemeral_message_text(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        text: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        entities: Sequence["MessageEntity"] | None = None,
+        link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_ephemeral_message_text(
+            chat_id=chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            text=text,
+            parse_mode=parse_mode,
+            entities=entities,
+            link_preview_options=link_preview_options,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def edit_ephemeral_message_caption(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_ephemeral_message_caption(
+            chat_id=chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def edit_ephemeral_message_media(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        media: "InputMedia",
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_ephemeral_message_media(
+            chat_id=chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            media=media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def edit_ephemeral_message_reply_markup(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_ephemeral_message_reply_markup(
+            chat_id=chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def delete_ephemeral_message(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).delete_ephemeral_message(
+            chat_id=chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -2041,7 +2232,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
         rate_limit_args: RLARGS | None = None,
-    ) -> User:
+    ) -> BotFullInfo:
         return await super(ExtBot, self).get_me(
             read_timeout=read_timeout,
             write_timeout=write_timeout,
@@ -2405,6 +2596,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         can_delete_stories: bool | None = None,
         can_manage_direct_messages: bool | None = None,
         can_manage_tags: bool | None = None,
+        can_send_welcome_messages: bool | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -2433,6 +2625,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             can_delete_stories=can_delete_stories,
             can_manage_direct_messages=can_manage_direct_messages,
             can_manage_tags=can_manage_tags,
+            can_send_welcome_messages=can_send_welcome_messages,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -2514,8 +2707,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_animation(
         self,
-        chat_id: int | str,
         animation: "FileInput | Animation",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         width: int | None = None,
         height: int | None = None,
@@ -2535,6 +2728,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2576,12 +2770,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_audio(
         self,
-        chat_id: int | str,
         audio: "FileInput | Audio",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         performer: str | None = None,
         title: str | None = None,
@@ -2599,6 +2794,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2638,6 +2834,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_chat_action(
@@ -2668,7 +2865,7 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_contact(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         phone_number: str | None = None,
         first_name: str | None = None,
         last_name: str | None = None,
@@ -2683,6 +2880,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2718,6 +2916,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             direct_messages_topic_id=direct_messages_topic_id,
             allow_paid_broadcast=allow_paid_broadcast,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_checklist(
@@ -2786,6 +2985,190 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def send_widget(
+        self,
+        chat_id: int | str,
+        html: str,
+        message_thread_id: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        allow_queries: bool | None = None,
+        is_shared: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> Message:
+        return await super(ExtBot, self).send_widget(
+            chat_id=chat_id,
+            html=html,
+            message_thread_id=message_thread_id,
+            width=width,
+            height=height,
+            public_data=public_data,
+            chat_data=chat_data,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            allow_queries=allow_queries,
+            is_shared=is_shared,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            reply_to_message_id=reply_to_message_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def send_shared_widget(
+        self,
+        chat_id: int | str,
+        widget_id: str,
+        message_thread_id: int | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> Message:
+        return await super(ExtBot, self).send_shared_widget(
+            chat_id=chat_id,
+            widget_id=widget_id,
+            message_thread_id=message_thread_id,
+            chat_data=chat_data,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            reply_to_message_id=reply_to_message_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def answer_widget_query(
+        self,
+        widget_query_id: str,
+        data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).answer_widget_query(
+            widget_query_id=widget_query_id,
+            data=data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def edit_message_widget_data(
+        self,
+        chat_id: int | str | None = None,
+        message_id: int | None = None,
+        inline_message_id: str | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_message_widget_data(
+            chat_id=chat_id,
+            message_id=message_id,
+            inline_message_id=inline_message_id,
+            public_data=public_data,
+            chat_data=chat_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def edit_shared_widget_data(
+        self,
+        widget_id: str,
+        public_data: str,
+        cache_time: TimePeriod | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).edit_shared_widget_data(
+            widget_id=widget_id,
+            public_data=public_data,
+            cache_time=cache_time,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def send_dice(
         self,
         chat_id: int | str,
@@ -2834,8 +3217,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_document(
         self,
-        chat_id: int | str,
         document: "FileInput | Document",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -2851,6 +3234,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2888,6 +3272,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_game(
@@ -3018,7 +3403,7 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_location(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3035,6 +3420,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3072,6 +3458,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_media_group(
@@ -3126,8 +3513,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_message(
         self,
-        chat_id: int | str,
         text: str,
+        chat_id: int | str | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         entities: Sequence["MessageEntity"] | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3141,6 +3528,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         disable_web_page_preview: bool | None = None,
         reply_to_message_id: int | None = None,
@@ -3176,6 +3564,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_message_draft(
@@ -3210,8 +3599,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_photo(
         self,
-        chat_id: int | str,
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -3227,6 +3616,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3264,6 +3654,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_poll(
@@ -3358,8 +3749,8 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_sticker(
         self,
-        chat_id: int | str,
         sticker: "FileInput | Sticker",
+        chat_id: int | str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
         protect_content: ODVInput[bool] = DEFAULT_NONE,
@@ -3371,6 +3762,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3402,11 +3794,12 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_venue(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         title: str | None = None,
@@ -3425,6 +3818,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3464,12 +3858,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video(
         self,
-        chat_id: int | str,
         video: "FileInput | Video",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3492,6 +3887,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         start_timestamp: int | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3536,12 +3932,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video_note(
         self,
-        chat_id: int | str,
         video_note: "FileInput | VideoNote",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         length: int | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3555,6 +3952,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3590,12 +3988,13 @@ class ExtBot(Bot, Generic[RLARGS]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_voice(
         self,
-        chat_id: int | str,
         voice: "FileInput | Voice",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3610,6 +4009,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -3646,6 +4046,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             direct_messages_topic_id=direct_messages_topic_id,
             allow_paid_broadcast=allow_paid_broadcast,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def set_chat_administrator_custom_title(
@@ -4300,6 +4701,54 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def set_my_settings(
+        self,
+        supports_inline_queries: bool | None = None,
+        inline_query_placeholder: str | None = None,
+        needs_inline_query_location: bool | None = None,
+        inline_feedback_share_denominator: int | None = None,
+        can_join_groups: bool | None = None,
+        can_read_all_group_messages: bool | None = None,
+        can_connect_to_business: bool | None = None,
+        can_manage_bots: bool | None = None,
+        supports_guest_queries: bool | None = None,
+        supports_join_request_queries: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        has_topic_sidebar: bool | None = None,
+        can_communicate_with_bots: bool | None = None,
+        callback_query_mode: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).set_my_settings(
+            supports_inline_queries=supports_inline_queries,
+            inline_query_placeholder=inline_query_placeholder,
+            needs_inline_query_location=needs_inline_query_location,
+            inline_feedback_share_denominator=inline_feedback_share_denominator,
+            can_join_groups=can_join_groups,
+            can_read_all_group_messages=can_read_all_group_messages,
+            can_connect_to_business=can_connect_to_business,
+            can_manage_bots=can_manage_bots,
+            supports_guest_queries=supports_guest_queries,
+            supports_join_request_queries=supports_join_request_queries,
+            has_topics_enabled=has_topics_enabled,
+            allows_users_to_create_topics=allows_users_to_create_topics,
+            has_topic_sidebar=has_topic_sidebar,
+            can_communicate_with_bots=can_communicate_with_bots,
+            callback_query_mode=callback_query_mode,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def get_my_name(
         self,
         language_code: str | None = None,
@@ -4882,6 +5331,26 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def get_unique_gift(
+        self,
+        name: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> UniqueGift:
+        return await super(ExtBot, self).get_unique_gift(
+            name=name,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def convert_gift_to_stars(
         self,
         business_connection_id: str,
@@ -4895,6 +5364,28 @@ class ExtBot(Bot, Generic[RLARGS]):
         rate_limit_args: RLARGS | None = None,
     ) -> bool:
         return await super(ExtBot, self).convert_gift_to_stars(
+            business_connection_id=business_connection_id,
+            owned_gift_id=owned_gift_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def delete_business_account_gift(
+        self,
+        business_connection_id: str,
+        owned_gift_id: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).delete_business_account_gift(
             business_connection_id=business_connection_id,
             owned_gift_id=owned_gift_id,
             read_timeout=read_timeout,
@@ -5246,6 +5737,24 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def get_chat_share_theme_backdrops(
+        self,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> ChatShareThemeBackdrops:
+        return await super(ExtBot, self).get_chat_share_theme_backdrops(
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def get_available_gifts(
         self,
         *,
@@ -5300,6 +5809,8 @@ class ExtBot(Bot, Generic[RLARGS]):
         self,
         chat_id: int | str,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -5311,6 +5822,8 @@ class ExtBot(Bot, Generic[RLARGS]):
         return await super(ExtBot, self).verify_chat(
             chat_id=chat_id,
             custom_description=custom_description,
+            custom_description_parse_mode=custom_description_parse_mode,
+            custom_description_entities=custom_description_entities,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -5322,6 +5835,8 @@ class ExtBot(Bot, Generic[RLARGS]):
         self,
         user_id: int,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -5333,6 +5848,8 @@ class ExtBot(Bot, Generic[RLARGS]):
         return await super(ExtBot, self).verify_user(
             user_id=user_id,
             custom_description=custom_description,
+            custom_description_parse_mode=custom_description_parse_mode,
+            custom_description_entities=custom_description_entities,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -5703,9 +6220,9 @@ class ExtBot(Bot, Generic[RLARGS]):
 
     async def send_live_photo(
         self,
-        chat_id: int | str,
         live_photo: "FileInput | LivePhoto",
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         business_connection_id: str | None = None,
         message_thread_id: int | None = None,
         direct_messages_topic_id: int | None = None,
@@ -5721,6 +6238,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
         reply_parameters: "ReplyParameters | None" = None,
         reply_markup: "ReplyMarkup | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -5760,6 +6278,7 @@ class ExtBot(Bot, Generic[RLARGS]):
             connect_timeout=connect_timeout,
             pool_timeout=pool_timeout,
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def delete_message_reaction(
@@ -5877,6 +6396,13 @@ class ExtBot(Bot, Generic[RLARGS]):
     revokeChatInviteLink = revoke_chat_invite_link
     approveChatJoinRequest = approve_chat_join_request
     declineChatJoinRequest = decline_chat_join_request
+    answerChatJoinRequestQuery = answer_chat_join_request_query
+    sendChatJoinRequestWebApp = send_chat_join_request_web_app
+    editEphemeralMessageText = edit_ephemeral_message_text
+    editEphemeralMessageCaption = edit_ephemeral_message_caption
+    editEphemeralMessageMedia = edit_ephemeral_message_media
+    editEphemeralMessageReplyMarkup = edit_ephemeral_message_reply_markup
+    deleteEphemeralMessage = delete_ephemeral_message
     setChatPhoto = set_chat_photo
     deleteChatPhoto = delete_chat_photo
     setChatTitle = set_chat_title
@@ -5898,6 +6424,11 @@ class ExtBot(Bot, Generic[RLARGS]):
     stopPoll = stop_poll
     sendChecklist = send_checklist
     editMessageChecklist = edit_message_checklist
+    sendWidget = send_widget
+    sendSharedWidget = send_shared_widget
+    answerWidgetQuery = answer_widget_query
+    editMessageWidgetData = edit_message_widget_data
+    editSharedWidgetData = edit_shared_widget_data
     sendDice = send_dice
     getMyCommands = get_my_commands
     setMyCommands = set_my_commands
@@ -5933,6 +6464,7 @@ class ExtBot(Bot, Generic[RLARGS]):
     setStickerKeywords = set_sticker_keywords
     setStickerMaskPosition = set_sticker_mask_position
     setMyName = set_my_name
+    setMySettings = set_my_settings
     getMyName = get_my_name
     unpinAllGeneralForumTopicMessages = unpin_all_general_forum_topic_messages
     getUserChatBoosts = get_user_chat_boosts
@@ -5952,7 +6484,9 @@ class ExtBot(Bot, Generic[RLARGS]):
     setBusinessAccountGiftSettings = set_business_account_gift_settings
     setBusinessAccountProfilePhoto = set_business_account_profile_photo
     removeBusinessAccountProfilePhoto = remove_business_account_profile_photo
+    getUniqueGift = get_unique_gift
     convertGiftToStars = convert_gift_to_stars
+    deleteBusinessAccountGift = delete_business_account_gift
     upgradeGift = upgrade_gift
     transferGift = transfer_gift
     transferBusinessAccountStars = transfer_business_account_stars
@@ -5963,6 +6497,7 @@ class ExtBot(Bot, Generic[RLARGS]):
     createChatSubscriptionInviteLink = create_chat_subscription_invite_link
     editChatSubscriptionInviteLink = edit_chat_subscription_invite_link
     sendPaidMedia = send_paid_media
+    getChatShareThemeBackdrops = get_chat_share_theme_backdrops
     getAvailableGifts = get_available_gifts
     sendGift = send_gift
     verifyChat = verify_chat

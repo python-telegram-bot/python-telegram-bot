@@ -23,6 +23,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Abubakar Alaya <https://github.com/Ecode2>`_
 - `Alateas <https://github.com/alateas>`_
 - `Ales Dokshanin <https://github.com/alesdokshanin>`_
+- `Alessandro Lanteri <https://github.com/2ale2>`_
 - `Alexandre <https://github.com/xTudoS>`_
 - `Alizia <https://github.com/thefunkycat>`_
 - `Ambro17 <https://github.com/Ambro17>`_
@@ -34,6 +35,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Bibo-Joshi <https://github.com/Bibo-Joshi>`_
 - `Biruk Alamirew <https://github.com/BAcode-X>`_
 - `bimmlerd <https://github.com/bimmlerd>`_
+- `Charlie Morrison <https://github.com/charlie-morrison>`_
 - `cyc8 <https://github.com/cyc8>`_ 
 - `d-qoi <https://github.com/d-qoi>`_
 - `daimajia <https://github.com/daimajia>`_
@@ -45,6 +47,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Ehsan Online <https://github.com/ehsanonline>`_
 - `Eldad Carin <https://github.com/eldbud>`_
 - `Eli Gao <https://github.com/eligao>`_
+- `Emanuele Esposito <https://github.com/emanueletech>`_
 - `Emilio Molinari <https://github.com/xates>`_
 - `ErgoZ Riftbit Vaper <https://github.com/ergoz>`_
 - `Eugene Lisitsky <https://github.com/lisitsky>`_
@@ -134,6 +137,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Shivam Saini <https://github.com/shivamsn97>`_
 - `Siloé Garcez <https://github.com/roast-lord>`_
 - `Simon Schürrle <https://github.com/SitiSchu>`_
+- `SM-26 <https://github.com/SM-26>`_
 - `sooyhwang <https://github.com/sooyhwang>`_
 - `syntx <https://github.com/syntx>`_
 - `thodnev <https://github.com/thodnev>`_

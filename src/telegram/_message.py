@@ -31,6 +31,7 @@ from telegram._chatbackground import ChatBackground
 from telegram._chatboost import ChatBoostAdded
 from telegram._chatowner import ChatOwnerChanged, ChatOwnerLeft
 from telegram._checklists import Checklist, ChecklistTasksAdded, ChecklistTasksDone
+from telegram._community import CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
 from telegram._dice import Dice
 from telegram._directmessagepricechanged import DirectMessagePriceChanged
 from telegram._directmessagestopic import DirectMessagesTopic
@@ -64,6 +65,7 @@ from telegram._messageautodeletetimerchanged import MessageAutoDeleteTimerChange
 from telegram._messageentity import MessageEntity
 from telegram._paidmedia import PaidMediaInfo
 from telegram._paidmessagepricechanged import PaidMessagePriceChanged
+from telegram._paidmessageswaived import PaidMessagesWaived
 from telegram._passport.passportdata import PassportData
 from telegram._payment.invoice import Invoice
 from telegram._payment.refundedpayment import RefundedPayment
@@ -74,6 +76,7 @@ from telegram._reply import ReplyParameters
 from telegram._shared import ChatShared, UsersShared
 from telegram._story import Story
 from telegram._telegramobject import TelegramObject
+from telegram._tonwallet import TonWalletTransfer
 from telegram._uniquegift import UniqueGiftInfo
 from telegram._user import User
 from telegram._utils.argumentparsing import parse_sequence_arg
@@ -97,6 +100,7 @@ from telegram._videochat import (
     VideoChatStarted,
 )
 from telegram._webappdata import WebAppData
+from telegram._widget import Widget
 from telegram._writeaccessallowed import WriteAccessAllowed
 from telegram.constants import ZERO_DATE, MessageAttachmentType, ParseMode
 from telegram.helpers import escape_markdown
@@ -105,6 +109,7 @@ from telegram.warnings import PTBDeprecationWarning
 if TYPE_CHECKING:
     from telegram import (
         Bot,
+        EphemeralMessageParameters,
         ExternalReplyInfo,
         GameHighScore,
         Giveaway,
@@ -256,7 +261,11 @@ class Message(MaybeInaccessibleMessage):
     """This object represents a message.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
-    considered equal, if their :attr:`message_id` and :attr:`chat` are equal.
+    considered equal if their :attr:`message_id`, :attr:`ephemeral_message_id` and :attr:`chat`
+    are equal.
+
+    .. versionchanged:: NEXT.VERSION
+        Equality now also takes :attr:`ephemeral_message_id` into account.
 
     Note:
         In Python :keyword:`from` is a reserved word. Use :paramref:`from_user` instead.
@@ -286,7 +295,8 @@ class Message(MaybeInaccessibleMessage):
           and notice that some positional arguments changed position as a result.
 
     Args:
-        message_id (:obj:`int`): Unique message identifier inside this chat. In specific instances
+        message_id (:obj:`int`): Unique message identifier inside this chat. For ephemeral
+            messages this is ``0``. Use :attr:`ephemeral_message_id` instead. In specific instances
             (e.g., message containing a video sent to a big chat), the server might automatically
             schedule a message instead of sending it immediately. In such cases, this field will be
             ``0`` and the relevant message will be unusable until it is actually sent.
@@ -308,9 +318,10 @@ class Message(MaybeInaccessibleMessage):
             post that was automatically forwarded to the connected discussion group.
 
             .. versionadded:: 13.9
-        reply_to_message (:class:`telegram.Message`, optional): For replies, the original message.
-            Note that the Message object in this field will not contain further
-            ``reply_to_message`` fields even if it itself is a reply.
+        reply_to_message (:class:`telegram.Message`, optional): For replies in the same chat and
+            message thread, the original message. The :class:`telegram.Message` object in this
+            field will not contain further ``reply_to_message`` fields even if it is itself a
+            reply. Telegram may omit this field for replies to ephemeral messages.
         edit_date (:class:`datetime.datetime`, optional): Date the message was last edited in Unix
             time. Converted to :class:`datetime.datetime`.
 
@@ -364,7 +375,8 @@ class Message(MaybeInaccessibleMessage):
             .. versionchanged:: 20.0
                 |sequenceclassargs|
 
-        show_caption_above_media (:obj:`bool`, optional): |show_cap_above_med|
+        show_caption_above_media (:obj:`bool`, optional): :obj:`True`, if the caption must be
+            shown above the message media or the widget.
 
             .. versionadded:: 21.3
         audio (:class:`telegram.Audio`, optional): Message is an audio file, information
@@ -401,9 +413,9 @@ class Message(MaybeInaccessibleMessage):
             .. versionchanged:: 20.0
                 |sequenceclassargs|
 
-        caption (:obj:`str`, optional): Caption for the animation, audio, document, paid media,
-            photo, video
-            or voice, 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters.
+        caption (:obj:`str`, optional): Caption for the animation, audio, document, live photo,
+            paid media, photo, video, voice, or widget,
+            0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters.
         contact (:class:`telegram.Contact`, optional): Message is a shared contact, information
             about the contact.
         location (:class:`telegram.Location`, optional): Message is a shared location, information
@@ -721,6 +733,40 @@ class Message(MaybeInaccessibleMessage):
             field will also be set.
 
             .. versionadded:: 22.8
+        community_chat_added (:class:`telegram.CommunityChatAdded`, optional): Service message:
+            chat or bot added to a Community.
+
+            .. versionadded:: NEXT.VERSION
+        community_chat_joined (:class:`telegram.CommunityChatJoined`, optional): Service message:
+            chat was joined by a user from a Community.
+
+            .. versionadded:: NEXT.VERSION
+        community_chat_removed (:class:`telegram.CommunityChatRemoved`, optional): Service message:
+            chat or bot removed from a Community.
+
+            .. versionadded:: NEXT.VERSION
+        ton_wallet_transfer (:class:`telegram.TonWalletTransfer`, optional): Service message: a
+            transfer with a TON wallet.
+
+            .. versionadded:: NEXT.VERSION
+        paid_messages_waived (:class:`telegram.PaidMessagesWaived`, optional): Service message:
+            the sender of the message used a link of the other user, which allows sending
+            messages to the user without paying Telegram Stars.
+
+            .. versionadded:: NEXT.VERSION
+        widget (:class:`telegram.Widget`, optional): Message is an HTML widget, information about
+            the widget.
+
+            .. versionadded:: NEXT.VERSION
+        receiver_user (:class:`telegram.User`, optional): For ephemeral messages, the user who
+            received the message.
+
+            .. versionadded:: NEXT.VERSION
+        ephemeral_message_id (:obj:`int`, optional): For ephemeral messages, identifier of the
+            ephemeral message inside this chat. The identifier may be reused for another ephemeral
+            message after the message is deleted or expires.
+
+            .. versionadded:: NEXT.VERSION
 
     .. |custom_emoji_no_md1_support| replace:: Since custom emoji entities are not supported by
        :attr:`~telegram.constants.ParseMode.MARKDOWN`, this method now raises a
@@ -869,6 +915,14 @@ class Message(MaybeInaccessibleMessage):
     guest_bot_caller_chat: Chat | None = tg_field(default=None)
     guest_query_id: str | None = tg_field(default=None)
     live_photo: LivePhoto | None = tg_field(default=None)
+    community_chat_added: CommunityChatAdded | None = tg_field(default=None)
+    community_chat_joined: CommunityChatJoined | None = tg_field(default=None)
+    community_chat_removed: CommunityChatRemoved | None = tg_field(default=None)
+    ton_wallet_transfer: TonWalletTransfer | None = tg_field(default=None)
+    paid_messages_waived: PaidMessagesWaived | None = tg_field(default=None)
+    widget: Widget | None = tg_field(default=None)
+    receiver_user: User | None = tg_field(default=None)
+    ephemeral_message_id: int | None = tg_field(compare=True, default=None)
 
     _effective_attachment: Any = tg_field(init=False, default=DEFAULT_NONE)
 
@@ -894,6 +948,12 @@ class Message(MaybeInaccessibleMessage):
             .. versionchanged:: 20.3
                 For messages that are replies or part of a forum topic, the link now points
                 to the corresponding thread view.
+
+        Tip:
+            Topics in private chats with a bot can be linked via
+            ``https://t.me/<bot_username>/<message_thread_id>``.
+
+            .. versionadded:: NEXT.VERSION
         """
         if self.chat.type not in [Chat.PRIVATE, Chat.GROUP]:
             # if username doesn't exist, remove the leading -100 for supergroups in link
@@ -930,6 +990,7 @@ class Message(MaybeInaccessibleMessage):
         | Video
         | VideoNote
         | Voice
+        | Widget
         | None
     ):
         """If the message is a user generated content which is not a plain text message, this
@@ -955,6 +1016,7 @@ class Message(MaybeInaccessibleMessage):
         * :class:`telegram.Video`
         * :class:`telegram.VideoNote`
         * :class:`telegram.Voice`
+        * :class:`telegram.Widget`
 
         Otherwise :obj:`None` is returned.
 
@@ -969,6 +1031,9 @@ class Message(MaybeInaccessibleMessage):
 
         .. deprecated:: 21.4
             :attr:`successful_payment` will be removed in future major versions.
+
+        .. versionchanged:: NEXT.VERSION
+            :attr:`widget` is now also considered to be an attachment.
 
         """
         if not isinstance(self._effective_attachment, DefaultValue):
@@ -998,25 +1063,20 @@ class Message(MaybeInaccessibleMessage):
         """Modify kwargs for replying with or without quoting."""
         # `Defaults` handling for allow_sending_without_reply is not necessary, as
         # `ReplyParameters` have special defaults handling in (ExtBot)._insert_defaults
-        if do_quote is not None:
-            if do_quote:
-                return ReplyParameters(
-                    self.message_id, allow_sending_without_reply=allow_sending_without_reply
-                )
+        if do_quote is None:
+            # ExtBot may override the default of quoting outside private chats.
+            defaults = getattr(self.get_bot(), "defaults", None)
+            do_quote = defaults.do_quote if defaults else None
+            if do_quote is None:
+                do_quote = self.chat.type != Chat.PRIVATE
 
-        else:
-            # Unfortunately we need some ExtBot logic here because it's hard to move shortcut
-            # logic into ExtBot
-            if hasattr(self.get_bot(), "defaults") and self.get_bot().defaults:  # type: ignore
-                default_quote = self.get_bot().defaults.do_quote  # type: ignore[attr-defined]
-            else:
-                default_quote = None
-            if (default_quote is None and self.chat.type != Chat.PRIVATE) or default_quote:
-                return ReplyParameters(
-                    self.message_id, allow_sending_without_reply=allow_sending_without_reply
-                )
+        if not do_quote:
+            return None
 
-        return None
+        return self.build_reply_arguments(
+            allow_sending_without_reply=allow_sending_without_reply,
+            message_thread_id=self.message_thread_id,
+        )["reply_parameters"]
 
     def compute_quote_position_and_entities(
         self, quote: str, index: int | None = None
@@ -1104,6 +1164,13 @@ class Message(MaybeInaccessibleMessage):
         Builds a dictionary with the keys ``chat_id`` and ``reply_parameters``. This dictionary can
         be used to reply to a message with the given quote and target chat.
 
+        .. versionchanged:: NEXT.VERSION
+            For ephemeral messages, this method and the ``reply_*`` shortcuts now use
+            :attr:`ephemeral_message_id`. To reply, pass
+            :class:`telegram.EphemeralMessageParameters` to the send method or shortcut.
+            The reply must be sent in the same chat within 15 seconds. Telegram ignores the
+            quoted text for ephemeral messages.
+
         Examples:
 
             Usage with :meth:`telegram.Bot.send_message`:
@@ -1146,7 +1213,7 @@ class Message(MaybeInaccessibleMessage):
                 :meth:`compute_quote_position_and_entities` as parameter
                 :paramref:`~compute_quote_position_and_entities.quote_index` to compute quote
                 position. Defaults to :obj:`None`.
-            target_chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_channel|
+            target_chat_id (:obj:`int` | :obj:`str`, optional): |chat_id|
                 Defaults to :attr:`chat_id`.
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
                 Will be applied only if the reply happens in the same chat and forum topic.
@@ -1172,7 +1239,8 @@ class Message(MaybeInaccessibleMessage):
         return {  # type: ignore[typeddict-item]
             "reply_parameters": ReplyParameters(
                 chat_id=None if target_chat_is_self else self.chat_id,
-                message_id=self.message_id,
+                message_id=self.message_id if self.ephemeral_message_id is None else None,
+                ephemeral_message_id=self.ephemeral_message_id,
                 quote=quote,
                 quote_position=quote_position,
                 quote_entities=quote_entities,
@@ -1259,6 +1327,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1273,7 +1342,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_message(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1324,6 +1393,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_text_draft(
@@ -1391,6 +1461,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1405,7 +1476,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
             await bot.send_message(
-                update.effective_message.chat_id,
+                chat_id=update.effective_message.chat_id,
                 message_thread_id=update.effective_message.message_thread_id,
                 parse_mode=ParseMode.MARKDOWN,
                 business_connection_id=self.business_connection_id,
@@ -1462,6 +1533,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_markdown_v2(
@@ -1477,6 +1549,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1491,7 +1564,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
             await bot.send_message(
-                update.effective_message.chat_id,
+                chat_id=update.effective_message.chat_id,
                 message_thread_id=update.effective_message.message_thread_id,
                 parse_mode=ParseMode.MARKDOWN_V2,
                 direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1544,6 +1617,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_html(
@@ -1559,6 +1633,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1573,7 +1648,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
             await bot.send_message(
-                update.effective_message.chat_id,
+                chat_id=update.effective_message.chat_id,
                 message_thread_id=update.effective_message.message_thread_id,
                 parse_mode=ParseMode.HTML,
                 direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1626,6 +1701,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_media_group(
@@ -1723,6 +1799,7 @@ class Message(MaybeInaccessibleMessage):
         allow_paid_broadcast: bool | None = None,
         show_caption_above_media: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1737,7 +1814,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_photo(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1790,6 +1867,7 @@ class Message(MaybeInaccessibleMessage):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_live_photo(
@@ -1809,6 +1887,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1823,7 +1902,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_live_photo(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1871,6 +1950,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_audio(
@@ -1891,6 +1971,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1905,7 +1986,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_audio(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -1960,6 +2041,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_document(
@@ -1978,6 +2060,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -1992,7 +2075,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_document(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2045,6 +2128,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_animation(
@@ -2067,6 +2151,7 @@ class Message(MaybeInaccessibleMessage):
         allow_paid_broadcast: bool | None = None,
         show_caption_above_media: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2081,7 +2166,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_animation(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2138,6 +2223,7 @@ class Message(MaybeInaccessibleMessage):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_sticker(
@@ -2152,6 +2238,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2165,7 +2252,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_sticker(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2213,6 +2300,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_video(
@@ -2238,6 +2326,7 @@ class Message(MaybeInaccessibleMessage):
         cover: "FileInput | None" = None,
         start_timestamp: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2252,7 +2341,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_video(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2312,6 +2401,7 @@ class Message(MaybeInaccessibleMessage):
             show_caption_above_media=show_caption_above_media,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_video_note(
@@ -2328,6 +2418,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2342,7 +2433,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_video_note(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2393,6 +2484,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_voice(
@@ -2410,6 +2502,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2424,7 +2517,7 @@ class Message(MaybeInaccessibleMessage):
         """Shortcut for::
 
              await bot.send_voice(
-                 update.effective_message.chat_id,
+                 chat_id=update.effective_message.chat_id,
                  message_thread_id=update.effective_message.message_thread_id,
                  business_connection_id=self.business_connection_id,
                  direct_messages_topic_id=self.direct_messages_topic.topic_id,
@@ -2476,6 +2569,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_location(
@@ -2494,6 +2588,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2561,6 +2656,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_venue(
@@ -2581,6 +2677,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2650,6 +2747,7 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_contact(
@@ -2666,6 +2764,7 @@ class Message(MaybeInaccessibleMessage):
         message_effect_id: str | None = None,
         allow_paid_broadcast: bool | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         reply_to_message_id: int | None = None,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
@@ -2731,6 +2830,7 @@ class Message(MaybeInaccessibleMessage):
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             allow_paid_broadcast=allow_paid_broadcast,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def reply_poll(
@@ -2921,6 +3021,159 @@ class Message(MaybeInaccessibleMessage):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=self._extract_direct_messages_topic_id(),
             suggested_post_parameters=suggested_post_parameters,
+        )
+
+    async def reply_widget(
+        self,
+        html: str,
+        message_thread_id: ODVInput[int] = DEFAULT_NONE,
+        width: int | None = None,
+        height: int | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        allow_queries: bool | None = None,
+        is_shared: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        do_quote: bool | (_ReplyKwargs | None) = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> "Message":
+        """Shortcut for::
+
+             await bot.send_widget(
+                 update.effective_message.chat_id,
+                 message_thread_id=update.effective_message.message_thread_id,
+                 *args,
+                 **kwargs,
+             )
+
+        For the documentation of the arguments, please see :meth:`telegram.Bot.send_widget`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Keyword Args:
+            do_quote (:obj:`bool` | :obj:`dict`, optional): |do_quote|
+
+        Returns:
+            :class:`telegram.Message`: On success, instance representing the message posted.
+
+        """
+        chat_id, effective_reply_parameters = await self._parse_quote_arguments(
+            do_quote, reply_to_message_id, reply_parameters, allow_sending_without_reply
+        )
+        message_thread_id = self._parse_message_thread_id(chat_id, message_thread_id)
+        return await self.get_bot().send_widget(
+            chat_id=chat_id,
+            reply_parameters=effective_reply_parameters,
+            html=html,
+            message_thread_id=message_thread_id,
+            width=width,
+            height=height,
+            public_data=public_data,
+            chat_data=chat_data,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            allow_queries=allow_queries,
+            is_shared=is_shared,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def reply_shared_widget(
+        self,
+        widget_id: str,
+        message_thread_id: ODVInput[int] = DEFAULT_NONE,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        do_quote: bool | (_ReplyKwargs | None) = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> "Message":
+        """Shortcut for::
+
+             await bot.send_shared_widget(
+                 update.effective_message.chat_id,
+                 message_thread_id=update.effective_message.message_thread_id,
+                 *args,
+                 **kwargs,
+             )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.send_shared_widget`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Keyword Args:
+            do_quote (:obj:`bool` | :obj:`dict`, optional): |do_quote|
+
+        Returns:
+            :class:`telegram.Message`: On success, instance representing the message posted.
+
+        """
+        chat_id, effective_reply_parameters = await self._parse_quote_arguments(
+            do_quote, reply_to_message_id, reply_parameters, allow_sending_without_reply
+        )
+        message_thread_id = self._parse_message_thread_id(chat_id, message_thread_id)
+        return await self.get_bot().send_shared_widget(
+            chat_id=chat_id,
+            reply_parameters=effective_reply_parameters,
+            widget_id=widget_id,
+            message_thread_id=message_thread_id,
+            chat_data=chat_data,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
         )
 
     async def reply_checklist(
@@ -3540,6 +3793,8 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_text`.
+
         Returns:
             :class:`telegram.Message`: On success, if edited message is sent by the bot, the
             edited Message is returned, otherwise ``True`` is returned.
@@ -3596,6 +3851,8 @@ class Message(MaybeInaccessibleMessage):
 
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
+
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_caption`.
 
         Returns:
             :class:`telegram.Message`: On success, if edited message is sent by the bot, the
@@ -3666,6 +3923,51 @@ class Message(MaybeInaccessibleMessage):
             api_kwargs=api_kwargs,
         )
 
+    async def edit_widget_data(
+        self,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+             await bot.edit_message_widget_data(
+                 chat_id=message.chat_id,
+                 message_id=message.message_id,
+                 *args, **kwargs
+             )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_message_widget_data`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Note:
+            You can only edit messages that the bot sent itself (i.e. of the ``bot.send_*`` family
+            of methods) or channel posts, if the bot is an admin in that channel. However, this
+            behaviour is undocumented and might be changed by Telegram.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        """
+        return await self.get_bot().edit_message_widget_data(
+            chat_id=self.chat_id,
+            message_id=self.message_id,
+            public_data=public_data,
+            chat_data=chat_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def edit_media(
         self,
         media: "InputMedia",
@@ -3696,6 +3998,8 @@ class Message(MaybeInaccessibleMessage):
 
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
+
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_media`.
 
         Returns:
             :class:`telegram.Message`: On success, if edited message is not an inline message, the
@@ -3746,6 +4050,8 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 21.4
            Now also passes :attr:`business_connection_id`.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_reply_markup`.
+
         Returns:
             :class:`telegram.Message`: On success, if edited message is sent by the bot, the
             edited Message is returned, otherwise ``True`` is returned.
@@ -3761,6 +4067,200 @@ class Message(MaybeInaccessibleMessage):
             api_kwargs=api_kwargs,
             inline_message_id=None,
             business_connection_id=self.business_connection_id,
+        )
+
+    def _get_ephemeral_message_ids(self) -> tuple[int, int]:
+        """Return the recipient and message IDs needed to edit or delete an ephemeral message."""
+        if self.ephemeral_message_id is None:
+            raise RuntimeError("This message has no ephemeral_message_id.")
+        if self.receiver_user is None:
+            raise RuntimeError("This ephemeral message has no receiver_user.")
+        return self.receiver_user.id, self.ephemeral_message_id
+
+    async def edit_ephemeral_text(
+        self,
+        text: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        entities: Sequence["MessageEntity"] | None = None,
+        link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_text(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_text`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_text(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            text=text,
+            parse_mode=parse_mode,
+            entities=entities,
+            link_preview_options=link_preview_options,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_caption(
+        self,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_caption(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_caption`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_caption(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_media(
+        self,
+        media: "InputMedia",
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_media(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_media`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_media(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            media=media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_reply_markup(
+        self,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_ephemeral_message_reply_markup(
+                message.chat_id, message.receiver_user.id, message.ephemeral_message_id,
+                *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_ephemeral_message_reply_markup`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`RuntimeError`: If :attr:`ephemeral_message_id` or :attr:`receiver_user`
+                is missing.
+        """
+        receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+        return await self.get_bot().edit_ephemeral_message_reply_markup(
+            chat_id=self.chat_id,
+            receiver_user_id=receiver_user_id,
+            ephemeral_message_id=ephemeral_message_id,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
         )
 
     async def edit_live_location(
@@ -3964,33 +4464,40 @@ class Message(MaybeInaccessibleMessage):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
     ) -> bool:
-        """Shortcut for either::
+        """Delete this message using the appropriate bot method.
 
-              await bot.delete_message(
-                  chat_id=message.chat_id, message_id=message.message_id, *args, **kwargs
-              )
-
-        or::
-
-              await bot.delete_business_messages(
-                  business_connection_id=self.business_connection_id,
-                  message_ids=[self.message_id],
-                  *args,
-                  **kwargs,
-              )
-
-        For the documentation of the arguments, please see
-        :meth:`telegram.Bot.delete_message` and :meth:`telegram.Bot.delete_business_messages`.
+        * For ephemeral messages, calls :meth:`telegram.Bot.delete_ephemeral_message` with
+          :attr:`chat_id`, the ID of :attr:`receiver_user` and :attr:`ephemeral_message_id`.
+        * For business messages, calls :meth:`telegram.Bot.delete_business_messages` with
+          :attr:`business_connection_id` and a list containing :attr:`message_id`.
+        * Otherwise, calls :meth:`telegram.Bot.delete_message` with :attr:`chat_id` and
+          :attr:`message_id`.
 
         .. versionchanged:: 22.4
-           Calls either :meth:`telegram.Bot.delete_message`
-           or :meth:`telegram.Bot.delete_business_messages` based
-           on :attr:`business_connection_id`.
+           Calls :meth:`telegram.Bot.delete_business_messages` for business messages.
+
+        .. versionchanged:: NEXT.VERSION
+           Calls :meth:`telegram.Bot.delete_ephemeral_message` for ephemeral messages.
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
 
+        Raises:
+            :exc:`RuntimeError`: If the message is ephemeral and :attr:`receiver_user` is missing.
         """
+        if self.ephemeral_message_id is not None:
+            receiver_user_id, ephemeral_message_id = self._get_ephemeral_message_ids()
+            return await self.get_bot().delete_ephemeral_message(
+                chat_id=self.chat_id,
+                receiver_user_id=receiver_user_id,
+                ephemeral_message_id=ephemeral_message_id,
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+                api_kwargs=api_kwargs,
+            )
+
         if self.business_connection_id:
             return await self.get_bot().delete_business_messages(
                 business_connection_id=self.business_connection_id,

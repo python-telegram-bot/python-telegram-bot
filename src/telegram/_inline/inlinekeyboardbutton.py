@@ -22,6 +22,7 @@ from typing import ClassVar
 
 from telegram import constants
 from telegram._copytextbutton import CopyTextButton
+from telegram._disabledbutton import DisabledButton
 from telegram._games.callbackgame import CallbackGame
 from telegram._loginurl import LoginUrl
 from telegram._switchinlinequerychosenchat import SwitchInlineQueryChosenChat
@@ -90,6 +91,7 @@ class InlineKeyboardButton(TelegramObject):
                You can now mention a user using ``tg://user?id=<user_id>``.
         login_url (:class:`telegram.LoginUrl`, optional): An ``HTTPS`` URL used to automatically
             authorize the user. Can be used as a replacement for the Telegram Login Widget.
+            Not supported for ephemeral messages.
 
             Caution:
                 Only ``HTTPS`` links are allowed after Bot API 6.1.
@@ -109,7 +111,7 @@ class InlineKeyboardButton(TelegramObject):
             the button. The Web App will be able to send an arbitrary message on behalf of the user
             using the method :meth:`~telegram.Bot.answer_web_app_query`. Available only in
             private chats between a user and the bot. Not supported for messages sent on behalf of
-            a Telegram Business account.
+            a business account or for ephemeral messages.
 
             .. versionadded:: 20.0
         switch_inline_query (:obj:`str`, optional): If set, pressing the button will prompt the
@@ -176,6 +178,10 @@ class InlineKeyboardButton(TelegramObject):
             Premium subscription.
 
             .. versionadded:: 22.7
+        disabled (:class:`telegram.DisabledButton`, optional): If set, the button is disabled
+            and does nothing.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         callback_data (:obj:`str` | :obj:`object`): Optional. Data to be sent in a callback query
@@ -201,6 +207,7 @@ class InlineKeyboardButton(TelegramObject):
     copy_text: CopyTextButton | None = tg_field(default=None)
     style: str | None = tg_field(compare=True, default=None)
     icon_custom_emoji_id: str | None = tg_field(compare=True, default=None)
+    disabled: DisabledButton | None = tg_field(default=None)
 
     def update_callback_data(self, callback_data: str | object) -> None:
         """

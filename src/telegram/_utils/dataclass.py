@@ -34,7 +34,7 @@ from types import GenericAlias
 from typing import TYPE_CHECKING, Any, TypeVar, dataclass_transform, get_args, get_origin
 
 from telegram._utils import enum as _enum
-from telegram._utils.de_json import unwrap_optional
+from telegram._utils.de_json import DeJsonValueTransformer, unwrap_optional
 
 if TYPE_CHECKING:
     from telegram import TelegramObject
@@ -44,6 +44,8 @@ TelegramObj = TypeVar("TelegramObj", bound="TelegramObject")
 
 CONVERTER_KEY = object()
 """Special marker for storing the `converter` function."""
+DECODER_KEY = object()
+"""Special marker for storing the field's `de_json` decoder."""
 ALIAS_KEY = object()
 """Special marker for storing the field's alias (i.e. its desired `__init__` name)."""
 ENUM_KEY = object()
@@ -198,6 +200,7 @@ def tg_field(
     compare: bool = False,
     kw_only: Any = MISSING,
     converter: Callable[[Any], Any] | None = None,
+    decoder: DeJsonValueTransformer | None = None,
     alias: str | None = None,
     enum: type[Enum] | None = None,
 ) -> Any:
@@ -213,6 +216,10 @@ def tg_field(
             :obj:`False`.
         converter (:obj:`callable`, optional): A callable used to convert values when assigning to
             the field. Mutually exclusive with :paramref:`enum`.
+        decoder (:obj:`callable`, optional): Overrides the transformation inferred from the
+            field's annotation in :meth:`telegram.TelegramObject.de_json`. Receives the raw
+            non-null value and the bot before construction. A :paramref:`converter`, if set,
+            still runs during construction.
         enum (:obj:`type[enum.Enum]`, optional): An enum class used to generate a default converter
             from. Mutually exclusive with :paramref:`converter`.
 
@@ -229,6 +236,9 @@ def tg_field(
 
     if converter is not None:
         field_metadata[CONVERTER_KEY] = converter
+
+    if decoder is not None:
+        field_metadata[DECODER_KEY] = decoder
 
     if enum is not None:
         field_metadata[ENUM_KEY] = True
@@ -283,7 +293,12 @@ def tg_dataclass(
 
         fields = dataclasses.fields(transformed_cls)
 
-        # Set the cache of (filed, converter) pairs
+        # Decoders use the incoming parameter name, converters use the stored attribute name.
+        transformed_cls.__FIELD_DECODERS__ = {
+            field.metadata.get(ALIAS_KEY, field.name): field.metadata[DECODER_KEY]
+            for field in fields
+            if field.init and DECODER_KEY in field.metadata
+        }
         transformed_cls.__FIELD_CONVERTERS__ = tuple(
             (dataclass_field.name, dataclass_field.metadata[CONVERTER_KEY])
             for dataclass_field in fields

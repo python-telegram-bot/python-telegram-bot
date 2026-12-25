@@ -50,22 +50,29 @@ __all__ = [
     "BotCommandScopeType",
     "BotDescriptionLimit",
     "BotNameLimit",
+    "BotSubscriptionState",
     "BulkRequestLimit",
     "BusinessLimit",
     "CallbackQueryLimit",
+    "CallbackQueryMode",
     "ChatAction",
     "ChatBoostSources",
     "ChatID",
     "ChatInviteLinkLimit",
+    "ChatJoinRequestLimit",
+    "ChatJoinRequestQueryResult",
     "ChatLimit",
     "ChatMemberStatus",
     "ChatPhotoSize",
+    "ChatShareThemeLimit",
+    "ChatShareThemeType",
     "ChatSubscriptionLimit",
     "ChatType",
     "ContactLimit",
     "CustomEmojiStickerLimit",
     "DiceEmoji",
     "DiceLimit",
+    "EmojiType",
     "FileSizeLimit",
     "FloodLimit",
     "ForumIconColor",
@@ -113,6 +120,7 @@ __all__ = [
     "ReactionType",
     "ReplyLimit",
     "RevenueWithdrawalStateType",
+    "RichTextType",
     "StarTransactionsLimit",
     "StickerFormat",
     "StickerLimit",
@@ -135,6 +143,8 @@ __all__ = [
     "UserProfilePhotosLimit",
     "VerifyLimit",
     "WebhookLimit",
+    "WidgetLimit",
+    "WidgetQueryTypeType",
 ]
 
 import datetime as dtm
@@ -183,7 +193,7 @@ class _AccentColor(NamedTuple):
 #: :data:`telegram.__bot_api_version_info__`.
 #:
 #: .. versionadded:: 20.0
-BOT_API_VERSION_INFO: Final[_BotAPIVersion] = _BotAPIVersion(major=10, minor=0)
+BOT_API_VERSION_INFO: Final[_BotAPIVersion] = _BotAPIVersion(major=10, minor=5)
 #: :obj:`str`: Telegram Bot API
 #: version supported by this version of `python-telegram-bot`. Also available as
 #: :data:`telegram.__bot_api_version__`.
@@ -715,6 +725,23 @@ class BotNameLimit(IntEnum):
     """
 
 
+class BotSubscriptionState(StringEnum):
+    """This enum contains the available states for :attr:`telegram.BotSubscriptionUpdated.state`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ACTIVE = "active"
+    """:obj:`str`: The user re-enabled a previously canceled subscription."""
+    CANCELED = "canceled"
+    """:obj:`str`: The user canceled the subscription."""
+    FAILED = "failed"
+    """:obj:`str`: Payment for the subscription failed."""
+
+
 class BulkRequestLimit(IntEnum):
     """This enum contains limitations for :meth:`telegram.Bot.delete_messages`,
     :meth:`telegram.Bot.forward_messages` and :meth:`telegram.Bot.copy_messages`. The enum members
@@ -812,6 +839,28 @@ class CallbackQueryLimit(IntEnum):
     """:obj:`int`: Maximum number of characters in a :obj:`str` passed as the
     :paramref:`~telegram.Bot.answer_callback_query.text` parameter of
     :meth:`telegram.Bot.answer_callback_query`."""
+
+
+class CallbackQueryMode(StringEnum):
+    """This enum contains the available values for the
+    :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` parameter of
+    :meth:`telegram.Bot.set_my_settings`. The enum members of this enumeration are instances of
+    :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    DEFAULT = "default"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.message` is always used. It is a
+    :class:`telegram.InaccessibleMessage` if the message is inaccessible."""
+    AUTO = "auto"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.inline_message_id` is used instead of
+    :attr:`telegram.CallbackQuery.message` if the message is inaccessible."""
+    INLINE = "inline"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.inline_message_id` is always used instead of
+    :attr:`telegram.CallbackQuery.message`."""
 
 
 class ChatAction(StringEnum):
@@ -935,6 +984,42 @@ class ChatInviteLinkLimit(IntEnum):
     """
 
 
+class ChatJoinRequestLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatJoinRequest`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ANSWER_TIMEOUT = 10
+    """:obj:`int`: Number of seconds in which the bot must call
+    :meth:`~telegram.Bot.send_chat_join_request_web_app` or
+    :meth:`~telegram.Bot.answer_chat_join_request_query` for a received
+    :attr:`telegram.ChatJoinRequest.query_id`.
+    """
+
+
+class ChatJoinRequestQueryResult(StringEnum):
+    """This enum contains the available results for the
+    :paramref:`~telegram.Bot.answer_chat_join_request_query.result` parameter of
+    :meth:`telegram.Bot.answer_chat_join_request_query`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    APPROVE = "approve"
+    """:obj:`str`: Allow the user to join the chat."""
+    DECLINE = "decline"
+    """:obj:`str`: Do not allow the user to join the chat."""
+    QUEUE = "queue"
+    """:obj:`str`: Leave the decision to other administrators."""
+
+
 class ChatLimit(IntEnum):
     """This enum contains limitations for
     :meth:`telegram.Bot.set_chat_administrator_custom_title`,
@@ -966,6 +1051,34 @@ class ChatLimit(IntEnum):
     :paramref:`~telegram.Bot.set_chat_title.title` parameter of
     :meth:`telegram.Bot.set_chat_title`.
     """
+
+
+class ChatShareThemeLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatShareThemeEmoji`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MAX_EMOJIS = 6
+    """:obj:`int`: Maximum number of regular or custom emoji in a theme."""
+
+
+class ChatShareThemeType(StringEnum):
+    """This enum contains the available types of :class:`telegram.ChatShareTheme`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    EMOJI = "emoji"
+    """:obj:`str`: The type of :class:`telegram.ChatShareThemeEmoji`."""
+    UNIQUE_GIFT = "unique_gift"
+    """:obj:`str`: The type of :class:`telegram.ChatShareThemeUniqueGift`."""
 
 
 class ChatSubscriptionLimit(IntEnum):
@@ -1204,6 +1317,21 @@ class DiceLimit(IntEnum):
     :class:`telegram.Dice` if :paramref:`~telegram.Dice.emoji` is
     :tg-const:`telegram.constants.DiceEmoji.SLOT_MACHINE`.
     """
+
+
+class EmojiType(StringEnum):
+    """This enum contains the available types of :class:`telegram.EmojiType`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    EMOJI = "emoji"
+    """:obj:`str`: The type of :class:`telegram.EmojiTypeEmoji`."""
+    CUSTOM_EMOJI = "custom_emoji"
+    """:obj:`str`: The type of :class:`telegram.EmojiTypeCustomEmoji`."""
 
 
 class FileSizeLimit(IntEnum):
@@ -1549,6 +1677,11 @@ class BaseInputMediaType(StringEnum):
     """:obj:`str`: Type of :class:`telegram.InputMediaVenue`."""
     LIVE_PHOTO = "live_photo"
     """:obj:`str`: Type of :class:`telegram.InputMediaLivePhoto`."""
+    LINK = "link"
+    """:obj:`str`: Type of :class:`telegram.InputMediaLink`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InputMediaType(StringEnum):
@@ -2042,6 +2175,11 @@ class MessageAttachmentType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.voice`."""
     VENUE = "venue"
     """:obj:`str`: Messages with :attr:`telegram.Message.venue`."""
+    WIDGET = "widget"
+    """:obj:`str`: Messages with :attr:`telegram.Message.widget`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class MessageEntityType(StringEnum):
@@ -2053,6 +2191,11 @@ class MessageEntityType(StringEnum):
 
     __slots__ = ()
 
+    BANK_CARD_NUMBER = "bank_card_number"
+    """:obj:`str`: Message entities representing a bank card number.
+
+    .. versionadded:: NEXT.VERSION
+    """
     BLOCKQUOTE = "blockquote"
     """:obj:`str`: Message entities representing a block quotation.
 
@@ -2097,6 +2240,11 @@ class MessageEntityType(StringEnum):
     """:obj:`str`: Message entities representing spoiler text."""
     STRIKETHROUGH = "strikethrough"
     """:obj:`str`: Message entities representing strikethrough text."""
+    TON_ADDRESS = "ton_address"
+    """:obj:`str`: Message entities representing an address in the TON blockchain.
+
+    .. versionadded:: NEXT.VERSION
+    """
     TEXT_LINK = "text_link"
     """:obj:`str`: Message entities representing clickable text URLs."""
     TEXT_MENTION = "text_mention"
@@ -2108,7 +2256,8 @@ class MessageEntityType(StringEnum):
 
 
 class MessageEntityDateTimeFormats(StringEnum):
-    """This enum contains all possible formats for :attr:`telegram.MessageEntity.date_time_format`.
+    """This enum contains all non-empty formats for :attr:`telegram.MessageEntity.date_time_format`
+    and :attr:`telegram.RichTextDateTime.date_time_format`.
     Please read `date-time entity formatting
     <https://core.telegram.org/bots/api#date-time-entity-formatting>`_ for more details. The enum
     members of this enumeration are instances of :class:`str` and can be treated as such.
@@ -2312,6 +2461,21 @@ class MessageType(StringEnum):
     """
     CONNECTED_WEBSITE = "connected_website"
     """:obj:`str`: Messages with :attr:`telegram.Message.connected_website`."""
+    COMMUNITY_CHAT_ADDED = "community_chat_added"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_added`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    COMMUNITY_CHAT_JOINED = "community_chat_joined"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_joined`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    COMMUNITY_CHAT_REMOVED = "community_chat_removed"
+    """:obj:`str`: Messages with :attr:`telegram.Message.community_chat_removed`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     CONTACT = "contact"
     """:obj:`str`: Messages with :attr:`telegram.Message.contact`."""
     DELETE_CHAT_PHOTO = "delete_chat_photo"
@@ -2426,6 +2590,11 @@ class MessageType(StringEnum):
 
     .. versionadded:: v22.2
     """
+    PAID_MESSAGES_WAIVED = "paid_messages_waived"
+    """:obj:`str`: Messages with :attr:`telegram.Message.paid_messages_waived`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     POLL_OPTION_ADDED = "poll_option_added"
     """:obj:`str`: Messages with :attr:`telegram.Message.poll_option_added`.
 
@@ -2506,6 +2675,11 @@ class MessageType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.successful_payment`."""
     TEXT = "text"
     """:obj:`str`: Messages with :attr:`telegram.Message.text`."""
+    TON_WALLET_TRANSFER = "ton_wallet_transfer"
+    """:obj:`str`: Messages with :attr:`telegram.Message.ton_wallet_transfer`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     UNIQUE_GIFT = "unique_gift"
     """:obj:`str`: Messages with :attr:`telegram.Message.unique_gift`.
 
@@ -2536,6 +2710,11 @@ class MessageType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.web_app_data`.
 
     .. versionadded:: 20.8
+    """
+    WIDGET = "widget"
+    """:obj:`str`: Messages with :attr:`telegram.Message.widget`.
+
+    .. versionadded:: NEXT.VERSION
     """
     WRITE_ACCESS_ALLOWED = "write_access_allowed"
     """:obj:`str`: Messages with :attr:`telegram.Message.write_access_allowed`.
@@ -3076,6 +3255,71 @@ class RevenueWithdrawalStateType(StringEnum):
     """:obj:`str`: A withdrawal failed and the transaction was refunded."""
 
 
+class RichTextType(StringEnum):
+    """This enum contains the available types of :class:`telegram.RichText`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    BOLD = "bold"
+    """:obj:`str`: A :class:`telegram.RichTextBold`."""
+    ITALIC = "italic"
+    """:obj:`str`: A :class:`telegram.RichTextItalic`."""
+    UNDERLINE = "underline"
+    """:obj:`str`: A :class:`telegram.RichTextUnderline`."""
+    STRIKETHROUGH = "strikethrough"
+    """:obj:`str`: A :class:`telegram.RichTextStrikethrough`."""
+    SPOILER = "spoiler"
+    """:obj:`str`: A :class:`telegram.RichTextSpoiler`."""
+    DATE_TIME = "date_time"
+    """:obj:`str`: A :class:`telegram.RichTextDateTime`."""
+    TEXT_MENTION = "text_mention"
+    """:obj:`str`: A :class:`telegram.RichTextTextMention`."""
+    SUBSCRIPT = "subscript"
+    """:obj:`str`: A :class:`telegram.RichTextSubscript`."""
+    SUPERSCRIPT = "superscript"
+    """:obj:`str`: A :class:`telegram.RichTextSuperscript`."""
+    MARKED = "marked"
+    """:obj:`str`: A :class:`telegram.RichTextMarked`."""
+    CODE = "code"
+    """:obj:`str`: A :class:`telegram.RichTextCode`."""
+    CUSTOM_EMOJI = "custom_emoji"
+    """:obj:`str`: A :class:`telegram.RichTextCustomEmoji`."""
+    MATHEMATICAL_EXPRESSION = "mathematical_expression"
+    """:obj:`str`: A :class:`telegram.RichTextMathematicalExpression`."""
+    URL = "url"
+    """:obj:`str`: A :class:`telegram.RichTextUrl`."""
+    EMAIL_ADDRESS = "email_address"
+    """:obj:`str`: A :class:`telegram.RichTextEmailAddress`."""
+    PHONE_NUMBER = "phone_number"
+    """:obj:`str`: A :class:`telegram.RichTextPhoneNumber`."""
+    BANK_CARD_NUMBER = "bank_card_number"
+    """:obj:`str`: A :class:`telegram.RichTextBankCardNumber`."""
+    TON_ADDRESS = "ton_address"
+    """:obj:`str`: A :class:`telegram.RichTextTonAddress`."""
+    MENTION = "mention"
+    """:obj:`str`: A :class:`telegram.RichTextMention`."""
+    HASHTAG = "hashtag"
+    """:obj:`str`: A :class:`telegram.RichTextHashtag`."""
+    CASHTAG = "cashtag"
+    """:obj:`str`: A :class:`telegram.RichTextCashtag`."""
+    BOT_COMMAND = "bot_command"
+    """:obj:`str`: A :class:`telegram.RichTextBotCommand`."""
+    ANCHOR = "anchor"
+    """:obj:`str`: A :class:`telegram.RichTextAnchor`."""
+    ANCHOR_LINK = "anchor_link"
+    """:obj:`str`: A :class:`telegram.RichTextAnchorLink`."""
+    REFERENCE = "reference"
+    """:obj:`str`: A :class:`telegram.RichTextReference`."""
+    REFERENCE_LINK = "reference_link"
+    """:obj:`str`: A :class:`telegram.RichTextReferenceLink`."""
+    BUTTON = "button"
+    """:obj:`str`: A :class:`telegram.RichTextButton`."""
+
+
 class StarTransactionsLimit(IntEnum):
     """This enum contains limitations for :class:`telegram.Bot.get_star_transactions` and
     :class:`telegram.StarTransaction`.
@@ -3236,7 +3480,7 @@ class StickerType(StringEnum):
 
 
 class StoryAreaPositionLimit(IntEnum):
-    """This enum contains limitations for :class:`telegram.StoryAreaPosition`.
+    """This enum contains limitations for :class:`telegram.AreaPosition`.
     The enum members of this enumeration are instances of :class:`int` and can be treated as such.
 
     .. versionadded:: 22.1
@@ -3246,8 +3490,8 @@ class StoryAreaPositionLimit(IntEnum):
 
     MAX_ROTATION_ANGLE = 360
     """:obj:`int`: Maximum value allowed for:
-        :paramref:`~telegram.StoryAreaPosition.rotation_angle` parameter of
-        :class:`telegram.StoryAreaPosition`
+        :paramref:`~telegram.AreaPosition.rotation_angle` parameter of
+        :class:`telegram.AreaPosition`
     """
 
 
@@ -3725,6 +3969,21 @@ class UpdateType(StringEnum):
 
     .. versionadded:: 22.8
     """
+    SUBSCRIPTION = "subscription"
+    """:obj:`str`: Updates with :attr:`telegram.Update.subscription`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    WIDGET_QUERY = "widget_query"
+    """:obj:`str`: Updates with :attr:`telegram.Update.widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    SHARED_WIDGET_QUERY = "shared_widget_query"
+    """:obj:`str`: Updates with :attr:`telegram.Update.shared_widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InvoiceLimit(IntEnum):
@@ -4190,3 +4449,101 @@ class TagLimit(IntEnum):
     """:obj:`int`: Maximum number of characters in a :obj:`str` passed as the
     :paramref:`~telegram.Bot.set_chat_member_tag.tag` parameter.
     """
+
+
+class WidgetLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.WidgetQuery`,
+    :class:`telegram.SharedWidgetQuery`, :class:`telegram.InputWidgetMessageContent`,
+    :class:`telegram.InputSharedWidgetMessageContent`, :meth:`telegram.Bot.send_widget`,
+    :meth:`telegram.Bot.send_shared_widget`, :meth:`telegram.Bot.answer_widget_query`,
+    :meth:`telegram.Bot.edit_message_widget_data` and
+    :meth:`telegram.Bot.edit_shared_widget_data`.
+    The enum members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MIN_HTML_LENGTH = 1
+    """:obj:`int`: Minimum number of bytes in a :obj:`str` passed as the
+    :paramref:`~telegram.Bot.send_widget.html` parameter of :meth:`telegram.Bot.send_widget` or
+    the :paramref:`~telegram.InputWidgetMessageContent.html` parameter of
+    :class:`telegram.InputWidgetMessageContent`.
+    """
+    MAX_HTML_LENGTH = 32768
+    """:obj:`int`: Maximum number of bytes in a :obj:`str` passed as the
+    :paramref:`~telegram.Bot.send_widget.html` parameter of :meth:`telegram.Bot.send_widget` or
+    the :paramref:`~telegram.InputWidgetMessageContent.html` parameter of
+    :class:`telegram.InputWidgetMessageContent`.
+    """
+    MAX_COMPRESSED_HTML_LENGTH = 4096
+    """:obj:`int`: Maximum number of bytes that the HTML code of a widget may have when compressed
+    by ``zlib`` with the maximum compression level.
+    """
+    MAX_DATA_LENGTH = 1024
+    """:obj:`int`: Maximum number of bytes in a :obj:`str` passed as public or chat data of a
+    widget, e.g. the :paramref:`~telegram.Bot.send_widget.public_data` and
+    :paramref:`~telegram.Bot.send_widget.chat_data` parameters of
+    :meth:`telegram.Bot.send_widget`, or as the :paramref:`~telegram.Bot.answer_widget_query.data`
+    parameter of :meth:`telegram.Bot.answer_widget_query`.
+    """
+    MIN_QUERY_DATA_LENGTH = 1
+    """:obj:`int`: Minimum number of bytes in :attr:`telegram.WidgetQuery.data` and
+    :attr:`telegram.SharedWidgetQuery.data`.
+    """
+    MAX_QUERY_DATA_LENGTH = 64
+    """:obj:`int`: Maximum number of bytes in :attr:`telegram.WidgetQuery.data` and
+    :attr:`telegram.SharedWidgetQuery.data`.
+    """
+    MAX_QUERIES_PER_PERIOD = 5
+    """:obj:`int`: Maximum number of queries that each user can send to the bot from all its
+    widgets within :attr:`QUERIES_PERIOD` seconds.
+    """
+    QUERIES_PERIOD = 5
+    """:obj:`int`: Number of seconds in which each user can send at most
+    :attr:`MAX_QUERIES_PER_PERIOD` queries to the bot from all its widgets.
+    """
+    ANSWER_TIMEOUT = 15
+    """:obj:`int`: Number of seconds in which a query from a widget must be answered with
+    :meth:`telegram.Bot.answer_widget_query`.
+    """
+    MIN_WIDTH = 200
+    """:obj:`int`: Minimum width of a widget in logical pixels. Smaller values passed as
+    :paramref:`~telegram.Bot.send_widget.width` are clamped by the app.
+    """
+    MIN_HEIGHT = 50
+    """:obj:`int`: Minimum height of a widget in logical pixels. Smaller values passed as
+    :paramref:`~telegram.Bot.send_widget.height` are clamped by the app.
+    """
+    MAX_HEIGHT = 600
+    """:obj:`int`: Maximum height of a widget in logical pixels. Larger values passed as
+    :paramref:`~telegram.Bot.send_widget.height` are clamped by the app.
+    """
+    MIN_CACHE_TIME = 5
+    """:obj:`int`: Minimum value allowed for the
+    :paramref:`~telegram.Bot.edit_shared_widget_data.cache_time` parameter of
+    :meth:`telegram.Bot.edit_shared_widget_data`.
+    """
+    MAX_CACHE_TIME = 3600
+    """:obj:`int`: Maximum value allowed for the
+    :paramref:`~telegram.Bot.edit_shared_widget_data.cache_time` parameter of
+    :meth:`telegram.Bot.edit_shared_widget_data`.
+    """
+
+
+class WidgetQueryTypeType(StringEnum):
+    """This enum contains the available types of :class:`telegram.WidgetQueryType`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    DATA = "data"
+    """:obj:`str`: A :class:`telegram.WidgetQueryTypeData`."""
+    SIGN_DATA = "sign_data"
+    """:obj:`str`: A :class:`telegram.WidgetQueryTypeSignData`."""
+    SENT_TRANSACTION = "sent_transaction"
+    """:obj:`str`: A :class:`telegram.WidgetQueryTypeSentTransaction`."""

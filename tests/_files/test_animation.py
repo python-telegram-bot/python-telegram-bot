@@ -152,7 +152,7 @@ class TestAnimationWithoutRequest(AnimationTestBase):
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
         assert await offline_bot.send_animation(
-            chat_id, animation_file, filename="custom_filename"
+            chat_id=chat_id, animation=animation_file, filename="custom_filename"
         )
 
     @pytest.mark.parametrize("local_mode", [True, False])
@@ -179,7 +179,7 @@ class TestAnimationWithoutRequest(AnimationTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_animation(chat_id, file, thumbnail=file)
+            await offline_bot.send_animation(chat_id=chat_id, animation=file, thumbnail=file)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -230,7 +230,9 @@ class TestAnimationWithoutRequest(AnimationTestBase):
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
         await default_bot.send_animation(
-            chat_id, offline_animation, reply_parameters=ReplyParameters(**kwargs)
+            chat_id=chat_id,
+            animation=offline_animation,
+            reply_parameters=ReplyParameters(**kwargs),
         )
 
 
@@ -240,8 +242,8 @@ class TestAnimationWithRequest(AnimationTestBase):
         self, bot, chat_id, animation_file, animation, thumb_file, duration
     ):
         message = await bot.send_animation(
-            chat_id,
-            animation_file,
+            chat_id=chat_id,
+            animation=animation_file,
             duration=duration,
             width=self.width,
             height=self.height,
@@ -307,7 +309,7 @@ class TestAnimationWithRequest(AnimationTestBase):
             MessageEntity(MessageEntity.ITALIC, 12, 4),
         ]
         message = await bot.send_animation(
-            chat_id, animation, caption=test_string, caption_entities=entities
+            chat_id=chat_id, animation=animation, caption=test_string, caption_entities=entities
         )
 
         assert message.caption == test_string
@@ -319,7 +321,7 @@ class TestAnimationWithRequest(AnimationTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_animation(
-            chat_id, animation_file, caption=test_markdown_string
+            chat_id=chat_id, animation=animation_file, caption=test_markdown_string
         )
         assert message.caption_markdown == test_markdown_string
         assert message.caption == test_string
@@ -329,7 +331,10 @@ class TestAnimationWithRequest(AnimationTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_animation(
-            chat_id, animation_file, caption=test_markdown_string, parse_mode=None
+            chat_id=chat_id,
+            animation=animation_file,
+            caption=test_markdown_string,
+            parse_mode=None,
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -339,7 +344,10 @@ class TestAnimationWithRequest(AnimationTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_animation(
-            chat_id, animation_file, caption=test_markdown_string, parse_mode="HTML"
+            chat_id=chat_id,
+            animation=animation_file,
+            caption=test_markdown_string,
+            parse_mode="HTML",
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -356,39 +364,45 @@ class TestAnimationWithRequest(AnimationTestBase):
     async def test_send_animation_default_allow_sending_without_reply(
         self, default_bot, chat_id, animation, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_animation(
-                chat_id,
-                animation,
+                chat_id=chat_id,
+                animation=animation,
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_animation(
-                chat_id, animation, reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id,
+                animation=animation,
+                reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_animation(
-                    chat_id, animation, reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id,
+                    animation=animation,
+                    reply_to_message_id=reply_to_message.message_id,
                 )
 
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_animation_default_protect_content(self, default_bot, chat_id, animation):
         tasks = asyncio.gather(
-            default_bot.send_animation(chat_id, animation),
-            default_bot.send_animation(chat_id, animation, protect_content=False),
+            default_bot.send_animation(chat_id=chat_id, animation=animation),
+            default_bot.send_animation(
+                chat_id=chat_id, animation=animation, protect_content=False
+            ),
         )
         anim_protected, anim_unprotected = await tasks
         assert anim_protected.has_protected_content
         assert not anim_unprotected.has_protected_content
 
     async def test_resend(self, bot, chat_id, animation):
-        message = await bot.send_animation(chat_id, animation.file_id)
+        message = await bot.send_animation(chat_id=chat_id, animation=animation.file_id)
         assert message.animation == animation
 
     async def test_error_send_empty_file(self, bot, chat_id):

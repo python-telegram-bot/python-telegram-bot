@@ -89,8 +89,8 @@ async def receive_poll_answer(update: Update, context: ContextTypes.DEFAULT_TYPE
         else:
             answer_string += questions[question_id]
     await context.bot.send_message(
-        answered_poll["chat_id"],
-        f"{update.effective_user.mention_html()} feels {answer_string}!",
+        chat_id=answered_poll["chat_id"],
+        text=f"{update.effective_user.mention_html()} feels {answer_string}!",
         parse_mode=ParseMode.HTML,
     )
     answered_poll["answers"] += 1

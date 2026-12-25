@@ -27,7 +27,7 @@ from random import randrange
 
 import pytest
 
-from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, Update, User
 from telegram.error import InvalidToken, RetryAfter, TelegramError, TimedOut
 from telegram.ext import ExtBot, InvalidCallbackData, Updater
 from tests.auxil.build_messages import make_message, make_message_update
@@ -84,11 +84,11 @@ class TestUpdater:
         self.cb_handler_called = None
         self.test_flag = False
 
-    # This is needed instead of pytest's temp_path because the file path gets too long on macOS
-    # otherwise
     @pytest.fixture
-    def file_path(self) -> str:
-        path = TEST_DATA_PATH / "test.sock"
+    def file_path(self, worker_id: str) -> str:
+        # Keep the socket path short for macOS and prevent workers from unlinking each
+        # other's sockets during teardown.
+        path = TEST_DATA_PATH / f"test-{worker_id}.sock"
         yield str(path)
         path.unlink(missing_ok=True)
 
@@ -741,7 +741,8 @@ class TestUpdater:
                 secret_token=secret_token,
                 unix=file_path if unix else None,
             )
-            assert (await updater.update_queue.get()).to_dict() == update.to_dict()
+            received_update = await asyncio.wait_for(updater.update_queue.get(), timeout=10)
+            assert received_update.to_dict() == update.to_dict()
 
             # Returns Not Found if path is incorrect
             response = await send_webhook_message(
@@ -830,7 +831,8 @@ class TestUpdater:
                 secret_token=secret_token,
                 unix=file_path if unix else None,
             )
-            assert (await updater.update_queue.get()).to_dict() == update.to_dict()
+            received_update = await asyncio.wait_for(updater.update_queue.get(), timeout=10)
+            assert received_update.to_dict() == update.to_dict()
             await updater.stop()
             assert not updater.running
 
@@ -970,7 +972,7 @@ class TestUpdater:
                     message="test_webhook_arbitrary_callback_data",
                     message_factory=make_message,
                     reply_markup=reply_markup,
-                    user=updater.bot.bot,
+                    user=User(updater.bot.id, updater.bot.first_name, True),
                 )
 
                 await send_webhook_message(ip, port, update.to_json(), "TOKEN")

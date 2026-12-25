@@ -162,7 +162,9 @@ class TestAudioWithoutRequest(AudioTestBase):
             return next(iter(request_data.multipart_data.values()))[0] == "custom_filename"
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_audio(chat_id, audio_file, filename="custom_filename")
+        assert await offline_bot.send_audio(
+            chat_id=chat_id, audio=audio_file, filename="custom_filename"
+        )
 
     @pytest.mark.parametrize("local_mode", [True, False])
     async def test_send_audio_local_files(
@@ -186,7 +188,7 @@ class TestAudioWithoutRequest(AudioTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_audio(chat_id, file, thumbnail=file)
+            await offline_bot.send_audio(chat_id=chat_id, audio=file, thumbnail=file)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -228,7 +230,7 @@ class TestAudioWithoutRequest(AudioTestBase):
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
         await default_bot.send_audio(
-            chat_id, offline_audio, reply_parameters=ReplyParameters(**kwargs)
+            chat_id=chat_id, audio=offline_audio, reply_parameters=ReplyParameters(**kwargs)
         )
 
 
@@ -236,7 +238,7 @@ class TestAudioWithRequest(AudioTestBase):
     @pytest.mark.parametrize("duration", [3, dtm.timedelta(seconds=3)])
     async def test_send_all_args(self, bot, chat_id, audio_file, thumb_file, duration):
         message = await bot.send_audio(
-            chat_id,
+            chat_id=chat_id,
             audio=audio_file,
             caption=self.caption,
             duration=duration,
@@ -300,7 +302,7 @@ class TestAudioWithRequest(AudioTestBase):
             MessageEntity(MessageEntity.ITALIC, 12, 4),
         ]
         message = await bot.send_audio(
-            chat_id, audio, caption=test_string, caption_entities=entities
+            chat_id=chat_id, audio=audio, caption=test_string, caption_entities=entities
         )
 
         assert message.caption == test_string
@@ -311,7 +313,9 @@ class TestAudioWithRequest(AudioTestBase):
         test_string = "Italic Bold Code"
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
-        message = await default_bot.send_audio(chat_id, audio_file, caption=test_markdown_string)
+        message = await default_bot.send_audio(
+            chat_id=chat_id, audio=audio_file, caption=test_markdown_string
+        )
         assert message.caption_markdown == test_markdown_string
         assert message.caption == test_string
 
@@ -320,7 +324,7 @@ class TestAudioWithRequest(AudioTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_audio(
-            chat_id, audio_file, caption=test_markdown_string, parse_mode=None
+            chat_id=chat_id, audio=audio_file, caption=test_markdown_string, parse_mode=None
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -330,7 +334,7 @@ class TestAudioWithRequest(AudioTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_audio(
-            chat_id, audio_file, caption=test_markdown_string, parse_mode="HTML"
+            chat_id=chat_id, audio=audio_file, caption=test_markdown_string, parse_mode="HTML"
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -338,8 +342,8 @@ class TestAudioWithRequest(AudioTestBase):
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_audio_default_protect_content(self, default_bot, chat_id, audio):
         tasks = asyncio.gather(
-            default_bot.send_audio(chat_id, audio),
-            default_bot.send_audio(chat_id, audio, protect_content=False),
+            default_bot.send_audio(chat_id=chat_id, audio=audio),
+            default_bot.send_audio(chat_id=chat_id, audio=audio, protect_content=False),
         )
         protected, unprotected = await tasks
         assert protected.has_protected_content
@@ -373,23 +377,23 @@ class TestAudioWithRequest(AudioTestBase):
     async def test_send_audio_default_allow_sending_without_reply(
         self, default_bot, chat_id, audio, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_audio(
-                chat_id,
-                audio,
+                chat_id=chat_id,
+                audio=audio,
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_audio(
-                chat_id, audio, reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id, audio=audio, reply_to_message_id=reply_to_message.message_id
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_audio(
-                    chat_id, audio, reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id, audio=audio, reply_to_message_id=reply_to_message.message_id
                 )

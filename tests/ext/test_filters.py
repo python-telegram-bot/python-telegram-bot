@@ -26,6 +26,10 @@ import pytest
 from telegram import (
     CallbackQuery,
     Chat,
+    Community,
+    CommunityChatAdded,
+    CommunityChatJoined,
+    CommunityChatRemoved,
     Dice,
     Document,
     File,
@@ -35,8 +39,10 @@ from telegram import (
     MessageOriginChat,
     MessageOriginHiddenUser,
     MessageOriginUser,
+    PaidMessagesWaived,
     Sticker,
     SuccessfulPayment,
+    TonWalletTransfer,
     Update,
     User,
 )
@@ -1158,6 +1164,12 @@ class TestFilters:
         assert filters.StatusUpdate.GIFT.check_update(update)
         update.message.gift = None
 
+        assert not filters.StatusUpdate.TON_WALLET_TRANSFER.check_update(update)
+        update.message.ton_wallet_transfer = TonWalletTransfer("", "peer", "-10")
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.TON_WALLET_TRANSFER.check_update(update)
+        update.message.ton_wallet_transfer = None
+
         update.message.unique_gift = "unique_gift"
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.UNIQUE_GIFT.check_update(update)
@@ -1173,6 +1185,11 @@ class TestFilters:
         assert filters.StatusUpdate.PAID_MESSAGE_PRICE_CHANGED.check_update(update)
         update.message.paid_message_price_changed = None
 
+        update.message.paid_messages_waived = PaidMessagesWaived()
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.PAID_MESSAGES_WAIVED.check_update(update)
+        update.message.paid_messages_waived = None
+
         update.message.direct_message_price_changed = "direct_message_price_changed"
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.DIRECT_MESSAGE_PRICE_CHANGED.check_update(update)
@@ -1187,6 +1204,21 @@ class TestFilters:
         assert filters.StatusUpdate.ALL.check_update(update)
         assert filters.StatusUpdate.CHECKLIST_TASKS_DONE.check_update(update)
         update.message.checklist_tasks_done = None
+
+        update.message.community_chat_added = CommunityChatAdded(Community(1, "PTB"))
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.COMMUNITY_CHAT_ADDED.check_update(update)
+        update.message.community_chat_added = None
+
+        update.message.community_chat_joined = CommunityChatJoined(Community(1, "PTB"))
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.COMMUNITY_CHAT_JOINED.check_update(update)
+        update.message.community_chat_joined = None
+
+        update.message.community_chat_removed = CommunityChatRemoved()
+        assert filters.StatusUpdate.ALL.check_update(update)
+        assert filters.StatusUpdate.COMMUNITY_CHAT_REMOVED.check_update(update)
+        update.message.community_chat_removed = None
 
         update.message.chat_owner_changed = "chat_owner_changed"
         assert filters.StatusUpdate.ALL.check_update(update)
@@ -2933,6 +2965,13 @@ class TestFilters:
         update.message.checklist = "test"
         assert filters.CHECKLIST.check_update(update)
         assert str(filters.CHECKLIST) == "filters.CHECKLIST"
+
+    def test_filters_widget(self, update):
+        assert not filters.WIDGET.check_update(update)
+
+        update.message.widget = "test"
+        assert filters.WIDGET.check_update(update)
+        assert str(filters.WIDGET) == "filters.WIDGET"
 
     def test_filters_direct_messages(self, update):
         assert not filters.DIRECT_MESSAGES.check_update(update)

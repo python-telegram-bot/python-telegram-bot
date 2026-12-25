@@ -18,7 +18,7 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 
 import datetime as dtm
-from copy import copy, deepcopy
+from copy import copy
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -38,10 +38,15 @@ from telegram import (
     ChecklistTask,
     ChecklistTasksAdded,
     ChecklistTasksDone,
+    Community,
+    CommunityChatAdded,
+    CommunityChatJoined,
+    CommunityChatRemoved,
     Contact,
     Dice,
     DirectMessagePriceChanged,
     Document,
+    EphemeralMessageParameters,
     ExternalReplyInfo,
     Game,
     Gift,
@@ -67,6 +72,7 @@ from telegram import (
     PaidMediaInfo,
     PaidMediaPreview,
     PaidMessagePriceChanged,
+    PaidMessagesWaived,
     PassportData,
     PhotoSize,
     Poll,
@@ -87,6 +93,7 @@ from telegram import (
     SuggestedPostPrice,
     SuggestedPostRefunded,
     TextQuote,
+    TonWalletTransfer,
     UniqueGift,
     UniqueGiftBackdrop,
     UniqueGiftBackdropColors,
@@ -105,10 +112,12 @@ from telegram import (
     VideoNote,
     Voice,
     WebAppData,
+    Widget,
 )
 from telegram._directmessagestopic import DirectMessagesTopic
 from telegram._poll import PollOptionDeleted
 from telegram._utils.defaultvalue import DEFAULT_NONE
+from telegram._utils.strings import to_camel_case
 from telegram._utils.types import ODVInput
 from telegram.constants import ChatAction, ParseMode
 from telegram.ext import Defaults
@@ -378,6 +387,7 @@ def message(bot):
         {"refunded_payment": RefundedPayment("EUR", 243, "payload", "charge_id", "provider_id")},
         {"paid_star_count": 291},
         {"paid_message_price_changed": PaidMessagePriceChanged(291)},
+        {"paid_messages_waived": PaidMessagesWaived()},
         {"direct_message_price_changed": DirectMessagePriceChanged(True, 100)},
         {
             "checklist": Checklist(
@@ -477,6 +487,9 @@ def message(bot):
                 )
             )
         },
+        {"community_chat_added": CommunityChatAdded(Community(1, "Group"))},
+        {"community_chat_joined": CommunityChatJoined(Community(2, "Group"))},
+        {"community_chat_removed": CommunityChatRemoved()},
         {"chat_owner_changed": ChatOwnerChanged(new_owner=User(4, "Snow", False))},
         {"chat_owner_left": ChatOwnerLeft(new_owner=User(5, "Crash", False))},
         {"sender_tag": "This is a tag"},
@@ -487,7 +500,11 @@ def message(bot):
         {"guest_bot_caller_user": User(10, "hm", False)},
         {"guest_bot_caller_chat": Chat(14, "om")},
         {"guest_query_id": "This is a guest_query_id"},
+        {"ton_wallet_transfer": TonWalletTransfer("tx", "peer", "-10")},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
+        {"widget": Widget("<b>widget</b>", "widget_id", 300, 200, "public", "chat")},
+        {"receiver_user": User(11, "Receiver", False)},
+        {"ephemeral_message_id": 42},
     ],
     ids=[
         "reply",
@@ -565,6 +582,7 @@ def message(bot):
         "refunded_payment",
         "paid_star_count",
         "paid_message_price_changed",
+        "paid_messages_waived",
         "direct_message_price_changed",
         "checklist",
         "checklist_tasks_done",
@@ -579,6 +597,9 @@ def message(bot):
         "suggested_post_approval_failed",
         "suggested_post_info",
         "gift_upgrade_sent",
+        "community_chat_added",
+        "community_chat_joined",
+        "community_chat_removed",
         "chat_owner_changed",
         "chat_owner_left",
         "sender_tag",
@@ -589,7 +610,11 @@ def message(bot):
         "guest_bot_caller_user",
         "guest_bot_caller_chat",
         "guest_query_id",
+        "ton_wallet_transfer",
         "live_photo",
+        "widget",
+        "receiver_user",
+        "ephemeral_message_id",
     ],
 )
 def message_params(bot, request):
@@ -703,6 +728,8 @@ class TestMessageWithoutRequest(MessageTestBase):
             await method(*args, allow_sending_without_reply=True, reply_parameters=42)
 
         async def make_assertion(*args, **kwargs):
+            assert kwargs.get("reply_to_message_id") is None
+            assert kwargs.get("allow_sending_without_reply", DEFAULT_NONE) is DEFAULT_NONE
             return kwargs.get("chat_id"), kwargs.get("reply_parameters")
 
         monkeypatch.setattr(message.get_bot(), bot_method_name, make_assertion)
@@ -898,21 +925,23 @@ class TestMessageWithoutRequest(MessageTestBase):
         a = Message(id_, self.date, self.chat, from_user=self.from_user)
         b = Message(id_, self.date, self.chat, from_user=self.from_user)
         c = Message(id_, self.date, Chat(123, Chat.GROUP), from_user=User(0, "", False))
-        d = Message(0, self.date, self.chat, from_user=self.from_user)
-        e = Update(id_)
+        scheduled = Message(0, self.date, self.chat, from_user=self.from_user)
+        ephemeral = Message(0, self.date, self.chat, ephemeral_message_id=31)
+        edited = Message(0, self.date, self.chat, ephemeral_message_id=31, text="edited")
+        other_ephemeral = Message(0, self.date, self.chat, ephemeral_message_id=32)
 
-        assert a == b
-        assert hash(a) == hash(b)
         assert a is not b
+        for first, second in ((a, b), (ephemeral, edited)):
+            assert first == second
+            assert hash(first) == hash(second)
 
-        assert a != c
-        assert hash(a) != hash(c)
+        for other in (c, scheduled, Update(id_)):
+            assert a != other
+            assert hash(a) != hash(other)
 
-        assert a != d
-        assert hash(a) != hash(d)
-
-        assert a != e
-        assert hash(a) != hash(e)
+        for other in (other_ephemeral, scheduled):
+            assert ephemeral != other
+            assert hash(ephemeral) != hash(other)
 
     def test_bool(self, message, recwarn):
         # Relevant as long as we override MaybeInaccessibleMessage.__bool__
@@ -1593,6 +1622,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             "video_note",
             "voice",
             "venue",
+            "widget",
         ]
 
         for _ in range(3):
@@ -1692,20 +1722,32 @@ class TestMessageWithoutRequest(MessageTestBase):
         )
 
     @pytest.mark.parametrize(
-        ("target_chat_id", "expected"),
-        argvalues=[
-            (None, 3),
-            (3, 3),
-            (-1003, -1003),
-            ("@username", "@username"),
+        ("target_chat_id", "expected", "ephemeral_message_id"),
+        [
+            (None, 3, None),
+            (3, 3, None),
+            (-1003, -1003, None),
+            ("@username", "@username", None),
+            (None, 3, 31),
         ],
     )
-    def test_build_reply_arguments_chat_id_and_message_id(self, message, target_chat_id, expected):
+    def test_build_reply_arguments_chat_id_and_message_id(
+        self, message, target_chat_id, expected, ephemeral_message_id
+    ):
         message.chat.id = 3
-        reply_kwargs = message.build_reply_arguments(target_chat_id=target_chat_id)
-        assert reply_kwargs["chat_id"] == expected
-        assert reply_kwargs["reply_parameters"].chat_id == (None if expected == 3 else 3)
-        assert reply_kwargs["reply_parameters"].message_id == message.message_id
+        message.text = "Hello!"
+        message.ephemeral_message_id = ephemeral_message_id
+        if ephemeral_message_id is not None:
+            message.message_id = 0
+
+        args = message.build_reply_arguments(quote="Hello", target_chat_id=target_chat_id)
+        assert args["chat_id"] == expected
+        params = args["reply_parameters"]
+        assert params.chat_id == (None if expected == 3 else 3)
+        assert params.message_id == (message.message_id if ephemeral_message_id is None else None)
+        assert params.ephemeral_message_id == ephemeral_message_id
+        assert params.quote == "Hello"
+        assert params.quote_position == 0
 
     @pytest.mark.parametrize(
         ("target_chat_id", "message_thread_id", "expected"),
@@ -1780,6 +1822,28 @@ class TestMessageWithoutRequest(MessageTestBase):
         assert reply_parameters.quote_position is quote_position
         assert not reply_parameters.quote_parse_mode
 
+    @pytest.mark.parametrize("do_quote", [None, True, False])
+    async def test_reply_to_ephemeral_message(self, message, monkeypatch, do_quote):
+        message.chat.type = Chat.SUPERGROUP
+        message.business_connection_id = None
+        message.message_id = 0
+        message.ephemeral_message_id = 31
+        ephemeral = EphemeralMessageParameters(receiver_user_id=message.from_user.id)
+
+        async def make_assertion(url, request_data, **kwargs):
+            params = request_data.parameters
+            assert params["ephemeral_message_parameters"] == ephemeral.to_dict()
+            if do_quote is False:
+                assert "reply_parameters" not in params
+            else:
+                assert params["reply_parameters"] == {"ephemeral_message_id": 31}
+            return message.to_dict()
+
+        monkeypatch.setattr(message.get_bot().request, "post", make_assertion)
+        assert await message.reply_text(
+            "reply", do_quote=do_quote, ephemeral_message_parameters=ephemeral
+        )
+
     async def test_reply_text(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
             id_ = kwargs["chat_id"] == message.chat_id
@@ -1803,7 +1867,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -1851,7 +1915,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -1908,7 +1972,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -1968,7 +2032,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_message",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_text, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2088,7 +2152,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_photo",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_photo, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2128,7 +2192,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_live_photo",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_live_photo, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2175,7 +2239,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_audio",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_audio, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2214,7 +2278,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_document",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_document, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2253,7 +2317,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_animation",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_animation, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2292,7 +2356,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_sticker",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_sticker, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2331,7 +2395,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_video",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_video, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2370,7 +2434,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_video_note",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_video_note, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2409,7 +2473,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_voice",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_voice, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2448,7 +2512,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_location",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_location, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2487,7 +2551,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_venue",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_venue, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2526,7 +2590,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             message.get_bot(),
             "send_contact",
             skip_params=["reply_to_message_id"],
-            shortcut_kwargs=["business_connection_id", "direct_messages_topic_id"],
+            shortcut_kwargs=["chat_id", "business_connection_id", "direct_messages_topic_id"],
         )
         assert await check_defaults_handling(
             message.reply_contact, message.get_bot(), no_default_kwargs={"message_thread_id"}
@@ -2575,6 +2639,80 @@ class TestMessageWithoutRequest(MessageTestBase):
 
         await self.check_thread_id_parsing(
             message, message.reply_poll, "send_poll", ["test_poll", ["1", "2", "3"]], monkeypatch
+        )
+
+    async def test_reply_widget(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            html = kwargs["html"] == "<b>widget</b>"
+            return id_ and html
+
+        assert check_shortcut_signature(
+            Message.reply_widget,
+            Bot.send_widget,
+            ["chat_id", "reply_to_message_id"],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_widget,
+            message.get_bot(),
+            "send_widget",
+            skip_params=["reply_to_message_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_widget, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_widget", make_assertion)
+        assert await message.reply_widget(html="<b>widget</b>")
+        await self.check_quote_parsing(
+            message,
+            message.reply_widget,
+            "send_widget",
+            ["<b>widget</b>"],
+            monkeypatch,
+        )
+
+        await self.check_thread_id_parsing(
+            message, message.reply_widget, "send_widget", ["<b>widget</b>"], monkeypatch
+        )
+
+    async def test_reply_shared_widget(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            widget_id = kwargs["widget_id"] == "widget_id"
+            return id_ and widget_id
+
+        assert check_shortcut_signature(
+            Message.reply_shared_widget,
+            Bot.send_shared_widget,
+            ["chat_id", "reply_to_message_id"],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_shared_widget,
+            message.get_bot(),
+            "send_shared_widget",
+            skip_params=["reply_to_message_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_shared_widget, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_shared_widget", make_assertion)
+        assert await message.reply_shared_widget(widget_id="widget_id")
+        await self.check_quote_parsing(
+            message,
+            message.reply_shared_widget,
+            "send_shared_widget",
+            ["widget_id"],
+            monkeypatch,
+        )
+
+        await self.check_thread_id_parsing(
+            message, message.reply_shared_widget, "send_shared_widget", ["widget_id"], monkeypatch
         )
 
     async def test_reply_dice(self, monkeypatch, message):
@@ -2978,6 +3116,42 @@ class TestMessageWithoutRequest(MessageTestBase):
             monkeypatch,
         )
 
+    @pytest.mark.parametrize("field", ["text", "caption", "media", "reply_markup"])
+    async def test_edit_ephemeral(self, offline_ephemeral_message, monkeypatch, field):
+        message = offline_ephemeral_message
+        shortcut_name = f"edit_ephemeral_{field}"
+        shortcut = getattr(message, shortcut_name)
+        bot_method = f"edit_ephemeral_message_{field}"
+        bot = message.get_bot()
+
+        assert check_shortcut_signature(
+            getattr(Message, shortcut_name),
+            getattr(Bot, bot_method),
+            ["chat_id", "receiver_user_id", "ephemeral_message_id"],
+            [],
+        )
+        assert await check_shortcut_call(shortcut, bot, bot_method)
+        assert await check_defaults_handling(shortcut, bot)
+
+        async def make_assertion(**kwargs):
+            assert kwargs["chat_id"] == message.chat_id
+            assert kwargs["receiver_user_id"] == message.receiver_user.id
+            assert kwargs["ephemeral_message_id"] == message.ephemeral_message_id
+            assert kwargs[field] == "new"
+            return True
+
+        monkeypatch.setattr(bot, bot_method, make_assertion)
+        assert await shortcut("new") is True
+
+    async def test_ephemeral_shortcut_missing_ids(self, message):
+        with pytest.raises(RuntimeError, match="ephemeral_message_id"):
+            await message.edit_ephemeral_text("edited")
+
+        message.message_id = 0
+        message.ephemeral_message_id = 31
+        with pytest.raises(RuntimeError, match="receiver_user"):
+            await message.delete()
+
     async def test_edit_text(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
             chat_id = kwargs["chat_id"] == message.chat_id
@@ -3027,6 +3201,33 @@ class TestMessageWithoutRequest(MessageTestBase):
 
         monkeypatch.setattr(message.get_bot(), "edit_message_caption", make_assertion)
         assert await message.edit_caption(caption="new caption")
+
+    async def test_edit_widget_data(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            return (
+                kwargs["chat_id"] == message.chat_id
+                and kwargs["message_id"] == message.message_id
+                and kwargs["public_data"] == "public"
+                and kwargs["chat_data"] == "chat"
+            )
+
+        assert check_shortcut_signature(
+            Message.edit_widget_data,
+            Bot.edit_message_widget_data,
+            ["chat_id", "message_id", "inline_message_id"],
+            [],
+        )
+        assert await check_shortcut_call(
+            message.edit_widget_data,
+            message.get_bot(),
+            "edit_message_widget_data",
+            shortcut_kwargs=["chat_id", "message_id"],
+            skip_params=["inline_message_id"],
+        )
+        assert await check_defaults_handling(message.edit_widget_data, message.get_bot())
+
+        monkeypatch.setattr(message.get_bot(), "edit_message_widget_data", make_assertion)
+        assert await message.edit_widget_data(public_data="public", chat_data="chat")
 
     async def test_edit_checklist(self, monkeypatch, message):
         checklist = InputChecklist(title="My Checklist", tasks=[InputChecklistTask(1, "Task 1")])
@@ -3208,50 +3409,39 @@ class TestMessageWithoutRequest(MessageTestBase):
         monkeypatch.setattr(message.get_bot(), "get_game_high_scores", make_assertion)
         assert await message.get_game_high_scores(user_id=1)
 
-    @pytest.mark.parametrize("business_connection_id", [None, "123456789"])
-    async def test_delete(self, monkeypatch, message, business_connection_id):
-        message = deepcopy(message)
-        with unfrozen(message):
-            message.business_connection_id = business_connection_id
-
-        async def make_assertion(*_, **kwargs):
-            url: str = kwargs.get("url")
-            data = kwargs.get("request_data").parameters
-
-            if not message.business_connection_id:
-                endpoint = url.endswith("deleteMessage")
-                chat_id = data.get("chat_id") == message.chat_id
-                message_id = data.get("message_id") == message.message_id
-                return endpoint and chat_id and message_id
-
-            endpoint = url.endswith("deleteBusinessMessages")
-            business_connection_id = (
-                data.get("business_connection_id") == message.business_connection_id
-            )
-            message_ids = data.get("message_ids") == [message.message_id]
-            return business_connection_id and message_ids and endpoint
-
-        monkeypatch.setattr(message.get_bot().request, "post", make_assertion)
-
-        if not message.business_connection_id:
-            assert check_shortcut_signature(
-                Message.delete, Bot.delete_message, ["chat_id", "message_id"], []
-            )
-            assert await check_shortcut_call(message.delete, message.get_bot(), "delete_message")
-            assert await check_defaults_handling(message.delete, message.get_bot())
-            assert await message.delete()
+    @pytest.mark.parametrize(
+        "bot_method",
+        [Bot.delete_message, Bot.delete_business_messages, Bot.delete_ephemeral_message],
+    )
+    async def test_delete(self, monkeypatch, message, offline_ephemeral_message, bot_method):
+        if bot_method is Bot.delete_business_messages:
+            expected = {
+                "business_connection_id": message.business_connection_id,
+                "message_ids": [message.message_id],
+            }
+        elif bot_method is Bot.delete_ephemeral_message:
+            message = offline_ephemeral_message
+            expected = {
+                "chat_id": message.chat_id,
+                "receiver_user_id": message.receiver_user.id,
+                "ephemeral_message_id": message.ephemeral_message_id,
+            }
         else:
-            assert check_shortcut_signature(
-                Message.delete,
-                Bot.delete_business_messages,
-                ["business_connection_id", "message_ids"],
-                [],
-            )
-            assert await check_shortcut_call(
-                message.delete, message.get_bot(), "delete_business_messages"
-            )
-            assert await check_defaults_handling(message.delete, message.get_bot())
-            assert await message.delete()
+            message.business_connection_id = None
+            expected = {"chat_id": message.chat_id, "message_id": message.message_id}
+
+        bot = message.get_bot()
+        assert check_shortcut_signature(Message.delete, bot_method, list(expected), [])
+        assert await check_shortcut_call(message.delete, bot, bot_method.__name__)
+        assert await check_defaults_handling(message.delete, bot)
+
+        async def make_assertion(url, request_data, **kwargs):
+            assert url.endswith(f"/{to_camel_case(bot_method.__name__)}")
+            assert request_data.parameters == expected
+            return True
+
+        monkeypatch.setattr(bot.request, "post", make_assertion)
+        assert await message.delete() is True
 
     async def test_stop_poll(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
