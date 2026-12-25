@@ -22,7 +22,7 @@ import random
 import pytest
 
 from telegram import MessageEntity, User
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import MessageEntityType
 
 
@@ -45,7 +45,7 @@ def message_entity(request):
     unix_time = None
     if type_ == MessageEntity.DATE_TIME:
         date_time_format = "wDT"
-        unix_time = dtm.datetime.now(tz=UTC)
+        unix_time = dtm.datetime.now(tz=dtm.UTC)
     return MessageEntity(
         type_,
         1,

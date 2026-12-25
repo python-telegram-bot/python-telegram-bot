@@ -21,7 +21,7 @@ import datetime as dtm
 import pytest
 
 from telegram import ChatInviteLink, User
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.warnings import PTBDeprecationWarning
 
 
@@ -127,15 +127,9 @@ class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase):
         invite_link_bot = ChatInviteLink.de_json(json_dict, offline_bot)
         invite_link_tz = ChatInviteLink.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        invite_offset = invite_link_tz.expire_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            invite_link_tz.expire_date.replace(tzinfo=None)
-        )
-
-        assert invite_link_raw.expire_date.tzinfo == UTC
-        assert invite_link_bot.expire_date.tzinfo == UTC
-        assert invite_offset == tz_bot_offset
+        assert invite_link_raw.expire_date.tzinfo is dtm.UTC
+        assert invite_link_bot.expire_date.tzinfo is dtm.UTC
+        assert invite_link_tz.expire_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, invite_link):
         invite_link_dict = invite_link.to_dict()

@@ -36,7 +36,6 @@ from telegram import (
     Update,
     User,
 )
-from telegram._utils.datetime import UTC
 from telegram.ext import CallbackContext, JobQueue, MessageReactionHandler
 from tests.auxil.slots import mro_slots
 from tests.conftest import unfrozen
@@ -75,7 +74,7 @@ def false_update(request):
 
 @pytest.fixture(scope="class")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="class")

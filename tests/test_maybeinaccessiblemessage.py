@@ -21,7 +21,7 @@ import datetime as dtm
 import pytest
 
 from telegram import Chat, MaybeInaccessibleMessage
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ZERO_DATE
 from tests.auxil.slots import mro_slots
 
@@ -84,17 +84,9 @@ class TestMaybeInaccessibleMessageWithoutRequest(MaybeInaccessibleMessageTestBas
         maybe_inaccessible_message_bot = MaybeInaccessibleMessage.de_json(json_dict, offline_bot)
         maybe_inaccessible_message_bot_tz = MaybeInaccessibleMessage.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        maybe_inaccessible_message_bot_tz_offset = (
-            maybe_inaccessible_message_bot_tz.date.utcoffset()
-        )
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            maybe_inaccessible_message_bot_tz.date.replace(tzinfo=None)
-        )
-
-        assert maybe_inaccessible_message_raw.date.tzinfo == UTC
-        assert maybe_inaccessible_message_bot.date.tzinfo == UTC
-        assert maybe_inaccessible_message_bot_tz_offset == tz_bot_offset
+        assert maybe_inaccessible_message_raw.date.tzinfo is dtm.UTC
+        assert maybe_inaccessible_message_bot.date.tzinfo is dtm.UTC
+        assert maybe_inaccessible_message_bot_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_de_json_zero_date(self, offline_bot):
         json_dict = {

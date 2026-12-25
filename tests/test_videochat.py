@@ -27,7 +27,7 @@ from telegram import (
     VideoChatScheduled,
     VideoChatStarted,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.warnings import PTBDeprecationWarning
 
 
@@ -180,15 +180,9 @@ class TestVideoChatScheduledWithoutRequest:
         videochat_bot = VideoChatScheduled.de_json(json_dict, offline_bot)
         videochat_tz = VideoChatScheduled.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        videochat_offset = videochat_tz.start_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            videochat_tz.start_date.replace(tzinfo=None)
-        )
-
-        assert videochat_raw.start_date.tzinfo == UTC
-        assert videochat_bot.start_date.tzinfo == UTC
-        assert videochat_offset == tz_bot_offset
+        assert videochat_raw.start_date.tzinfo is dtm.UTC
+        assert videochat_bot.start_date.tzinfo is dtm.UTC
+        assert videochat_tz.start_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self):
         video_chat_scheduled = VideoChatScheduled(self.start_date)

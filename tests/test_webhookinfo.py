@@ -22,7 +22,7 @@ import time
 import pytest
 
 from telegram import LoginUrl, WebhookInfo
-from telegram._utils.datetime import UTC, from_timestamp
+from telegram._utils.datetime import from_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -108,24 +108,13 @@ class TestWebhookInfoWithoutRequest(WebhookInfoTestBase):
         webhook_info_raw = WebhookInfo.de_json(json_dict, raw_bot)
         webhook_info_tz = WebhookInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        last_error_date_offset = webhook_info_tz.last_error_date.utcoffset()
-        last_error_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            webhook_info_tz.last_error_date.replace(tzinfo=None)
-        )
+        assert webhook_info_raw.last_error_date.tzinfo is dtm.UTC
+        assert webhook_info_bot.last_error_date.tzinfo is dtm.UTC
+        assert webhook_info_tz.last_error_date.tzinfo is tz_bot.defaults.tzinfo
 
-        sync_error_date_offset = webhook_info_tz.last_synchronization_error_date.utcoffset()
-        sync_error_date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            webhook_info_tz.last_synchronization_error_date.replace(tzinfo=None)
-        )
-
-        assert webhook_info_raw.last_error_date.tzinfo == UTC
-        assert webhook_info_bot.last_error_date.tzinfo == UTC
-        assert last_error_date_offset == last_error_tz_bot_offset
-
-        assert webhook_info_raw.last_synchronization_error_date.tzinfo == UTC
-        assert webhook_info_bot.last_synchronization_error_date.tzinfo == UTC
-        assert sync_error_date_offset == sync_error_date_tz_bot_offset
+        assert webhook_info_raw.last_synchronization_error_date.tzinfo is dtm.UTC
+        assert webhook_info_bot.last_synchronization_error_date.tzinfo is dtm.UTC
+        assert webhook_info_tz.last_synchronization_error_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_always_tuple_allowed_updates(self):
         webhook_info = WebhookInfo(

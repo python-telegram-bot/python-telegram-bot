@@ -27,7 +27,7 @@ from telegram import (
     TransactionPartnerUser,
     User,
 )
-from telegram._utils.datetime import UTC, from_timestamp, to_timestamp
+from telegram._utils.datetime import from_timestamp, to_timestamp
 
 
 def star_transaction_factory():
@@ -60,7 +60,7 @@ class StarTransactionTestBase:
     id = "2"
     amount = 2
     nanostar_amount = 365
-    date = to_timestamp(dtm.datetime(2024, 1, 1, 0, 0, 0, 0, tzinfo=UTC))
+    date = to_timestamp(dtm.datetime(2024, 1, 1, 0, 0, 0, 0, tzinfo=dtm.UTC))
     source = TransactionPartnerUser(
         transaction_type="premium_purchase",
         user=User(
@@ -99,13 +99,9 @@ class TestStarTransactionWithoutRequest(StarTransactionTestBase):
         st_bot = StarTransaction.de_json(json_dict, offline_bot)
         st_tz = StarTransaction.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        st_offset = st_tz.date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(st_tz.date.replace(tzinfo=None))
-
-        assert st_raw.date.tzinfo == UTC
-        assert st_bot.date.tzinfo == UTC
-        assert st_offset == tz_bot_offset
+        assert st_raw.date.tzinfo is dtm.UTC
+        assert st_bot.date.tzinfo is dtm.UTC
+        assert st_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, star_transaction):
         expected_dict = {

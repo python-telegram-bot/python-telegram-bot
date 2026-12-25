@@ -33,7 +33,7 @@ from telegram import (
     User,
     UserChatBoosts,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ChatBoostSources
 from telegram.request import RequestData
 from tests.auxil.dummy_objects import get_dummy_object_json_dict
@@ -279,13 +279,9 @@ class TestChatBoostWithoutRequest(ChatBoostDefaults):
         cb_raw = ChatBoost.de_json(json_dict, raw_bot)
         cb_tz = ChatBoost.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        message_offset = cb_tz.add_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(cb_tz.add_date.replace(tzinfo=None))
-
-        assert cb_raw.add_date.tzinfo == UTC
-        assert cb_bot.add_date.tzinfo == UTC
-        assert message_offset == tz_bot_offset
+        assert cb_raw.add_date.tzinfo is dtm.UTC
+        assert cb_bot.add_date.tzinfo is dtm.UTC
+        assert cb_tz.add_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_boost):
         chat_boost_dict = chat_boost.to_dict()
@@ -424,13 +420,9 @@ class TestChatBoostRemovedWithoutRequest(ChatBoostDefaults):
         cbr_raw = ChatBoostRemoved.de_json(json_dict, raw_bot)
         cbr_tz = ChatBoostRemoved.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredictable
-        message_offset = cbr_tz.remove_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(cbr_tz.remove_date.replace(tzinfo=None))
-
-        assert cbr_raw.remove_date.tzinfo == UTC
-        assert cbr_bot.remove_date.tzinfo == UTC
-        assert message_offset == tz_bot_offset
+        assert cbr_raw.remove_date.tzinfo is dtm.UTC
+        assert cbr_bot.remove_date.tzinfo is dtm.UTC
+        assert cbr_tz.remove_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_boost_removed):
         chat_boost_removed_dict = chat_boost_removed.to_dict()
