@@ -4701,7 +4701,7 @@ class Message(MaybeInaccessibleMessage):
                 escaped_text = escape(text)
 
             if entity.type == MessageEntity.TEXT_LINK:
-                insert = f'<a href="{entity.url}">{escaped_text}</a>'
+                insert = f'<a href="{escape(entity.url or "")}">{escaped_text}</a>'
             elif entity.type == MessageEntity.TEXT_MENTION and entity.user:
                 insert = f'<a href="tg://user?id={entity.user.id}">{escaped_text}</a>'
             elif entity.type == MessageEntity.URL and urled:
@@ -4718,7 +4718,8 @@ class Message(MaybeInaccessibleMessage):
                 insert = f"<code>{escaped_text}</code>"
             elif entity.type == MessageEntity.PRE:
                 if entity.language:
-                    insert = f'<pre><code class="{entity.language}">{escaped_text}</code></pre>'
+                    escaped_language = escape(entity.language)
+                    insert = f'<pre><code class="{escaped_language}">{escaped_text}</code></pre>'
                 else:
                     insert = f"<pre>{escaped_text}</pre>"
             elif entity.type == MessageEntity.UNDERLINE:
@@ -4728,12 +4729,15 @@ class Message(MaybeInaccessibleMessage):
             elif entity.type == MessageEntity.SPOILER:
                 insert = f'<span class="tg-spoiler">{escaped_text}</span>'
             elif entity.type == MessageEntity.CUSTOM_EMOJI:
-                insert = f'<tg-emoji emoji-id="{entity.custom_emoji_id}">{escaped_text}</tg-emoji>'
+                insert = (
+                    f'<tg-emoji emoji-id="{escape(entity.custom_emoji_id or "")}">'
+                    f"{escaped_text}</tg-emoji>"
+                )
             elif entity.type == MessageEntity.DATE_TIME:
                 if entity.date_time_format:
                     insert = (
                         f'<tg-time unix="{to_timestamp(entity.unix_time)}" '
-                        f'format="{entity.date_time_format}">{escaped_text}</tg-time>'
+                        f'format="{escape(entity.date_time_format)}">{escaped_text}</tg-time>'
                     )
                 else:
                     insert = (
@@ -4781,6 +4785,9 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 20.8
            Blockquote entities are now supported.
 
+        .. versionchanged:: NEXT.VERSION
+           Entity attribute values are now escaped in the generated HTML.
+
         Returns:
             :obj:`str`: Message text with entities formatted as HTML.
 
@@ -4805,6 +4812,9 @@ class Message(MaybeInaccessibleMessage):
 
         .. versionchanged:: 20.8
            Blockquote entities are now supported.
+
+        .. versionchanged:: NEXT.VERSION
+           Entity attribute values are now escaped in the generated HTML.
 
         Returns:
             :obj:`str`: Message text with entities formatted as HTML.
@@ -4832,6 +4842,9 @@ class Message(MaybeInaccessibleMessage):
         .. versionchanged:: 20.8
            Blockquote entities are now supported.
 
+        .. versionchanged:: NEXT.VERSION
+           Entity attribute values are now escaped in the generated HTML.
+
         Returns:
             :obj:`str`: Message caption with caption entities formatted as HTML.
         """
@@ -4856,6 +4869,9 @@ class Message(MaybeInaccessibleMessage):
 
         .. versionchanged:: 20.8
            Blockquote entities are now supported.
+
+        .. versionchanged:: NEXT.VERSION
+           Entity attribute values are now escaped in the generated HTML.
 
         Returns:
             :obj:`str`: Message caption with caption entities formatted as HTML.
@@ -4934,8 +4950,14 @@ class Message(MaybeInaccessibleMessage):
             elif entity.type == MessageEntity.TEXT_MENTION and entity.user:
                 insert = f"[{escaped_text}](tg://user?id={entity.user.id})"
             elif entity.type == MessageEntity.URL and urled:
-                link = text if version == 1 else escaped_text
-                insert = f"[{link}]({text})"
+                if version == 1:
+                    link = url = text
+                else:
+                    link = escaped_text
+                    url = escape_markdown(
+                        text, version=version, entity_type=MessageEntity.TEXT_LINK
+                    )
+                insert = f"[{link}]({url})"
             elif entity.type == MessageEntity.BOLD:
                 insert = f"*{escaped_text}*"
             elif entity.type == MessageEntity.ITALIC:

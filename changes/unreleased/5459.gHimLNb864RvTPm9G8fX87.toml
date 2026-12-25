@@ -1,0 +1,5 @@
+internal = "Update Pylint to v4.2.0"
+[[pull_requests]]
+uid = "5459"
+author_uids = ["renovate[bot]"]
+closes_threads = []

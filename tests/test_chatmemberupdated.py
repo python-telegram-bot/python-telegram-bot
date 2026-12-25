@@ -32,7 +32,7 @@ from telegram import (
     ChatMemberUpdated,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +72,7 @@ def new_chat_member(user):
 
 @pytest.fixture(scope="module")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="module")
@@ -167,15 +167,9 @@ class TestChatMemberUpdatedWithoutRequest(ChatMemberUpdatedTestBase):
         chat_member_updated_raw = ChatMemberUpdated.de_json(json_dict, raw_bot)
         chat_member_updated_tz = ChatMemberUpdated.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        message_offset = chat_member_updated_tz.date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            chat_member_updated_tz.date.replace(tzinfo=None)
-        )
-
-        assert chat_member_updated_raw.date.tzinfo == UTC
-        assert chat_member_updated_bot.date.tzinfo == UTC
-        assert message_offset == tz_bot_offset
+        assert chat_member_updated_raw.date.tzinfo is dtm.UTC
+        assert chat_member_updated_bot.date.tzinfo is dtm.UTC
+        assert chat_member_updated_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_updated):
         chat_member_updated_dict = chat_member_updated.to_dict()

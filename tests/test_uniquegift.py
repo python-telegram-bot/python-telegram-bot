@@ -34,7 +34,7 @@ from telegram import (
     UniqueGiftModel,
     UniqueGiftSymbol,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import UniqueGiftInfoOrigin, UniqueGiftModelRarity
 
 
@@ -522,7 +522,7 @@ class UniqueGiftInfoTestBase:
     transfer_star_count = 10
     last_resale_currency = "XTR"
     last_resale_amount = 1234
-    next_transfer_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    next_transfer_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
@@ -577,15 +577,9 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
         unique_gift_info_offline = UniqueGiftInfo.de_json(json_dict, offline_bot)
         unique_gift_info_tz = UniqueGiftInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        unique_gift_info_tz_offset = unique_gift_info_tz.next_transfer_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            unique_gift_info_tz.next_transfer_date.replace(tzinfo=None)
-        )
-
-        assert unique_gift_info_raw.next_transfer_date.tzinfo == UTC
-        assert unique_gift_info_offline.next_transfer_date.tzinfo == UTC
-        assert unique_gift_info_tz_offset == tz_bot_offset
+        assert unique_gift_info_raw.next_transfer_date.tzinfo is dtm.UTC
+        assert unique_gift_info_offline.next_transfer_date.tzinfo is dtm.UTC
+        assert unique_gift_info_tz.next_transfer_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, unique_gift_info):
         json_dict = unique_gift_info.to_dict()
