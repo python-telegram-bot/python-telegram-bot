@@ -28,6 +28,10 @@
 
 .. |chat_id_ephemeral| replace:: |chat_id| Required unless the message is sent as an ephemeral reply to a callback query.
 
+.. |chat_id_optional| replace:: Now optional in accordance with Bot API 10.4.
+
+.. |chat_id_optional_reordered| replace:: Now optional and placed after the required arguments in accordance with Bot API 10.4.
+
 .. |chat_id_channel| replace:: Unique identifier for the target chat or username of the target channel in the format ``@username``.
 
 .. |chat_id_group| replace:: Unique identifier for the target chat or username of the target supergroup in the format ``@username``.

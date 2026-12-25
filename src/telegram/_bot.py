@@ -1069,7 +1069,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             parse_mode (:obj:`str`, optional): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
@@ -1553,7 +1553,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             caption (:obj:`str`, optional): Photo caption (may also be used when resending photos
                 by file_id), 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH`
                 characters after entities parsing.
@@ -1730,7 +1730,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             caption (:obj:`str`, optional): Audio caption,
                 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
                 entities parsing.
@@ -1911,7 +1911,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             caption (:obj:`str`, optional): Document caption (may also be used when resending
                 documents by file_id), 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH`
                 characters after entities parsing.
@@ -2070,7 +2070,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             emoji (:obj:`str`, optional): Emoji associated with the sticker; only for just
                 uploaded stickers
 
@@ -2231,7 +2231,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent video
                 in seconds.
 
@@ -2433,7 +2433,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent video
                 in seconds.
 
@@ -2601,7 +2601,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent
                 animation in seconds.
 
@@ -2792,7 +2792,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             caption (:obj:`str`, optional): Voice message caption,
                 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
                 entities parsing.
@@ -3125,7 +3125,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional.
+                    |chat_id_optional|
             latitude (:obj:`float`, optional): Latitude of location.
             longitude (:obj:`float`, optional): Longitude of location.
             horizontal_accuracy (:obj:`int`, optional): The radius of uncertainty for the location,
@@ -3468,7 +3468,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional.
+                    |chat_id_optional|
             latitude (:obj:`float`, optional): Latitude of venue.
             longitude (:obj:`float`, optional): Longitude of venue.
             title (:obj:`str`, optional): Name of the venue.
@@ -3638,7 +3638,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional.
+                    |chat_id_optional|
             phone_number (:obj:`str`, optional): Contact's phone number.
             first_name (:obj:`str`, optional): Contact's first name.
             last_name (:obj:`str`, optional): Contact's last name.
@@ -13079,7 +13079,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
             chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
 
                 .. versionchanged:: NEXT.VERSION
-                    Now optional and placed after the required arguments.
+                    |chat_id_optional_reordered|
             business_connection_id (:obj:`str`, optional): |business_id_str|
             message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
