@@ -1,0 +1,5 @@
+bugfixes = "Do not end a conversation that was started while the `ConversationHandler` timeout handlers were running."
+[[pull_requests]]
+uid = "5451"
+author_uids = ["FranprzDev"]
+closes_threads = []

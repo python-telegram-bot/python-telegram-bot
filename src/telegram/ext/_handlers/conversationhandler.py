@@ -954,4 +954,9 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
                         stacklevel=2,
                     )
 
-        self._update_state(self.END, ctxt.conversation_key)
+        # A new timeout job is scheduled for every update that keeps the conversation
+        # going, so one being present means the conversation moved on while the handlers
+        # above ran. That conversation did not time out, and ending it here would drop
+        # it: the job that just finished belongs to the state it was scheduled for.
+        if ctxt.conversation_key not in self._timeout_jobs:
+            self._update_state(self.END, ctxt.conversation_key)

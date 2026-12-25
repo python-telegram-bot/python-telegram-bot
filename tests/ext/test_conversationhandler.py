@@ -1226,6 +1226,61 @@ class TestConversationHandler:
             )
             assert caplog.records[0].exc_info[1] is None
 
+    async def test_timeout_does_not_end_a_conversation_started_while_it_runs(
+        self, app, bot, user1
+    ):
+        """A conversation started while the TIMEOUT handlers run must survive them."""
+        timeout_running = asyncio.Event()
+        release_timeout = asyncio.Event()
+
+        async def timeout_cb(update, context):
+            timeout_running.set()
+            await release_timeout.wait()
+
+        handler = ConversationHandler(
+            entry_points=self.entry_points,
+            states={
+                self.THIRSTY: [],
+                ConversationHandler.TIMEOUT: [TypeHandler(Update, timeout_cb)],
+            },
+            fallbacks=self.fallbacks,
+            conversation_timeout=0.2,
+            allow_reentry=True,
+        )
+        app.add_handler(handler)
+
+        start_message = Message(
+            0,
+            None,
+            self.group,
+            from_user=user1,
+            text="/start",
+            entities=[
+                MessageEntity(type=MessageEntity.BOT_COMMAND, offset=0, length=len("/start"))
+            ],
+        )
+        start_message.set_bot(bot)
+
+        key = (self.group.id, user1.id)
+        async with app:
+            await app.start()
+            await app.process_update(Update(update_id=0, message=start_message))
+            assert handler._conversations[key] == self.THIRSTY
+
+            # The conversation times out and the TIMEOUT handler starts running.
+            await asyncio.wait_for(timeout_running.wait(), 2)
+
+            # While it runs, the user starts a new conversation. This one did not
+            # time out, so the handler that just finished must not end it.
+            await app.process_update(Update(update_id=1, message=start_message))
+            assert handler._conversations[key] == self.THIRSTY
+
+            release_timeout.set()
+            await asyncio.sleep(0.05)
+
+            assert handler._conversations.get(key) == self.THIRSTY
+            await app.stop()
+
     async def test_conversation_timeout(self, app, bot, user1):
         handler = ConversationHandler(
             entry_points=self.entry_points,
