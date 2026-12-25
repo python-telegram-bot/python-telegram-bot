@@ -64,12 +64,15 @@ __all__ = [
     "ChatLimit",
     "ChatMemberStatus",
     "ChatPhotoSize",
+    "ChatShareThemeLimit",
+    "ChatShareThemeType",
     "ChatSubscriptionLimit",
     "ChatType",
     "ContactLimit",
     "CustomEmojiStickerLimit",
     "DiceEmoji",
     "DiceLimit",
+    "EmojiType",
     "FileSizeLimit",
     "FloodLimit",
     "ForumIconColor",
@@ -1048,6 +1051,34 @@ class ChatLimit(IntEnum):
     """
 
 
+class ChatShareThemeLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatShareThemeEmoji`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MAX_EMOJIS = 6
+    """:obj:`int`: Maximum number of regular or custom emoji in a theme."""
+
+
+class ChatShareThemeType(StringEnum):
+    """This enum contains the available types of :class:`telegram.ChatShareTheme`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    EMOJI = "emoji"
+    """:obj:`str`: The type of :class:`telegram.ChatShareThemeEmoji`."""
+    UNIQUE_GIFT = "unique_gift"
+    """:obj:`str`: The type of :class:`telegram.ChatShareThemeUniqueGift`."""
+
+
 class ChatSubscriptionLimit(IntEnum):
     """This enum contains limitations for
     :paramref:`telegram.Bot.create_chat_subscription_invite_link.subscription_period` and
@@ -1284,6 +1315,21 @@ class DiceLimit(IntEnum):
     :class:`telegram.Dice` if :paramref:`~telegram.Dice.emoji` is
     :tg-const:`telegram.constants.DiceEmoji.SLOT_MACHINE`.
     """
+
+
+class EmojiType(StringEnum):
+    """This enum contains the available types of :class:`telegram.EmojiType`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    EMOJI = "emoji"
+    """:obj:`str`: The type of :class:`telegram.EmojiTypeEmoji`."""
+    CUSTOM_EMOJI = "custom_emoji"
+    """:obj:`str`: The type of :class:`telegram.EmojiTypeCustomEmoji`."""
 
 
 class FileSizeLimit(IntEnum):

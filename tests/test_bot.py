@@ -46,6 +46,8 @@ from telegram import (
     ChatFullInfo,
     ChatInviteLink,
     ChatPermissions,
+    ChatShareThemeBackdrop,
+    ChatShareThemeBackdrops,
     Dice,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -2965,6 +2967,17 @@ class TestBotWithoutRequest:
 
         await offline_bot.remove_chat_verification(1234)
 
+    async def test_get_chat_share_theme_backdrops(self, offline_bot, monkeypatch):
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/getChatShareThemeBackdrops")
+            assert request_data.json_parameters == {}
+            return {"backdrops": []}
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        result = await offline_bot.get_chat_share_theme_backdrops()
+        assert isinstance(result, ChatShareThemeBackdrops)
+        assert result.backdrops == ()
+
     async def test_get_my_star_balance(self, offline_bot, monkeypatch):
         sa = StarAmount(1000).to_json()
 
@@ -5268,6 +5281,11 @@ class TestBotWithRequest:
         assert edited_link.name == "sub_name_2"
         assert sub_link.subscription_period == 2592000
         assert sub_link.subscription_price == 13
+
+    async def test_get_chat_share_theme_backdrops(self, bot):
+        result = await bot.get_chat_share_theme_backdrops()
+        assert isinstance(result, ChatShareThemeBackdrops)
+        assert all(isinstance(item, ChatShareThemeBackdrop) for item in result.backdrops)
 
     async def test_get_my_star_balance(self, bot):
         balance = await bot.get_my_star_balance()

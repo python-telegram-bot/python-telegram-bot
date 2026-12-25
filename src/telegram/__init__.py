@@ -87,6 +87,11 @@ __all__ = (
     "ChatOwnerLeft",
     "ChatPermissions",
     "ChatPhoto",
+    "ChatShareTheme",
+    "ChatShareThemeBackdrop",
+    "ChatShareThemeBackdrops",
+    "ChatShareThemeEmoji",
+    "ChatShareThemeUniqueGift",
     "ChatShared",
     "Checklist",
     "ChecklistTask",
@@ -106,6 +111,9 @@ __all__ = (
     "DirectMessagesTopic",
     "DisabledButton",
     "Document",
+    "EmojiType",
+    "EmojiTypeCustomEmoji",
+    "EmojiTypeEmoji",
     "EncryptedCredentials",
     "EncryptedPassportElement",
     "ExternalReplyInfo",
@@ -392,6 +400,7 @@ __lazy_modules__: list[str] = [
     "telegram._chatmemberupdated",
     "telegram._chatowner",
     "telegram._chatpermissions",
+    "telegram._chatsharetheme",
     "telegram._checklists",
     "telegram._choseninlineresult",
     "telegram._community",
@@ -400,6 +409,7 @@ __lazy_modules__: list[str] = [
     "telegram._directmessagepricechanged",
     "telegram._directmessagestopic",
     "telegram._disabledbutton",
+    "telegram._emojitype",
     "telegram._files.animation",
     "telegram._files.audio",
     "telegram._files.chatphoto",
@@ -598,6 +608,13 @@ from ._chatmember import (
 from ._chatmemberupdated import ChatMemberUpdated
 from ._chatowner import ChatOwnerChanged, ChatOwnerLeft
 from ._chatpermissions import ChatPermissions
+from ._chatsharetheme import (
+    ChatShareTheme,
+    ChatShareThemeBackdrop,
+    ChatShareThemeBackdrops,
+    ChatShareThemeEmoji,
+    ChatShareThemeUniqueGift,
+)
 from ._checklists import Checklist, ChecklistTask, ChecklistTasksAdded, ChecklistTasksDone
 from ._choseninlineresult import ChosenInlineResult
 from ._community import Community, CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
@@ -606,6 +623,7 @@ from ._dice import Dice
 from ._directmessagepricechanged import DirectMessagePriceChanged
 from ._directmessagestopic import DirectMessagesTopic
 from ._disabledbutton import DisabledButton
+from ._emojitype import EmojiType, EmojiTypeCustomEmoji, EmojiTypeEmoji
 from ._files.animation import Animation
 from ._files.audio import Audio
 from ._files.chatphoto import ChatPhoto
