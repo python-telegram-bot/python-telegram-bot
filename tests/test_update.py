@@ -23,6 +23,7 @@ from copy import deepcopy
 import pytest
 
 from telegram import (
+    BotSubscriptionUpdated,
     BusinessBotRights,
     BusinessConnection,
     BusinessMessagesDeleted,
@@ -158,6 +159,11 @@ managed_bot = ManagedBotUpdated(
     user=User(1, "creator", True),
     bot=User(2, "bot", True),
 )
+subscription = BotSubscriptionUpdated(
+    user=User(1, "subscriber", False),
+    invoice_payload="monthly",
+    state=BotSubscriptionUpdated.ACTIVE,
+)
 guest_message = Message(
     1,
     dtm.datetime.now(dtm.UTC).replace(tzinfo=None),
@@ -240,6 +246,7 @@ params = [
     {"purchased_paid_media": purchased_paid_media},
     {"managed_bot": managed_bot},
     {"guest_message": guest_message},
+    {"subscription": subscription},
     {"widget_query": widget_query},
     {"shared_widget_query": shared_widget_query},
     # Must be last to conform with `ids` below!
@@ -272,6 +279,7 @@ all_types = (
     "purchased_paid_media",
     "managed_bot",
     "guest_message",
+    "subscription",
     "widget_query",
     "shared_widget_query",
 )
@@ -350,6 +358,7 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.business_connection is not None
             or update.purchased_paid_media is not None
             or update.managed_bot is not None
+            or update.subscription is not None
             or update.shared_widget_query is not None
         ):
             assert chat.id == 1
@@ -491,6 +500,7 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.business_connection is not None
             or update.purchased_paid_media is not None
             or update.managed_bot is not None
+            or update.subscription is not None
             or update.widget_query is not None
             or update.shared_widget_query is not None
         ):

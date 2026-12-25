@@ -2032,6 +2032,7 @@ class StatusUpdate:
                 or StatusUpdate.NEW_CHAT_PHOTO.check_update(update)
                 or StatusUpdate.NEW_CHAT_TITLE.check_update(update)
                 or StatusUpdate.PAID_MESSAGE_PRICE_CHANGED.check_update(update)
+                or StatusUpdate.PAID_MESSAGES_WAIVED.check_update(update)
                 or StatusUpdate.PINNED_MESSAGE.check_update(update)
                 or StatusUpdate.POLL_OPTION_ADDED.check_update(update)
                 or StatusUpdate.POLL_OPTION_DELETED.check_update(update)
@@ -2414,6 +2415,18 @@ class StatusUpdate:
     """Messages that contain :attr:`telegram.Message.paid_message_price_changed`.
 
     .. versionadded:: 22.1
+    """
+
+    class _PaidMessagesWaived(MessageFilter):
+        __slots__ = ()
+
+        def filter(self, message: Message) -> bool:
+            return bool(message.paid_messages_waived)
+
+    PAID_MESSAGES_WAIVED = _PaidMessagesWaived(name="filters.StatusUpdate.PAID_MESSAGES_WAIVED")
+    """Messages that contain :attr:`telegram.Message.paid_messages_waived`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
     class _PinnedMessage(MessageFilter):

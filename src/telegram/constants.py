@@ -50,6 +50,7 @@ __all__ = [
     "BotCommandScopeType",
     "BotDescriptionLimit",
     "BotNameLimit",
+    "BotSubscriptionState",
     "BulkRequestLimit",
     "BusinessLimit",
     "CallbackQueryLimit",
@@ -63,12 +64,15 @@ __all__ = [
     "ChatLimit",
     "ChatMemberStatus",
     "ChatPhotoSize",
+    "ChatShareThemeLimit",
+    "ChatShareThemeType",
     "ChatSubscriptionLimit",
     "ChatType",
     "ContactLimit",
     "CustomEmojiStickerLimit",
     "DiceEmoji",
     "DiceLimit",
+    "EmojiType",
     "FileSizeLimit",
     "FloodLimit",
     "ForumIconColor",
@@ -147,7 +151,6 @@ import sys
 from enum import Enum
 from typing import Final, NamedTuple
 
-from telegram._utils.datetime import UTC
 from telegram._utils.enum import FloatEnum, IntEnum, StringEnum
 
 
@@ -208,7 +211,7 @@ SUPPORTED_WEBHOOK_PORTS: Final[list[int]] = [443, 80, 88, 8443]
 #  and :class:`telegram.ChecklistTask`.
 #:
 #: .. versionadded:: 20.8
-ZERO_DATE: Final[dtm.datetime] = dtm.datetime(1970, 1, 1, tzinfo=UTC)
+ZERO_DATE: Final[dtm.datetime] = dtm.datetime(1970, 1, 1, tzinfo=dtm.UTC)
 
 
 class AccentColor(Enum):
@@ -721,6 +724,23 @@ class BotNameLimit(IntEnum):
     """
 
 
+class BotSubscriptionState(StringEnum):
+    """This enum contains the available states for :attr:`telegram.BotSubscriptionUpdated.state`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ACTIVE = "active"
+    """:obj:`str`: The user re-enabled a previously canceled subscription."""
+    CANCELED = "canceled"
+    """:obj:`str`: The user canceled the subscription."""
+    FAILED = "failed"
+    """:obj:`str`: Payment for the subscription failed."""
+
+
 class BulkRequestLimit(IntEnum):
     """This enum contains limitations for :meth:`telegram.Bot.delete_messages`,
     :meth:`telegram.Bot.forward_messages` and :meth:`telegram.Bot.copy_messages`. The enum members
@@ -1032,6 +1052,34 @@ class ChatLimit(IntEnum):
     """
 
 
+class ChatShareThemeLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.ChatShareThemeEmoji`. The enum
+    members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MAX_EMOJIS = 6
+    """:obj:`int`: Maximum number of regular or custom emoji in a theme."""
+
+
+class ChatShareThemeType(StringEnum):
+    """This enum contains the available types of :class:`telegram.ChatShareTheme`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    EMOJI = "emoji"
+    """:obj:`str`: The type of :class:`telegram.ChatShareThemeEmoji`."""
+    UNIQUE_GIFT = "unique_gift"
+    """:obj:`str`: The type of :class:`telegram.ChatShareThemeUniqueGift`."""
+
+
 class ChatSubscriptionLimit(IntEnum):
     """This enum contains limitations for
     :paramref:`telegram.Bot.create_chat_subscription_invite_link.subscription_period` and
@@ -1268,6 +1316,21 @@ class DiceLimit(IntEnum):
     :class:`telegram.Dice` if :paramref:`~telegram.Dice.emoji` is
     :tg-const:`telegram.constants.DiceEmoji.SLOT_MACHINE`.
     """
+
+
+class EmojiType(StringEnum):
+    """This enum contains the available types of :class:`telegram.EmojiType`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    EMOJI = "emoji"
+    """:obj:`str`: The type of :class:`telegram.EmojiTypeEmoji`."""
+    CUSTOM_EMOJI = "custom_emoji"
+    """:obj:`str`: The type of :class:`telegram.EmojiTypeCustomEmoji`."""
 
 
 class FileSizeLimit(IntEnum):
@@ -2524,6 +2587,11 @@ class MessageType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.paid_message_price_changed`.
 
     .. versionadded:: v22.2
+    """
+    PAID_MESSAGES_WAIVED = "paid_messages_waived"
+    """:obj:`str`: Messages with :attr:`telegram.Message.paid_messages_waived`.
+
+    .. versionadded:: NEXT.VERSION
     """
     POLL_OPTION_ADDED = "poll_option_added"
     """:obj:`str`: Messages with :attr:`telegram.Message.poll_option_added`.
@@ -3833,6 +3901,11 @@ class UpdateType(StringEnum):
     """:obj:`str`: Updates with :attr:`telegram.Update.guest_message`.
 
     .. versionadded:: 22.8
+    """
+    SUBSCRIPTION = "subscription"
+    """:obj:`str`: Updates with :attr:`telegram.Update.subscription`.
+
+    .. versionadded:: NEXT.VERSION
     """
     WIDGET_QUERY = "widget_query"
     """:obj:`str`: Updates with :attr:`telegram.Update.widget_query`.

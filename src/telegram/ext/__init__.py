@@ -27,6 +27,7 @@ __all__ = (
     "BasePersistence",
     "BaseRateLimiter",
     "BaseUpdateProcessor",
+    "BotSubscriptionUpdatedHandler",
     "BusinessConnectionHandler",
     "BusinessMessagesDeletedHandler",
     "CallbackContext",
@@ -82,6 +83,7 @@ __lazy_modules__: list[str] = [
     "telegram.ext._dictpersistence",
     "telegram.ext._extbot",
     "telegram.ext._handlers.basehandler",
+    "telegram.ext._handlers.botsubscriptionupdatedhandler",
     "telegram.ext._handlers.businessconnectionhandler",
     "telegram.ext._handlers.businessmessagesdeletedhandler",
     "telegram.ext._handlers.callbackqueryhandler",
@@ -125,6 +127,7 @@ from ._defaults import Defaults
 from ._dictpersistence import DictPersistence
 from ._extbot import ExtBot
 from ._handlers.basehandler import BaseHandler
+from ._handlers.botsubscriptionupdatedhandler import BotSubscriptionUpdatedHandler
 from ._handlers.businessconnectionhandler import BusinessConnectionHandler
 from ._handlers.businessmessagesdeletedhandler import BusinessMessagesDeletedHandler
 from ._handlers.callbackqueryhandler import CallbackQueryHandler

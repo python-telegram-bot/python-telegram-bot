@@ -34,14 +34,14 @@ from telegram import (
     User,
 )
 from telegram._business import BusinessBotRights
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 
 
 class BusinessTestBase:
     id_ = "123"
     user = User(123, "test_user", False)
     user_chat_id = 123
-    date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     can_change_gift_settings = True
     can_convert_gifts_to_stars = True
     can_delete_all_messages = True
@@ -258,13 +258,9 @@ class TestBusinessConnectionWithoutRequest(BusinessTestBase):
         chat_bot_raw = BusinessConnection.de_json(json_dict, raw_bot)
         chat_bot_tz = BusinessConnection.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        date_offset = chat_bot_tz.date.utcoffset()
-        date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(chat_bot_tz.date.replace(tzinfo=None))
-
-        assert chat_bot.date.tzinfo == UTC
-        assert chat_bot_raw.date.tzinfo == UTC
-        assert date_offset_tz == date_offset
+        assert chat_bot.date.tzinfo is dtm.UTC
+        assert chat_bot_raw.date.tzinfo is dtm.UTC
+        assert chat_bot_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, business_connection, business_bot_rights):
         bc_dict = business_connection.to_dict()

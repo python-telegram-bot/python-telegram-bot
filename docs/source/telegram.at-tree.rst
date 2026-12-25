@@ -23,6 +23,7 @@ Available Types
     telegram.botfullinfo
     telegram.botname
     telegram.botshortdescription
+    telegram.botsubscriptionupdated
     telegram.businessbotrights
     telegram.businessconnection
     telegram.businessintro
@@ -73,6 +74,11 @@ Available Types
     telegram.chatpermissions
     telegram.chatphoto
     telegram.chatshared
+    telegram.chatsharetheme
+    telegram.chatsharethemebackdrop
+    telegram.chatsharethemebackdrops
+    telegram.chatsharethemeemoji
+    telegram.chatsharethemeuniquegift
     telegram.community
     telegram.communitychatadded
     telegram.communitychatjoined
@@ -83,6 +89,9 @@ Available Types
     telegram.directmessagestopic
     telegram.disabledbutton
     telegram.document
+    telegram.emojitype
+    telegram.emojitypecustomemoji
+    telegram.emojitypeemoji
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply
@@ -170,6 +179,7 @@ Available Types
     telegram.paidmediapurchased
     telegram.paidmediavideo
     telegram.paidmessagepricechanged
+    telegram.paidmessageswaived
     telegram.photosize
     telegram.poll
     telegram.pollanswer

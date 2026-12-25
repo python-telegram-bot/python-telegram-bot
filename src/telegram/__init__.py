@@ -50,6 +50,7 @@ __all__ = (
     "BotFullInfo",
     "BotName",
     "BotShortDescription",
+    "BotSubscriptionUpdated",
     "BusinessBotRights",
     "BusinessConnection",
     "BusinessIntro",
@@ -86,6 +87,11 @@ __all__ = (
     "ChatOwnerLeft",
     "ChatPermissions",
     "ChatPhoto",
+    "ChatShareTheme",
+    "ChatShareThemeBackdrop",
+    "ChatShareThemeBackdrops",
+    "ChatShareThemeEmoji",
+    "ChatShareThemeUniqueGift",
     "ChatShared",
     "Checklist",
     "ChecklistTask",
@@ -105,6 +111,9 @@ __all__ = (
     "DirectMessagesTopic",
     "DisabledButton",
     "Document",
+    "EmojiType",
+    "EmojiTypeCustomEmoji",
+    "EmojiTypeEmoji",
     "EncryptedCredentials",
     "EncryptedPassportElement",
     "ExternalReplyInfo",
@@ -236,6 +245,7 @@ __all__ = (
     "PaidMediaPurchased",
     "PaidMediaVideo",
     "PaidMessagePriceChanged",
+    "PaidMessagesWaived",
     "PassportData",
     "PassportElementError",
     "PassportElementErrorDataField",
@@ -400,6 +410,7 @@ __lazy_modules__: list[str] = [
     "telegram._chatmemberupdated",
     "telegram._chatowner",
     "telegram._chatpermissions",
+    "telegram._chatsharetheme",
     "telegram._checklists",
     "telegram._choseninlineresult",
     "telegram._community",
@@ -408,6 +419,7 @@ __lazy_modules__: list[str] = [
     "telegram._directmessagepricechanged",
     "telegram._directmessagestopic",
     "telegram._disabledbutton",
+    "telegram._emojitype",
     "telegram._files.animation",
     "telegram._files.audio",
     "telegram._files.chatphoto",
@@ -487,12 +499,14 @@ __lazy_modules__: list[str] = [
     "telegram._ownedgift",
     "telegram._paidmedia",
     "telegram._paidmessagepricechanged",
+    "telegram._paidmessageswaived",
     "telegram._passport.credentials",
     "telegram._passport.data",
     "telegram._passport.encryptedpassportelement",
     "telegram._passport.passportdata",
     "telegram._passport.passportelementerrors",
     "telegram._passport.passportfile",
+    "telegram._payment.botsubscriptionupdated",
     "telegram._payment.invoice",
     "telegram._payment.labeledprice",
     "telegram._payment.orderinfo",
@@ -607,6 +621,13 @@ from ._chatmember import (
 from ._chatmemberupdated import ChatMemberUpdated
 from ._chatowner import ChatOwnerChanged, ChatOwnerLeft
 from ._chatpermissions import ChatPermissions
+from ._chatsharetheme import (
+    ChatShareTheme,
+    ChatShareThemeBackdrop,
+    ChatShareThemeBackdrops,
+    ChatShareThemeEmoji,
+    ChatShareThemeUniqueGift,
+)
 from ._checklists import Checklist, ChecklistTask, ChecklistTasksAdded, ChecklistTasksDone
 from ._choseninlineresult import ChosenInlineResult
 from ._community import Community, CommunityChatAdded, CommunityChatJoined, CommunityChatRemoved
@@ -615,6 +636,7 @@ from ._dice import Dice
 from ._directmessagepricechanged import DirectMessagePriceChanged
 from ._directmessagestopic import DirectMessagesTopic
 from ._disabledbutton import DisabledButton
+from ._emojitype import EmojiType, EmojiTypeCustomEmoji, EmojiTypeEmoji
 from ._files.animation import Animation
 from ._files.audio import Audio
 from ._files.chatphoto import ChatPhoto
@@ -746,6 +768,7 @@ from ._paidmedia import (
     PaidMediaVideo,
 )
 from ._paidmessagepricechanged import PaidMessagePriceChanged
+from ._paidmessageswaived import PaidMessagesWaived
 from ._passport.credentials import (
     Credentials,
     DataCredentials,
@@ -770,6 +793,7 @@ from ._passport.passportelementerrors import (
     PassportElementErrorUnspecified,
 )
 from ._passport.passportfile import PassportFile
+from ._payment.botsubscriptionupdated import BotSubscriptionUpdated
 from ._payment.invoice import Invoice
 from ._payment.labeledprice import LabeledPrice
 from ._payment.orderinfo import OrderInfo

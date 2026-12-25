@@ -5,6 +5,7 @@ Handlers
     :titlesonly:
 
     telegram.ext.basehandler
+    telegram.ext.botsubscriptionupdatedhandler
     telegram.ext.businessconnectionhandler
     telegram.ext.businessmessagesdeletedhandler
     telegram.ext.callbackqueryhandler

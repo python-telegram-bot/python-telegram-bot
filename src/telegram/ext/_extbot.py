@@ -55,6 +55,7 @@ from telegram import (
     ChatMember,
     ChatPermissions,
     ChatPhoto,
+    ChatShareThemeBackdrops,
     Document,
     File,
     ForumTopic,
@@ -88,6 +89,7 @@ from telegram import (
     StickerSet,
     Story,
     TelegramObject,
+    UniqueGift,
     Update,
     UserChatBoosts,
     UserProfileAudios,
@@ -5154,6 +5156,26 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def get_unique_gift(
+        self,
+        name: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> UniqueGift:
+        return await super(ExtBot, self).get_unique_gift(
+            name=name,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def convert_gift_to_stars(
         self,
         business_connection_id: str,
@@ -5167,6 +5189,28 @@ class ExtBot(Bot, Generic[RLARGS]):
         rate_limit_args: RLARGS | None = None,
     ) -> bool:
         return await super(ExtBot, self).convert_gift_to_stars(
+            business_connection_id=business_connection_id,
+            owned_gift_id=owned_gift_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def delete_business_account_gift(
+        self,
+        business_connection_id: str,
+        owned_gift_id: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).delete_business_account_gift(
             business_connection_id=business_connection_id,
             owned_gift_id=owned_gift_id,
             read_timeout=read_timeout,
@@ -5511,6 +5555,24 @@ class ExtBot(Bot, Generic[RLARGS]):
             chat_id=chat_id,
             invite_link=invite_link,
             name=name,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def get_chat_share_theme_backdrops(
+        self,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> ChatShareThemeBackdrops:
+        return await super(ExtBot, self).get_chat_share_theme_backdrops(
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -6240,7 +6302,9 @@ class ExtBot(Bot, Generic[RLARGS]):
     setBusinessAccountGiftSettings = set_business_account_gift_settings
     setBusinessAccountProfilePhoto = set_business_account_profile_photo
     removeBusinessAccountProfilePhoto = remove_business_account_profile_photo
+    getUniqueGift = get_unique_gift
     convertGiftToStars = convert_gift_to_stars
+    deleteBusinessAccountGift = delete_business_account_gift
     upgradeGift = upgrade_gift
     transferGift = transfer_gift
     transferBusinessAccountStars = transfer_business_account_stars
@@ -6251,6 +6315,7 @@ class ExtBot(Bot, Generic[RLARGS]):
     createChatSubscriptionInviteLink = create_chat_subscription_invite_link
     editChatSubscriptionInviteLink = edit_chat_subscription_invite_link
     sendPaidMedia = send_paid_media
+    getChatShareThemeBackdrops = get_chat_share_theme_backdrops
     getAvailableGifts = get_available_gifts
     sendGift = send_gift
     verifyChat = verify_chat

@@ -46,6 +46,8 @@ from telegram import (
     ChatFullInfo,
     ChatInviteLink,
     ChatPermissions,
+    ChatShareThemeBackdrop,
+    ChatShareThemeBackdrops,
     Dice,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -88,13 +90,14 @@ from telegram import (
     StarTransactions,
     SuggestedPostParameters,
     SuggestedPostPrice,
+    UniqueGift,
     Update,
     User,
     WebAppInfo,
 )
 from telegram._payment.stars.staramount import StarAmount
 from telegram._utils.dataclass import tg_dataclass, tg_field
-from telegram._utils.datetime import UTC, from_timestamp, localize, to_timestamp
+from telegram._utils.datetime import from_timestamp, to_timestamp
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.strings import to_camel_case
 from telegram._utils.types import ODVInput
@@ -2971,6 +2974,17 @@ class TestBotWithoutRequest:
 
         await offline_bot.remove_chat_verification(1234)
 
+    async def test_get_chat_share_theme_backdrops(self, offline_bot, monkeypatch):
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/getChatShareThemeBackdrops")
+            assert request_data.json_parameters == {}
+            return {"backdrops": []}
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        result = await offline_bot.get_chat_share_theme_backdrops()
+        assert isinstance(result, ChatShareThemeBackdrops)
+        assert result.backdrops == ()
+
     async def test_get_my_star_balance(self, offline_bot, monkeypatch):
         sa = StarAmount(1000).to_json()
 
@@ -3060,6 +3074,36 @@ class TestBotWithoutRequest:
         assert await offline_bot.send_chat_join_request_web_app(
             "query_id", "https://python-telegram-bot.org/join"
         )
+
+    async def test_get_unique_gift(self, offline_bot, monkeypatch):
+        expected = get_dummy_object(UniqueGift)
+
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/getUniqueGift")
+            assert request_data.parameters == {"name": expected.name}
+            return expected.to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        gift = await offline_bot.get_unique_gift(name=expected.name)
+        assert isinstance(gift, UniqueGift)
+        assert gift.get_bot() is offline_bot
+        assert gift.gift_id == expected.gift_id
+        assert gift == expected
+
+    async def test_delete_business_account_gift(self, offline_bot, monkeypatch):
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/deleteBusinessAccountGift")
+            assert request_data.parameters == {
+                "business_connection_id": "42",
+                "owned_gift_id": "gift_id",
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        result = await offline_bot.delete_business_account_gift(
+            business_connection_id="42", owned_gift_id="gift_id"
+        )
+        assert result is True
 
     async def test_send_widget(self, offline_bot, monkeypatch):
         """No way to test this without a bot that is allowed to send widgets"""
@@ -4477,7 +4521,7 @@ class TestBotWithRequest:
         add_seconds = dtm.timedelta(0, 70)
         time_in_future = timestamp + add_seconds
         expire_time = time_in_future if datetime else to_timestamp(time_in_future)
-        aware_time_in_future = localize(time_in_future, UTC)
+        aware_time_in_future = time_in_future.replace(tzinfo=dtm.UTC)
 
         invite_link = await bot.create_chat_invite_link(
             channel_id, expire_date=expire_time, member_limit=10
@@ -4490,7 +4534,7 @@ class TestBotWithRequest:
         add_seconds = dtm.timedelta(0, 80)
         time_in_future = timestamp + add_seconds
         expire_time = time_in_future if datetime else to_timestamp(time_in_future)
-        aware_time_in_future = localize(time_in_future, UTC)
+        aware_time_in_future = time_in_future.replace(tzinfo=dtm.UTC)
 
         edited_invite_link = await bot.edit_chat_invite_link(
             channel_id,
@@ -5380,10 +5424,21 @@ class TestBotWithRequest:
         assert sub_link.subscription_period == 2592000
         assert sub_link.subscription_price == 13
 
+    async def test_get_chat_share_theme_backdrops(self, bot):
+        result = await bot.get_chat_share_theme_backdrops()
+        assert isinstance(result, ChatShareThemeBackdrops)
+        assert all(isinstance(item, ChatShareThemeBackdrop) for item in result.backdrops)
+
     async def test_get_my_star_balance(self, bot):
         balance = await bot.get_my_star_balance()
         assert isinstance(balance, StarAmount)
         assert balance.amount == 0
+
+    async def test_get_unique_gift(self, bot):
+        gift = await bot.get_unique_gift(name="PlushPepe-1")
+        assert isinstance(gift, UniqueGift)
+        assert gift.name == "PlushPepe-1"
+        assert gift.number == 1
 
     async def test_get_user_gifts_basic(self, bot):
         gifts = await bot.get_user_gifts(bot.bot.id)

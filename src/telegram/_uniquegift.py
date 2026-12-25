@@ -17,7 +17,7 @@
 #
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/]
-"""This module contains classes related to unique gifs."""
+"""This module contains classes related to unique gifts."""
 
 import datetime as dtm
 from typing import ClassVar
@@ -25,9 +25,11 @@ from typing import ClassVar
 from telegram import constants
 from telegram._chat import Chat
 from telegram._files.sticker import Sticker
+from telegram._messageentity import MessageEntity
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
+from telegram._utils.entities import parse_message_entities, parse_message_entity
 
 
 @tg_dataclass()
@@ -229,7 +231,7 @@ class UniqueGiftInfo(TelegramObject):
     """Describes a service message about a unique gift that was sent or received.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
-    considered equal if their :attr:`gift`, and :attr:`origin` are equal.
+    considered equal if their :attr:`gift` and :attr:`origin` are equal.
 
     .. versionadded:: 22.1
 
@@ -266,6 +268,17 @@ class UniqueGiftInfo(TelegramObject):
             |datetime_localization|
 
             .. versionadded:: 22.3
+        text (:obj:`str`, optional): Text of the message that was added to the gift.
+
+            .. versionadded:: NEXT.VERSION
+        entities (Sequence[:class:`telegram.MessageEntity`], optional): Special entities that
+            appear in the text.
+
+            .. versionadded:: NEXT.VERSION
+        is_private (:obj:`bool`, optional): :obj:`True`, if the sender and gift text are shown
+            only to the gift receiver. Otherwise, everyone will be able to see them.
+
+            .. versionadded:: NEXT.VERSION
 
     """
 
@@ -298,3 +311,49 @@ class UniqueGiftInfo(TelegramObject):
     next_transfer_date: dtm.datetime | None = tg_field(default=None)
     last_resale_currency: str | None = tg_field(default=None)
     last_resale_amount: int | None = tg_field(default=None)
+    text: str | None = tg_field(default=None)
+    entities: tuple[MessageEntity, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    is_private: bool | None = tg_field(default=None)
+
+    def parse_entity(self, entity: MessageEntity) -> str:
+        """Returns the text of a given :class:`telegram.MessageEntity` in :attr:`entities`.
+
+        Use this method to account for Telegram's UTF-16 offsets and lengths when extracting
+        a substring from :attr:`text`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            entity (:class:`telegram.MessageEntity`): The entity to extract the text from.
+
+        Returns:
+            :obj:`str`: The text of the given entity.
+
+        Raises:
+            RuntimeError: If the gift info has no text.
+        """
+        if not self.text:
+            raise RuntimeError("This UniqueGiftInfo has no 'text'.")
+
+        return parse_message_entity(self.text, entity)
+
+    def parse_entities(self, types: list[str] | None = None) -> dict[MessageEntity, str]:
+        """Maps each entity in :attr:`entities` to its text using Telegram's UTF-16 offsets.
+        See :meth:`parse_entity` for details.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            types (list[:obj:`str`], optional): Only return entities of these types.
+                Defaults to :attr:`telegram.MessageEntity.ALL_TYPES`.
+
+        Returns:
+            dict[:class:`telegram.MessageEntity`, :obj:`str`]: The entities and their text.
+
+        Raises:
+            RuntimeError: If the gift info has no text.
+        """
+        if not self.text:
+            raise RuntimeError("This UniqueGiftInfo has no 'text'.")
+
+        return parse_message_entities(self.text, self.entities, types)
