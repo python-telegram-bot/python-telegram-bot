@@ -68,7 +68,7 @@ class MessageEntityTestBase:
     language = "python"
     custom_emoji_id = "emoji_id"
     date_time_format = "wDT"
-    unix_time = dtm.datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+    unix_time = dtm.datetime(2026, 1, 1, 12, 0, tzinfo=dtm.UTC)
 
 
 class TestMessageEntityWithoutRequest(MessageEntityTestBase):
