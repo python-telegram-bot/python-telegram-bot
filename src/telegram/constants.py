@@ -120,6 +120,7 @@ __all__ = [
     "ReactionType",
     "ReplyLimit",
     "RevenueWithdrawalStateType",
+    "RichTextType",
     "StarTransactionsLimit",
     "StickerFormat",
     "StickerLimit",
@@ -2255,7 +2256,8 @@ class MessageEntityType(StringEnum):
 
 
 class MessageEntityDateTimeFormats(StringEnum):
-    """This enum contains all possible formats for :attr:`telegram.MessageEntity.date_time_format`.
+    """This enum contains all non-empty formats for :attr:`telegram.MessageEntity.date_time_format`
+    and :attr:`telegram.RichTextDateTime.date_time_format`.
     Please read `date-time entity formatting
     <https://core.telegram.org/bots/api#date-time-entity-formatting>`_ for more details. The enum
     members of this enumeration are instances of :class:`str` and can be treated as such.
@@ -3251,6 +3253,71 @@ class RevenueWithdrawalStateType(StringEnum):
     """:obj:`str`: A withdrawal succeeded."""
     FAILED = "failed"
     """:obj:`str`: A withdrawal failed and the transaction was refunded."""
+
+
+class RichTextType(StringEnum):
+    """This enum contains the available types of :class:`telegram.RichText`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    BOLD = "bold"
+    """:obj:`str`: A :class:`telegram.RichTextBold`."""
+    ITALIC = "italic"
+    """:obj:`str`: A :class:`telegram.RichTextItalic`."""
+    UNDERLINE = "underline"
+    """:obj:`str`: A :class:`telegram.RichTextUnderline`."""
+    STRIKETHROUGH = "strikethrough"
+    """:obj:`str`: A :class:`telegram.RichTextStrikethrough`."""
+    SPOILER = "spoiler"
+    """:obj:`str`: A :class:`telegram.RichTextSpoiler`."""
+    DATE_TIME = "date_time"
+    """:obj:`str`: A :class:`telegram.RichTextDateTime`."""
+    TEXT_MENTION = "text_mention"
+    """:obj:`str`: A :class:`telegram.RichTextTextMention`."""
+    SUBSCRIPT = "subscript"
+    """:obj:`str`: A :class:`telegram.RichTextSubscript`."""
+    SUPERSCRIPT = "superscript"
+    """:obj:`str`: A :class:`telegram.RichTextSuperscript`."""
+    MARKED = "marked"
+    """:obj:`str`: A :class:`telegram.RichTextMarked`."""
+    CODE = "code"
+    """:obj:`str`: A :class:`telegram.RichTextCode`."""
+    CUSTOM_EMOJI = "custom_emoji"
+    """:obj:`str`: A :class:`telegram.RichTextCustomEmoji`."""
+    MATHEMATICAL_EXPRESSION = "mathematical_expression"
+    """:obj:`str`: A :class:`telegram.RichTextMathematicalExpression`."""
+    URL = "url"
+    """:obj:`str`: A :class:`telegram.RichTextUrl`."""
+    EMAIL_ADDRESS = "email_address"
+    """:obj:`str`: A :class:`telegram.RichTextEmailAddress`."""
+    PHONE_NUMBER = "phone_number"
+    """:obj:`str`: A :class:`telegram.RichTextPhoneNumber`."""
+    BANK_CARD_NUMBER = "bank_card_number"
+    """:obj:`str`: A :class:`telegram.RichTextBankCardNumber`."""
+    TON_ADDRESS = "ton_address"
+    """:obj:`str`: A :class:`telegram.RichTextTonAddress`."""
+    MENTION = "mention"
+    """:obj:`str`: A :class:`telegram.RichTextMention`."""
+    HASHTAG = "hashtag"
+    """:obj:`str`: A :class:`telegram.RichTextHashtag`."""
+    CASHTAG = "cashtag"
+    """:obj:`str`: A :class:`telegram.RichTextCashtag`."""
+    BOT_COMMAND = "bot_command"
+    """:obj:`str`: A :class:`telegram.RichTextBotCommand`."""
+    ANCHOR = "anchor"
+    """:obj:`str`: A :class:`telegram.RichTextAnchor`."""
+    ANCHOR_LINK = "anchor_link"
+    """:obj:`str`: A :class:`telegram.RichTextAnchorLink`."""
+    REFERENCE = "reference"
+    """:obj:`str`: A :class:`telegram.RichTextReference`."""
+    REFERENCE_LINK = "reference_link"
+    """:obj:`str`: A :class:`telegram.RichTextReferenceLink`."""
+    BUTTON = "button"
+    """:obj:`str`: A :class:`telegram.RichTextButton`."""
 
 
 class StarTransactionsLimit(IntEnum):

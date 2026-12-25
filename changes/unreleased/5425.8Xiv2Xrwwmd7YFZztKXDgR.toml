@@ -34,6 +34,7 @@ pull_requests = [
   { uid = "5433", author_uids = ["charlie-morrison"] },
   { uid = "5438", author_uids = ["harshil21"] },
   { uid = "5439", author_uids = ["charlie-morrison", "harshil21"] },
+  { uid = "5445", author_uids = ["SM-26", "harshil21"] },
   { uid = "5462", author_uids = ["harshil21"] },
   { uid = "5465", author_uids = ["harshil21"] },
   { uid = "5470", author_uids = ["2ale2"] },
