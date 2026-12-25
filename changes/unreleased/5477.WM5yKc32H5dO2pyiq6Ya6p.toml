@@ -1,0 +1,5 @@
+bugfixes = "Treat ``url_path`` in ``Updater.start_webhook`` as plain text, so paths with characters like ``+`` or ``(`` receive updates"
+[[pull_requests]]
+uid = "5477"
+author_uids = ["z00mggwp"]
+closes_threads = []
