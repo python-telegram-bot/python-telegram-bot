@@ -58,7 +58,7 @@ class TestConstantsWithoutRequest:
                 not key.startswith("_")
                 # exclude imported stuff
                 and getattr(member, "__module__", "telegram.constants") == "telegram.constants"
-                and key not in ("sys", "dtm", "UTC")
+                and key not in ("sys", "dtm")
             )
         }
         actual = set(constants.__all__)

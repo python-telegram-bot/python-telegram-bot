@@ -54,6 +54,7 @@ from telegram.ext import (
     PollAnswerHandler,
     PollHandler,
     PreCheckoutQueryHandler,
+    SharedWidgetQueryHandler,
     ShippingQueryHandler,
     StringCommandHandler,
     StringRegexHandler,
@@ -371,6 +372,7 @@ class TestConversationHandler:
                     InlineQueryHandler(self.code),
                     PreCheckoutQueryHandler(self.code),
                     PollAnswerHandler(self.code),
+                    SharedWidgetQueryHandler(self.code),
                 ],
             },
             fallbacks=[ChosenInlineResultHandler(self.code)],
@@ -427,8 +429,8 @@ class TestConversationHandler:
             per_chat=False,
         )
 
-        # the overall number of handlers throwing a warning is 13
-        assert len(recwarn) == 13
+        # the overall number of handlers throwing a warning is 14
+        assert len(recwarn) == 14
         # now we test the messages, they are raised in the order they are inserted
         # into the conversation handler
         assert (
@@ -480,23 +482,27 @@ class TestConversationHandler:
             " so this handler won't ever be triggered if `per_chat=True`." + per_faq_link
         )
         assert str(recwarn[9].message) == (
+            "Updates handled by SharedWidgetQueryHandler only have information about the user,"
+            " so this handler won't ever be triggered if `per_chat=True`." + per_faq_link
+        )
+        assert str(recwarn[10].message) == (
             "If 'per_message=True', all entry points, state handlers, and fallbacks must be "
             "'CallbackQueryHandler', since no other handlers have a message context."
             + per_faq_link
         )
-        assert str(recwarn[10].message) == (
+        assert str(recwarn[11].message) == (
             "If 'per_message=False', 'CallbackQueryHandler' will not be tracked for every message."
             + per_faq_link
         )
         assert (
-            str(recwarn[11].message)
+            str(recwarn[12].message)
             == "Using `conversation_timeout` with nested conversations is currently not "
             "supported. You can still try to use it, but it will likely behave differently"
             " from what you expect."
         )
 
         assert (
-            str(recwarn[12].message)
+            str(recwarn[13].message)
             == "If 'per_message=True' is used, 'per_chat=True' should also be used, "
             "since message IDs are not globally unique."
         )

@@ -47,6 +47,7 @@ from telegram._utils.argumentparsing import parse_sequence_arg
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.types import ODVInput
+from telegram._widget import Widget
 
 if TYPE_CHECKING:
     from telegram._files.contact import Contact
@@ -119,6 +120,10 @@ class ExternalReplyInfo(TelegramObject):
             about the live photo.
 
             .. versionadded:: 22.8
+        widget (:class:`telegram.Widget`, optional): Message is an HTML widget, information about
+            the widget.
+
+            .. versionadded:: NEXT.VERSION
     """
 
     # Required
@@ -149,6 +154,7 @@ class ExternalReplyInfo(TelegramObject):
     paid_media: PaidMediaInfo | None = tg_field(default=None)
     checklist: Checklist | None = tg_field(default=None)
     live_photo: LivePhoto | None = tg_field(default=None)
+    widget: Widget | None = tg_field(default=None)
 
 
 @tg_dataclass()

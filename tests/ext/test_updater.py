@@ -84,11 +84,11 @@ class TestUpdater:
         self.cb_handler_called = None
         self.test_flag = False
 
-    # This is needed instead of pytest's temp_path because the file path gets too long on macOS
-    # otherwise
     @pytest.fixture
-    def file_path(self) -> str:
-        path = TEST_DATA_PATH / "test.sock"
+    def file_path(self, worker_id: str) -> str:
+        # Keep the socket path short for macOS and prevent workers from unlinking each
+        # other's sockets during teardown.
+        path = TEST_DATA_PATH / f"test-{worker_id}.sock"
         yield str(path)
         path.unlink(missing_ok=True)
 
@@ -741,7 +741,8 @@ class TestUpdater:
                 secret_token=secret_token,
                 unix=file_path if unix else None,
             )
-            assert (await updater.update_queue.get()).to_dict() == update.to_dict()
+            received_update = await asyncio.wait_for(updater.update_queue.get(), timeout=10)
+            assert received_update.to_dict() == update.to_dict()
 
             # Returns Not Found if path is incorrect
             response = await send_webhook_message(
@@ -830,7 +831,8 @@ class TestUpdater:
                 secret_token=secret_token,
                 unix=file_path if unix else None,
             )
-            assert (await updater.update_queue.get()).to_dict() == update.to_dict()
+            received_update = await asyncio.wait_for(updater.update_queue.get(), timeout=10)
+            assert received_update.to_dict() == update.to_dict()
             await updater.stop()
             assert not updater.running
 

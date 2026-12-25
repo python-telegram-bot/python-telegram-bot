@@ -55,6 +55,10 @@
           - Used for sending video notes
         * - :meth:`~telegram.Bot.send_voice`
           - Used for sending voice messages
+        * - :meth:`~telegram.Bot.send_widget`
+          - Used for sending HTML widgets
+        * - :meth:`~telegram.Bot.send_shared_widget`
+          - Used for resending a shared HTML widget
         * - :meth:`~telegram.Bot.copy_message`
           - Used for copying the contents of an arbitrary message
         * - :meth:`~telegram.Bot.copy_messages`
@@ -90,6 +94,8 @@
       - Used for answering a shipping query
     * - :meth:`~telegram.Bot.answer_web_app_query`
       - Used for answering a web app query
+    * - :meth:`~telegram.Bot.answer_widget_query`
+      - Used for answering a query from an HTML widget
     * - :meth:`~telegram.Bot.delete_message`
       - Used for deleting messages.
     * - :meth:`~telegram.Bot.delete_messages`
@@ -106,6 +112,10 @@
       - Used for editing the reply markup on messages
     * - :meth:`~telegram.Bot.edit_message_text`
       - Used for editing text messages
+    * - :meth:`~telegram.Bot.edit_message_widget_data`
+      - Used for editing the data of an HTML widget in a message
+    * - :meth:`~telegram.Bot.edit_shared_widget_data`
+      - Used for editing the public data of a shared HTML widget
     * - :meth:`~telegram.Bot.edit_ephemeral_message_text`
       - Used for editing text of ephemeral messages
     * - :meth:`~telegram.Bot.edit_ephemeral_message_caption`
@@ -490,6 +500,8 @@
       - Used for editing business stories posted by the bot.
     * - :meth:`~telegram.Bot.convert_gift_to_stars`
       - Used for converting owned reqular gifts to stars.
+    * - :meth:`~telegram.Bot.delete_business_account_gift`
+      - Used for deleting a regular gift without receiving Telegram Stars for it.
     * - :meth:`~telegram.Bot.upgrade_gift`
       - Used for upgrading owned regular gifts to unique ones.
     * - :meth:`~telegram.Bot.transfer_gift`
@@ -526,12 +538,16 @@
       - Used for getting information about gifts available for sending
     * - :meth:`~telegram.Bot.get_chat_gifts`
       - Used for getting information about gifts owned and hosted by a chat
+    * - :meth:`~telegram.Bot.get_chat_share_theme_backdrops`
+      - Used for getting the list of backdrops for chat share themes
     * - :meth:`~telegram.Bot.get_managed_bot_token`
       - Used for getting the token of a managed bot
     * - :meth:`~telegram.Bot.replace_managed_bot_token`
       - Used for replacing the token of a managed bot
     * - :meth:`~telegram.Bot.get_me`
       - Used for getting basic information about the bot
+    * - :meth:`~telegram.Bot.get_unique_gift`
+      - Used for getting information about a unique gift by its name
     * - :meth:`~telegram.Bot.get_user_gifts`
       - Used for getting information about gifts owned and hosted by a user
     * - :meth:`~telegram.Bot.save_prepared_inline_message`

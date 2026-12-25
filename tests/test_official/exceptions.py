@@ -169,6 +169,8 @@ PTB_EXTRA_PARAMS = {
     "ChatBoostSource": {"source"},  # attributes common to all subclasses
     "MessageOrigin": {"type", "date"},  # attributes common to all subclasses
     "ReactionType": {"type"},  # attributes common to all subclasses
+    "EmojiType": {"type"},  # attributes common to all subclasses
+    "ChatShareTheme": {"type"},  # attributes common to all subclasses
     "BackgroundType": {"type"},  # attributes common to all subclasses
     "BackgroundFill": {"type"},  # attributes common to all subclasses
     "OwnedGift": {"type"},  # attributes common to all subclasses
@@ -179,6 +181,7 @@ PTB_EXTRA_PARAMS = {
     "InputPaidMedia": {"type", "media"},  # attributes common to all subclasses
     "InputStoryContent": {"type"},  # attributes common to all subclasses
     "StoryAreaType": {"type"},  # attributes common to all subclasses
+    "WidgetQueryType": {"type"},  # attributes common to all subclasses
     "InputProfilePhoto": {"type"},  # attributes common to all subclasses
     "InputPollOptionMedia": {"args", "kwargs"},  # UnionType's __init__ signature
     "InputPollMedia": {"args", "kwargs"},  # UnionType's __init__ signature
@@ -217,6 +220,8 @@ PTB_IGNORED_PARAMS = {
     r"MessageOrigin\w+": {"type"},
     r"ChatBoostSource\w+": {"source"},
     r"ReactionType\w+": {"type"},
+    r"EmojiType\w+": {"type"},
+    "ChatShareTheme(Emoji|UniqueGift)": {"type"},
     r"BackgroundType\w+": {"type"},
     r"BackgroundFill\w+": {"type"},
     r"RevenueWithdrawalState\w+": {"type"},
@@ -227,6 +232,7 @@ PTB_IGNORED_PARAMS = {
     r"OwnedGift\w+": {"type"},
     r"InputStoryContent\w+": {"type"},
     r"StoryAreaType\w+": {"type"},
+    r"WidgetQueryType\w+": {"type"},
 }
 
 

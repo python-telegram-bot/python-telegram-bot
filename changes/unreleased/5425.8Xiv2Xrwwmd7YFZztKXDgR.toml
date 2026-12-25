@@ -1,5 +1,9 @@
 features = "Full Support for Bot API 10.1, 10.2, 10.3, 10.4 and 10.5."
-breaking = """Bot API 10.5 introduced :class:`telegram.BotFullInfo`, which is now returned by :meth:`telegram.Bot.get_me` and :attr:`telegram.Bot.bot` instead of :class:`telegram.User`. As :class:`telegram.BotFullInfo` is not a subclass of :class:`telegram.User`, comparisons like ``message.reply_to_message.from_user == bot.bot`` no longer hold. Please compare the ``id`` attributes instead.
+breaking = """
+Bot API 10.5 introduced :class:`telegram.BotFullInfo`, which is now returned by :meth:`telegram.Bot.get_me`
+and :attr:`telegram.Bot.bot` instead of :class:`telegram.User`. As :class:`telegram.BotFullInfo` is not a subclass of
+:class:`telegram.User`, comparisons like ``message.reply_to_message.from_user == bot.bot`` no longer hold. Please compare
+the ``id`` attributes instead.
 
 Bot API 10.4 made ``chat_id`` optional for the methods that can send an ephemeral reply to a callback query. The following methods therefore now have ``chat_id`` after their required arguments, e.g. ``send_message(text, chat_id=None, ...)`` instead of ``send_message(chat_id, text, ...)``:
 
@@ -16,6 +20,9 @@ Bot API 10.4 made ``chat_id`` optional for the methods that can send an ephemera
 
 Please adapt your code accordingly or use keyword arguments. The shortcuts, e.g. :meth:`telegram.Message.reply_text`, are not affected.
 """
+
+bugfixes = "Prevent :class:`telegram.ext.ExtBot` from modifying the original inline message content when applying defaults for ``parse_mode`` and ``link_preview_options``."
+
 pull_requests = [
   { uid = "5425", author_uids = ["harshil21"], closes_threads = ["5424"] },
   { uid = "5434", author_uids = ["emanueletech"] },
@@ -25,4 +32,7 @@ pull_requests = [
   { uid = "5433", author_uids = ["charlie-morrison"] },
   { uid = "5438", author_uids = ["harshil21"] },
   { uid = "5439", author_uids = ["charlie-morrison"] },
+  { uid = "5462", author_uids = ["harshil21"] },
+  { uid = "5465", author_uids = ["harshil21"] },
+  { uid = "5470", author_uids = ["2ale2"] },
 ]

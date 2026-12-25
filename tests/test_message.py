@@ -71,6 +71,7 @@ from telegram import (
     PaidMediaInfo,
     PaidMediaPreview,
     PaidMessagePriceChanged,
+    PaidMessagesWaived,
     PassportData,
     PhotoSize,
     Poll,
@@ -110,10 +111,10 @@ from telegram import (
     VideoNote,
     Voice,
     WebAppData,
+    Widget,
 )
 from telegram._directmessagestopic import DirectMessagesTopic
 from telegram._poll import PollOptionDeleted
-from telegram._utils.datetime import UTC
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.types import ODVInput
 from telegram.constants import ChatAction, ParseMode
@@ -384,6 +385,7 @@ def message(bot):
         {"refunded_payment": RefundedPayment("EUR", 243, "payload", "charge_id", "provider_id")},
         {"paid_star_count": 291},
         {"paid_message_price_changed": PaidMessagePriceChanged(291)},
+        {"paid_messages_waived": PaidMessagesWaived()},
         {"direct_message_price_changed": DirectMessagePriceChanged(True, 100)},
         {
             "checklist": Checklist(
@@ -498,6 +500,7 @@ def message(bot):
         {"guest_query_id": "This is a guest_query_id"},
         {"ton_wallet_transfer": TonWalletTransfer("tx", "peer", "-10")},
         {"live_photo": LivePhoto("file_id", "file_unique_id", 12, 12, 5)},
+        {"widget": Widget("<b>widget</b>", "widget_id", 300, 200, "public", "chat")},
         {"receiver_user": User(11, "Receiver", False)},
         {"ephemeral_message_id": 42},
     ],
@@ -577,6 +580,7 @@ def message(bot):
         "refunded_payment",
         "paid_star_count",
         "paid_message_price_changed",
+        "paid_messages_waived",
         "direct_message_price_changed",
         "checklist",
         "checklist_tasks_done",
@@ -606,6 +610,7 @@ def message(bot):
         "guest_query_id",
         "ton_wallet_transfer",
         "live_photo",
+        "widget",
         "receiver_user",
         "ephemeral_message_id",
     ],
@@ -721,6 +726,8 @@ class TestMessageWithoutRequest(MessageTestBase):
             await method(*args, allow_sending_without_reply=True, reply_parameters=42)
 
         async def make_assertion(*args, **kwargs):
+            assert kwargs.get("reply_to_message_id") is None
+            assert kwargs.get("allow_sending_without_reply", DEFAULT_NONE) is DEFAULT_NONE
             return kwargs.get("chat_id"), kwargs.get("reply_parameters")
 
         monkeypatch.setattr(message.get_bot(), bot_method_name, make_assertion)
@@ -887,22 +894,13 @@ class TestMessageWithoutRequest(MessageTestBase):
         message_bot = Message.de_json(json_dict, offline_bot)
         message_tz = Message.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        date_offset = message_tz.date.utcoffset()
-        date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(message_tz.date.replace(tzinfo=None))
+        assert message_raw.date.tzinfo is dtm.UTC
+        assert message_bot.date.tzinfo is dtm.UTC
+        assert message_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
-        edit_date_offset = message_tz.edit_date.utcoffset()
-        edit_date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            message_tz.edit_date.replace(tzinfo=None)
-        )
-
-        assert message_raw.date.tzinfo == UTC
-        assert message_bot.date.tzinfo == UTC
-        assert date_offset == date_tz_bot_offset
-
-        assert message_raw.edit_date.tzinfo == UTC
-        assert message_bot.edit_date.tzinfo == UTC
-        assert edit_date_offset == edit_date_tz_bot_offset
+        assert message_raw.edit_date.tzinfo is dtm.UTC
+        assert message_bot.edit_date.tzinfo is dtm.UTC
+        assert message_tz.edit_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_de_json_api_kwargs_backward_compatibility(self, offline_bot, message_params):
         message_dict = message_params.to_dict()
@@ -1043,6 +1041,45 @@ class TestMessageWithoutRequest(MessageTestBase):
         text_html = self.test_message_v2.text_html
         assert text_html == test_html_string
 
+    def test_text_html_escapes_entity_attributes(self):
+        text = "link code time emoji"
+        entities = [
+            MessageEntity(
+                MessageEntity.TEXT_LINK,
+                0,
+                4,
+                url='https://example.com/?a=1&b="&lt=10><b',
+            ),
+            MessageEntity(MessageEntity.PRE, 5, 4, language='py"><b'),
+            MessageEntity(
+                MessageEntity.DATE_TIME,
+                10,
+                4,
+                unix_time=dtm.datetime(2000, 7, 28, tzinfo=dtm.UTC),
+                date_time_format='wDT"><b',
+            ),
+            MessageEntity(
+                MessageEntity.CUSTOM_EMOJI,
+                15,
+                5,
+                custom_emoji_id='1"><b',
+            ),
+        ]
+        message = Message(
+            1,
+            from_user=self.from_user,
+            date=self.date,
+            chat=self.chat,
+            text=text,
+            entities=entities,
+        )
+        assert message.text_html == (
+            '<a href="https://example.com/?a=1&amp;b=&quot;&amp;lt=10&gt;&lt;b">link</a> '
+            '<pre><code class="py&quot;&gt;&lt;b">code</code></pre> '
+            '<tg-time unix="964742400" format="wDT&quot;&gt;&lt;b">time</tg-time> '
+            '<tg-emoji emoji-id="1&quot;&gt;&lt;b">emoji</tg-emoji>'
+        )
+
     def test_text_html_empty(self, message):
         message.text = None
         message.caption = "test"
@@ -1156,6 +1193,32 @@ class TestMessageWithoutRequest(MessageTestBase):
         )
         text_markdown = self.test_message_v2.text_markdown_v2_urled
         assert text_markdown == test_md_string
+
+    @pytest.mark.parametrize(
+        ("url", "expected_target"),
+        [
+            (
+                "https://en.wikipedia.org/wiki/Python_(programming_language)",
+                r"https://en.wikipedia.org/wiki/Python_(programming_language\)",
+            ),
+            ("https://example.com/a\\b", r"https://example.com/a\\b"),
+        ],
+    )
+    @pytest.mark.parametrize("attribute", ["text", "caption"])
+    def test_markdown_v2_urled_escapes_url_target(self, url, expected_target, attribute):
+        entities_key = "caption_entities" if attribute == "caption" else "entities"
+        message = Message(
+            1,
+            self.date,
+            self.chat,
+            self.from_user,
+            **{
+                attribute: f"See {url}",
+                entities_key: [MessageEntity(type=MessageEntity.URL, offset=4, length=len(url))],
+            },
+        )
+        markdown = getattr(message, f"{attribute}_markdown_v2_urled")
+        assert markdown.endswith(f"]({expected_target})")
 
     def test_text_html_emoji(self):
         text = b"\\U0001f469\\u200d\\U0001f469\\u200d ABC".decode("unicode-escape")
@@ -1555,6 +1618,7 @@ class TestMessageWithoutRequest(MessageTestBase):
             "video_note",
             "voice",
             "venue",
+            "widget",
         ]
 
         for _ in range(3):
@@ -2539,6 +2603,80 @@ class TestMessageWithoutRequest(MessageTestBase):
             message, message.reply_poll, "send_poll", ["test_poll", ["1", "2", "3"]], monkeypatch
         )
 
+    async def test_reply_widget(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            html = kwargs["html"] == "<b>widget</b>"
+            return id_ and html
+
+        assert check_shortcut_signature(
+            Message.reply_widget,
+            Bot.send_widget,
+            ["chat_id", "reply_to_message_id"],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_widget,
+            message.get_bot(),
+            "send_widget",
+            skip_params=["reply_to_message_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_widget, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_widget", make_assertion)
+        assert await message.reply_widget(html="<b>widget</b>")
+        await self.check_quote_parsing(
+            message,
+            message.reply_widget,
+            "send_widget",
+            ["<b>widget</b>"],
+            monkeypatch,
+        )
+
+        await self.check_thread_id_parsing(
+            message, message.reply_widget, "send_widget", ["<b>widget</b>"], monkeypatch
+        )
+
+    async def test_reply_shared_widget(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            id_ = kwargs["chat_id"] == message.chat_id
+            widget_id = kwargs["widget_id"] == "widget_id"
+            return id_ and widget_id
+
+        assert check_shortcut_signature(
+            Message.reply_shared_widget,
+            Bot.send_shared_widget,
+            ["chat_id", "reply_to_message_id"],
+            ["do_quote", "reply_to_message_id"],
+            annotation_overrides={"message_thread_id": (ODVInput[int], DEFAULT_NONE)},
+        )
+        assert await check_shortcut_call(
+            message.reply_shared_widget,
+            message.get_bot(),
+            "send_shared_widget",
+            skip_params=["reply_to_message_id"],
+        )
+        assert await check_defaults_handling(
+            message.reply_shared_widget, message.get_bot(), no_default_kwargs={"message_thread_id"}
+        )
+
+        monkeypatch.setattr(message.get_bot(), "send_shared_widget", make_assertion)
+        assert await message.reply_shared_widget(widget_id="widget_id")
+        await self.check_quote_parsing(
+            message,
+            message.reply_shared_widget,
+            "send_shared_widget",
+            ["widget_id"],
+            monkeypatch,
+        )
+
+        await self.check_thread_id_parsing(
+            message, message.reply_shared_widget, "send_shared_widget", ["widget_id"], monkeypatch
+        )
+
     async def test_reply_dice(self, monkeypatch, message):
         async def make_assertion(*_, **kwargs):
             id_ = kwargs["chat_id"] == message.chat_id
@@ -2989,6 +3127,33 @@ class TestMessageWithoutRequest(MessageTestBase):
 
         monkeypatch.setattr(message.get_bot(), "edit_message_caption", make_assertion)
         assert await message.edit_caption(caption="new caption")
+
+    async def test_edit_widget_data(self, monkeypatch, message):
+        async def make_assertion(*_, **kwargs):
+            return (
+                kwargs["chat_id"] == message.chat_id
+                and kwargs["message_id"] == message.message_id
+                and kwargs["public_data"] == "public"
+                and kwargs["chat_data"] == "chat"
+            )
+
+        assert check_shortcut_signature(
+            Message.edit_widget_data,
+            Bot.edit_message_widget_data,
+            ["chat_id", "message_id", "inline_message_id"],
+            [],
+        )
+        assert await check_shortcut_call(
+            message.edit_widget_data,
+            message.get_bot(),
+            "edit_message_widget_data",
+            shortcut_kwargs=["chat_id", "message_id"],
+            skip_params=["inline_message_id"],
+        )
+        assert await check_defaults_handling(message.edit_widget_data, message.get_bot())
+
+        monkeypatch.setattr(message.get_bot(), "edit_message_widget_data", make_assertion)
+        assert await message.edit_widget_data(public_data="public", chat_data="chat")
 
     async def test_edit_checklist(self, monkeypatch, message):
         checklist = InputChecklist(title="My Checklist", tasks=[InputChecklistTask(1, "Task 1")])

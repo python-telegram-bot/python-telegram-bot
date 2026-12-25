@@ -300,9 +300,11 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
     ):
         # these imports need to be here because of circular import error otherwise
         from telegram.ext import (  # pylint: disable=import-outside-toplevel  # noqa: PLC0415
+            BotSubscriptionUpdatedHandler,
             PollAnswerHandler,
             PollHandler,
             PreCheckoutQueryHandler,
+            SharedWidgetQueryHandler,
             ShippingQueryHandler,
         )
 
@@ -392,8 +394,10 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
                     ShippingQueryHandler
                     | InlineQueryHandler
                     | ChosenInlineResultHandler
+                    | BotSubscriptionUpdatedHandler
                     | PreCheckoutQueryHandler
-                    | PollAnswerHandler,
+                    | PollAnswerHandler
+                    | SharedWidgetQueryHandler,
                 )
             ):
                 warn(

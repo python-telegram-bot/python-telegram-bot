@@ -388,6 +388,32 @@ class TestUserWithoutRequest(UserTestBase):
         monkeypatch.setattr(user.get_bot(), "send_contact", make_assertion)
         assert await user.send_contact(phone_number="test_contact")
 
+    async def test_instance_method_send_widget(self, monkeypatch, user):
+        async def make_assertion(*_, **kwargs):
+            return kwargs["chat_id"] == user.id and kwargs["html"] == "<b>widget</b>"
+
+        assert check_shortcut_signature(User.send_widget, Bot.send_widget, ["chat_id"], [])
+        assert await check_shortcut_call(user.send_widget, user.get_bot(), "send_widget")
+        assert await check_defaults_handling(user.send_widget, user.get_bot())
+
+        monkeypatch.setattr(user.get_bot(), "send_widget", make_assertion)
+        assert await user.send_widget(html="<b>widget</b>")
+
+    async def test_instance_method_send_shared_widget(self, monkeypatch, user):
+        async def make_assertion(*_, **kwargs):
+            return kwargs["chat_id"] == user.id and kwargs["widget_id"] == "widget_id"
+
+        assert check_shortcut_signature(
+            User.send_shared_widget, Bot.send_shared_widget, ["chat_id"], []
+        )
+        assert await check_shortcut_call(
+            user.send_shared_widget, user.get_bot(), "send_shared_widget"
+        )
+        assert await check_defaults_handling(user.send_shared_widget, user.get_bot())
+
+        monkeypatch.setattr(user.get_bot(), "send_shared_widget", make_assertion)
+        assert await user.send_shared_widget(widget_id="widget_id")
+
     async def test_instance_method_send_dice(self, monkeypatch, user):
         async def make_assertion(*_, **kwargs):
             return kwargs["chat_id"] == user.id and kwargs["emoji"] == "test_dice"
