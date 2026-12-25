@@ -32,6 +32,7 @@ from telegram._managedbot import ManagedBotUpdated
 from telegram._message import Message
 from telegram._messagereactionupdated import MessageReactionCountUpdated, MessageReactionUpdated
 from telegram._paidmedia import PaidMediaPurchased
+from telegram._payment.botsubscriptionupdated import BotSubscriptionUpdated
 from telegram._payment.precheckoutquery import PreCheckoutQuery
 from telegram._payment.shippingquery import ShippingQuery
 from telegram._poll import Poll, PollAnswer
@@ -175,6 +176,11 @@ class Update(TelegramObject):
 
             .. versionadded:: 22.8
 
+        subscription (:class:`telegram.BotSubscriptionUpdated`, optional): User payment
+            subscription has changed.
+
+            .. versionadded:: NEXT.VERSION
+
     """
 
     MESSAGE: ClassVar[str] = constants.UpdateType.MESSAGE
@@ -283,6 +289,12 @@ class Update(TelegramObject):
     .. versionadded:: 22.8
     """
 
+    SUBSCRIPTION: ClassVar[str] = constants.UpdateType.SUBSCRIPTION
+    """:const:`telegram.constants.UpdateType.SUBSCRIPTION`
+
+    .. versionadded:: NEXT.VERSION
+    """
+
     ALL_TYPES: ClassVar[list[str]] = list(constants.UpdateType)
     """list[:obj:`str`]: A list of all available update types.
 
@@ -316,6 +328,7 @@ class Update(TelegramObject):
     purchased_paid_media: PaidMediaPurchased | None = tg_field(default=None)
     managed_bot: ManagedBotUpdated | None = tg_field(default=None)
     guest_message: Message | None = tg_field(default=None)
+    subscription: BotSubscriptionUpdated | None = tg_field(default=None)
 
     _effective_user: "User | None" = tg_field(init=False, default=None)
     _effective_sender: "User | Chat | None" = tg_field(init=False, default=None)
@@ -347,6 +360,9 @@ class Update(TelegramObject):
         .. versionchanged:: 22.8
             This property now also considers :attr:`managed_bot`, :attr:`guest_message`,
             :attr:`channel_post`, and :attr:`edited_channel_post`.
+
+        .. versionchanged:: NEXT.VERSION
+            This property now also considers :attr:`subscription`.
 
         Example:
             * If :attr:`message` is present, this will give
@@ -413,6 +429,9 @@ class Update(TelegramObject):
         elif self.managed_bot:
             user = self.managed_bot.user
 
+        elif self.subscription:
+            user = self.subscription.user
+
         self._set("_effective_user", user)
         return user
 
@@ -439,6 +458,9 @@ class Update(TelegramObject):
 
         .. versionchanged:: 22.8
             This property now also considers :attr:`guest_message`.
+
+        .. versionchanged:: NEXT.VERSION
+            This property now also considers :attr:`subscription`.
 
         Example:
             * If :attr:`message` is present, this will give either
@@ -488,7 +510,7 @@ class Update(TelegramObject):
         :attr:`chosen_inline_result`, :attr:`callback_query` from inline messages,
         :attr:`shipping_query`, :attr:`pre_checkout_query`, :attr:`poll`,
         :attr:`poll_answer`, :attr:`business_connection`, :attr:`purchased_paid_media`,
-        or :attr:`managed_bot` is present.
+        :attr:`managed_bot`, or :attr:`subscription` is present.
 
         .. versionchanged:: 21.1
             This property now also considers :attr:`business_message`,

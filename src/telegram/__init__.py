@@ -50,6 +50,7 @@ __all__ = (
     "BotFullInfo",
     "BotName",
     "BotShortDescription",
+    "BotSubscriptionUpdated",
     "BusinessBotRights",
     "BusinessConnection",
     "BusinessIntro",
@@ -234,6 +235,7 @@ __all__ = (
     "PaidMediaPurchased",
     "PaidMediaVideo",
     "PaidMessagePriceChanged",
+    "PaidMessagesWaived",
     "PassportData",
     "PassportElementError",
     "PassportElementErrorDataField",
@@ -475,12 +477,14 @@ __lazy_modules__: list[str] = [
     "telegram._ownedgift",
     "telegram._paidmedia",
     "telegram._paidmessagepricechanged",
+    "telegram._paidmessageswaived",
     "telegram._passport.credentials",
     "telegram._passport.data",
     "telegram._passport.encryptedpassportelement",
     "telegram._passport.passportdata",
     "telegram._passport.passportelementerrors",
     "telegram._passport.passportfile",
+    "telegram._payment.botsubscriptionupdated",
     "telegram._payment.invoice",
     "telegram._payment.labeledprice",
     "telegram._payment.orderinfo",
@@ -731,6 +735,7 @@ from ._paidmedia import (
     PaidMediaVideo,
 )
 from ._paidmessagepricechanged import PaidMessagePriceChanged
+from ._paidmessageswaived import PaidMessagesWaived
 from ._passport.credentials import (
     Credentials,
     DataCredentials,
@@ -755,6 +760,7 @@ from ._passport.passportelementerrors import (
     PassportElementErrorUnspecified,
 )
 from ._passport.passportfile import PassportFile
+from ._payment.botsubscriptionupdated import BotSubscriptionUpdated
 from ._payment.invoice import Invoice
 from ._payment.labeledprice import LabeledPrice
 from ._payment.orderinfo import OrderInfo

@@ -88,6 +88,7 @@ from telegram import (
     StickerSet,
     Story,
     TelegramObject,
+    UniqueGift,
     Update,
     UserChatBoosts,
     UserProfileAudios,
@@ -4974,6 +4975,26 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def get_unique_gift(
+        self,
+        name: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> UniqueGift:
+        return await super(ExtBot, self).get_unique_gift(
+            name=name,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def convert_gift_to_stars(
         self,
         business_connection_id: str,
@@ -4987,6 +5008,28 @@ class ExtBot(Bot, Generic[RLARGS]):
         rate_limit_args: RLARGS | None = None,
     ) -> bool:
         return await super(ExtBot, self).convert_gift_to_stars(
+            business_connection_id=business_connection_id,
+            owned_gift_id=owned_gift_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def delete_business_account_gift(
+        self,
+        business_connection_id: str,
+        owned_gift_id: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).delete_business_account_gift(
             business_connection_id=business_connection_id,
             owned_gift_id=owned_gift_id,
             read_timeout=read_timeout,
@@ -6055,7 +6098,9 @@ class ExtBot(Bot, Generic[RLARGS]):
     setBusinessAccountGiftSettings = set_business_account_gift_settings
     setBusinessAccountProfilePhoto = set_business_account_profile_photo
     removeBusinessAccountProfilePhoto = remove_business_account_profile_photo
+    getUniqueGift = get_unique_gift
     convertGiftToStars = convert_gift_to_stars
+    deleteBusinessAccountGift = delete_business_account_gift
     upgradeGift = upgrade_gift
     transferGift = transfer_gift
     transferBusinessAccountStars = transfer_business_account_stars
