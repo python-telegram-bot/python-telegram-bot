@@ -19,6 +19,7 @@
 # pylint: disable=missing-module-docstring
 import asyncio
 import json
+import re
 from http import HTTPStatus
 from pathlib import Path
 from socket import socket
@@ -123,7 +124,8 @@ class WebhookAppClass(tornado.web.Application):
             "update_queue": update_queue,
             "secret_token": secret_token,
         }
-        handlers = [(rf"{webhook_path}/?", TelegramHandler, self.shared_objects)]
+        # tornado reads the pattern as a regex, so the path must be escaped
+        handlers = [(rf"{re.escape(webhook_path)}/?", TelegramHandler, self.shared_objects)]
         tornado.web.Application.__init__(self, handlers)  # type: ignore
 
     def log_request(self, handler: tornado.web.RequestHandler) -> None:

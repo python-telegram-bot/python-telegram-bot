@@ -1190,3 +1190,30 @@ class TestUpdater:
                 pytest.fail(f"{method_name} did not succeed within the timeout. Aborting.")
             finally:
                 await updater.stop()
+
+    @pytest.mark.parametrize(
+        ("url_path", "request_path", "status"),
+        [
+            ("hook+secret", "hook+secret", HTTPStatus.OK),
+            ("hook(1)", "hook(1)/", HTTPStatus.OK),
+            ("hook.v2", "hook.v2", HTTPStatus.OK),
+            ("hook.v2", "hookXv2", HTTPStatus.NOT_FOUND),
+        ],
+    )
+    async def test_webhook_url_path_is_plain_text(
+        self, monkeypatch, updater, url_path, request_path, status
+    ):
+        monkeypatch.setattr(updater.bot, "set_webhook", return_true)
+        monkeypatch.setattr(updater.bot, "delete_webhook", return_true)
+
+        ip = "127.0.0.1"
+        port = randrange(1024, 49152)  # Select random port
+
+        async with updater:
+            await updater.start_webhook(
+                ip_address=ip, port=port, url_path=url_path, webhook_url="string"
+            )
+            update = make_message_update("Webhook")
+            response = await send_webhook_message(ip, port, update.to_json(), request_path)
+            assert response.status_code == status
+            await updater.stop()
