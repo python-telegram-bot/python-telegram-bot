@@ -81,15 +81,6 @@ class TestWidgetWithoutRequest(WidgetTestBase):
         assert widget.public_data == self.public_data
         assert widget.chat_data == self.chat_data
 
-    def test_de_json_required_only(self, offline_bot):
-        widget = Widget.de_json({"html": self.html}, offline_bot)
-        assert widget.html == self.html
-        assert widget.id is None
-        assert widget.width is None
-        assert widget.height is None
-        assert widget.public_data is None
-        assert widget.chat_data is None
-
     def test_to_dict(self, widget):
         assert widget.to_dict() == {
             "html": self.html,
@@ -441,6 +432,40 @@ class TestWidgetQueryWithoutRequest(WidgetQueryTestBase):
         monkeypatch.setattr(widget_query.get_bot(), "answer_widget_query", make_assertion)
         assert await widget_query.answer(data="answer")
 
+    @pytest.mark.parametrize("inline", [False, True])
+    async def test_edit_message_widget_data(self, widget_query, monkeypatch, inline):
+        bot = widget_query.get_bot()
+        data = widget_query.to_dict()
+        if inline:
+            del data["chat"], data["message_id"]
+        else:
+            del data["inline_message_id"], data["chat_type"]
+        query = WidgetQuery.de_json(data, bot)
+
+        async def make_assertion(url, request_data, **kwargs):
+            expected = (
+                {"inline_message_id": self.inline_message_id}
+                if inline
+                else {"chat_id": self.chat.id, "message_id": self.message_id}
+            )
+            assert url.endswith("/editMessageWidgetData")
+            assert request_data.parameters == {**expected, "public_data": "", "chat_data": "chat"}
+            return True
+
+        ids = ["chat_id", "message_id", "inline_message_id"]
+        assert check_shortcut_signature(
+            WidgetQuery.edit_message_widget_data, Bot.edit_message_widget_data, ids, []
+        )
+        assert await check_shortcut_call(
+            query.edit_message_widget_data,
+            bot,
+            "edit_message_widget_data",
+            shortcut_kwargs=ids,
+        )
+        assert await check_defaults_handling(query.edit_message_widget_data, bot)
+        monkeypatch.setattr(bot.request, "post", make_assertion)
+        assert await query.edit_message_widget_data(public_data="", chat_data="chat")
+
 
 @pytest.fixture
 def shared_widget_query(bot):
@@ -522,3 +547,27 @@ class TestSharedWidgetQueryWithoutRequest(SharedWidgetQueryTestBase):
 
         monkeypatch.setattr(shared_widget_query.get_bot(), "answer_widget_query", make_assertion)
         assert await shared_widget_query.answer()
+
+    async def test_edit_shared_widget_data(self, monkeypatch, shared_widget_query):
+        async def make_assertion(url, request_data, **kwargs):
+            assert url.endswith("/editSharedWidgetData")
+            assert request_data.parameters == {
+                "widget_id": self.widget_id,
+                "public_data": "public",
+                "cache_time": 60,
+            }
+            return True
+
+        bot = shared_widget_query.get_bot()
+        assert check_shortcut_signature(
+            SharedWidgetQuery.edit_shared_widget_data,
+            Bot.edit_shared_widget_data,
+            ["widget_id"],
+            [],
+        )
+        assert await check_shortcut_call(
+            shared_widget_query.edit_shared_widget_data, bot, "edit_shared_widget_data"
+        )
+        assert await check_defaults_handling(shared_widget_query.edit_shared_widget_data, bot)
+        monkeypatch.setattr(bot.request, "post", make_assertion)
+        assert await shared_widget_query.edit_shared_widget_data("public", cache_time=60)

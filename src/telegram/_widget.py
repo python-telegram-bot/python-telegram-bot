@@ -27,7 +27,7 @@ from telegram._tonwallet import TonWalletCard
 from telegram._user import User
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_NONE
-from telegram._utils.types import JSONDict, ODVInput
+from telegram._utils.types import JSONDict, ODVInput, TimePeriod
 
 
 @tg_dataclass()
@@ -236,7 +236,7 @@ class WidgetQuery(TelegramObject):
         inline_message_id (:obj:`str`, optional): Identifier of the inline message containing the
             widget.
         chat_type (:obj:`str`, optional): For widgets in inline messages, type of the chat to which
-            the message was sent. Can be either :tg-const:`telegram.InlineQuery.SENDER` for a
+            the message was sent. Can be either :tg-const:`telegram.Chat.SENDER` for a
             private chat with the inline query sender,
             :tg-const:`telegram.Chat.PRIVATE`, :tg-const:`telegram.Chat.GROUP`,
             :tg-const:`telegram.Chat.SUPERGROUP` or :tg-const:`telegram.Chat.CHANNEL`.
@@ -282,6 +282,50 @@ class WidgetQuery(TelegramObject):
         return await self.get_bot().answer_widget_query(
             widget_query_id=self.id,
             data=data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_message_widget_data(
+        self,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_message_widget_data(
+                chat_id=update.widget_query.chat.id,
+                message_id=update.widget_query.message_id,
+                *args, **kwargs
+            )
+
+        or, for inline messages::
+
+            await bot.edit_message_widget_data(
+                inline_message_id=update.widget_query.inline_message_id, *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_message_widget_data`.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        return await self.get_bot().edit_message_widget_data(
+            chat_id=self.chat.id if self.chat else None,
+            message_id=self.message_id,
+            inline_message_id=self.inline_message_id,
+            public_data=public_data,
+            chat_data=chat_data,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,
@@ -348,6 +392,40 @@ class SharedWidgetQuery(TelegramObject):
         return await self.get_bot().answer_widget_query(
             widget_query_id=self.id,
             data=data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_shared_widget_data(
+        self,
+        public_data: str,
+        cache_time: TimePeriod | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await bot.edit_shared_widget_data(
+                widget_id=update.shared_widget_query.widget_id, *args, **kwargs
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_shared_widget_data`.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        return await self.get_bot().edit_shared_widget_data(
+            widget_id=self.widget_id,
+            public_data=public_data,
+            cache_time=cache_time,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
             connect_timeout=connect_timeout,

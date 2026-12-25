@@ -60,7 +60,9 @@ from telegram import (
     InputMessageContent,
     InputPollOption,
     InputProfilePhotoStatic,
+    InputSharedWidgetMessageContent,
     InputTextMessageContent,
+    InputWidgetMessageContent,
     KeyboardButton,
     KeyboardButtonRequestManagedBot,
     LabeledPrice,
@@ -1338,7 +1340,6 @@ class TestBotWithoutRequest:
             ),
         ]
 
-        copied_results = copy.copy(results)
         assert await default_bot.answer_inline_query(
             1234,
             results=results,
@@ -1346,20 +1347,26 @@ class TestBotWithoutRequest:
             is_personal=True,
             next_offset="42",
         )
-        # make sure that the results were not edited in-place
-        assert results == copied_results
-        for idx, result in enumerate(results):
-            if hasattr(result, "parse_mode"):
-                assert result.parse_mode == copied_results[idx].parse_mode
-            if hasattr(result, "input_message_content"):
-                assert getattr(result.input_message_content, "parse_mode", None) == getattr(
-                    copied_results[idx].input_message_content, "parse_mode", None
-                )
-                assert getattr(
-                    result.input_message_content, "disable_web_page_preview", None
-                ) == getattr(
-                    copied_results[idx].input_message_content, "disable_web_page_preview", None
-                )
+        assert results[0].input_message_content.parse_mode is DEFAULT_NONE
+        assert results[1].input_message_content.link_preview_options is DEFAULT_NONE
+        assert results[2].parse_mode is DEFAULT_NONE
+        assert results[2].input_message_content.parse_mode is DEFAULT_NONE
+
+    @pytest.mark.parametrize("default_bot", [{"parse_mode": "HTML"}], indirect=True)
+    @pytest.mark.parametrize(
+        "content_type", [InputWidgetMessageContent, InputSharedWidgetMessageContent]
+    )
+    async def test_inline_widget_parse_mode(self, default_bot, monkeypatch, content_type):
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            content = request_data.parameters["results"][0]["input_message_content"]
+            assert content["parse_mode"] == "HTML"
+            return True
+
+        monkeypatch.setattr(default_bot.request, "post", make_assertion)
+        content = content_type("widget", caption="<b>caption</b>")
+        result = InlineQueryResultArticle("1", "title", content)
+        assert await default_bot.answer_inline_query("query", [result])
+        assert content.parse_mode is DEFAULT_NONE
 
     @pytest.mark.parametrize(
         ("current_offset", "num_results", "id_offset", "expected_next_offset"),
@@ -3055,7 +3062,7 @@ class TestBotWithoutRequest:
         )
 
     async def test_send_widget(self, offline_bot, monkeypatch):
-        "No way to test this without a bot that is allowed to send widgets"
+        """No way to test this without a bot that is allowed to send widgets"""
 
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/sendWidget")
@@ -3104,7 +3111,7 @@ class TestBotWithoutRequest:
         )
 
     async def test_send_shared_widget(self, offline_bot, monkeypatch):
-        "No way to test this without a bot that is allowed to send widgets"
+        """No way to test this without a bot that is allowed to send widgets"""
 
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/sendSharedWidget")
@@ -3129,7 +3136,7 @@ class TestBotWithoutRequest:
 
     @pytest.mark.parametrize("data", [None, "answer"])
     async def test_answer_widget_query(self, offline_bot, monkeypatch, data):
-        "No way to test this without receiving widget queries"
+        """No way to test this without receiving widget queries"""
 
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/answerWidgetQuery")
@@ -3157,7 +3164,7 @@ class TestBotWithoutRequest:
         ],
     )
     async def test_edit_message_widget_data(self, offline_bot, monkeypatch, kwargs, expected):
-        "No way to test this without a bot that is allowed to send widgets"
+        """No way to test this without a bot that is allowed to send widgets"""
 
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/editMessageWidgetData")
@@ -3173,7 +3180,7 @@ class TestBotWithoutRequest:
         [(None, None), (60, 60), (dtm.timedelta(minutes=2), 120)],
     )
     async def test_edit_shared_widget_data(self, offline_bot, monkeypatch, cache_time, expected):
-        "No way to test this without a bot that is allowed to send widgets"
+        """No way to test this without a bot that is allowed to send widgets"""
 
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             assert url.endswith("/editSharedWidgetData")

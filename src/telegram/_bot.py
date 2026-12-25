@@ -4528,7 +4528,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                     |sequenceargs|
             reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
                 inline keyboard.
-            show_caption_above_media (:obj:`bool`, optional): Pass |show_cap_above_med|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the message media or the widget.
 
                 .. versionadded:: 21.3
             business_connection_id (:obj:`str`, optional): |business_id_str_edit|
@@ -7928,7 +7929,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
     ) -> Message:
-        """Use this method to send a message with an HTML widget.
+        """Use this method to send a message with an
+        `HTML widget <https://core.telegram.org/bots/widgets>`_.
 
         Note:
             Currently, in the production environment, widgets can be sent only to private chats,

@@ -720,6 +720,8 @@ class TestMessageWithoutRequest(MessageTestBase):
             await method(*args, allow_sending_without_reply=True, reply_parameters=42)
 
         async def make_assertion(*args, **kwargs):
+            assert kwargs.get("reply_to_message_id") is None
+            assert kwargs.get("allow_sending_without_reply", DEFAULT_NONE) is DEFAULT_NONE
             return kwargs.get("chat_id"), kwargs.get("reply_parameters")
 
         monkeypatch.setattr(message.get_bot(), bot_method_name, make_assertion)

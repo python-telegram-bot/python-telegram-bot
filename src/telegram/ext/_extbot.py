@@ -753,28 +753,24 @@ class ExtBot(Bot, Generic[RLARGS]):
             res = copy(res)
             copied = True
             res._set("parse_mode", self.defaults.parse_mode)
-        if hasattr(res, "input_message_content") and res.input_message_content:
-            if (
-                hasattr(res.input_message_content, "parse_mode")
-                and res.input_message_content.parse_mode is DEFAULT_NONE
-            ):
-                if not copied:
-                    res = copy(res)
-                    copied = True
-                res.input_message_content._set("parse_mode", self.defaults.parse_mode)
-            if hasattr(res.input_message_content, "link_preview_options"):
-                if not copied:
-                    res = copy(res)
-                if res.input_message_content.link_preview_options is DEFAULT_NONE:
-                    res.input_message_content._set(
-                        "link_preview_options", self.defaults.link_preview_options
-                    )
-                else:
-                    # merge the existing options with the defaults
-                    res.input_message_content._set(
-                        "link_preview_options",
-                        self._merge_lpo_defaults(res.input_message_content.link_preview_options),
-                    )
+        content = getattr(res, "input_message_content", None)
+        use_parse_mode = getattr(content, "parse_mode", None) is DEFAULT_NONE
+        has_link_preview = hasattr(content, "link_preview_options")
+        if use_parse_mode or has_link_preview:
+            if not copied:
+                res = copy(res)
+            # A shallow copy of the result still shares its input message content.
+            content = copy(content)
+            res._set("input_message_content", content)
+            if use_parse_mode:
+                content._set("parse_mode", self.defaults.parse_mode)
+            if has_link_preview:
+                content._set(
+                    "link_preview_options",
+                    self.defaults.link_preview_options
+                    if content.link_preview_options is DEFAULT_NONE
+                    else self._merge_lpo_defaults(content.link_preview_options),
+                )
 
         return res
 
