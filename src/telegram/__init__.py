@@ -116,6 +116,7 @@ __all__ = (
     "EmojiTypeEmoji",
     "EncryptedCredentials",
     "EncryptedPassportElement",
+    "EphemeralMessageParameters",
     "ExternalReplyInfo",
     "File",
     "FileCredentials",
@@ -420,6 +421,7 @@ __lazy_modules__: list[str] = [
     "telegram._directmessagestopic",
     "telegram._disabledbutton",
     "telegram._emojitype",
+    "telegram._ephemeralmessageparameters",
     "telegram._files.animation",
     "telegram._files.audio",
     "telegram._files.chatphoto",
@@ -637,6 +639,7 @@ from ._directmessagepricechanged import DirectMessagePriceChanged
 from ._directmessagestopic import DirectMessagesTopic
 from ._disabledbutton import DisabledButton
 from ._emojitype import EmojiType, EmojiTypeCustomEmoji, EmojiTypeEmoji
+from ._ephemeralmessageparameters import EphemeralMessageParameters
 from ._files.animation import Animation
 from ._files.audio import Audio
 from ._files.chatphoto import ChatPhoto

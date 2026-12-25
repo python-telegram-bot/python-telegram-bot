@@ -92,6 +92,7 @@ Available Types
     telegram.emojitype
     telegram.emojitypecustomemoji
     telegram.emojitypeemoji
+    telegram.ephemeralmessageparameters
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply

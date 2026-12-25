@@ -65,5 +65,5 @@ class TestForceReplyWithoutRequest(ForceReplyTestBase):
 
 class TestForceReplyWithRequest(ForceReplyTestBase):
     async def test_send_message_with_force_reply(self, bot, chat_id, force_reply):
-        message = await bot.send_message(chat_id, "text", reply_markup=force_reply)
+        message = await bot.send_message(chat_id=chat_id, text="text", reply_markup=force_reply)
         assert message.text == "text"

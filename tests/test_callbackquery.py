@@ -174,6 +174,38 @@ class TestCallbackQueryWithoutRequest(CallbackQueryTestBase):
         monkeypatch.setattr(callback_query.get_bot(), "answer_callback_query", make_assertion)
         assert await callback_query.answer()
 
+    @pytest.mark.parametrize(
+        "method_name",
+        [
+            "edit_ephemeral_message_text",
+            "edit_ephemeral_message_caption",
+            "edit_ephemeral_message_media",
+            "edit_ephemeral_message_reply_markup",
+            "delete_ephemeral_message",
+        ],
+    )
+    async def test_ephemeral_shortcuts(self, offline_ephemeral_message, method_name):
+        message = offline_ephemeral_message
+        query = CallbackQuery(self.id_, message.receiver_user, self.chat_instance, message=message)
+        shortcut = "delete_message" if method_name == "delete_ephemeral_message" else method_name
+        method = getattr(query, shortcut)
+        assert check_shortcut_signature(
+            getattr(CallbackQuery, shortcut),
+            getattr(Bot, method_name),
+            ["chat_id", "receiver_user_id", "ephemeral_message_id"],
+            [],
+        )
+        assert await check_shortcut_call(method, message.get_bot(), method_name)
+        assert await check_defaults_handling(method, message.get_bot())
+
+    async def test_ephemeral_shortcut_inaccessible_message(self, callback_query):
+        if isinstance(callback_query.message, Message):
+            with pytest.raises(RuntimeError, match="ephemeral_message_id"):
+                await callback_query.edit_ephemeral_message_text("edited")
+        else:
+            with pytest.raises(TypeError, match="inaccessible message"):
+                await callback_query.edit_ephemeral_message_text("edited")
+
     async def test_edit_message_text(self, monkeypatch, callback_query):
         if isinstance(callback_query.message, InaccessibleMessage):
             with pytest.raises(TypeError, match="inaccessible message"):

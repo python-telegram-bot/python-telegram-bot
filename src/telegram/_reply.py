@@ -195,7 +195,7 @@ class ReplyParameters(TelegramObject):
     Describes reply parameters for the message that is being sent.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
-    considered equal, if their :attr:`message_id` is equal.
+    considered equal, if their :attr:`message_id` and :attr:`ephemeral_message_id` are equal.
 
     .. versionadded:: 20.8
 
@@ -205,20 +205,28 @@ class ReplyParameters(TelegramObject):
         This resolves a breaking change accidentally introduced in version 22.4. See the changelog
         for version 22.5 for more information.
 
+    .. versionchanged:: NEXT.VERSION
+        :attr:`ephemeral_message_id` is considered as well when comparing objects of this type in
+        terms of equality.
+
     Args:
-        message_id (:obj:`int`): Identifier of the message that will be replied to in the current
-            chat, or in the chat :paramref:`chat_id` if it is specified.
-        chat_id (:obj:`int` | :obj:`str`, optional): If the message to be replied to is from a
-            different chat, |chat_id_channel|
-            Not supported for messages sent on behalf of a business account and messages from
-            channel direct messages chats.
-        allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply| Can be
-            used only for replies in the same chat and forum topic.
+        message_id (:obj:`int`, optional): Identifier of the message that will be replied to in the
+            current chat, or in the chat :paramref:`chat_id` if it is specified. Required if
+            :paramref:`ephemeral_message_id` isn't specified.
+
+            .. versionchanged:: NEXT.VERSION
+                This argument is now optional.
+        chat_id (:obj:`int` | :obj:`str`, optional): |from_chat_id| Use this if the message to be
+            replied to is from a different chat. Not supported for messages sent on behalf of a
+            business account, messages from channel direct messages chats or ephemeral messages.
+        allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+            Always :obj:`False` for replies in another chat or forum topic and for sent ephemeral
+            messages. Always :obj:`True` for messages sent on behalf of a business account.
         quote (:obj:`str`, optional): Quoted part of the message to be replied to; 0-1024
             characters after entities parsing. The quote must be an exact substring of the message
             to be replied to, including bold, italic, underline, strikethrough, spoiler,
             custom_emoji, and date_time entities. The message will fail to send if the quote isn't
-            found in the original message.
+            found in the original message. Ignored for ephemeral messages.
         quote_parse_mode (:obj:`str`, optional): Mode for parsing entities in the quote. See
             :wiki:`formatting options <Code-snippets#message-formatting-bold-italic-code->` for
             more details.
@@ -236,11 +244,15 @@ class ReplyParameters(TelegramObject):
             identifier of the specific poll option to be replied to.
 
             .. versionadded:: 22.8
+        ephemeral_message_id (:obj:`int`, optional): Identifier of the incoming ephemeral message
+            that will be replied to in the current chat. A reply to an ephemeral message must
+            itself be an ephemeral message. An ephemeral message may only be replied to within 15
+            seconds of being sent. Required if :paramref:`message_id` isn't specified.
+
+            .. versionadded:: NEXT.VERSION
     """
 
-    # Required
-    message_id: int = tg_field(compare=True)
-    # Optional
+    message_id: int | None = tg_field(compare=True, default=None)
     chat_id: int | str | None = tg_field(default=None)
     allow_sending_without_reply: ODVInput[bool] = tg_field(default=DEFAULT_NONE)
     quote: str | None = tg_field(default=None)
@@ -251,3 +263,4 @@ class ReplyParameters(TelegramObject):
     quote_position: int | None = tg_field(default=None)
     checklist_task_id: int | None = tg_field(default=None)
     poll_option_id: str | None = tg_field(default=None)
+    ephemeral_message_id: int | None = tg_field(compare=True, default=None)

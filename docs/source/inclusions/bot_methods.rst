@@ -100,6 +100,8 @@
       - Used for deleting messages.
     * - :meth:`~telegram.Bot.delete_messages`
       - Used for deleting multiple messages as once.
+    * - :meth:`~telegram.Bot.delete_ephemeral_message`
+      - Used for deleting ephemeral messages
     * - :meth:`~telegram.Bot.edit_message_caption`
       - Used for editing captions
     * - :meth:`~telegram.Bot.edit_message_media`
@@ -114,6 +116,14 @@
       - Used for editing the data of an HTML widget in a message
     * - :meth:`~telegram.Bot.edit_shared_widget_data`
       - Used for editing the public data of a shared HTML widget
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_text`
+      - Used for editing text of ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_caption`
+      - Used for editing captions of ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_media`
+      - Used for editing the media on ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_reply_markup`
+      - Used for editing the reply markup on ephemeral messages
     * - :meth:`~telegram.Bot.stop_poll`
       - Used for stopping the running poll
     * - :meth:`~telegram.Bot.set_message_reaction`

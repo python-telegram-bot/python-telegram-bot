@@ -49,6 +49,7 @@ from telegram import (
     ChatShareThemeBackdrop,
     ChatShareThemeBackdrops,
     Dice,
+    EphemeralMessageParameters,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     InlineQueryResultArticle,
@@ -133,7 +134,7 @@ from .auxil.dummy_objects import get_dummy_object
 async def one_time_message(bot, chat_id):
     # mostly used in tests for edit_message and hence can't be reused
     return await bot.send_message(
-        chat_id, "Text", disable_web_page_preview=True, disable_notification=True
+        chat_id=chat_id, text="Text", disable_web_page_preview=True, disable_notification=True
     )
 
 
@@ -142,7 +143,7 @@ async def static_message(bot, chat_id):
     # must not be edited to keep tests independent! We only use bot.send_message so that
     # we have a valid message_id to e.g. reply to
     return await bot.send_message(
-        chat_id, "Text", disable_web_page_preview=True, disable_notification=True
+        chat_id=chat_id, text="Text", disable_web_page_preview=True, disable_notification=True
     )
 
 
@@ -155,7 +156,9 @@ def offline_media_message(offline_bot):
 async def media_message(bot, chat_id):
     # mostly used in tests for edit_message and hence can't be reused
     with data_file("telegram.ogg").open("rb") as f:
-        return await bot.send_voice(chat_id, voice=f, caption="my caption", read_timeout=10)
+        return await bot.send_voice(
+            chat_id=chat_id, voice=f, caption="my caption", read_timeout=10
+        )
 
 
 @pytest.fixture(scope="module")
@@ -732,7 +735,7 @@ class TestBotWithoutRequest:
 
         monkeypatch.setattr(offline_bot.request, "post", post)
         await offline_bot.send_message(
-            123, "text", api_kwargs={"unknown_kwarg_1": 7, "unknown_kwarg_2": 5}
+            chat_id=123, text="text", api_kwargs={"unknown_kwarg_1": 7, "unknown_kwarg_2": 5}
         )
 
     async def test_get_updates_deserialization_error(self, offline_bot, monkeypatch, caplog):
@@ -1471,7 +1474,10 @@ class TestBotWithoutRequest:
         """Test that link_preview is mutually exclusive with disable_web_page_preview."""
         with pytest.raises(ValueError, match="`link_preview_options` are mutually exclusive"):
             await offline_bot.send_message(
-                chat_id, "text", disable_web_page_preview=True, link_preview_options="something"
+                chat_id=chat_id,
+                text="text",
+                disable_web_page_preview=True,
+                link_preview_options="something",
             )
 
         with pytest.raises(ValueError, match="`link_preview_options` are mutually exclusive"):
@@ -1484,12 +1490,15 @@ class TestBotWithoutRequest:
         with reply_parameters."""
         with pytest.raises(ValueError, match="`reply_to_message_id` and"):
             await offline_bot.send_message(
-                chat_id, "text", reply_to_message_id=1, reply_parameters=True
+                chat_id=chat_id, text="text", reply_to_message_id=1, reply_parameters=True
             )
 
         with pytest.raises(ValueError, match="`allow_sending_without_reply` and"):
             await offline_bot.send_message(
-                chat_id, "text", allow_sending_without_reply=True, reply_parameters=True
+                chat_id=chat_id,
+                text="text",
+                allow_sending_without_reply=True,
+                reply_parameters=True,
             )
 
         # Test with copy message
@@ -1895,7 +1904,7 @@ class TestBotWithoutRequest:
         # Test file uploading
         with pytest.raises(OkException):
             await offline_bot.send_photo(
-                chat_id, data_file("telegram.jpg").open("rb"), read_timeout=timeout
+                chat_id=chat_id, photo=data_file("telegram.jpg").open("rb"), read_timeout=timeout
             )
 
         # Test JSON submission
@@ -1920,7 +1929,9 @@ class TestBotWithoutRequest:
 
         # Test file uploading
         with pytest.raises(OkException):
-            await offline_bot.send_photo(chat_id, data_file("telegram.jpg").open("rb"))
+            await offline_bot.send_photo(
+                chat_id=chat_id, photo=data_file("telegram.jpg").open("rb")
+            )
 
     async def test_log_out(self, monkeypatch, offline_bot):
         # We don't actually make a request as to not break the test setup
@@ -2424,7 +2435,9 @@ class TestBotWithoutRequest:
             kwargs["quote_parse_mode"] = custom
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
-        await default_bot.send_message(chat_id, "test", reply_parameters=ReplyParameters(**kwargs))
+        await default_bot.send_message(
+            chat_id=chat_id, text="test", reply_parameters=ReplyParameters(**kwargs)
+        )
 
     @pytest.mark.parametrize(
         ("default_bot", "custom"),
@@ -2705,7 +2718,7 @@ class TestBotWithoutRequest:
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
-        await offline_bot.send_message(2, "text", business_connection_id=42)
+        await offline_bot.send_message(chat_id=2, text="text", business_connection_id=42)
         await offline_bot.stop_poll(chat_id=1, message_id=2, business_connection_id=42)
         await offline_bot.pin_chat_message(chat_id=1, message_id=2, business_connection_id=42)
         await offline_bot.unpin_chat_message(chat_id=1, business_connection_id=42)
@@ -2718,7 +2731,7 @@ class TestBotWithoutRequest:
             return request_data.parameters.get("message_effect_id") == 42
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_message(2, "text", message_effect_id=42)
+        assert await offline_bot.send_message(chat_id=2, text="text", message_effect_id=42)
 
     async def test_allow_paid_broadcast_argument(self, offline_bot, monkeypatch):
         """We can't test every single method easily, so we just test one. Our linting will catch
@@ -2728,7 +2741,7 @@ class TestBotWithoutRequest:
             return request_data.parameters.get("allow_paid_broadcast") == 42
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_message(2, "text", allow_paid_broadcast=42)
+        assert await offline_bot.send_message(chat_id=2, text="text", allow_paid_broadcast=42)
 
     async def test_direct_messages_topic_id_argument(self, offline_bot, monkeypatch):
         """We can't test every single method easily, so we just test one. Our linting will catch
@@ -2738,7 +2751,7 @@ class TestBotWithoutRequest:
             return request_data.parameters.get("direct_messages_topic_id") == 42
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_message(2, "text", direct_messages_topic_id=42)
+        assert await offline_bot.send_message(chat_id=2, text="text", direct_messages_topic_id=42)
 
     async def test_suggested_post_parameters_argument(self, offline_bot, monkeypatch):
         """We can't test every single method easily, so we just test one. Our linting will catch
@@ -2753,7 +2766,7 @@ class TestBotWithoutRequest:
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
         assert await offline_bot.send_message(
-            2, "text", suggested_post_parameters=suggested_post_parameters
+            chat_id=2, text="text", suggested_post_parameters=suggested_post_parameters
         )
 
     async def test_send_chat_action_all_args(self, bot, chat_id, monkeypatch):
@@ -3240,6 +3253,220 @@ class TestBotWithoutRequest:
             "widget_id", "public", cache_time=cache_time
         )
 
+    @pytest.mark.parametrize(
+        ("method", "required", "convenience"),
+        [
+            ("send_message", {"text": "text"}, {}),
+            ("send_photo", {"photo": "file_id"}, {}),
+            ("send_live_photo", {"live_photo": "file_id", "photo": "photo_id"}, {}),
+            ("send_audio", {"audio": "file_id"}, {}),
+            ("send_document", {"document": "file_id"}, {}),
+            ("send_video", {"video": "file_id"}, {}),
+            ("send_animation", {"animation": "file_id"}, {}),
+            ("send_voice", {"voice": "file_id"}, {}),
+            ("send_video_note", {"video_note": "file_id"}, {}),
+            ("send_sticker", {"sticker": "file_id"}, {}),
+            ("send_location", {}, {"latitude": 1, "longitude": 2}),
+            ("send_venue", {}, {"latitude": 1, "longitude": 2, "title": "t", "address": "a"}),
+            ("send_contact", {}, {"phone_number": "123", "first_name": "name"}),
+        ],
+    )
+    async def test_ephemeral_message_parameters_argument(
+        self, offline_bot, monkeypatch, method, required, convenience
+    ):
+        """``chat_id`` comes right after the required arguments and can be left out for an
+        ephemeral reply to a callback query."""
+        ephemeral = EphemeralMessageParameters(
+            callback_query_id="id", replace_callback_query_message=True
+        )
+        expected = {}
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters == expected
+            return make_message("text").to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        bot_method = getattr(offline_bot, method)
+
+        expected = {
+            **required,
+            **convenience,
+            "ephemeral_message_parameters": ephemeral.to_dict(),
+        }
+        assert await bot_method(
+            *required.values(), **convenience, ephemeral_message_parameters=ephemeral
+        )
+
+        expected = {**required, **convenience, "chat_id": 2}
+        assert await bot_method(*required.values(), 2, **convenience)
+
+    async def test_edit_ephemeral_message_text(self, offline_bot, monkeypatch):
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+        lpo = LinkPreviewOptions(is_disabled=True)
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageText")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "text": "<b>new</b> text",
+                "parse_mode": "HTML",
+                "link_preview_options": lpo.to_dict(),
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert (
+            await offline_bot.edit_ephemeral_message_text(
+                1,
+                2,
+                3,
+                text="<b>new</b> text",
+                parse_mode="HTML",
+                link_preview_options=lpo,
+                reply_markup=keyboard,
+            )
+            is True
+        )
+
+    async def test_edit_ephemeral_message_text_entities(self, offline_bot, monkeypatch):
+        entities = [MessageEntity(MessageEntity.BOLD, 0, 3)]
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters["entities"] == [e.to_dict() for e in entities]
+            assert "parse_mode" not in request_data.parameters
+            assert "link_preview_options" not in request_data.parameters
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_text(
+            1, 2, 3, text="new text", entities=entities
+        )
+
+    async def test_edit_ephemeral_message_caption(self, offline_bot, monkeypatch):
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageCaption")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "caption": "<b>new</b> caption",
+                "parse_mode": "HTML",
+                "show_caption_above_media": True,
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert (
+            await offline_bot.edit_ephemeral_message_caption(
+                1,
+                2,
+                3,
+                caption="<b>new</b> caption",
+                parse_mode="HTML",
+                show_caption_above_media=True,
+                reply_markup=keyboard,
+            )
+            is True
+        )
+
+    async def test_edit_ephemeral_message_caption_entities(self, offline_bot, monkeypatch):
+        entities = [MessageEntity(MessageEntity.BOLD, 0, 3)]
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert request_data.parameters["caption_entities"] == [e.to_dict() for e in entities]
+            assert "parse_mode" not in request_data.parameters
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_caption(
+            1, 2, 3, caption="new caption", caption_entities=entities
+        )
+
+    async def test_edit_ephemeral_message_media(self, offline_bot, monkeypatch):
+        media = InputMediaPhoto("file_id", caption="new caption")
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageMedia")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "media": media.to_dict(),
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_media(1, 2, 3, media, keyboard) is True
+
+    async def test_edit_ephemeral_message_reply_markup(self, offline_bot, monkeypatch):
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/editEphemeralMessageReplyMarkup")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+                "reply_markup": keyboard.to_dict(),
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.edit_ephemeral_message_reply_markup(1, 2, 3, keyboard) is True
+
+    async def test_edit_ephemeral_message_reply_markup_callback_data(self, cdc_bot, monkeypatch):
+        keyboard = InlineKeyboardMarkup.from_button(
+            InlineKeyboardButton("text", callback_data="data")
+        )
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            button = request_data.parameters["reply_markup"]["inline_keyboard"][0][0]
+            assert button["callback_data"] != "data"
+            return True
+
+        try:
+            monkeypatch.setattr(cdc_bot.request, "post", make_assertion)
+            assert await cdc_bot.edit_ephemeral_message_reply_markup(1, 2, 3, keyboard) is True
+        finally:
+            cdc_bot.callback_data_cache.clear_callback_data()
+            cdc_bot.callback_data_cache.clear_callback_queries()
+
+    async def test_delete_ephemeral_message(self, offline_bot, monkeypatch):
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("/deleteEphemeralMessage")
+            assert request_data.parameters == {
+                "chat_id": 1,
+                "receiver_user_id": 2,
+                "ephemeral_message_id": 3,
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+
+        assert await offline_bot.delete_ephemeral_message(1, 2, 3) is True
+
     async def test_get_user_gifts_parameter_passing(self, offline_bot, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             for param in (
@@ -3446,8 +3673,8 @@ class TestBotWithRequest:
 
     async def test_forward_protected_message(self, bot, chat_id):
         tasks = asyncio.gather(
-            bot.send_message(chat_id, "cant forward me", protect_content=True),
-            bot.send_message(chat_id, "forward me", protect_content=False),
+            bot.send_message(chat_id=chat_id, text="cant forward me", protect_content=True),
+            bot.send_message(chat_id=chat_id, text="forward me", protect_content=False),
         )
         to_forward_protected, to_forward_unprotected = await tasks
 
@@ -3469,8 +3696,8 @@ class TestBotWithRequest:
 
     async def test_forward_messages(self, bot, chat_id):
         # not using gather here to have deteriminically ordered message_ids
-        msg1 = await bot.send_message(chat_id, text="will be forwarded")
-        msg2 = await bot.send_message(chat_id, text="will be forwarded")
+        msg1 = await bot.send_message(chat_id=chat_id, text="will be forwarded")
+        msg2 = await bot.send_message(chat_id=chat_id, text="will be forwarded")
 
         forward_messages = await bot.forward_messages(
             chat_id, from_chat_id=chat_id, message_ids=(msg1.message_id, msg2.message_id)
@@ -3480,10 +3707,10 @@ class TestBotWithRequest:
 
         tasks = asyncio.gather(
             bot.send_message(
-                chat_id, "temp 1", reply_to_message_id=forward_messages[0].message_id
+                chat_id=chat_id, text="temp 1", reply_to_message_id=forward_messages[0].message_id
             ),
             bot.send_message(
-                chat_id, "temp 2", reply_to_message_id=forward_messages[1].message_id
+                chat_id=chat_id, text="temp 2", reply_to_message_id=forward_messages[1].message_id
             ),
         )
 
@@ -3500,7 +3727,7 @@ class TestBotWithRequest:
         assert isinstance(forward_msg2.forward_origin.date, dtm.datetime)
 
     async def test_delete_message(self, bot, chat_id):
-        message = await bot.send_message(chat_id, text="will be deleted")
+        message = await bot.send_message(chat_id=chat_id, text="will be deleted")
         assert await bot.delete_message(chat_id=chat_id, message_id=message.message_id) is True
 
     async def test_delete_message_old_message(self, bot, chat_id):
@@ -3514,8 +3741,8 @@ class TestBotWithRequest:
 
     async def test_delete_messages(self, bot, chat_id):
         msg1, msg2 = await asyncio.gather(
-            bot.send_message(chat_id, text="will be deleted"),
-            bot.send_message(chat_id, text="will be deleted"),
+            bot.send_message(chat_id=chat_id, text="will be deleted"),
+            bot.send_message(chat_id=chat_id, text="will be deleted"),
         )
 
         assert (
@@ -3845,7 +4072,7 @@ class TestBotWithRequest:
     ):
         question = "Is this a test?"
         answers = ["Yes", "No", "Maybe"]
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_poll(
@@ -3906,7 +4133,7 @@ class TestBotWithRequest:
     async def test_send_dice_default_allow_sending_without_reply(
         self, default_bot, chat_id, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_dice(
@@ -3973,6 +4200,44 @@ class TestBotWithRequest:
         user_profile_photos = await bot.get_user_profile_photos(chat_id, offset=0, limit=1)
         assert user_profile_photos.total_count == 1
         assert user_profile_photos.photos[0][0].file_size == 5403
+
+    async def test_ephemeral_message_text(self, bot, super_group_id, chat_id):
+        # The bot is an admin in the supergroup, so it can target the test user directly.
+        message = await bot.send_message(
+            chat_id=super_group_id,
+            text="Ephemeral test message",
+            ephemeral_message_parameters=EphemeralMessageParameters(receiver_user_id=int(chat_id)),
+            disable_notification=True,
+        )
+        try:
+            assert message.message_id == 0
+            assert message.receiver_user.id == int(chat_id)
+            assert isinstance(message.ephemeral_message_id, int)
+            assert await message.edit_ephemeral_text("Edited text") is True
+            keyboard = InlineKeyboardMarkup.from_button(
+                InlineKeyboardButton("Test", callback_data="test")
+            )
+            assert await message.edit_ephemeral_reply_markup(keyboard) is True
+        finally:
+            assert await message.delete() is True
+
+    async def test_ephemeral_message_media(self, bot, super_group_id, chat_id):
+        message = await bot.send_photo(
+            chat_id=super_group_id,
+            photo=data_file("telegram.jpg"),
+            caption="Ephemeral test photo",
+            ephemeral_message_parameters=EphemeralMessageParameters(receiver_user_id=int(chat_id)),
+            disable_notification=True,
+        )
+        try:
+            assert message.message_id == 0
+            assert message.receiver_user.id == int(chat_id)
+            assert isinstance(message.ephemeral_message_id, int)
+            assert await message.edit_ephemeral_caption("Edited caption") is True
+            media = InputMediaPhoto(data_file("telegram.png").read_bytes())
+            assert await message.edit_ephemeral_media(media) is True
+        finally:
+            assert await message.delete() is True
 
     async def test_edit_message_text(self, bot, one_time_message):
         message = await bot.edit_message_text(
@@ -4283,7 +4548,7 @@ class TestBotWithRequest:
         self, default_bot, chat_id, custom
     ):
         game_short_name = "test_game"
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_game(
@@ -4419,6 +4684,7 @@ class TestBotWithRequest:
                 can_delete_stories=True,
                 can_manage_direct_messages=True,
                 can_manage_tags=True,
+                can_send_welcome_messages=True,
             )
 
         # Test that we pass the correct params to TG
@@ -4444,6 +4710,7 @@ class TestBotWithRequest:
                 and data.get("can_delete_stories") == 15
                 and data.get("can_manage_direct_messages") == 16
                 and data.get("can_manage_tags") == 17
+                and data.get("can_send_welcome_messages") == 18
             )
 
         monkeypatch.setattr(bot, "_post", make_assertion)
@@ -4467,6 +4734,7 @@ class TestBotWithRequest:
             can_delete_stories=15,
             can_manage_direct_messages=16,
             can_manage_tags=17,
+            can_send_welcome_messages=18,
         )
 
     async def test_export_chat_invite_link(self, bot, channel_id):
@@ -4659,7 +4927,10 @@ class TestBotWithRequest:
         pinned_messages_tasks = set()  # contains the asyncio.Tasks that pin the messages
 
         # Let's send 3 messages so we can pin them
-        awaitables = {bot.send_message(super_group_id, f"test_pin_message_{i}") for i in range(3)}
+        awaitables = {
+            bot.send_message(chat_id=super_group_id, text=f"test_pin_message_{i}")
+            for i in range(3)
+        }
 
         # We will pin the messages immediately after sending them
         for sending_msg in asyncio.as_completed(awaitables):  # as_completed sends the messages
@@ -4705,8 +4976,8 @@ class TestBotWithRequest:
         """Test that disable_web_page_preview is substituted for link_preview_options and that
         it still works as expected for backward compatability."""
         msg = await bot.send_message(
-            chat_id,
-            "https://github.com/python-telegram-bot/python-telegram-bot",
+            chat_id=chat_id,
+            text="https://github.com/python-telegram-bot/python-telegram-bot",
             disable_web_page_preview=True,
         )
         assert msg.link_preview_options
@@ -4716,8 +4987,8 @@ class TestBotWithRequest:
         """Test whether link_preview_options is correctly passed to the API."""
         # btw it is possible to have no url in the text, but set a url for the preview.
         msg = await bot.send_message(
-            chat_id,
-            "https://github.com/python-telegram-bot/python-telegram-bot",
+            chat_id=chat_id,
+            text="https://github.com/python-telegram-bot/python-telegram-bot",
             link_preview_options=LinkPreviewOptions(prefer_small_media=True, show_above_text=True),
         )
         assert msg.link_preview_options
@@ -4738,21 +5009,23 @@ class TestBotWithRequest:
         website = "https://python-telegram-bot.org/"
 
         # First test just the default passing:
-        coro1 = default_bot.send_message(chat_id, github_url)
+        coro1 = default_bot.send_message(chat_id=chat_id, text=github_url)
         # Next test fusion of both LPOs:
         coro2 = default_bot.send_message(
-            chat_id,
-            github_url,
+            chat_id=chat_id,
+            text=github_url,
             link_preview_options=LinkPreviewOptions(url=website, prefer_large_media=True),
         )
         # Now test fusion + overriding of passed LPO:
         coro3 = default_bot.send_message(
-            chat_id,
-            github_url,
+            chat_id=chat_id,
+            text=github_url,
             link_preview_options=LinkPreviewOptions(show_above_text=False, url=website),
         )
         # finally test explicitly setting to None
-        coro4 = default_bot.send_message(chat_id, github_url, link_preview_options=None)
+        coro4 = default_bot.send_message(
+            chat_id=chat_id, text=github_url, link_preview_options=None
+        )
 
         msgs = asyncio.gather(coro1, coro2, coro3, coro4)
         msg1, msg2, msg3, msg4 = await msgs
@@ -4781,7 +5054,7 @@ class TestBotWithRequest:
         website = "https://python-telegram-bot.org/"
         telegram_url = "https://telegram.org"
         base_1, base_2, base_3, base_4 = await asyncio.gather(
-            *(default_bot.send_message(chat_id, telegram_url) for _ in range(4))
+            *(default_bot.send_message(chat_id=chat_id, text=telegram_url) for _ in range(4))
         )
 
         # First test just the default passing:
@@ -4834,7 +5107,7 @@ class TestBotWithRequest:
 
         tasks = asyncio.gather(
             *(
-                default_bot.send_message(chat_id, test_markdown_string, **i)
+                default_bot.send_message(chat_id=chat_id, text=test_markdown_string, **i)
                 for i in ({}, {"parse_mode": None}, {"parse_mode": "HTML"})
             )
         )
@@ -4851,8 +5124,8 @@ class TestBotWithRequest:
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_message_default_protect_content(self, default_bot, chat_id):
         tasks = asyncio.gather(
-            default_bot.send_message(chat_id, "test"),
-            default_bot.send_message(chat_id, "test", protect_content=False),
+            default_bot.send_message(chat_id=chat_id, text="test"),
+            default_bot.send_message(chat_id=chat_id, text="test", protect_content=False),
         )
         to_check, no_protect = await tasks
         assert to_check.has_protected_content
@@ -4870,25 +5143,25 @@ class TestBotWithRequest:
     async def test_send_message_default_allow_sending_without_reply(
         self, default_bot, chat_id, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_message(
-                chat_id,
-                "test",
+                chat_id=chat_id,
+                text="test",
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_message(
-                chat_id, "test", reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id, text="test", reply_to_message_id=reply_to_message.message_id
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_message(
-                    chat_id, "test", reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id, text="test", reply_to_message_id=reply_to_message.message_id
                 )
 
     async def test_get_set_my_default_administrator_rights(self, bot):
@@ -5004,7 +5277,7 @@ class TestBotWithRequest:
         # we send a temp message which replies to the returned message id in order to get a
         # message object
         temp_message = await bot.send_message(
-            chat_id, "test", reply_to_message_id=returned.message_id
+            chat_id=chat_id, text="test", reply_to_message_id=returned.message_id
         )
         message = temp_message.reply_to_message
         assert message.chat_id == int(chat_id)
@@ -5022,7 +5295,7 @@ class TestBotWithRequest:
         indirect=["default_bot"],
     )
     async def test_copy_message_with_default(self, default_bot, chat_id, media_message):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if not default_bot.defaults.allow_sending_without_reply:
             with pytest.raises(BadRequest, match="not found"):
@@ -5044,7 +5317,7 @@ class TestBotWithRequest:
         # we send a temp message which replies to the returned message id in order to get a
         # message object
         temp_message = await default_bot.send_message(
-            chat_id, "test", reply_to_message_id=returned.message_id
+            chat_id=chat_id, text="test", reply_to_message_id=returned.message_id
         )
         message = temp_message.reply_to_message
         if default_bot.defaults.parse_mode:
@@ -5054,8 +5327,8 @@ class TestBotWithRequest:
 
     async def test_copy_messages(self, bot, chat_id):
         # not using gather here to have deterministically ordered message_ids
-        msg1 = await bot.send_message(chat_id, text="will be copied 1")
-        msg2 = await bot.send_message(chat_id, text="will be copied 2")
+        msg1 = await bot.send_message(chat_id=chat_id, text="will be copied 1")
+        msg2 = await bot.send_message(chat_id=chat_id, text="will be copied 2")
 
         copy_messages = await bot.copy_messages(
             chat_id, from_chat_id=chat_id, message_ids=(msg1.message_id, msg2.message_id)
@@ -5063,8 +5336,12 @@ class TestBotWithRequest:
         assert isinstance(copy_messages, tuple)
 
         tasks = asyncio.gather(
-            bot.send_message(chat_id, "temp 1", reply_to_message_id=copy_messages[0].message_id),
-            bot.send_message(chat_id, "temp 2", reply_to_message_id=copy_messages[1].message_id),
+            bot.send_message(
+                chat_id=chat_id, text="temp 1", reply_to_message_id=copy_messages[0].message_id
+            ),
+            bot.send_message(
+                chat_id=chat_id, text="temp 2", reply_to_message_id=copy_messages[1].message_id
+            ),
         )
         temp_msg1, temp_msg2 = await tasks
 
@@ -5180,7 +5457,7 @@ class TestBotWithRequest:
             )
 
             message = await bot.send_message(
-                chat_id, text="get_chat_arbitrary_callback_data", reply_markup=reply_markup
+                chat_id=chat_id, text="get_chat_arbitrary_callback_data", reply_markup=reply_markup
             )
             await message.pin()
 
