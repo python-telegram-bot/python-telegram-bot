@@ -343,6 +343,63 @@ class CallbackQuery(TelegramObject):
             api_kwargs=api_kwargs,
         )
 
+    async def edit_message_widget_data(
+        self,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for either::
+
+            await update.callback_query.message.edit_widget_data(*args, **kwargs)
+
+        or::
+
+            await bot.edit_message_widget_data(
+                inline_message_id=update.callback_query.inline_message_id, *args, **kwargs,
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_message_widget_data` and
+        :meth:`telegram.Message.edit_widget_data`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`TypeError` if :attr:`message` is not accessible.
+
+        """
+        if self.inline_message_id:
+            return await self.get_bot().edit_message_widget_data(
+                inline_message_id=self.inline_message_id,
+                public_data=public_data,
+                chat_data=chat_data,
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+                api_kwargs=api_kwargs,
+                chat_id=None,
+                message_id=None,
+            )
+        return await self._get_message().edit_widget_data(
+            public_data=public_data,
+            chat_data=chat_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def edit_message_reply_markup(
         self,
         reply_markup: "InlineKeyboardMarkup | None" = None,

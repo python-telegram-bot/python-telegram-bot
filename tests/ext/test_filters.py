@@ -2966,6 +2966,13 @@ class TestFilters:
         assert filters.CHECKLIST.check_update(update)
         assert str(filters.CHECKLIST) == "filters.CHECKLIST"
 
+    def test_filters_widget(self, update):
+        assert not filters.WIDGET.check_update(update)
+
+        update.message.widget = "test"
+        assert filters.WIDGET.check_update(update)
+        assert str(filters.WIDGET) == "filters.WIDGET"
+
     def test_filters_direct_messages(self, update):
         assert not filters.DIRECT_MESSAGES.check_update(update)
 

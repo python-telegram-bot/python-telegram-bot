@@ -4530,7 +4530,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                     |sequenceargs|
             reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
                 inline keyboard.
-            show_caption_above_media (:obj:`bool`, optional): Pass |show_cap_above_med|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the message media or the widget.
 
                 .. versionadded:: 21.3
             business_connection_id (:obj:`str`, optional): |business_id_str_edit|
@@ -7900,6 +7901,375 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
             api_kwargs=api_kwargs,
         )
 
+    async def send_widget(
+        self,
+        chat_id: int | str,
+        html: str,
+        message_thread_id: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        allow_queries: bool | None = None,
+        is_shared: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """Use this method to send a message with an
+        `HTML widget <https://core.telegram.org/bots/widgets>`_.
+
+        Note:
+            Currently, in the production environment, widgets can be sent only to private chats,
+            and sent widgets automatically have protected content and therefore can't be
+            forwarded.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            html (:obj:`str`): HTML code of the widget,
+                :tg-const:`telegram.constants.WidgetLimit.MIN_HTML_LENGTH`-
+                :tg-const:`telegram.constants.WidgetLimit.MAX_HTML_LENGTH` bytes. The code must
+                not exceed :tg-const:`telegram.constants.WidgetLimit.MAX_COMPRESSED_HTML_LENGTH`
+                bytes when compressed by ``zlib`` with the maximum compression level.
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            width (:obj:`int`, optional): Width of the widget in logical pixels; omit if the widget
+                must occupy the whole width of the message bubble. The width is clamped by the app
+                to the range from :tg-const:`telegram.constants.WidgetLimit.MIN_WIDTH` to the
+                maximum width of the message bubble.
+            height (:obj:`int`, optional): Height of the widget in logical pixels; omit if the
+                height of the widget isn't fixed. The height is clamped by the app to the range
+                :tg-const:`telegram.constants.WidgetLimit.MIN_HEIGHT`-
+                :tg-const:`telegram.constants.WidgetLimit.MAX_HEIGHT`.
+            public_data (:obj:`str`, optional): Public data of the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes, which will be
+                available wherever the widget is shown. If the widget is shared, then all messages
+                with it will have the same public data.
+            chat_data (:obj:`str`, optional): Data of the widget, which is specific to the message,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes.
+            caption (:obj:`str`, optional): Widget caption,
+                0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the widget.
+            allow_queries (:obj:`bool`, optional): Pass :obj:`True` to allow the widget to send
+                queries to the bot.
+            is_shared (:obj:`bool`, optional): Pass :obj:`True` to create a shared widget, which
+                can be sent again using the method :meth:`send_shared_widget`.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            protect_content (:obj:`bool`, optional): |protect_content|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options. An object for an inline keyboard, custom reply
+                keyboard, instructions to remove reply keyboard or to force a reply from the user.
+
+        Keyword Args:
+            allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+            reply_to_message_id (:obj:`int`, optional): |reply_to_msg_id|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent Message is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "html": html,
+            "width": width,
+            "height": height,
+            "public_data": public_data,
+            "chat_data": chat_data,
+            "show_caption_above_media": show_caption_above_media,
+            "allow_queries": allow_queries,
+            "is_shared": is_shared,
+        }
+
+        return await self._send_message(
+            "sendWidget",
+            data,
+            message_thread_id=message_thread_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            reply_to_message_id=reply_to_message_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def send_shared_widget(
+        self,
+        chat_id: int | str,
+        widget_id: str,
+        message_thread_id: int | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """Use this method to resend a shared widget created by the bot.
+
+        Note:
+            Currently, in the production environment, widgets can be sent only to private chats,
+            and sent widgets automatically have protected content and therefore can't be
+            forwarded.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            widget_id (:obj:`str`): Unique identifier of the shared widget, see
+                :attr:`telegram.Widget.id`.
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            chat_data (:obj:`str`, optional): Data of the widget, which is specific to the message,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes.
+            caption (:obj:`str`, optional): Widget caption,
+                0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the widget.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            protect_content (:obj:`bool`, optional): |protect_content|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options. An object for an inline keyboard, custom reply
+                keyboard, instructions to remove reply keyboard or to force a reply from the user.
+
+        Keyword Args:
+            allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+            reply_to_message_id (:obj:`int`, optional): |reply_to_msg_id|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent Message is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "widget_id": widget_id,
+            "chat_data": chat_data,
+            "show_caption_above_media": show_caption_above_media,
+        }
+
+        return await self._send_message(
+            "sendSharedWidget",
+            data,
+            message_thread_id=message_thread_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            reply_to_message_id=reply_to_message_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def answer_widget_query(
+        self,
+        widget_query_id: str,
+        data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to send an answer to a query from a widget, i.e. a
+        :class:`telegram.WidgetQuery` or a :class:`telegram.SharedWidgetQuery`. The query must be
+        answered within :tg-const:`telegram.constants.WidgetLimit.ANSWER_TIMEOUT` seconds. The
+        answer is received only by the widget that sent the query and doesn't change data of the
+        widget; use :meth:`edit_message_widget_data` or :meth:`edit_shared_widget_data` to change
+        it.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            widget_query_id (:obj:`str`): Unique identifier for the query to be answered.
+            data (:obj:`str`, optional): Data to be returned to the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        api_data: JSONDict = {"widget_query_id": widget_query_id, "data": data}
+
+        return await self._post(
+            "answerWidgetQuery",
+            api_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_message_widget_data(
+        self,
+        chat_id: int | str | None = None,
+        message_id: int | None = None,
+        inline_message_id: str | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit data of a widget in a message sent by the bot or via the bot
+        (for inline bots). Public data of a shared widget can be changed at most once per second.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
+                is not specified. |chat_id_group|
+            message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
+                specified. Identifier of the message with the widget.
+            inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
+                :paramref:`message_id` are not specified. Identifier of the inline message.
+            public_data (:obj:`str`, optional): New public data of the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes; pass an empty
+                string to remove the public data. If omitted, then the public data isn't changed.
+            chat_data (:obj:`str`, optional): New data of the widget, which is specific to the
+                message, 0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes; pass
+                an empty string to remove the data. If omitted, then the data isn't changed.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "inline_message_id": inline_message_id,
+            "public_data": public_data,
+            "chat_data": chat_data,
+        }
+
+        return await self._post(
+            "editMessageWidgetData",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_shared_widget_data(
+        self,
+        widget_id: str,
+        public_data: str,
+        cache_time: TimePeriod | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit public data of a shared widget created by the bot. A shared
+        widget can be edited at most once per second.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            widget_id (:obj:`str`): Unique identifier of the shared widget.
+            public_data (:obj:`str`): New public data of the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes; pass an empty
+                string to remove the public data.
+            cache_time (:obj:`int` | :class:`datetime.timedelta`, optional): The maximum amount of
+                time in seconds that the public data of the widget may be cached client-side;
+                :tg-const:`telegram.constants.WidgetLimit.MIN_CACHE_TIME`-
+                :tg-const:`telegram.constants.WidgetLimit.MAX_CACHE_TIME`. If omitted, then the
+                current value is kept, which is 30 by default.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "widget_id": widget_id,
+            "public_data": public_data,
+            "cache_time": cache_time,
+        }
+
+        return await self._post(
+            "editSharedWidgetData",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def send_dice(
         self,
         chat_id: int | str,
@@ -8340,9 +8710,12 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         api_kwargs: JSONDict | None = None,
     ) -> MessageId:
         """Use this method to copy messages of any kind. Service messages, paid media messages,
-        giveaway messages, giveaway winners messages, and invoice messages
+        giveaway messages, giveaway winners messages, invoice messages, and widget messages
         can't be copied. The method is analogous to the method :meth:`forward_message`, but the
         copied message doesn't have a link to the original message.
+
+        .. versionchanged:: NEXT.VERSION
+            Widget messages can't be copied.
 
         Args:
             chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
@@ -8487,7 +8860,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         """
         Use this method to copy messages of any kind. If some of the specified messages can't be
         found or copied, they are skipped. Service messages, paid media messages, giveaway
-        messages, giveaway winners messages, and invoice messages can't be copied. A quiz poll can
+        messages, giveaway winners messages, invoice messages, and widget messages can't be
+        copied. A quiz poll can
         be copied only if the value
         of the field :attr:`telegram.Poll.correct_option_ids` is known to the bot. The method is
         analogous to the method :meth:`forward_messages`, but the copied messages don't have a
@@ -12658,6 +13032,16 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`send_checklist`"""
     editMessageChecklist = edit_message_checklist
     """Alias for :meth:`edit_message_checklist`"""
+    sendWidget = send_widget
+    """Alias for :meth:`send_widget`"""
+    sendSharedWidget = send_shared_widget
+    """Alias for :meth:`send_shared_widget`"""
+    answerWidgetQuery = answer_widget_query
+    """Alias for :meth:`answer_widget_query`"""
+    editMessageWidgetData = edit_message_widget_data
+    """Alias for :meth:`edit_message_widget_data`"""
+    editSharedWidgetData = edit_shared_widget_data
+    """Alias for :meth:`edit_shared_widget_data`"""
     sendDice = send_dice
     """Alias for :meth:`send_dice`"""
     getMyCommands = get_my_commands

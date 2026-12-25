@@ -200,6 +200,7 @@ Available Types
     telegram.sentguestmessage
     telegram.sentwebappmessage
     telegram.shareduser
+    telegram.sharedwidgetquery
     telegram.story
     telegram.storyarea
     telegram.storyareaposition
@@ -251,5 +252,12 @@ Available Types
     telegram.webappdata
     telegram.webappinfo
     telegram.webhookinfo
+    telegram.widget
+    telegram.widgetquery
+    telegram.widgetquerytype
+    telegram.widgetquerytypedata
+    telegram.widgetquerytypesenttransaction
+    telegram.widgetquerytypesigndata
+    telegram.widgetquerywallet
     telegram.writeaccessallowed
 

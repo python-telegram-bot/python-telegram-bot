@@ -84,6 +84,7 @@ __all__ = (
     "VIDEO",
     "VIDEO_NOTE",
     "VOICE",
+    "WIDGET",
     "BaseFilter",
     "Caption",
     "CaptionEntity",
@@ -3272,6 +3273,20 @@ class _Voice(MessageFilter):
 
 VOICE = _Voice("filters.VOICE")
 """Messages that contain :attr:`telegram.Message.voice`."""
+
+
+class _Widget(MessageFilter):
+    __slots__ = ()
+
+    def filter(self, message: Message) -> bool:
+        return bool(message.widget)
+
+
+WIDGET = _Widget(name="filters.WIDGET")
+"""Messages that contain :attr:`telegram.Message.widget`.
+
+.. versionadded:: NEXT.VERSION
+"""
 
 
 class _ReplyToStory(MessageFilter):

@@ -39,6 +39,7 @@ from telegram._poll import Poll, PollAnswer
 from telegram._telegramobject import TelegramObject
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.warnings import warn
+from telegram._widget import SharedWidgetQuery, WidgetQuery
 
 if TYPE_CHECKING:
     from telegram import Chat, User
@@ -175,9 +176,17 @@ class Update(TelegramObject):
             :meth:`telegram.Bot.answer_guest_query` to send a message in response.
 
             .. versionadded:: 22.8
-
         subscription (:class:`telegram.BotSubscriptionUpdated`, optional): User payment
             subscription has changed.
+
+            .. versionadded:: NEXT.VERSION
+
+        widget_query (:class:`telegram.WidgetQuery`, optional): New incoming query from a widget
+            in a message sent by the bot or via the bot.
+
+            .. versionadded:: NEXT.VERSION
+        shared_widget_query (:class:`telegram.SharedWidgetQuery`, optional): New incoming query
+            from a forwarded message with a shared widget.
 
             .. versionadded:: NEXT.VERSION
 
@@ -288,9 +297,19 @@ class Update(TelegramObject):
 
     .. versionadded:: 22.8
     """
-
     SUBSCRIPTION: ClassVar[str] = constants.UpdateType.SUBSCRIPTION
     """:const:`telegram.constants.UpdateType.SUBSCRIPTION`
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    WIDGET_QUERY: ClassVar[str] = constants.UpdateType.WIDGET_QUERY
+    """:const:`telegram.constants.UpdateType.WIDGET_QUERY`
+
+    .. versionadded:: NEXT.VERSION
+    """
+    SHARED_WIDGET_QUERY: ClassVar[str] = constants.UpdateType.SHARED_WIDGET_QUERY
+    """:const:`telegram.constants.UpdateType.SHARED_WIDGET_QUERY`
 
     .. versionadded:: NEXT.VERSION
     """
@@ -329,6 +348,8 @@ class Update(TelegramObject):
     managed_bot: ManagedBotUpdated | None = tg_field(default=None)
     guest_message: Message | None = tg_field(default=None)
     subscription: BotSubscriptionUpdated | None = tg_field(default=None)
+    widget_query: WidgetQuery | None = tg_field(default=None)
+    shared_widget_query: SharedWidgetQuery | None = tg_field(default=None)
 
     _effective_user: "User | None" = tg_field(init=False, default=None)
     _effective_sender: "User | Chat | None" = tg_field(init=False, default=None)
@@ -362,7 +383,8 @@ class Update(TelegramObject):
             :attr:`channel_post`, and :attr:`edited_channel_post`.
 
         .. versionchanged:: NEXT.VERSION
-            This property now also considers :attr:`subscription`.
+            This property now also considers :attr:`subscription`, :attr:`widget_query` and
+            :attr:`shared_widget_query`.
 
         Example:
             * If :attr:`message` is present, this will give
@@ -432,6 +454,12 @@ class Update(TelegramObject):
         elif self.subscription:
             user = self.subscription.user
 
+        elif self.widget_query:
+            user = self.widget_query.from_user
+
+        elif self.shared_widget_query:
+            user = self.shared_widget_query.from_user
+
         self._set("_effective_user", user)
         return user
 
@@ -460,7 +488,8 @@ class Update(TelegramObject):
             This property now also considers :attr:`guest_message`.
 
         .. versionchanged:: NEXT.VERSION
-            This property now also considers :attr:`subscription`.
+            This property now also considers :attr:`subscription`, :attr:`widget_query` and
+            :attr:`shared_widget_query`.
 
         Example:
             * If :attr:`message` is present, this will give either
@@ -510,7 +539,8 @@ class Update(TelegramObject):
         :attr:`chosen_inline_result`, :attr:`callback_query` from inline messages,
         :attr:`shipping_query`, :attr:`pre_checkout_query`, :attr:`poll`,
         :attr:`poll_answer`, :attr:`business_connection`, :attr:`purchased_paid_media`,
-        :attr:`managed_bot`, or :attr:`subscription` is present.
+        :attr:`managed_bot`, :attr:`subscription`, :attr:`shared_widget_query` or
+        :attr:`widget_query` from inline messages is present.
 
         .. versionchanged:: 21.1
             This property now also considers :attr:`business_message`,
@@ -518,6 +548,9 @@ class Update(TelegramObject):
 
         .. versionchanged:: 22.8
             This property now also considers :attr:`guest_message`.
+
+        .. versionchanged:: NEXT.VERSION
+            This property now also considers :attr:`widget_query`.
 
         Example:
             If :attr:`message` is present, this will give :attr:`telegram.Message.chat`.
@@ -563,6 +596,9 @@ class Update(TelegramObject):
 
         elif self.message_reaction_count:
             chat = self.message_reaction_count.chat
+
+        elif self.widget_query and self.widget_query.chat:
+            chat = self.widget_query.chat
 
         self._set("_effective_chat", chat)
         return chat

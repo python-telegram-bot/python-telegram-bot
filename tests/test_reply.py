@@ -37,6 +37,7 @@ from telegram import (
     ReplyParameters,
     TextQuote,
     User,
+    Widget,
 )
 
 
@@ -51,6 +52,7 @@ def external_reply_info():
         paid_media=ExternalReplyInfoTestBase.paid_media,
         checklist=ExternalReplyInfoTestBase.checklist,
         live_photo=ExternalReplyInfoTestBase.live_photo,
+        widget=ExternalReplyInfoTestBase.widget,
     )
 
 
@@ -84,6 +86,7 @@ class ExternalReplyInfoTestBase:
         mime_type="image/jpeg",
         file_size=1024,
     )
+    widget = Widget(html="<b>widget</b>", id="widget_id", public_data="public")
 
 
 class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
@@ -97,6 +100,7 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
             "paid_media": self.paid_media.to_dict(),
             "checklist": self.checklist.to_dict(),
             "live_photo": self.live_photo.to_dict(),
+            "widget": self.widget.to_dict(),
         }
 
         external_reply_info = ExternalReplyInfo.de_json(json_dict, offline_bot)
@@ -110,6 +114,7 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
         assert external_reply_info.paid_media == self.paid_media
         assert external_reply_info.checklist == self.checklist
         assert external_reply_info.live_photo == self.live_photo
+        assert external_reply_info.widget == self.widget
 
     def test_to_dict(self, external_reply_info):
         ext_reply_info_dict = external_reply_info.to_dict()
@@ -123,6 +128,7 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
         assert ext_reply_info_dict["paid_media"] == self.paid_media.to_dict()
         assert ext_reply_info_dict["checklist"] == self.checklist.to_dict()
         assert ext_reply_info_dict["live_photo"] == self.live_photo.to_dict()
+        assert ext_reply_info_dict["widget"] == self.widget.to_dict()
 
     def test_equality(self, external_reply_info):
         a = external_reply_info

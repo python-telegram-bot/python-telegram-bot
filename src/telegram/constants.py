@@ -142,6 +142,8 @@ __all__ = [
     "UserProfilePhotosLimit",
     "VerifyLimit",
     "WebhookLimit",
+    "WidgetLimit",
+    "WidgetQueryTypeType",
 ]
 
 import datetime as dtm
@@ -2172,6 +2174,11 @@ class MessageAttachmentType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.voice`."""
     VENUE = "venue"
     """:obj:`str`: Messages with :attr:`telegram.Message.venue`."""
+    WIDGET = "widget"
+    """:obj:`str`: Messages with :attr:`telegram.Message.widget`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class MessageEntityType(StringEnum):
@@ -2701,6 +2708,11 @@ class MessageType(StringEnum):
     """:obj:`str`: Messages with :attr:`telegram.Message.web_app_data`.
 
     .. versionadded:: 20.8
+    """
+    WIDGET = "widget"
+    """:obj:`str`: Messages with :attr:`telegram.Message.widget`.
+
+    .. versionadded:: NEXT.VERSION
     """
     WRITE_ACCESS_ALLOWED = "write_access_allowed"
     """:obj:`str`: Messages with :attr:`telegram.Message.write_access_allowed`.
@@ -3895,6 +3907,16 @@ class UpdateType(StringEnum):
 
     .. versionadded:: NEXT.VERSION
     """
+    WIDGET_QUERY = "widget_query"
+    """:obj:`str`: Updates with :attr:`telegram.Update.widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    SHARED_WIDGET_QUERY = "shared_widget_query"
+    """:obj:`str`: Updates with :attr:`telegram.Update.shared_widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
 
 
 class InvoiceLimit(IntEnum):
@@ -4360,3 +4382,101 @@ class TagLimit(IntEnum):
     """:obj:`int`: Maximum number of characters in a :obj:`str` passed as the
     :paramref:`~telegram.Bot.set_chat_member_tag.tag` parameter.
     """
+
+
+class WidgetLimit(IntEnum):
+    """This enum contains limitations for :class:`telegram.WidgetQuery`,
+    :class:`telegram.SharedWidgetQuery`, :class:`telegram.InputWidgetMessageContent`,
+    :class:`telegram.InputSharedWidgetMessageContent`, :meth:`telegram.Bot.send_widget`,
+    :meth:`telegram.Bot.send_shared_widget`, :meth:`telegram.Bot.answer_widget_query`,
+    :meth:`telegram.Bot.edit_message_widget_data` and
+    :meth:`telegram.Bot.edit_shared_widget_data`.
+    The enum members of this enumeration are instances of :class:`int` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    MIN_HTML_LENGTH = 1
+    """:obj:`int`: Minimum number of bytes in a :obj:`str` passed as the
+    :paramref:`~telegram.Bot.send_widget.html` parameter of :meth:`telegram.Bot.send_widget` or
+    the :paramref:`~telegram.InputWidgetMessageContent.html` parameter of
+    :class:`telegram.InputWidgetMessageContent`.
+    """
+    MAX_HTML_LENGTH = 32768
+    """:obj:`int`: Maximum number of bytes in a :obj:`str` passed as the
+    :paramref:`~telegram.Bot.send_widget.html` parameter of :meth:`telegram.Bot.send_widget` or
+    the :paramref:`~telegram.InputWidgetMessageContent.html` parameter of
+    :class:`telegram.InputWidgetMessageContent`.
+    """
+    MAX_COMPRESSED_HTML_LENGTH = 4096
+    """:obj:`int`: Maximum number of bytes that the HTML code of a widget may have when compressed
+    by ``zlib`` with the maximum compression level.
+    """
+    MAX_DATA_LENGTH = 1024
+    """:obj:`int`: Maximum number of bytes in a :obj:`str` passed as public or chat data of a
+    widget, e.g. the :paramref:`~telegram.Bot.send_widget.public_data` and
+    :paramref:`~telegram.Bot.send_widget.chat_data` parameters of
+    :meth:`telegram.Bot.send_widget`, or as the :paramref:`~telegram.Bot.answer_widget_query.data`
+    parameter of :meth:`telegram.Bot.answer_widget_query`.
+    """
+    MIN_QUERY_DATA_LENGTH = 1
+    """:obj:`int`: Minimum number of bytes in :attr:`telegram.WidgetQuery.data` and
+    :attr:`telegram.SharedWidgetQuery.data`.
+    """
+    MAX_QUERY_DATA_LENGTH = 64
+    """:obj:`int`: Maximum number of bytes in :attr:`telegram.WidgetQuery.data` and
+    :attr:`telegram.SharedWidgetQuery.data`.
+    """
+    MAX_QUERIES_PER_PERIOD = 5
+    """:obj:`int`: Maximum number of queries that each user can send to the bot from all its
+    widgets within :attr:`QUERIES_PERIOD` seconds.
+    """
+    QUERIES_PERIOD = 5
+    """:obj:`int`: Number of seconds in which each user can send at most
+    :attr:`MAX_QUERIES_PER_PERIOD` queries to the bot from all its widgets.
+    """
+    ANSWER_TIMEOUT = 15
+    """:obj:`int`: Number of seconds in which a query from a widget must be answered with
+    :meth:`telegram.Bot.answer_widget_query`.
+    """
+    MIN_WIDTH = 200
+    """:obj:`int`: Minimum width of a widget in logical pixels. Smaller values passed as
+    :paramref:`~telegram.Bot.send_widget.width` are clamped by the app.
+    """
+    MIN_HEIGHT = 50
+    """:obj:`int`: Minimum height of a widget in logical pixels. Smaller values passed as
+    :paramref:`~telegram.Bot.send_widget.height` are clamped by the app.
+    """
+    MAX_HEIGHT = 600
+    """:obj:`int`: Maximum height of a widget in logical pixels. Larger values passed as
+    :paramref:`~telegram.Bot.send_widget.height` are clamped by the app.
+    """
+    MIN_CACHE_TIME = 5
+    """:obj:`int`: Minimum value allowed for the
+    :paramref:`~telegram.Bot.edit_shared_widget_data.cache_time` parameter of
+    :meth:`telegram.Bot.edit_shared_widget_data`.
+    """
+    MAX_CACHE_TIME = 3600
+    """:obj:`int`: Maximum value allowed for the
+    :paramref:`~telegram.Bot.edit_shared_widget_data.cache_time` parameter of
+    :meth:`telegram.Bot.edit_shared_widget_data`.
+    """
+
+
+class WidgetQueryTypeType(StringEnum):
+    """This enum contains the available types of :class:`telegram.WidgetQueryType`. The enum
+    members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    DATA = "data"
+    """:obj:`str`: A :class:`telegram.WidgetQueryTypeData`."""
+    SIGN_DATA = "sign_data"
+    """:obj:`str`: A :class:`telegram.WidgetQueryTypeSignData`."""
+    SENT_TRANSACTION = "sent_transaction"
+    """:obj:`str`: A :class:`telegram.WidgetQueryTypeSentTransaction`."""

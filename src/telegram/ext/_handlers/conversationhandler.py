@@ -304,6 +304,7 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
             PollAnswerHandler,
             PollHandler,
             PreCheckoutQueryHandler,
+            SharedWidgetQueryHandler,
             ShippingQueryHandler,
         )
 
@@ -395,7 +396,8 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
                     | ChosenInlineResultHandler
                     | BotSubscriptionUpdatedHandler
                     | PreCheckoutQueryHandler
-                    | PollAnswerHandler,
+                    | PollAnswerHandler
+                    | SharedWidgetQueryHandler,
                 )
             ):
                 warn(

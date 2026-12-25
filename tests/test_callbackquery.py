@@ -275,6 +275,51 @@ class TestCallbackQueryWithoutRequest(CallbackQueryTestBase):
         assert await callback_query.edit_message_checklist(checklist=checklist)
         assert await callback_query.edit_message_checklist(checklist)
 
+    async def test_edit_message_widget_data(self, monkeypatch, callback_query):
+        if isinstance(callback_query.message, InaccessibleMessage):
+            with pytest.raises(TypeError, match="inaccessible message"):
+                await callback_query.edit_message_widget_data("public")
+            return
+
+        async def make_assertion(*_, **kwargs):
+            data = kwargs["public_data"] == "public" and kwargs["chat_data"] == "chat"
+            if callback_query.inline_message_id:
+                ids = (
+                    kwargs["inline_message_id"] == callback_query.inline_message_id
+                    and kwargs["chat_id"] is None
+                    and kwargs["message_id"] is None
+                )
+            else:
+                ids = (
+                    kwargs.get("inline_message_id") is None
+                    and kwargs["chat_id"] == callback_query.message.chat_id
+                    and kwargs["message_id"] == callback_query.message.message_id
+                )
+            return ids and data
+
+        assert check_shortcut_signature(
+            CallbackQuery.edit_message_widget_data,
+            Bot.edit_message_widget_data,
+            ["inline_message_id", "message_id", "chat_id"],
+            [],
+        )
+        assert await check_shortcut_call(
+            callback_query.edit_message_widget_data,
+            callback_query.get_bot(),
+            "edit_message_widget_data",
+            skip_params=self.skip_params(callback_query),
+            shortcut_kwargs=self.shortcut_kwargs(callback_query),
+        )
+        assert await check_defaults_handling(
+            callback_query.edit_message_widget_data, callback_query.get_bot()
+        )
+
+        monkeypatch.setattr(callback_query.get_bot(), "edit_message_widget_data", make_assertion)
+        assert await callback_query.edit_message_widget_data(
+            public_data="public", chat_data="chat"
+        )
+        assert await callback_query.edit_message_widget_data("public", "chat")
+
     async def test_edit_message_reply_markup(self, monkeypatch, callback_query):
         if isinstance(callback_query.message, InaccessibleMessage):
             with pytest.raises(TypeError, match="inaccessible message"):

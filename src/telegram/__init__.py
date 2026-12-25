@@ -192,12 +192,14 @@ __all__ = (
     "InputProfilePhoto",
     "InputProfilePhotoAnimated",
     "InputProfilePhotoStatic",
+    "InputSharedWidgetMessageContent",
     "InputSticker",
     "InputStoryContent",
     "InputStoryContentPhoto",
     "InputStoryContentVideo",
     "InputTextMessageContent",
     "InputVenueMessageContent",
+    "InputWidgetMessageContent",
     "Invoice",
     "KeyboardButton",
     "KeyboardButtonPollType",
@@ -287,6 +289,7 @@ __all__ = (
     "SentGuestMessage",
     "SentWebAppMessage",
     "SharedUser",
+    "SharedWidgetQuery",
     "ShippingAddress",
     "ShippingOption",
     "ShippingQuery",
@@ -355,6 +358,13 @@ __all__ = (
     "WebAppData",
     "WebAppInfo",
     "WebhookInfo",
+    "Widget",
+    "WidgetQuery",
+    "WidgetQueryType",
+    "WidgetQueryTypeData",
+    "WidgetQueryTypeSentTransaction",
+    "WidgetQueryTypeSignData",
+    "WidgetQueryWallet",
     "WriteAccessAllowed",
     "__bot_api_version__",
     "__bot_api_version_info__",
@@ -466,8 +476,10 @@ __lazy_modules__: list[str] = [
     "telegram._inline.inputinvoicemessagecontent",
     "telegram._inline.inputlocationmessagecontent",
     "telegram._inline.inputmessagecontent",
+    "telegram._inline.inputsharedwidgetmessagecontent",
     "telegram._inline.inputtextmessagecontent",
     "telegram._inline.inputvenuemessagecontent",
+    "telegram._inline.inputwidgetmessagecontent",
     "telegram._inline.preparedinlinemessage",
     "telegram._inputchecklist",
     "telegram._keyboardbutton",
@@ -535,6 +547,7 @@ __lazy_modules__: list[str] = [
     "telegram._webappdata",
     "telegram._webappinfo",
     "telegram._webhookinfo",
+    "telegram._widget",
     "telegram._writeaccessallowed",
 ]
 
@@ -714,8 +727,10 @@ from ._inline.inputcontactmessagecontent import InputContactMessageContent
 from ._inline.inputinvoicemessagecontent import InputInvoiceMessageContent
 from ._inline.inputlocationmessagecontent import InputLocationMessageContent
 from ._inline.inputmessagecontent import InputMessageContent
+from ._inline.inputsharedwidgetmessagecontent import InputSharedWidgetMessageContent
 from ._inline.inputtextmessagecontent import InputTextMessageContent
 from ._inline.inputvenuemessagecontent import InputVenueMessageContent
+from ._inline.inputwidgetmessagecontent import InputWidgetMessageContent
 from ._inline.preparedinlinemessage import PreparedInlineMessage
 from ._inputchecklist import InputChecklist, InputChecklistTask
 from ._keyboardbutton import KeyboardButton
@@ -885,6 +900,16 @@ from ._videochat import (
 from ._webappdata import WebAppData
 from ._webappinfo import WebAppInfo
 from ._webhookinfo import WebhookInfo
+from ._widget import (
+    SharedWidgetQuery,
+    Widget,
+    WidgetQuery,
+    WidgetQueryType,
+    WidgetQueryTypeData,
+    WidgetQueryTypeSentTransaction,
+    WidgetQueryTypeSignData,
+    WidgetQueryWallet,
+)
 from ._writeaccessallowed import WriteAccessAllowed
 
 #: :obj:`str`: The version of the `python-telegram-bot` library as string.
