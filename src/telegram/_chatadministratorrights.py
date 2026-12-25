@@ -35,8 +35,8 @@ class ChatAdministratorRights(TelegramObject):
     :attr:`can_promote_members`, :attr:`can_change_info`, :attr:`can_invite_users`,
     :attr:`can_post_messages`, :attr:`can_edit_messages`, :attr:`can_pin_messages`,
     :attr:`can_manage_topics`, :attr:`can_post_stories`, :attr:`can_delete_stories`,
-    :attr:`can_edit_stories`, :attr:`can_manage_direct_messages` and  :attr:`can_manage_tags` are
-    equal.
+    :attr:`can_edit_stories`, :attr:`can_manage_direct_messages`, :attr:`can_manage_tags` and
+    :attr:`can_send_welcome_messages` are equal.
 
     .. versionadded:: 20.0
 
@@ -61,6 +61,10 @@ class ChatAdministratorRights(TelegramObject):
         :attr:`can_manage_tags` is considered as well when comparing objects of this type in terms
         of equality.
 
+    .. versionchanged:: NEXT.VERSION
+        :attr:`can_send_welcome_messages` is considered as well when comparing objects of this
+        type in terms of equality.
+
     Args:
         is_anonymous (:obj:`bool`): :obj:`True`, if the user's presence in the chat is hidden.
         can_manage_chat (:obj:`bool`): :obj:`True`, if the administrator can access the chat event
@@ -80,12 +84,6 @@ class ChatAdministratorRights(TelegramObject):
             , photo and other settings.
         can_invite_users (:obj:`bool`): :obj:`True`, if the user is allowed to invite new users to
             the chat.
-        can_post_messages (:obj:`bool`, optional): :obj:`True`, if the administrator can post
-            messages in the channel, or access channel statistics; for channels only.
-        can_edit_messages (:obj:`bool`, optional): :obj:`True`, if the administrator can edit
-            messages of other users and can pin messages; for channels only.
-        can_pin_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed to pin
-            messages; for groups and supergroups only.
         can_post_stories (:obj:`bool`): :obj:`True`, if the administrator can post
             stories to the chat.
 
@@ -105,6 +103,16 @@ class ChatAdministratorRights(TelegramObject):
             .. versionadded:: 20.6
             .. versionchanged:: 21.0
                 |non_optional_story_argument|
+        can_send_welcome_messages (:obj:`bool`): :obj:`True`, if the administrator can manage
+            chat welcome messages or directly send them in the case of bots.
+
+            .. versionadded:: NEXT.VERSION
+        can_post_messages (:obj:`bool`, optional): :obj:`True`, if the administrator can post
+            messages in the channel, or access channel statistics; for channels only.
+        can_edit_messages (:obj:`bool`, optional): :obj:`True`, if the administrator can edit
+            messages of other users and can pin messages; for channels only.
+        can_pin_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed to pin
+            messages; for groups and supergroups only.
         can_manage_topics (:obj:`bool`, optional): :obj:`True`, if the user is allowed
             to create, rename, close, and reopen forum topics; for supergroups only.
 
@@ -132,6 +140,7 @@ class ChatAdministratorRights(TelegramObject):
     can_post_stories: bool = tg_field(compare=True)
     can_edit_stories: bool = tg_field(compare=True)
     can_delete_stories: bool = tg_field(compare=True)
+    can_send_welcome_messages: bool = tg_field(compare=True)
     # Optionals
     can_post_messages: bool | None = tg_field(compare=True, default=None)
     can_edit_messages: bool | None = tg_field(compare=True, default=None)

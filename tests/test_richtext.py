@@ -61,7 +61,7 @@ from telegram import (
     User,
     WebAppInfo,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram._utils.de_json import build_union_transformer, unwrap_optional
 from telegram.constants import MessageEntityDateTimeFormats, RichTextType
 from tests.auxil.slots import mro_slots
@@ -69,7 +69,7 @@ from tests.auxil.slots import mro_slots
 
 class RichTextTestBase:
     text = "text"
-    date = dtm.datetime(2026, 12, 14, 11, 0, tzinfo=UTC)
+    date = dtm.datetime(2026, 12, 14, 11, 0, tzinfo=dtm.UTC)
     user = User(1, "name", is_bot=False)
     button = RichMessageButton("button", callback_data="data")
 
@@ -226,8 +226,8 @@ class TestRichTextWithoutRequest(RichTextTestBase):
 
     def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
         data = json_dict(RichTextDateTime)
-        assert RichTextDateTime.de_json(data, raw_bot).unix_time.tzinfo == UTC
-        assert RichTextDateTime.de_json(data, offline_bot).unix_time.tzinfo == UTC
+        assert RichTextDateTime.de_json(data, raw_bot).unix_time.tzinfo == dtm.UTC
+        assert RichTextDateTime.de_json(data, offline_bot).unix_time.tzinfo == dtm.UTC
         tz_result = RichTextDateTime.de_json(data, tz_bot).unix_time
         assert tz_result.utcoffset() == tz_bot.defaults.tzinfo.utcoffset(
             tz_result.replace(tzinfo=None)

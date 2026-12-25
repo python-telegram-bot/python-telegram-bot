@@ -21,10 +21,6 @@
 import datetime as dtm
 from typing import TYPE_CHECKING, Any, NoReturn, final
 
-from telegram._utils.datetime import UTC
-from telegram._utils.warnings import warn
-from telegram.warnings import PTBDeprecationWarning
-
 if TYPE_CHECKING:
     from telegram import LinkPreviewOptions
 
@@ -49,14 +45,13 @@ class Defaults:
         disable_notification (:obj:`bool`, optional): |disable_notification|
         allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|.
             Will be used for :attr:`telegram.ReplyParameters.allow_sending_without_reply`.
-        tzinfo (:class:`datetime.tzinfo`, optional): A timezone to be used for all date(time)
-            inputs appearing throughout PTB, i.e. if a timezone naive date(time) object is passed
-            somewhere, it will be assumed to be in :paramref:`tzinfo`. Defaults to
-            :attr:`datetime.timezone.utc` otherwise.
+        tzinfo (:class:`datetime.tzinfo`, optional): The timezone used for naive date and time
+            inputs and for timestamps received from Telegram. Defaults to :data:`datetime.UTC`.
+            For a named timezone, use :class:`zoneinfo.ZoneInfo`, for example
+            ``Defaults(tzinfo=zoneinfo.ZoneInfo("Europe/Berlin"))``.
 
-            .. deprecated:: 21.10
-                Support for ``pytz`` timezones is deprecated and will be removed in future
-                versions.
+            .. versionchanged:: NEXT.VERSION
+                Removed support for ``pytz`` timezones.
 
         block (:obj:`bool`, optional): Default setting for the :paramref:`BaseHandler.block`
             parameter
@@ -90,20 +85,22 @@ class Defaults:
                     async def main():
                         async with ExtBot("Token", defaults=defaults) as bot:
                             # The link preview will be shown above the text.
-                            await bot.send_message(chat_id, "https://python-telegram-bot.org")
+                            await bot.send_message(
+                                chat_id=chat_id, text="https://python-telegram-bot.org"
+                            )
 
                             # The link preview will be shown below the text.
                             await bot.send_message(
-                                chat_id,
-                                "https://python-telegram-bot.org",
+                                chat_id=chat_id,
+                                text="https://python-telegram-bot.org",
                                 link_preview_options=LinkPreviewOptions(show_above_text=False)
                             )
 
                             # The link preview will be shown above the text, but the preview will
                             # show Telegram.
                             await bot.send_message(
-                                chat_id,
-                                "https://python-telegram-bot.org",
+                                chat_id=chat_id,
+                                text="https://python-telegram-bot.org",
                                 link_preview_options=LinkPreviewOptions(url="https://telegram.org")
                             )
 
@@ -129,7 +126,7 @@ class Defaults:
         self,
         parse_mode: str | None = None,
         disable_notification: bool | None = None,
-        tzinfo: dtm.tzinfo = UTC,
+        tzinfo: dtm.tzinfo = dtm.UTC,
         block: bool = True,
         allow_sending_without_reply: bool | None = None,
         protect_content: bool | None = None,
@@ -142,20 +139,6 @@ class Defaults:
         self._tzinfo: dtm.tzinfo = tzinfo
         self._block: bool = block
         self._protect_content: bool | None = protect_content
-
-        if "pytz" in str(self._tzinfo.__class__):
-            # TODO: When dropping support, make sure to update _utils.datetime accordingly
-            warn(
-                message=PTBDeprecationWarning(
-                    version="21.10",
-                    message=(
-                        "Support for pytz timezones is deprecated and will be removed in "
-                        "future versions."
-                    ),
-                ),
-                stacklevel=2,
-            )
-
         self._link_preview_options = link_preview_options
         self._do_quote = do_quote
 
@@ -308,9 +291,7 @@ class Defaults:
 
     @property
     def tzinfo(self) -> dtm.tzinfo:
-        """:obj:`tzinfo`: A timezone to be used for all date(time) objects appearing
-        throughout PTB.
-        """
+        """:class:`datetime.tzinfo`: The default timezone. See :paramref:`tzinfo`."""
         return self._tzinfo
 
     @tzinfo.setter

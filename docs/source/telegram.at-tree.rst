@@ -23,6 +23,7 @@ Available Types
     telegram.botfullinfo
     telegram.botname
     telegram.botshortdescription
+    telegram.botsubscriptionupdated
     telegram.businessbotrights
     telegram.businessconnection
     telegram.businessintro
@@ -73,6 +74,11 @@ Available Types
     telegram.chatpermissions
     telegram.chatphoto
     telegram.chatshared
+    telegram.chatsharetheme
+    telegram.chatsharethemebackdrop
+    telegram.chatsharethemebackdrops
+    telegram.chatsharethemeemoji
+    telegram.chatsharethemeuniquegift
     telegram.community
     telegram.communitychatadded
     telegram.communitychatjoined
@@ -83,6 +89,10 @@ Available Types
     telegram.directmessagestopic
     telegram.disabledbutton
     telegram.document
+    telegram.emojitype
+    telegram.emojitypecustomemoji
+    telegram.emojitypeemoji
+    telegram.ephemeralmessageparameters
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply
@@ -170,6 +180,7 @@ Available Types
     telegram.paidmediapurchased
     telegram.paidmediavideo
     telegram.paidmessagepricechanged
+    telegram.paidmessageswaived
     telegram.photosize
     telegram.poll
     telegram.pollanswer
@@ -219,6 +230,7 @@ Available Types
     telegram.sentguestmessage
     telegram.sentwebappmessage
     telegram.shareduser
+    telegram.sharedwidgetquery
     telegram.story
     telegram.storyarea
     telegram.storyareaposition
@@ -270,5 +282,12 @@ Available Types
     telegram.webappdata
     telegram.webappinfo
     telegram.webhookinfo
+    telegram.widget
+    telegram.widgetquery
+    telegram.widgetquerytype
+    telegram.widgetquerytypedata
+    telegram.widgetquerytypesenttransaction
+    telegram.widgetquerytypesigndata
+    telegram.widgetquerywallet
     telegram.writeaccessallowed
 

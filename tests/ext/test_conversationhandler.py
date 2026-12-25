@@ -19,6 +19,7 @@
 """Persistence of conversations is tested in test_basepersistence.py"""
 
 import asyncio
+import datetime as dtm
 import functools
 import logging
 from copy import copy
@@ -54,6 +55,7 @@ from telegram.ext import (
     PollAnswerHandler,
     PollHandler,
     PreCheckoutQueryHandler,
+    SharedWidgetQueryHandler,
     ShippingQueryHandler,
     StringCommandHandler,
     StringRegexHandler,
@@ -371,6 +373,7 @@ class TestConversationHandler:
                     InlineQueryHandler(self.code),
                     PreCheckoutQueryHandler(self.code),
                     PollAnswerHandler(self.code),
+                    SharedWidgetQueryHandler(self.code),
                 ],
             },
             fallbacks=[ChosenInlineResultHandler(self.code)],
@@ -427,8 +430,8 @@ class TestConversationHandler:
             per_chat=False,
         )
 
-        # the overall number of handlers throwing a warning is 13
-        assert len(recwarn) == 13
+        # the overall number of handlers throwing a warning is 14
+        assert len(recwarn) == 14
         # now we test the messages, they are raised in the order they are inserted
         # into the conversation handler
         assert (
@@ -480,23 +483,27 @@ class TestConversationHandler:
             " so this handler won't ever be triggered if `per_chat=True`." + per_faq_link
         )
         assert str(recwarn[9].message) == (
+            "Updates handled by SharedWidgetQueryHandler only have information about the user,"
+            " so this handler won't ever be triggered if `per_chat=True`." + per_faq_link
+        )
+        assert str(recwarn[10].message) == (
             "If 'per_message=True', all entry points, state handlers, and fallbacks must be "
             "'CallbackQueryHandler', since no other handlers have a message context."
             + per_faq_link
         )
-        assert str(recwarn[10].message) == (
+        assert str(recwarn[11].message) == (
             "If 'per_message=False', 'CallbackQueryHandler' will not be tracked for every message."
             + per_faq_link
         )
         assert (
-            str(recwarn[11].message)
+            str(recwarn[12].message)
             == "Using `conversation_timeout` with nested conversations is currently not "
             "supported. You can still try to use it, but it will likely behave differently"
             " from what you expect."
         )
 
         assert (
-            str(recwarn[12].message)
+            str(recwarn[13].message)
             == "If 'per_message=True' is used, 'per_chat=True' should also be used, "
             "since message IDs are not globally unique."
         )
@@ -894,6 +901,38 @@ class TestConversationHandler:
             cbq_2._set("from_user", user1)
             assert not handler.check_update(Update(0, callback_query=cbq_1))
             assert handler.check_update(Update(0, callback_query=cbq_2))
+
+    async def test_per_message_ephemeral_callbacks(self, app, user1):
+        async def start(update, context):
+            return 1
+
+        handler = ConversationHandler(
+            entry_points=[CallbackQueryHandler(start, pattern="^start$")],
+            states={1: [CallbackQueryHandler(start, pattern="^next$")]},
+            fallbacks=[],
+            per_message=True,
+        )
+        app.add_handler(handler)
+
+        def callback(data, ephemeral_id, date=100):
+            message = Message(
+                0 if ephemeral_id is not None else 31,
+                dtm.datetime.fromtimestamp(date, dtm.UTC),
+                self.group,
+                receiver_user=user1 if ephemeral_id is not None else None,
+                ephemeral_message_id=ephemeral_id,
+            )
+            query = CallbackQuery("id", user1, "chat", message=message, data=data)
+            return Update(0, callback_query=query)
+
+        async with app:
+            await app.process_update(callback("start", 31))
+            assert handler.check_update(callback("next", 31))
+            assert not handler.check_update(callback("next", 32))
+            # A regular message can have the same numeric ID.
+            assert not handler.check_update(callback("next", None))
+            # Telegram can reuse an ephemeral ID once the previous message expires.
+            assert not handler.check_update(callback("next", 31, date=200))
 
     async def test_end_on_first_message(self, app, bot, user1):
         handler = ConversationHandler(

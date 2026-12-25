@@ -178,7 +178,7 @@ class TestVenueWithRequest(VenueTestBase):
     async def test_send_venue_default_allow_sending_without_reply(
         self, default_bot, chat_id, venue, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_venue(

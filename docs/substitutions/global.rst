@@ -24,9 +24,21 @@
 
 .. |toapikwargsattr| replace:: Optional. Arbitrary keyword arguments. Used to store data for which there are no dedicated attributes. |toapikwargsbase|
 
-.. |chat_id_channel| replace:: Unique identifier for the target chat or username of the target channel (in the format ``@channelusername``).
+.. |chat_id| replace:: Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format ``@username``.
 
-.. |chat_id_group| replace:: Unique identifier for the target chat or username of the target supergroup (in the format ``@supergroupusername``).
+.. |chat_id_ephemeral| replace:: |chat_id| Required unless the message is sent as an ephemeral reply to a callback query.
+
+.. |chat_id_optional| replace:: Now optional and placed after any required arguments in accordance with Bot API 10.4.
+
+.. |chat_id_channel| replace:: Unique identifier for the target chat or username of the target channel in the format ``@username``.
+
+.. |chat_id_group| replace:: Unique identifier for the target chat or username of the target supergroup in the format ``@username``.
+
+.. |chat_id_command_scope| replace:: |chat_id_group| Channel direct messages chats and channel chats aren't supported.
+
+.. |chat_id_group_channel| replace:: Unique identifier for the target chat or username of the target supergroup or channel in the format ``@username``.
+
+.. |from_chat_id| replace:: Unique identifier for the chat where the original message was sent or username of the bot, supergroup, or channel in the format ``@username``.
 
 .. |message_thread_id| replace:: Unique identifier for the target message thread of the forum topic.
 
@@ -99,6 +111,8 @@
 .. |direct_messages_topic_id| replace:: Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat.
 
 .. |suggested_post_parameters| replace:: An object containing the parameters of the suggested post to send; for direct messages chats only. If the message is sent as a reply to another suggested post, then that suggested post is automatically declined.
+
+.. |ephemeral_message_parameters| replace:: An object containing the parameters of the ephemeral message to send.
 
 .. |tz-naive-dtms| replace:: For timezone naive :obj:`datetime.datetime` objects, the default timezone of the bot will be used, which is UTC unless :attr:`telegram.ext.Defaults.tzinfo` is used.
 

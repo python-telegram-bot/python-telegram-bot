@@ -23,7 +23,8 @@ import datetime as dtm
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final, Generic, NoReturn, cast
 
-from telegram import Update
+from telegram import Message, Update
+from telegram._utils.datetime import to_timestamp
 from telegram._utils.defaultvalue import DEFAULT_TRUE, DefaultValue
 from telegram._utils.logging import get_logger
 from telegram._utils.repr import build_repr_with_selected_attrs
@@ -123,11 +124,15 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
         :attr:`per_chat`, :class:`ConversationHandler` relies on
         :attr:`telegram.Update.effective_user` and/or :attr:`telegram.Update.effective_chat` in
         order to determine which conversation an update should belong to. For
-        :attr:`per_message=True <per_message>`, :class:`ConversationHandler` uses
-        :attr:`update.callback_query.message.message_id <telegram.Message.message_id>` when
-        :attr:`per_chat=True <per_chat>` and
-        :attr:`update.callback_query.inline_message_id <.CallbackQuery.inline_message_id>` when
-        :attr:`per_chat=False <per_chat>`. For a more detailed explanation, please see our `FAQ`_.
+        :attr:`per_message=True <per_message>`, :class:`ConversationHandler` uses the
+        :attr:`telegram.CallbackQuery.inline_message_id` for inline messages and the
+        :attr:`telegram.Message.message_id` for regular messages. For a more detailed explanation,
+        please see our `FAQ`_.
+
+        .. versionchanged:: NEXT.VERSION
+            For ephemeral messages, :attr:`per_message` uses
+            :attr:`telegram.Message.ephemeral_message_id` and the original send time, since
+            Telegram can reuse the identifier after the message expires or is deleted.
 
         Finally, :class:`ConversationHandler`, does *not* handle (edited) channel posts.
 
@@ -300,9 +305,11 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
     ):
         # these imports need to be here because of circular import error otherwise
         from telegram.ext import (  # pylint: disable=import-outside-toplevel  # noqa: PLC0415
+            BotSubscriptionUpdatedHandler,
             PollAnswerHandler,
             PollHandler,
             PreCheckoutQueryHandler,
+            SharedWidgetQueryHandler,
             ShippingQueryHandler,
         )
 
@@ -392,8 +399,10 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
                     ShippingQueryHandler
                     | InlineQueryHandler
                     | ChosenInlineResultHandler
+                    | BotSubscriptionUpdatedHandler
                     | PreCheckoutQueryHandler
-                    | PollAnswerHandler,
+                    | PollAnswerHandler
+                    | SharedWidgetQueryHandler,
                 )
             ):
                 warn(
@@ -645,12 +654,21 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
             key.append(user.id)
 
         if self.per_message:
-            if update.callback_query is None:
+            query = update.callback_query
+            if query is None:
                 raise RuntimeError("Can't build key for update without CallbackQuery!")
-            if update.callback_query.inline_message_id:
-                key.append(update.callback_query.inline_message_id)
+            message = query.message
+            if query.inline_message_id:
+                key.append(query.inline_message_id)
+            elif isinstance(message, Message) and message.ephemeral_message_id is not None:
+                # Keep the key flat for persistence and distinct from regular and inline IDs.
+                # Telegram can reuse an ephemeral ID after the original message disappears.
+                sent_at = to_timestamp(message.date) or 0
+                key.extend(("ephemeral", message.ephemeral_message_id, sent_at))
+            elif message is not None:
+                key.append(message.message_id)
             else:
-                key.append(update.callback_query.message.message_id)  # type: ignore[union-attr]
+                raise RuntimeError("Can't build key for a callback query without a message!")
 
         return tuple(key)
 

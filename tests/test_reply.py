@@ -37,6 +37,7 @@ from telegram import (
     ReplyParameters,
     TextQuote,
     User,
+    Widget,
 )
 
 
@@ -51,6 +52,7 @@ def external_reply_info():
         paid_media=ExternalReplyInfoTestBase.paid_media,
         checklist=ExternalReplyInfoTestBase.checklist,
         live_photo=ExternalReplyInfoTestBase.live_photo,
+        widget=ExternalReplyInfoTestBase.widget,
     )
 
 
@@ -84,6 +86,7 @@ class ExternalReplyInfoTestBase:
         mime_type="image/jpeg",
         file_size=1024,
     )
+    widget = Widget(html="<b>widget</b>", id="widget_id", public_data="public")
 
 
 class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
@@ -97,6 +100,7 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
             "paid_media": self.paid_media.to_dict(),
             "checklist": self.checklist.to_dict(),
             "live_photo": self.live_photo.to_dict(),
+            "widget": self.widget.to_dict(),
         }
 
         external_reply_info = ExternalReplyInfo.de_json(json_dict, offline_bot)
@@ -110,6 +114,7 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
         assert external_reply_info.paid_media == self.paid_media
         assert external_reply_info.checklist == self.checklist
         assert external_reply_info.live_photo == self.live_photo
+        assert external_reply_info.widget == self.widget
 
     def test_to_dict(self, external_reply_info):
         ext_reply_info_dict = external_reply_info.to_dict()
@@ -123,6 +128,7 @@ class TestExternalReplyInfoWithoutRequest(ExternalReplyInfoTestBase):
         assert ext_reply_info_dict["paid_media"] == self.paid_media.to_dict()
         assert ext_reply_info_dict["checklist"] == self.checklist.to_dict()
         assert ext_reply_info_dict["live_photo"] == self.live_photo.to_dict()
+        assert ext_reply_info_dict["widget"] == self.widget.to_dict()
 
     def test_equality(self, external_reply_info):
         a = external_reply_info
@@ -224,6 +230,7 @@ def reply_parameters():
         quote_position=ReplyParametersTestBase.quote_position,
         checklist_task_id=ReplyParametersTestBase.checklist_task_id,
         poll_option_id=ReplyParametersTestBase.poll_option_id,
+        ephemeral_message_id=ReplyParametersTestBase.message_id,
     )
 
 
@@ -254,6 +261,7 @@ class TestReplyParametersWithoutRequest(ReplyParametersTestBase):
             "quote_position": self.quote_position,
             "checklist_task_id": self.checklist_task_id,
             "poll_option_id": self.poll_option_id,
+            "ephemeral_message_id": self.message_id,
         }
 
         reply_parameters = ReplyParameters.de_json(json_dict, offline_bot)
@@ -268,6 +276,7 @@ class TestReplyParametersWithoutRequest(ReplyParametersTestBase):
         assert reply_parameters.quote_position == self.quote_position
         assert reply_parameters.checklist_task_id == self.checklist_task_id
         assert reply_parameters.poll_option_id == self.poll_option_id
+        assert reply_parameters.ephemeral_message_id == self.message_id
 
     def test_to_dict(self, reply_parameters):
         reply_parameters_dict = reply_parameters.to_dict()
@@ -287,19 +296,25 @@ class TestReplyParametersWithoutRequest(ReplyParametersTestBase):
         assert reply_parameters_dict["quote_position"] == self.quote_position
         assert reply_parameters_dict["checklist_task_id"] == self.checklist_task_id
         assert reply_parameters_dict["poll_option_id"] == self.poll_option_id
+        assert reply_parameters_dict["ephemeral_message_id"] == self.message_id
 
     def test_equality(self, reply_parameters):
-        a = reply_parameters
-        b = ReplyParameters(message_id=self.message_id)
-        c = ReplyParameters(message_id=7)
+        both = ReplyParameters(message_id=self.message_id, ephemeral_message_id=self.message_id)
+        regular = ReplyParameters(message_id=self.message_id)
+        ephemeral = ReplyParameters(ephemeral_message_id=self.message_id)
+        quoted = ReplyParameters(ephemeral_message_id=self.message_id, quote=self.quote)
 
-        d = BotCommand("start", "description")
+        for first, second in ((reply_parameters, both), (ephemeral, quoted)):
+            assert first == second
+            assert hash(first) == hash(second)
 
-        assert a == b
-        assert hash(a) == hash(b)
-
-        assert a != c
-        assert hash(a) != hash(c)
-
-        assert a != d
-        assert hash(a) != hash(d)
+        for first, second in (
+            (reply_parameters, regular),
+            (reply_parameters, ephemeral),
+            (regular, ReplyParameters(message_id=7)),
+            (regular, BotCommand("start", "description")),
+            (ephemeral, ReplyParameters(ephemeral_message_id=7)),
+            (ephemeral, regular),
+        ):
+            assert first != second
+            assert hash(first) != hash(second)

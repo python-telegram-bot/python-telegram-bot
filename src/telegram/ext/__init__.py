@@ -27,6 +27,7 @@ __all__ = (
     "BasePersistence",
     "BaseRateLimiter",
     "BaseUpdateProcessor",
+    "BotSubscriptionUpdatedHandler",
     "BusinessConnectionHandler",
     "BusinessMessagesDeletedHandler",
     "CallbackContext",
@@ -56,12 +57,14 @@ __all__ = (
     "PollHandler",
     "PreCheckoutQueryHandler",
     "PrefixHandler",
+    "SharedWidgetQueryHandler",
     "ShippingQueryHandler",
     "SimpleUpdateProcessor",
     "StringCommandHandler",
     "StringRegexHandler",
     "TypeHandler",
     "Updater",
+    "WidgetQueryHandler",
     "filters",
 )
 
@@ -80,6 +83,7 @@ __lazy_modules__: list[str] = [
     "telegram.ext._dictpersistence",
     "telegram.ext._extbot",
     "telegram.ext._handlers.basehandler",
+    "telegram.ext._handlers.botsubscriptionupdatedhandler",
     "telegram.ext._handlers.businessconnectionhandler",
     "telegram.ext._handlers.businessmessagesdeletedhandler",
     "telegram.ext._handlers.callbackqueryhandler",
@@ -98,10 +102,12 @@ __lazy_modules__: list[str] = [
     "telegram.ext._handlers.pollhandler",
     "telegram.ext._handlers.precheckoutqueryhandler",
     "telegram.ext._handlers.prefixhandler",
+    "telegram.ext._handlers.sharedwidgetqueryhandler",
     "telegram.ext._handlers.shippingqueryhandler",
     "telegram.ext._handlers.stringcommandhandler",
     "telegram.ext._handlers.stringregexhandler",
     "telegram.ext._handlers.typehandler",
+    "telegram.ext._handlers.widgetqueryhandler",
     "telegram.ext._jobqueue",
     "telegram.ext._picklepersistence",
     "telegram.ext._updater",
@@ -121,6 +127,7 @@ from ._defaults import Defaults
 from ._dictpersistence import DictPersistence
 from ._extbot import ExtBot
 from ._handlers.basehandler import BaseHandler
+from ._handlers.botsubscriptionupdatedhandler import BotSubscriptionUpdatedHandler
 from ._handlers.businessconnectionhandler import BusinessConnectionHandler
 from ._handlers.businessmessagesdeletedhandler import BusinessMessagesDeletedHandler
 from ._handlers.callbackqueryhandler import CallbackQueryHandler
@@ -139,10 +146,12 @@ from ._handlers.pollanswerhandler import PollAnswerHandler
 from ._handlers.pollhandler import PollHandler
 from ._handlers.precheckoutqueryhandler import PreCheckoutQueryHandler
 from ._handlers.prefixhandler import PrefixHandler
+from ._handlers.sharedwidgetqueryhandler import SharedWidgetQueryHandler
 from ._handlers.shippingqueryhandler import ShippingQueryHandler
 from ._handlers.stringcommandhandler import StringCommandHandler
 from ._handlers.stringregexhandler import StringRegexHandler
 from ._handlers.typehandler import TypeHandler
+from ._handlers.widgetqueryhandler import WidgetQueryHandler
 from ._jobqueue import Job, JobQueue
 from ._picklepersistence import PicklePersistence
 from ._updater import Updater
