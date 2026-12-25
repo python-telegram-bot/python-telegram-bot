@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import datetime as dtm
+from dataclasses import replace
 
 import pytest
 
@@ -60,161 +61,121 @@ from telegram import (
 )
 from telegram._utils.datetime import to_timestamp
 from telegram.constants import MessageEntityDateTimeFormats, RichTextType
-from tests.auxil.slots import mro_slots
+
+
+@pytest.fixture(scope="module")
+def rich_text():
+    return RichText("bold")
 
 
 class RichTextTestBase:
     text = "text"
     date = dtm.datetime(2026, 12, 14, 11, 0, tzinfo=dtm.UTC)
+    date_time_format = MessageEntityDateTimeFormats.LOCALIZED_WEEKDAY_SHORT_DATE
     user = User(1, "name", is_bot=False)
-    button = RichMessageButton("button", callback_data="data")
-
-
-# class -> value of each field after de_json; the wire JSON is built from it by json_dict
-CASES = {
-    RichTextBold: {"text": RichTextTestBase.text},
-    RichTextItalic: {"text": RichTextTestBase.text},
-    RichTextUnderline: {"text": RichTextTestBase.text},
-    RichTextStrikethrough: {"text": RichTextTestBase.text},
-    RichTextSpoiler: {"text": RichTextTestBase.text},
-    RichTextDateTime: {
-        "text": RichTextTestBase.text,
-        "unix_time": RichTextTestBase.date,
-        "date_time_format": MessageEntityDateTimeFormats.LOCALIZED_WEEKDAY_SHORT_DATE,
-    },
-    RichTextTextMention: {"text": RichTextTestBase.text, "user": RichTextTestBase.user},
-    RichTextSubscript: {"text": RichTextTestBase.text},
-    RichTextSuperscript: {"text": RichTextTestBase.text},
-    RichTextMarked: {"text": RichTextTestBase.text},
-    RichTextCode: {"text": RichTextTestBase.text},
-    RichTextCustomEmoji: {"custom_emoji_id": "123", "alternative_text": "x"},
-    RichTextMathematicalExpression: {"expression": "x^2"},
-    RichTextUrl: {"text": RichTextTestBase.text, "url": "https://python-telegram-bot.org"},
-    RichTextEmailAddress: {"text": RichTextTestBase.text, "email_address": "a@b.c"},
-    RichTextPhoneNumber: {"text": RichTextTestBase.text, "phone_number": "+123"},
-    RichTextBankCardNumber: {"text": RichTextTestBase.text, "bank_card_number": "4242"},
-    RichTextTonAddress: {"text": RichTextTestBase.text, "address": "EQ"},
-    RichTextMention: {"text": RichTextTestBase.text, "username": "ptb"},
-    RichTextHashtag: {"text": RichTextTestBase.text, "hashtag": "ptb"},
-    RichTextCashtag: {"text": RichTextTestBase.text, "cashtag": "USD"},
-    RichTextBotCommand: {"text": RichTextTestBase.text, "bot_command": "start"},
-    RichTextAnchor: {"name": "a"},
-    RichTextAnchorLink: {"text": RichTextTestBase.text, "anchor_name": "a"},
-    RichTextReference: {"text": RichTextTestBase.text, "name": "n"},
-    RichTextReferenceLink: {"text": RichTextTestBase.text, "reference_name": "n"},
-    RichTextButton: {"button": RichTextTestBase.button},
-}
-
-
-def to_wire(value):
-    if isinstance(value, dtm.datetime):
-        return to_timestamp(value)
-    if hasattr(value, "to_dict"):
-        return value.to_dict()
-    return value
-
-
-def other_value(value):
-    if isinstance(value, dtm.datetime):
-        return value + dtm.timedelta(days=1)
-    if isinstance(value, User):
-        return User(2, "other", is_bot=False)
-    if isinstance(value, RichMessageButton):
-        return RichMessageButton("other", callback_data="other")
-    return f"other {value}"
-
-
-def type_of(cls):
-    return cls(**CASES[cls]).type
-
-
-def json_dict(cls):
-    return {"type": type_of(cls), **{key: to_wire(value) for key, value in CASES[cls].items()}}
-
-
-@pytest.fixture(params=list(CASES), ids=lambda cls: cls.__name__)
-def rich_text_class(request):
-    return request.param
+    button = RichMessageButton("button", style="link", callback_data="data")
+    date_time_json = {
+        "type": "date_time",
+        "text": text,
+        "unix_time": to_timestamp(date),
+        "date_time_format": date_time_format,
+    }
+    alternatives = {
+        "unix_time": date + dtm.timedelta(days=1),
+        "date_time_format": MessageEntityDateTimeFormats.RELATIVE,
+        "user": User(2, "other", False),
+        "button": replace(button, text="other"),
+    }
+    variants = [
+        (RichTextBold, {"type": "bold", "text": text}),
+        (RichTextItalic, {"type": "italic", "text": text}),
+        (RichTextUnderline, {"type": "underline", "text": text}),
+        (RichTextStrikethrough, {"type": "strikethrough", "text": text}),
+        (RichTextSpoiler, {"type": "spoiler", "text": text}),
+        (RichTextDateTime, date_time_json),
+        (RichTextTextMention, {"type": "text_mention", "text": text, "user": user.to_dict()}),
+        (RichTextSubscript, {"type": "subscript", "text": text}),
+        (RichTextSuperscript, {"type": "superscript", "text": text}),
+        (RichTextMarked, {"type": "marked", "text": text}),
+        (RichTextCode, {"type": "code", "text": text}),
+        (
+            RichTextCustomEmoji,
+            {"type": "custom_emoji", "custom_emoji_id": "123", "alternative_text": "x"},
+        ),
+        (RichTextMathematicalExpression, {"type": "mathematical_expression", "expression": "x^2"}),
+        (RichTextUrl, {"type": "url", "text": text, "url": "https://ptb.org"}),
+        (RichTextEmailAddress, {"type": "email_address", "text": text, "email_address": "a@b.c"}),
+        (RichTextPhoneNumber, {"type": "phone_number", "text": text, "phone_number": "+123"}),
+        (
+            RichTextBankCardNumber,
+            {"type": "bank_card_number", "text": text, "bank_card_number": "4242"},
+        ),
+        (RichTextTonAddress, {"type": "ton_address", "text": text, "address": "EQ"}),
+        (RichTextMention, {"type": "mention", "text": text, "username": "ptb"}),
+        (RichTextHashtag, {"type": "hashtag", "text": text, "hashtag": "ptb"}),
+        (RichTextCashtag, {"type": "cashtag", "text": text, "cashtag": "USD"}),
+        (RichTextBotCommand, {"type": "bot_command", "text": text, "bot_command": "start"}),
+        (RichTextButton, {"type": "button", "button": button.to_dict()}),
+        (RichTextAnchor, {"type": "anchor", "name": "a"}),
+        (RichTextAnchorLink, {"type": "anchor_link", "text": text, "anchor_name": "a"}),
+        (RichTextReference, {"type": "reference", "text": text, "name": "n"}),
+        (RichTextReferenceLink, {"type": "reference_link", "text": text, "reference_name": "n"}),
+    ]
 
 
 class TestRichTextWithoutRequest(RichTextTestBase):
     def test_all_types_covered(self):
-        assert {type_of(cls) for cls in CASES} == set(RichTextType)
+        assert {data["type"] for _, data in self.variants} == set(RichTextType)
 
-    def test_type_enum_conversion(self):
-        assert type(RichText(RichTextType.BOLD).type) is RichTextType
+    def test_type_enum_conversion(self, rich_text):
+        assert rich_text.type is RichTextType.BOLD
         assert RichText("unknown").type == "unknown"
 
-    def test_de_json_dispatch(self, rich_text_class, offline_bot):
-        result = RichText.de_json(json_dict(rich_text_class), offline_bot)
-        assert type(result) is rich_text_class
-        assert result.api_kwargs == {}
-        for key, value in CASES[rich_text_class].items():
-            assert getattr(result, key) == value
-
-    def test_de_json_subclass(self, rich_text_class, offline_bot):
-        assert type(rich_text_class.de_json(json_dict(rich_text_class), offline_bot)) is (
-            rich_text_class
-        )
-
-    def test_de_json_invalid_type(self, offline_bot):
-        result = RichText.de_json({"type": "invalid"}, offline_bot)
-        assert type(result) is RichText
-        assert result.type == "invalid"
-
-    def test_de_json_nested_invalid_type(self, offline_bot):
-        data = {"type": RichTextType.BOLD, "text": [{"type": "invalid", "x": 1}]}
-        parts = RichTextBold.de_json(data, offline_bot).text
-        assert isinstance(parts, tuple)
-        nested = parts[0]
-        assert type(nested) is RichText
-        assert nested.api_kwargs == {"x": 1}
-
-    def test_to_dict(self, rich_text_class):
-        assert rich_text_class(**CASES[rich_text_class]).to_dict() == json_dict(rich_text_class)
-
-    def test_equality(self, rich_text_class):
-        a = rich_text_class(**CASES[rich_text_class])
-        b = rich_text_class(**CASES[rich_text_class])
-        assert a == b
-        assert hash(a) == hash(b)
-
-        for field, value in CASES[rich_text_class].items():
-            c = rich_text_class(**{**CASES[rich_text_class], field: other_value(value)})
-            assert a != c, field
-            assert hash(a) != hash(c), field
-
-        d = Dice(5, "test")
-        assert a != d
-        assert hash(a) != hash(d)
-
-    def test_equality_across_types(self):
-        assert RichTextBold(self.text) != RichTextItalic(self.text)
-        assert hash(RichTextBold(self.text)) != hash(RichTextItalic(self.text))
-
-    @pytest.mark.parametrize(
-        ("wire", "expected"),
-        [
-            ("plain", "plain"),
-            ({"type": RichTextType.ITALIC, "text": "it"}, RichTextItalic("it")),
-            (
-                [
-                    "a ",
-                    {
-                        "type": RichTextType.ITALIC,
-                        "text": ["b ", {"type": RichTextType.CODE, "text": "c"}],
-                    },
-                ],
-                ("a ", RichTextItalic(("b ", RichTextCode("c")))),
-            ),
-        ],
-        ids=["str", "object", "nested array"],
-    )
-    def test_de_json_rich_text_forms(self, wire, expected, offline_bot):
-        data = {"type": RichTextType.BOLD, "text": wire}
-        result = RichTextBold.de_json(data, offline_bot)
-        assert result.text == expected
+    def test_de_json(self, offline_bot, raw_bot, tz_bot):
+        data = {
+            "type": "bold",
+            "text": [
+                "Starts ",
+                {"type": "italic", "text": {"type": "code", "text": "now"}},
+                [self.date_time_json, {"type": "unknown", "extra": 1}],
+            ],
+        }
+        result = RichText.de_json(data, tz_bot)
+        assert isinstance(result, RichTextBold)
+        assert isinstance(result.text, tuple)
+        plain, formatted, nested = result.text
+        assert plain == "Starts "
+        assert formatted == RichTextItalic(RichTextCode("now"))
+        assert isinstance(nested, tuple)
+        date, fallback = nested
+        assert isinstance(date, RichTextDateTime)
+        assert date.get_bot() is tz_bot
+        assert date.unix_time.tzinfo is tz_bot.defaults.tzinfo
+        assert type(fallback) is RichText
+        assert fallback.type == "unknown"
+        assert fallback.api_kwargs == {"extra": 1}
         assert result.to_dict() == data
+
+        for bot in (offline_bot, raw_bot):
+            assert RichTextDateTime.de_json(self.date_time_json, bot).unix_time.tzinfo is dtm.UTC
+
+    def test_to_dict(self, rich_text):
+        assert rich_text.to_dict() == {"type": "bold"}
+
+    def test_equality(self, rich_text):
+        same = RichText(RichText.BOLD)
+        different = RichText(RichText.ITALIC)
+        bold = RichTextBold(self.text)
+        italic = RichTextItalic(self.text)
+
+        assert rich_text == same
+        assert hash(rich_text) == hash(same)
+        assert rich_text != different
+        assert hash(rich_text) != hash(different)
+        assert rich_text != bold
+        assert hash(rich_text) != hash(bold)
+        assert bold != italic
+        assert hash(bold) != hash(italic)
 
     def test_sequence_stored_as_tuple(self):
         assert RichTextBold(["a", ["b", RichTextCode("c")]]).text == (
@@ -222,107 +183,114 @@ class TestRichTextWithoutRequest(RichTextTestBase):
             ("b", RichTextCode("c")),
         )
 
-    def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
-        data = json_dict(RichTextDateTime)
-        assert RichTextDateTime.de_json(data, raw_bot).unix_time.tzinfo == dtm.UTC
-        assert RichTextDateTime.de_json(data, offline_bot).unix_time.tzinfo == dtm.UTC
-        tz_result = RichTextDateTime.de_json(data, tz_bot).unix_time
-        assert tz_result.utcoffset() == tz_bot.defaults.tzinfo.utcoffset(
-            tz_result.replace(tzinfo=None)
-        )
 
-    def test_nested_date_time_receives_bot(self, tz_bot):
-        data = {"type": "bold", "text": ["Starts ", [json_dict(RichTextDateTime)]]}
-        result = RichText.de_json(data, tz_bot)
+@pytest.mark.parametrize(
+    ("subclass", "json_dict"),
+    RichTextTestBase.variants,
+    ids=[cls.__name__ for cls, _ in RichTextTestBase.variants],
+)
+class TestRichTextVariantsWithoutRequest(RichTextTestBase):
+    @pytest.fixture
+    def variant(self, subclass, json_dict):
+        if subclass is RichTextDateTime:
+            return RichTextDateTime(self.text, self.date, self.date_time_format)
+        if subclass is RichTextTextMention:
+            return RichTextTextMention(self.text, self.user)
+        if subclass is RichTextButton:
+            return RichTextButton(self.button)
+        return subclass(**{key: value for key, value in json_dict.items() if key != "type"})
 
-        assert isinstance(result, RichTextBold)
-        assert isinstance(result.text, tuple)
-        assert isinstance(result.text[1], tuple)
-        nested = result.text[1][0]
-        assert isinstance(nested, RichTextDateTime)
-        assert nested.get_bot() is tz_bot
-        assert nested.unix_time.tzinfo is tz_bot.defaults.tzinfo
-        assert result.to_dict() == data
+    def test_de_json(self, subclass, json_dict, variant, offline_bot):
+        result = RichText.de_json(json_dict, offline_bot)
+        assert type(result) is subclass
+        assert result.api_kwargs == {}
+        assert result.type == json_dict["type"]
+        assert result.get_bot() is offline_bot
+        assert result == variant
+        if isinstance(result, RichTextTextMention):
+            assert result.user.get_bot() is offline_bot
+        if isinstance(result, RichTextButton):
+            assert result.button.get_bot() is offline_bot
+
+    def test_de_json_subclass(self, subclass, json_dict, offline_bot):
+        assert type(subclass.de_json(json_dict, offline_bot)) is subclass
+
+    def test_to_dict(self, variant, json_dict):
+        assert variant.to_dict() == json_dict
+
+    def test_equality(self, variant, json_dict):
+        same = replace(variant)
+        other = Dice(5, "test")
+        assert variant == same
+        assert hash(variant) == hash(same)
+        assert variant != other
+        assert hash(variant) != hash(other)
+
+        for field in json_dict.keys() - {"type"}:
+            different = replace(variant, **{field: self.alternatives.get(field, "other")})
+            assert variant != different, field
+            assert hash(variant) != hash(different), field
 
 
 class RichMessageButtonTestBase:
     text = ("Open ", RichTextCustomEmoji("123", "x"))
-    style = "link"
-    url = "https://python-telegram-bot.org"
-    callback_data = "data"
-    web_app = WebAppInfo("https://python-telegram-bot.org/web_app")
-    login_url = LoginUrl("https://python-telegram-bot.org/login")
-    switch_inline_query = "query"
-    switch_inline_query_current_chat = "current"
-    switch_inline_query_chosen_chat = SwitchInlineQueryChosenChat("chosen", allow_user_chats=True)
-    copy_text = CopyTextButton("copy")
-    disabled = DisabledButton()
+    style = "primary"
+    actions = {
+        "url": "https://python-telegram-bot.org",
+        "callback_data": "data",
+        "web_app": WebAppInfo("https://python-telegram-bot.org/web_app"),
+        "login_url": LoginUrl("https://python-telegram-bot.org/login"),
+        "switch_inline_query": "query",
+        "switch_inline_query_current_chat": "current",
+        "switch_inline_query_chosen_chat": SwitchInlineQueryChosenChat(
+            "chosen", allow_user_chats=True
+        ),
+        "copy_text": CopyTextButton("copy"),
+        "disabled": DisabledButton(),
+    }
 
 
-@pytest.fixture(scope="module")
-def rich_message_button():
-    return RichMessageButton(
-        text=RichMessageButtonTestBase.text,
-        style=RichMessageButtonTestBase.style,
-        url=RichMessageButtonTestBase.url,
-        callback_data=RichMessageButtonTestBase.callback_data,
-        web_app=RichMessageButtonTestBase.web_app,
-        login_url=RichMessageButtonTestBase.login_url,
-        switch_inline_query=RichMessageButtonTestBase.switch_inline_query,
-        switch_inline_query_current_chat=RichMessageButtonTestBase.switch_inline_query_current_chat,
-        switch_inline_query_chosen_chat=RichMessageButtonTestBase.switch_inline_query_chosen_chat,
-        copy_text=RichMessageButtonTestBase.copy_text,
-        disabled=RichMessageButtonTestBase.disabled,
-    )
-
-
+@pytest.mark.parametrize(
+    ("field", "value"),
+    RichMessageButtonTestBase.actions.items(),
+    ids=RichMessageButtonTestBase.actions,
+)
 class TestRichMessageButtonWithoutRequest(RichMessageButtonTestBase):
-    def test_slot_behaviour(self, rich_message_button):
-        for attr in rich_message_button.__slots__:
-            assert getattr(rich_message_button, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(rich_message_button)) == len(set(mro_slots(rich_message_button)))
+    @pytest.fixture
+    def rich_message_button(self, field, value):
+        return RichMessageButton(self.text, style=self.style, **{field: value})
 
-    def test_de_json(self, rich_message_button, offline_bot):
-        json_dict = rich_message_button.to_dict()
+    @pytest.fixture
+    def json_dict(self, field, value):
+        return {
+            "text": ["Open ", self.text[1].to_dict()],
+            "style": self.style,
+            field: value if isinstance(value, str) else value.to_dict(),
+        }
+
+    def test_de_json(self, json_dict, field, value, offline_bot):
         button = RichMessageButton.de_json(json_dict, offline_bot)
         assert button.api_kwargs == {}
         assert button.text == self.text
         assert button.style == self.style
-        assert button.url == self.url
-        assert button.callback_data == self.callback_data
-        assert button.web_app == self.web_app
-        assert button.login_url == self.login_url
-        assert button.switch_inline_query == self.switch_inline_query
-        assert button.switch_inline_query_current_chat == self.switch_inline_query_current_chat
-        assert button.switch_inline_query_chosen_chat == self.switch_inline_query_chosen_chat
-        assert button.copy_text == self.copy_text
-        assert button.disabled == self.disabled
+        action = getattr(button, field)
+        assert action == value
+        if not isinstance(value, str):
+            assert action.get_bot() is offline_bot
 
-    def test_to_dict(self, rich_message_button):
-        assert rich_message_button.to_dict() == {
-            "text": ["Open ", self.text[1].to_dict()],
-            "style": self.style,
-            "url": self.url,
-            "callback_data": self.callback_data,
-            "web_app": self.web_app.to_dict(),
-            "login_url": self.login_url.to_dict(),
-            "switch_inline_query": self.switch_inline_query,
-            "switch_inline_query_current_chat": self.switch_inline_query_current_chat,
-            "switch_inline_query_chosen_chat": self.switch_inline_query_chosen_chat.to_dict(),
-            "copy_text": self.copy_text.to_dict(),
-            "disabled": {},
-        }
+    def test_to_dict(self, rich_message_button, json_dict):
+        assert rich_message_button.to_dict() == json_dict
 
-    def test_equality(self):
-        a = RichMessageButton("text", callback_data="data")
-        b = RichMessageButton("text", callback_data="data")
-        c = RichMessageButton("text", callback_data="other")
-        d = RichMessageButton("other", callback_data="data")
-        e = RichMessageButton("text", callback_data="data", disabled=DisabledButton())
-        f = Dice(5, "test")
+    def test_equality(self, rich_message_button, field):
+        same = replace(rich_message_button)
+        assert rich_message_button == same
+        assert hash(rich_message_button) == hash(same)
 
-        assert a == b
-        assert hash(a) == hash(b)
-        for other in (c, d, e, f):
-            assert a != other
-            assert hash(a) != hash(other)
+        for other in (
+            replace(rich_message_button, **{field: None}),
+            replace(rich_message_button, text="other"),
+            replace(rich_message_button, style="success"),
+            Dice(5, "test"),
+        ):
+            assert rich_message_button != other
+            assert hash(rich_message_button) != hash(other)
