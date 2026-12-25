@@ -17,7 +17,6 @@
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import datetime as dtm
-from collections.abc import Sequence
 
 import pytest
 
@@ -26,7 +25,6 @@ from telegram import (
     Dice,
     DisabledButton,
     LoginUrl,
-    PhotoSize,
     RichMessageButton,
     RichText,
     RichTextAnchor,
@@ -57,12 +55,10 @@ from telegram import (
     RichTextUnderline,
     RichTextUrl,
     SwitchInlineQueryChosenChat,
-    TelegramObject,
     User,
     WebAppInfo,
 )
 from telegram._utils.datetime import to_timestamp
-from telegram._utils.de_json import build_union_transformer, unwrap_optional
 from telegram.constants import MessageEntityDateTimeFormats, RichTextType
 from tests.auxil.slots import mro_slots
 
@@ -168,7 +164,9 @@ class TestRichTextWithoutRequest(RichTextTestBase):
 
     def test_de_json_nested_invalid_type(self, offline_bot):
         data = {"type": RichTextType.BOLD, "text": [{"type": "invalid", "x": 1}]}
-        nested = RichTextBold.de_json(data, offline_bot).text[0]
+        parts = RichTextBold.de_json(data, offline_bot).text
+        assert isinstance(parts, tuple)
+        nested = parts[0]
         assert type(nested) is RichText
         assert nested.api_kwargs == {"x": 1}
 
@@ -233,17 +231,18 @@ class TestRichTextWithoutRequest(RichTextTestBase):
             tz_result.replace(tzinfo=None)
         )
 
-    @pytest.mark.parametrize(
-        ("annotation", "converted"),
-        [
-            (str | RichText | Sequence[str | RichText], True),
-            (unwrap_optional(str | RichText | Sequence[str | RichText] | None), True),
-            (str | PhotoSize, False),  # no array member, e.g. InputMedia.media
-            (str | Sequence[str], False),  # no TelegramObject member
-        ],
-    )
-    def test_union_transformer_scope(self, annotation, converted):
-        assert (build_union_transformer(annotation, TelegramObject) is not None) is converted
+    def test_nested_date_time_receives_bot(self, tz_bot):
+        data = {"type": "bold", "text": ["Starts ", [json_dict(RichTextDateTime)]]}
+        result = RichText.de_json(data, tz_bot)
+
+        assert isinstance(result, RichTextBold)
+        assert isinstance(result.text, tuple)
+        assert isinstance(result.text[1], tuple)
+        nested = result.text[1][0]
+        assert isinstance(nested, RichTextDateTime)
+        assert nested.get_bot() is tz_bot
+        assert nested.unix_time.tzinfo is tz_bot.defaults.tzinfo
+        assert result.to_dict() == data
 
 
 class RichMessageButtonTestBase:

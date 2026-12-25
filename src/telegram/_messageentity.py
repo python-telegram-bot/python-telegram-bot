@@ -83,7 +83,7 @@ class MessageEntity(TelegramObject):
         date_time_format (:obj:`str`, optional): For :attr:`DATE_TIME` only, the string that
             defines the formatting of the date and time. See `date-time entity formatting
             <https://core.telegram.org/bots/api#date-time-entity-formatting>`_ for more details and
-            :class:`telegram.constants.MessageEntityDateTimeFormats` for all possible formats.
+            :class:`telegram.constants.MessageEntityDateTimeFormats` for all non-empty formats.
 
             .. versionadded:: 22.7
         unix_time (:class:`datetime.datetime`, optional): For :attr:`DATE_TIME` only, the time

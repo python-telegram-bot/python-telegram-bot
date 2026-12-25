@@ -2256,7 +2256,8 @@ class MessageEntityType(StringEnum):
 
 
 class MessageEntityDateTimeFormats(StringEnum):
-    """This enum contains all possible formats for :attr:`telegram.MessageEntity.date_time_format`.
+    """This enum contains all non-empty formats for :attr:`telegram.MessageEntity.date_time_format`
+    and :attr:`telegram.RichTextDateTime.date_time_format`.
     Please read `date-time entity formatting
     <https://core.telegram.org/bots/api#date-time-entity-formatting>`_ for more details. The enum
     members of this enumeration are instances of :class:`str` and can be treated as such.

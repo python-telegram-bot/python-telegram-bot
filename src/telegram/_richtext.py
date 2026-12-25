@@ -20,7 +20,7 @@
 
 import datetime as dtm
 from collections.abc import Sequence
-from typing import ClassVar, TypeAlias
+from typing import TYPE_CHECKING, ClassVar, TypeAlias
 
 from telegram import constants
 from telegram._copytextbutton import CopyTextButton
@@ -31,6 +31,9 @@ from telegram._telegramobject import TelegramObject
 from telegram._user import User
 from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._webappinfo import WebAppInfo
+
+if TYPE_CHECKING:
+    from telegram import Bot
 
 
 @tg_dataclass()
@@ -171,17 +174,27 @@ class RichText(TelegramObject):
     type: str = tg_field(compare=True, enum=constants.RichTextType)
 
 
-RichTextValue: TypeAlias = str | RichText | tuple[str | RichText, ...]
+RichTextInput: TypeAlias = str | RichText | Sequence["RichTextInput"]
+"""Type of a rich text value accepted by PTB constructors."""
+
+RichTextValue: TypeAlias = str | RichText | tuple["RichTextValue", ...]
 """Type of a rich text value as stored by PTB."""
 
 
-def _parse_rich_text(value: str | RichText | Sequence[str | RichText]) -> RichTextValue:
+def _decode_text(value: object, bot: "Bot | None") -> object:
+    """Decode rich text objects at any depth while the bot is available for localization."""
+    if isinstance(value, dict):
+        return RichText.de_json(value, bot)
+    if isinstance(value, list):
+        return tuple(_decode_text(item, bot) for item in value)
+    return value
+
+
+def _parse_rich_text(value: RichTextInput) -> RichTextValue:
     """Converts a rich text value to the form that PTB stores: sequences become tuples."""
     if isinstance(value, str | RichText):
         return value
-    # Nested sequences become nested tuples. The annotation only shows one level, so mypy
-    # rejects the nested tuple type.
-    return tuple(_parse_rich_text(item) for item in value)  # type: ignore[misc]
+    return tuple(_parse_rich_text(item) for item in value)
 
 
 @tg_dataclass()
@@ -204,7 +217,7 @@ class RichTextBold(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.BOLD)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -227,7 +240,7 @@ class RichTextItalic(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.ITALIC)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -250,7 +263,7 @@ class RichTextUnderline(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.UNDERLINE)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -273,7 +286,7 @@ class RichTextStrikethrough(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.STRIKETHROUGH)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -296,7 +309,7 @@ class RichTextSpoiler(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.SPOILER)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -317,7 +330,7 @@ class RichTextDateTime(RichText):
         date_time_format (:obj:`str`): The string that defines the formatting of the date and time.
             See `date-time entity formatting
             <https://core.telegram.org/bots/api#date-time-entity-formatting>`_ for more details and
-            :class:`telegram.constants.MessageEntityDateTimeFormats` for all possible formats.
+            :class:`telegram.constants.MessageEntityDateTimeFormats` for all non-empty formats.
 
     Attributes:
         type (:obj:`str`): Type of the rich text. Always
@@ -326,7 +339,7 @@ class RichTextDateTime(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.DATE_TIME)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     unix_time: dtm.datetime = tg_field(compare=True)
     date_time_format: str = tg_field(compare=True)
 
@@ -352,7 +365,7 @@ class RichTextTextMention(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.TEXT_MENTION)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     user: User = tg_field(compare=True)
 
 
@@ -376,7 +389,7 @@ class RichTextSubscript(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.SUBSCRIPT)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -399,7 +412,7 @@ class RichTextSuperscript(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.SUPERSCRIPT)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -422,7 +435,7 @@ class RichTextMarked(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.MARKED)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -445,7 +458,7 @@ class RichTextCode(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.CODE)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -518,7 +531,7 @@ class RichTextUrl(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.URL)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     url: str = tg_field(compare=True)
 
 
@@ -543,7 +556,7 @@ class RichTextEmailAddress(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.EMAIL_ADDRESS)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     email_address: str = tg_field(compare=True)
 
 
@@ -568,7 +581,7 @@ class RichTextPhoneNumber(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.PHONE_NUMBER)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     phone_number: str = tg_field(compare=True)
 
 
@@ -593,7 +606,7 @@ class RichTextBankCardNumber(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.BANK_CARD_NUMBER)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     bank_card_number: str = tg_field(compare=True)
 
 
@@ -618,7 +631,7 @@ class RichTextTonAddress(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.TON_ADDRESS)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     address: str = tg_field(compare=True)
 
 
@@ -643,7 +656,7 @@ class RichTextMention(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.MENTION)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     username: str = tg_field(compare=True)
 
 
@@ -668,7 +681,7 @@ class RichTextHashtag(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.HASHTAG)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     hashtag: str = tg_field(compare=True)
 
 
@@ -693,7 +706,7 @@ class RichTextCashtag(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.CASHTAG)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     cashtag: str = tg_field(compare=True)
 
 
@@ -718,7 +731,7 @@ class RichTextBotCommand(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.BOT_COMMAND)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     bot_command: str = tg_field(compare=True)
 
 
@@ -766,7 +779,7 @@ class RichTextAnchorLink(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.ANCHOR_LINK)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     anchor_name: str = tg_field(compare=True)
 
 
@@ -791,7 +804,7 @@ class RichTextReference(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.REFERENCE)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     name: str = tg_field(compare=True)
 
 
@@ -816,13 +829,14 @@ class RichTextReferenceLink(RichText):
 
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichText.REFERENCE_LINK)
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     reference_name: str = tg_field(compare=True)
 
 
 @tg_dataclass()
 class RichMessageButton(TelegramObject):
-    """This object represents a button in a rich message.
+    """This object represents a button in a
+    `RichMessage <https://core.telegram.org/bots/api#richmessage>`_.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if all their attributes are equal.
@@ -860,7 +874,7 @@ class RichMessageButton(TelegramObject):
             the button. The Web App will be able to send an arbitrary message on behalf of the
             user using the method :meth:`~telegram.Bot.answer_web_app_query`. Available only in
             private chats between a user and the bot. Not supported for messages sent on behalf
-            of a Telegram Business account.
+            of a business account.
         login_url (:class:`telegram.LoginUrl`, optional): An ``HTTPS`` URL used to automatically
             authorize the user. Can be used as a replacement for the `Telegram Login Widget
             <https://core.telegram.org/widgets/login>`_. Not supported for ephemeral messages.
@@ -868,24 +882,24 @@ class RichMessageButton(TelegramObject):
             user to select one of their chats, open that chat and insert the bot's username and
             the specified inline query in the input field. May be empty, in which case just the
             bot's username will be inserted. Not supported for messages sent in channel direct
-            messages chats and on behalf of a Telegram Business account.
+            messages chats and on behalf of a business account.
         switch_inline_query_current_chat (:obj:`str`, optional): If set, pressing the button will
             insert the bot's username and the specified inline query in the current chat's input
             field. May be empty, in which case only the bot's username will be inserted. Not
             supported in channels and for messages sent in channel direct messages chats and on
-            behalf of a Telegram Business account.
+            behalf of a business account.
         switch_inline_query_chosen_chat (:class:`telegram.SwitchInlineQueryChosenChat`, \
             optional): If set, pressing the button will prompt the user to select one of their
             chats of the specified type, open that chat and insert the bot's username and the
             specified inline query in the input field. Not supported for messages sent in channel
-            direct messages chats and on behalf of a Telegram Business account.
+            direct messages chats and on behalf of a business account.
         copy_text (:class:`telegram.CopyTextButton`, optional): A button that copies the
             specified text to the clipboard.
         disabled (:class:`telegram.DisabledButton`, optional): If set, then the button is
             disabled and does nothing.
     """
 
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     style: str | None = tg_field(compare=True, default=None)
     url: str | None = tg_field(compare=True, default=None)
     callback_data: str | None = tg_field(compare=True, default=None)

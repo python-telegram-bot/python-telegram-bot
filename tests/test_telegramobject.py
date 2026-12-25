@@ -98,6 +98,19 @@ class TestDeJsonWithoutRequest:
         assert container.child.value == 1
         assert container.child.get_bot() is offline_bot
 
+    def test_field_decoder_overrides_inferred_transform_for_alias(self, offline_bot):
+        def decode_id(value, bot):
+            return _DeJsonTestObject.de_json({"value": value}, bot)
+
+        @tg_dataclass()
+        class Container(TelegramObject):
+            _child: _DeJsonTestObject = tg_field(alias="child_id", decoder=decode_id)
+
+        container = Container.de_json({"child_id": 42}, offline_bot)
+        assert container._child.value == 42
+        assert container._child.get_bot() is offline_bot
+        assert Container(child_id=container._child)._child is container._child
+
     def test_sequence_of_objects_is_deserialized(self):
 
         @tg_dataclass()
