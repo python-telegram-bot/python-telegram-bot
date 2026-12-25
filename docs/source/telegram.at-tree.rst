@@ -20,8 +20,10 @@ Available Types
     telegram.botcommandscopechatmember
     telegram.botcommandscopedefault
     telegram.botdescription
+    telegram.botfullinfo
     telegram.botname
     telegram.botshortdescription
+    telegram.botsubscriptionupdated
     telegram.businessbotrights
     telegram.businessconnection
     telegram.businessintro
@@ -177,6 +179,7 @@ Available Types
     telegram.paidmediapurchased
     telegram.paidmediavideo
     telegram.paidmessagepricechanged
+    telegram.paidmessageswaived
     telegram.photosize
     telegram.poll
     telegram.pollanswer

@@ -151,7 +151,14 @@ class KeyboardButtonRequestManagedBot(TelegramObject):
         request_id (:obj:`int`): Identifier of the request. Must be unique
             within the message.
         suggested_name (:obj:`str`, optional): Suggested name for the bot.
-        suggested_username (:obj:`str`, optional): Suggested username for the bot.
+        suggested_username (:obj:`str`, optional): Suggested username for the bot. The username
+            must end with "bot". If the user creating the bot has a Telegram Premium subscription,
+            then the username can also end with "agent", "ai", "app", "game", or "gay"; in this
+            case, the username will be assigned to the bot as a secondary username, and a regular
+            username ending with "bot" will be assigned to the bot automatically.
+
+            .. versionchanged:: NEXT.VERSION
+                Documented the additional suffixes for secondary usernames.
     """
 
     # Required

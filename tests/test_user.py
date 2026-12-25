@@ -20,6 +20,7 @@ import pytest
 
 from telegram import Bot, InlineKeyboardButton, Update, User
 from telegram.helpers import escape_markdown
+from telegram.warnings import PTBDeprecationWarning
 from tests.auxil.bot_method_checks import (
     check_defaults_handling,
     check_shortcut_call,
@@ -161,6 +162,29 @@ class TestUserWithoutRequest(UserTestBase):
 
         assert a != e
         assert hash(a) != hash(e)
+
+    @pytest.mark.parametrize(
+        "attribute",
+        [
+            "can_join_groups",
+            "can_read_all_group_messages",
+            "supports_inline_queries",
+            "can_connect_to_business",
+            "has_main_web_app",
+            "has_topics_enabled",
+            "allows_users_to_create_topics",
+            "can_manage_bots",
+            "supports_guest_queries",
+        ],
+    )
+    def test_bot_full_info_attrs_deprecated(self, attribute):
+        with pytest.warns(PTBDeprecationWarning, match=f"`{attribute}` of `User`") as record:
+            User(self.id_, self.first_name, self.is_bot, **{attribute: True})
+        assert record[0].filename == __file__, "wrong stacklevel"
+
+    def test_no_deprecation_warning_without_bot_full_info_attrs(self, recwarn):
+        User(self.id_, self.first_name, self.is_bot, last_name=self.last_name)
+        assert len(recwarn) == 0
 
     def test_name(self, user):
         assert user.name == "@username"

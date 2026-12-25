@@ -44,6 +44,7 @@ from telegram import (
     BotCommand,
     BotCommandScope,
     BotDescription,
+    BotFullInfo,
     BotName,
     BotShortDescription,
     BusinessConnection,
@@ -88,8 +89,8 @@ from telegram import (
     StickerSet,
     Story,
     TelegramObject,
+    UniqueGift,
     Update,
-    User,
     UserChatBoosts,
     UserProfileAudios,
     UserProfilePhotos,
@@ -2086,7 +2087,7 @@ class ExtBot(Bot, Generic[RLARGS]):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
         rate_limit_args: RLARGS | None = None,
-    ) -> User:
+    ) -> BotFullInfo:
         return await super(ExtBot, self).get_me(
             read_timeout=read_timeout,
             write_timeout=write_timeout,
@@ -4345,6 +4346,54 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def set_my_settings(
+        self,
+        supports_inline_queries: bool | None = None,
+        inline_query_placeholder: str | None = None,
+        needs_inline_query_location: bool | None = None,
+        inline_feedback_share_denominator: int | None = None,
+        can_join_groups: bool | None = None,
+        can_read_all_group_messages: bool | None = None,
+        can_connect_to_business: bool | None = None,
+        can_manage_bots: bool | None = None,
+        supports_guest_queries: bool | None = None,
+        supports_join_request_queries: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        has_topic_sidebar: bool | None = None,
+        can_communicate_with_bots: bool | None = None,
+        callback_query_mode: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).set_my_settings(
+            supports_inline_queries=supports_inline_queries,
+            inline_query_placeholder=inline_query_placeholder,
+            needs_inline_query_location=needs_inline_query_location,
+            inline_feedback_share_denominator=inline_feedback_share_denominator,
+            can_join_groups=can_join_groups,
+            can_read_all_group_messages=can_read_all_group_messages,
+            can_connect_to_business=can_connect_to_business,
+            can_manage_bots=can_manage_bots,
+            supports_guest_queries=supports_guest_queries,
+            supports_join_request_queries=supports_join_request_queries,
+            has_topics_enabled=has_topics_enabled,
+            allows_users_to_create_topics=allows_users_to_create_topics,
+            has_topic_sidebar=has_topic_sidebar,
+            can_communicate_with_bots=can_communicate_with_bots,
+            callback_query_mode=callback_query_mode,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def get_my_name(
         self,
         language_code: str | None = None,
@@ -4927,6 +4976,26 @@ class ExtBot(Bot, Generic[RLARGS]):
             api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
         )
 
+    async def get_unique_gift(
+        self,
+        name: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> UniqueGift:
+        return await super(ExtBot, self).get_unique_gift(
+            name=name,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
     async def convert_gift_to_stars(
         self,
         business_connection_id: str,
@@ -4940,6 +5009,28 @@ class ExtBot(Bot, Generic[RLARGS]):
         rate_limit_args: RLARGS | None = None,
     ) -> bool:
         return await super(ExtBot, self).convert_gift_to_stars(
+            business_connection_id=business_connection_id,
+            owned_gift_id=owned_gift_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=self._merge_api_rl_kwargs(api_kwargs, rate_limit_args),
+        )
+
+    async def delete_business_account_gift(
+        self,
+        business_connection_id: str,
+        owned_gift_id: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+        rate_limit_args: RLARGS | None = None,
+    ) -> bool:
+        return await super(ExtBot, self).delete_business_account_gift(
             business_connection_id=business_connection_id,
             owned_gift_id=owned_gift_id,
             read_timeout=read_timeout,
@@ -6006,6 +6097,7 @@ class ExtBot(Bot, Generic[RLARGS]):
     setStickerKeywords = set_sticker_keywords
     setStickerMaskPosition = set_sticker_mask_position
     setMyName = set_my_name
+    setMySettings = set_my_settings
     getMyName = get_my_name
     unpinAllGeneralForumTopicMessages = unpin_all_general_forum_topic_messages
     getUserChatBoosts = get_user_chat_boosts
@@ -6025,7 +6117,9 @@ class ExtBot(Bot, Generic[RLARGS]):
     setBusinessAccountGiftSettings = set_business_account_gift_settings
     setBusinessAccountProfilePhoto = set_business_account_profile_photo
     removeBusinessAccountProfilePhoto = remove_business_account_profile_photo
+    getUniqueGift = get_unique_gift
     convertGiftToStars = convert_gift_to_stars
+    deleteBusinessAccountGift = delete_business_account_gift
     upgradeGift = upgrade_gift
     transferGift = transfer_gift
     transferBusinessAccountStars = transfer_business_account_stars

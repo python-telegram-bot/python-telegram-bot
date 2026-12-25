@@ -37,6 +37,7 @@ from telegram import (
     BotCommand,
     BotCommandScopeChat,
     BotDescription,
+    BotFullInfo,
     BotName,
     BotShortDescription,
     CallbackQuery,
@@ -87,6 +88,7 @@ from telegram import (
     StarTransactions,
     SuggestedPostParameters,
     SuggestedPostPrice,
+    UniqueGift,
     Update,
     User,
     WebAppInfo,
@@ -98,6 +100,7 @@ from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.strings import to_camel_case
 from telegram._utils.types import ODVInput
 from telegram.constants import (
+    CallbackQueryMode,
     ChatAction,
     ChatJoinRequestQueryResult,
     InlineQueryLimit,
@@ -110,7 +113,7 @@ from telegram.error import BadRequest, EndPointNotFound, InvalidToken, TimedOut
 from telegram.ext import ExtBot, InvalidCallbackData
 from telegram.helpers import escape_markdown
 from telegram.request import BaseRequest, HTTPXRequest, RequestData
-from telegram.warnings import PTBUserWarning
+from telegram.warnings import PTBDeprecationWarning, PTBUserWarning
 from tests.auxil.bot_method_checks import check_defaults_handling
 from tests.auxil.ci_bots import FALLBACKS
 from tests.auxil.envvars import GITHUB_ACTIONS
@@ -343,8 +346,7 @@ class TestBotWithoutRequest:
         assert to_dict_bot["id"] == offline_bot.id
         assert to_dict_bot["username"] == offline_bot.username
         assert to_dict_bot["first_name"] == offline_bot.first_name
-        if offline_bot.last_name:
-            assert to_dict_bot["last_name"] == offline_bot.last_name
+        assert "last_name" not in to_dict_bot
 
     async def test_initialize_and_shutdown(self, offline_bot: PytestExtBot, monkeypatch):
         async def initialize(*args, **kwargs):
@@ -543,19 +545,32 @@ class TestBotWithoutRequest:
         finally:
             await bot.shutdown()
 
-    async def test_get_me_and_properties(self, offline_bot):
+    async def test_get_me_and_properties(self, offline_bot, monkeypatch):
         get_me_bot = await offline_bot.get_me()
 
-        assert isinstance(get_me_bot, User)
+        assert isinstance(get_me_bot, BotFullInfo)
         assert get_me_bot.id == offline_bot.id
         assert get_me_bot.username == offline_bot.username
         assert get_me_bot.first_name == offline_bot.first_name
-        assert get_me_bot.last_name == offline_bot.last_name
-        assert get_me_bot.name == offline_bot.name
+        assert f"@{get_me_bot.username}" == offline_bot.name
         assert get_me_bot.can_join_groups == offline_bot.can_join_groups
         assert get_me_bot.can_read_all_group_messages == offline_bot.can_read_all_group_messages
         assert get_me_bot.supports_inline_queries == offline_bot.supports_inline_queries
         assert f"https://t.me/{get_me_bot.username}" == offline_bot.link
+
+        with pytest.warns(PTBDeprecationWarning, match="`Bot.last_name` is deprecated") as record:
+            assert offline_bot.last_name is None
+        assert record[0].filename == __file__, "wrong stacklevel"
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("getMe")
+            return get_me_bot.to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        # The offline bot overrides get_me with a cached value, so call the original method
+        result = await Bot.get_me(offline_bot)
+        assert type(result) is BotFullInfo
+        assert result.to_dict() == get_me_bot.to_dict()
 
     def test_bot_pickling_error(self, offline_bot):
         with pytest.raises(pickle.PicklingError, match="Bot objects cannot be pickled"):
@@ -889,6 +904,33 @@ class TestBotWithoutRequest:
             ilq_result.input_message_content.parse_mode
             == copied_result.input_message_content.parse_mode
         )
+
+    async def test_set_my_settings(self, offline_bot, monkeypatch):
+        expected = {
+            "supports_inline_queries": True,
+            "inline_query_placeholder": "",
+            "needs_inline_query_location": False,
+            "inline_feedback_share_denominator": 10,
+            "can_join_groups": False,
+            "can_read_all_group_messages": True,
+            "can_connect_to_business": True,
+            "can_manage_bots": False,
+            "supports_guest_queries": True,
+            "supports_join_request_queries": False,
+            "has_topics_enabled": True,
+            "allows_users_to_create_topics": False,
+            "has_topic_sidebar": True,
+            "can_communicate_with_bots": False,
+            "callback_query_mode": CallbackQueryMode.AUTO,
+        }
+
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            assert url.endswith("setMySettings")
+            assert request_data.parameters == expected
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", make_assertion)
+        assert await offline_bot.set_my_settings(**expected)
 
     async def test_answer_guest_query(self, offline_bot, raw_bot, monkeypatch):
         params = False
@@ -3025,6 +3067,36 @@ class TestBotWithoutRequest:
         assert await offline_bot.send_chat_join_request_web_app(
             "query_id", "https://python-telegram-bot.org/join"
         )
+
+    async def test_get_unique_gift(self, offline_bot, monkeypatch):
+        expected = get_dummy_object(UniqueGift)
+
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/getUniqueGift")
+            assert request_data.parameters == {"name": expected.name}
+            return expected.to_dict()
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        gift = await offline_bot.get_unique_gift(name=expected.name)
+        assert isinstance(gift, UniqueGift)
+        assert gift.get_bot() is offline_bot
+        assert gift.gift_id == expected.gift_id
+        assert gift == expected
+
+    async def test_delete_business_account_gift(self, offline_bot, monkeypatch):
+        async def post(url, request_data, **kwargs):
+            assert url.endswith("/deleteBusinessAccountGift")
+            assert request_data.parameters == {
+                "business_connection_id": "42",
+                "owned_gift_id": "gift_id",
+            }
+            return True
+
+        monkeypatch.setattr(offline_bot.request, "post", post)
+        result = await offline_bot.delete_business_account_gift(
+            business_connection_id="42", owned_gift_id="gift_id"
+        )
+        assert result is True
 
     async def test_get_user_gifts_parameter_passing(self, offline_bot, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
@@ -5219,6 +5291,12 @@ class TestBotWithRequest:
         balance = await bot.get_my_star_balance()
         assert isinstance(balance, StarAmount)
         assert balance.amount == 0
+
+    async def test_get_unique_gift(self, bot):
+        gift = await bot.get_unique_gift(name="PlushPepe-1")
+        assert isinstance(gift, UniqueGift)
+        assert gift.name == "PlushPepe-1"
+        assert gift.number == 1
 
     async def test_get_user_gifts_basic(self, bot):
         gifts = await bot.get_user_gifts(bot.bot.id)

@@ -50,9 +50,11 @@ __all__ = [
     "BotCommandScopeType",
     "BotDescriptionLimit",
     "BotNameLimit",
+    "BotSubscriptionState",
     "BulkRequestLimit",
     "BusinessLimit",
     "CallbackQueryLimit",
+    "CallbackQueryMode",
     "ChatAction",
     "ChatBoostSources",
     "ChatID",
@@ -721,6 +723,23 @@ class BotNameLimit(IntEnum):
     """
 
 
+class BotSubscriptionState(StringEnum):
+    """This enum contains the available states for :attr:`telegram.BotSubscriptionUpdated.state`.
+    The enum members of this enumeration are instances of :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    ACTIVE = "active"
+    """:obj:`str`: The user re-enabled a previously canceled subscription."""
+    CANCELED = "canceled"
+    """:obj:`str`: The user canceled the subscription."""
+    FAILED = "failed"
+    """:obj:`str`: Payment for the subscription failed."""
+
+
 class BulkRequestLimit(IntEnum):
     """This enum contains limitations for :meth:`telegram.Bot.delete_messages`,
     :meth:`telegram.Bot.forward_messages` and :meth:`telegram.Bot.copy_messages`. The enum members
@@ -818,6 +837,28 @@ class CallbackQueryLimit(IntEnum):
     """:obj:`int`: Maximum number of characters in a :obj:`str` passed as the
     :paramref:`~telegram.Bot.answer_callback_query.text` parameter of
     :meth:`telegram.Bot.answer_callback_query`."""
+
+
+class CallbackQueryMode(StringEnum):
+    """This enum contains the available values for the
+    :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` parameter of
+    :meth:`telegram.Bot.set_my_settings`. The enum members of this enumeration are instances of
+    :class:`str` and can be treated as such.
+
+    .. versionadded:: NEXT.VERSION
+    """
+
+    __slots__ = ()
+
+    DEFAULT = "default"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.message` is always used. It is a
+    :class:`telegram.InaccessibleMessage` if the message is inaccessible."""
+    AUTO = "auto"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.inline_message_id` is used instead of
+    :attr:`telegram.CallbackQuery.message` if the message is inaccessible."""
+    INLINE = "inline"
+    """:obj:`str`: :attr:`telegram.CallbackQuery.inline_message_id` is always used instead of
+    :attr:`telegram.CallbackQuery.message`."""
 
 
 class ChatAction(StringEnum):
@@ -2541,6 +2582,11 @@ class MessageType(StringEnum):
 
     .. versionadded:: v22.2
     """
+    PAID_MESSAGES_WAIVED = "paid_messages_waived"
+    """:obj:`str`: Messages with :attr:`telegram.Message.paid_messages_waived`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     POLL_OPTION_ADDED = "poll_option_added"
     """:obj:`str`: Messages with :attr:`telegram.Message.poll_option_added`.
 
@@ -3844,6 +3890,11 @@ class UpdateType(StringEnum):
     """:obj:`str`: Updates with :attr:`telegram.Update.guest_message`.
 
     .. versionadded:: 22.8
+    """
+    SUBSCRIPTION = "subscription"
+    """:obj:`str`: Updates with :attr:`telegram.Update.subscription`.
+
+    .. versionadded:: NEXT.VERSION
     """
 
 
