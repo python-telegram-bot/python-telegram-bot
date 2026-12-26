@@ -36,7 +36,7 @@ LINE_NUMBERS: dict[str, tuple[Path, int, int]] = {}
 
 
 def _git_branch() -> str:
-    """Get's the current git sha if available or fall back to `master`"""
+    """Gets the current git sha if available or fall back to `master`"""
     try:
         output = subprocess.check_output(
             ["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT
