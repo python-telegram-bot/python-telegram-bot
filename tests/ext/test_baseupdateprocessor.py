@@ -116,7 +116,7 @@ class TestSimpleUpdateProcessor:
         ):
             assert not events[i].is_set()
 
-        # After wating another 0.5 seconds, we expect that the next max_concurrent_updates
+        # After waiting another 0.5 seconds, we expect that the next max_concurrent_updates
         # events are set.
         await asyncio.sleep(0.5)
         for i in range(count):
