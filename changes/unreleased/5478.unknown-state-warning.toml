@@ -1,0 +1,5 @@
+bugfixes = "Fixed an ``AttributeError`` in ``ConversationHandler`` when a ``functools.partial``, a callable object or a nested conversation returned an unknown state."
+[[pull_requests]]
+uid = "5478"
+author_uids = ["Zebatuq"]
+closes_threads = []
