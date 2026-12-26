@@ -108,7 +108,6 @@ from telegram import (
 )
 from telegram._directmessagestopic import DirectMessagesTopic
 from telegram._poll import PollOptionDeleted
-from telegram._utils.datetime import UTC
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.types import ODVInput
 from telegram.constants import ChatAction, ParseMode
@@ -870,22 +869,13 @@ class TestMessageWithoutRequest(MessageTestBase):
         message_bot = Message.de_json(json_dict, offline_bot)
         message_tz = Message.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        date_offset = message_tz.date.utcoffset()
-        date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(message_tz.date.replace(tzinfo=None))
+        assert message_raw.date.tzinfo is dtm.UTC
+        assert message_bot.date.tzinfo is dtm.UTC
+        assert message_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
-        edit_date_offset = message_tz.edit_date.utcoffset()
-        edit_date_tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            message_tz.edit_date.replace(tzinfo=None)
-        )
-
-        assert message_raw.date.tzinfo == UTC
-        assert message_bot.date.tzinfo == UTC
-        assert date_offset == date_tz_bot_offset
-
-        assert message_raw.edit_date.tzinfo == UTC
-        assert message_bot.edit_date.tzinfo == UTC
-        assert edit_date_offset == edit_date_tz_bot_offset
+        assert message_raw.edit_date.tzinfo is dtm.UTC
+        assert message_bot.edit_date.tzinfo is dtm.UTC
+        assert message_tz.edit_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_de_json_api_kwargs_backward_compatibility(self, offline_bot, message_params):
         message_dict = message_params.to_dict()
@@ -1026,6 +1016,45 @@ class TestMessageWithoutRequest(MessageTestBase):
         text_html = self.test_message_v2.text_html
         assert text_html == test_html_string
 
+    def test_text_html_escapes_entity_attributes(self):
+        text = "link code time emoji"
+        entities = [
+            MessageEntity(
+                MessageEntity.TEXT_LINK,
+                0,
+                4,
+                url='https://example.com/?a=1&b="&lt=10><b',
+            ),
+            MessageEntity(MessageEntity.PRE, 5, 4, language='py"><b'),
+            MessageEntity(
+                MessageEntity.DATE_TIME,
+                10,
+                4,
+                unix_time=dtm.datetime(2000, 7, 28, tzinfo=dtm.UTC),
+                date_time_format='wDT"><b',
+            ),
+            MessageEntity(
+                MessageEntity.CUSTOM_EMOJI,
+                15,
+                5,
+                custom_emoji_id='1"><b',
+            ),
+        ]
+        message = Message(
+            1,
+            from_user=self.from_user,
+            date=self.date,
+            chat=self.chat,
+            text=text,
+            entities=entities,
+        )
+        assert message.text_html == (
+            '<a href="https://example.com/?a=1&amp;b=&quot;&amp;lt=10&gt;&lt;b">link</a> '
+            '<pre><code class="py&quot;&gt;&lt;b">code</code></pre> '
+            '<tg-time unix="964742400" format="wDT&quot;&gt;&lt;b">time</tg-time> '
+            '<tg-emoji emoji-id="1&quot;&gt;&lt;b">emoji</tg-emoji>'
+        )
+
     def test_text_html_empty(self, message):
         message.text = None
         message.caption = "test"
@@ -1139,6 +1168,32 @@ class TestMessageWithoutRequest(MessageTestBase):
         )
         text_markdown = self.test_message_v2.text_markdown_v2_urled
         assert text_markdown == test_md_string
+
+    @pytest.mark.parametrize(
+        ("url", "expected_target"),
+        [
+            (
+                "https://en.wikipedia.org/wiki/Python_(programming_language)",
+                r"https://en.wikipedia.org/wiki/Python_(programming_language\)",
+            ),
+            ("https://example.com/a\\b", r"https://example.com/a\\b"),
+        ],
+    )
+    @pytest.mark.parametrize("attribute", ["text", "caption"])
+    def test_markdown_v2_urled_escapes_url_target(self, url, expected_target, attribute):
+        entities_key = "caption_entities" if attribute == "caption" else "entities"
+        message = Message(
+            1,
+            self.date,
+            self.chat,
+            self.from_user,
+            **{
+                attribute: f"See {url}",
+                entities_key: [MessageEntity(type=MessageEntity.URL, offset=4, length=len(url))],
+            },
+        )
+        markdown = getattr(message, f"{attribute}_markdown_v2_urled")
+        assert markdown.endswith(f"]({expected_target})")
 
     def test_text_html_emoji(self):
         text = b"\\U0001f469\\u200d\\U0001f469\\u200d ABC".decode("unicode-escape")

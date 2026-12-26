@@ -16,7 +16,7 @@
 #
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
-"""This module contains helper functions related to datetime and timestamp conversations.
+"""This module contains helper functions related to datetime and timestamp conversions.
 
 .. versionchanged:: 20.0
    Previously, the contents of this module were available through the (no longer existing)
@@ -28,7 +28,6 @@ Warning:
     the changelog.
 """
 
-import contextlib
 import datetime as dtm
 import os
 import time
@@ -41,27 +40,6 @@ from telegram.warnings import PTBDeprecationWarning
 if TYPE_CHECKING:
     from telegram import Bot
 
-UTC = dtm.UTC
-try:
-    import pytz
-except ImportError:
-    pytz = None  # type: ignore[assignment]
-
-
-def localize(datetime: dtm.datetime, tzinfo: dtm.tzinfo) -> dtm.datetime:
-    """Localize the datetime, both for pytz and zoneinfo timezones."""
-    if tzinfo is UTC:
-        return datetime.replace(tzinfo=UTC)
-
-    with contextlib.suppress(AttributeError):
-        # Since pytz might not be available, we need the suppress context manager
-        if isinstance(tzinfo, pytz.BaseTzInfo):
-            return tzinfo.localize(datetime)
-
-    if datetime.tzinfo is None:
-        return datetime.replace(tzinfo=tzinfo)
-    return datetime.astimezone(tzinfo)
-
 
 def to_float_timestamp(
     time_object: float | dtm.timedelta | dtm.datetime | dtm.time,
@@ -73,94 +51,62 @@ def to_float_timestamp(
     Used to convert different time specifications to a common format. The time object
     can be relative (i.e. indicate a time increment, or a time of day) or absolute.
     Objects from the :class:`datetime` module that are timezone-naive will be assumed
-    to be in UTC, if ``bot`` is not passed or ``bot.defaults`` is :obj:`None`.
+    to be in UTC.
 
     Args:
         time_object (:obj:`float` | :obj:`datetime.timedelta` | \
             :obj:`datetime.datetime` | :obj:`datetime.time`):
-            Time value to convert. The semantics of this parameter will depend on its type:
+            The value to convert. Its type determines how it is interpreted.
 
-            * :obj:`float` will be interpreted as "seconds from :paramref:`reference_t`"
-            * :obj:`datetime.timedelta` will be interpreted as
-              "time increment from :paramref:`reference_timestamp`"
-            * :obj:`datetime.datetime` will be interpreted as an absolute date/time value
-            * :obj:`datetime.time` will be interpreted as a specific time of day
-
-        reference_timestamp (:obj:`float`, optional): POSIX timestamp that indicates the absolute
-            time from which relative calculations are to be performed (e.g. when
-            :paramref:`time_object` is given as an :obj:`int`, indicating "seconds from
-            :paramref:`reference_time`"). Defaults to now (the time at which this function is
-            called).
-
-            If :paramref:`time_object` is given as an absolute representation of date & time (i.e.
-            a :obj:`datetime.datetime` object), :paramref:`reference_timestamp` is not relevant
-            and so its value should be :obj:`None`. If this is not the case, a :exc:`ValueError`
-            will be raised.
-        tzinfo (:class:`datetime.tzinfo`, optional): If :paramref:`time_object` is a naive object
-            from the :mod:`datetime` module, it will be interpreted as this timezone. Defaults to
-            :attr:`datetime.timezone.utc` otherwise.
-
-            Note:
-                Only to be used by ``telegram.ext``.
+            * A :class:`datetime.datetime` specifies the exact date and time.
+            * A number of seconds or a :class:`datetime.timedelta` is a delay from
+              :paramref:`reference_timestamp`.
+            * A :class:`datetime.time` uses the reference date in the time's timezone.
+              If the resulting instant has already passed, the next day is used.
+              :attr:`datetime.time.fold` selects which occurrence of a repeated hour to use.
+        reference_timestamp (:obj:`float`, optional): POSIX timestamp used as the starting
+            point for a delay or time of day. Defaults to the current time.
+        tzinfo (:class:`datetime.tzinfo`, optional): Timezone for naive datetime and time
+            objects. Defaults to :data:`datetime.UTC`.
 
     Returns:
-        :obj:`float` | :obj:`None`:
-            The return value depends on the type of argument :paramref:`time_object`.
-            If :paramref:`time_object` is given as a time increment (i.e. as a :obj:`int`,
-            :obj:`float` or :obj:`datetime.timedelta`), then the return value will be
-            :paramref:`reference_timestamp` + :paramref:`time_object`.
-
-            Else if it is given as an absolute date/time value (i.e. a :obj:`datetime.datetime`
-            object), the equivalent value as a POSIX timestamp will be returned.
-
-            Finally, if it is a time of the day without date (i.e. a :obj:`datetime.time`
-            object), the return value is the nearest future occurrence of that time of day.
+        :obj:`float`: POSIX timestamp of the resolved instant in seconds since
+        January 1, 1970 at 00:00 UTC, including fractional seconds.
 
     Raises:
-        TypeError: If :paramref:`time_object` s type is not one of those described above.
-        ValueError: If :paramref:`time_object` is a :obj:`datetime.datetime` and
-            :paramref:`reference_timestamp` is not :obj:`None`.
+        TypeError: If :paramref:`time_object` has an unsupported type.
+        ValueError: If a reference timestamp is supplied with an absolute datetime.
     """
+    # Callers can pass None explicitly when the bot has no defaults. Keep the UTC fallback
+    # here so callers only need to supply the configured timezone, if any.
+    if tzinfo is None:
+        tzinfo = dtm.UTC
+
+    if isinstance(time_object, dtm.datetime):
+        if reference_timestamp is not None:
+            raise ValueError("t is an (absolute) datetime while reference_timestamp is not None")
+        if time_object.tzinfo is None:
+            time_object = time_object.replace(tzinfo=tzinfo)
+        return time_object.timestamp()
+
     if reference_timestamp is None:
         reference_timestamp = time.time()
-    elif isinstance(time_object, dtm.datetime):
-        raise ValueError("t is an (absolute) datetime while reference_timestamp is not None")
 
     if isinstance(time_object, dtm.timedelta):
         return reference_timestamp + time_object.total_seconds()
     if isinstance(time_object, int | float):
         return reference_timestamp + time_object
-
-    if tzinfo is None:
-        # We do this here rather than in the signature to ensure that we can make calls like
-        # to_float_timestamp(
-        #     time, tzinfo=bot.defaults.tzinfo if bot.defaults else None
-        # )
-        # This ensures clean separation of concerns, i.e. the default timezone should not be
-        # the responsibility of the caller
-        tzinfo = UTC
-
     if isinstance(time_object, dtm.time):
-        reference_dt = dtm.datetime.fromtimestamp(
-            reference_timestamp, tz=time_object.tzinfo or tzinfo
-        )
-        reference_date = reference_dt.date()
-        reference_time = reference_dt.timetz()
-
-        aware_datetime = dtm.datetime.combine(reference_date, time_object)
-        if aware_datetime.tzinfo is None:
-            # datetime.combine uses the tzinfo of `time_object`, which might be None
-            # so we still need to localize
-            aware_datetime = localize(aware_datetime, tzinfo)
-
-        # if the time of day has passed today, use tomorrow
-        if reference_time > aware_datetime.timetz():
-            aware_datetime += dtm.timedelta(days=1)
-        return _datetime_to_float_timestamp(aware_datetime)
-    if isinstance(time_object, dtm.datetime):
-        if time_object.tzinfo is None:
-            time_object = localize(time_object, tzinfo)
-        return _datetime_to_float_timestamp(time_object)
+        timezone = time_object.tzinfo if time_object.tzinfo is not None else tzinfo
+        reference_dt = dtm.datetime.fromtimestamp(reference_timestamp, tz=timezone)
+        occurrence = dtm.datetime.combine(reference_dt, time_object, tzinfo=timezone)
+        # Compare instants, since wall times can repeat when daylight saving time ends.
+        timestamp = occurrence.timestamp()
+        if timestamp < reference_timestamp:
+            # Adding a timedelta directly to the occurrence would reset its fold.
+            tomorrow = reference_dt.date() + dtm.timedelta(days=1)
+            return dtm.datetime.combine(tomorrow, time_object, tzinfo=timezone).timestamp()
+        return timestamp
 
     raise TypeError(f"Unable to convert {type(time_object).__name__} object to timestamp")
 
@@ -204,7 +150,7 @@ def from_timestamp(
     if unixtime is None:
         return None
 
-    return dtm.datetime.fromtimestamp(unixtime, tz=UTC if tzinfo is None else tzinfo)
+    return dtm.datetime.fromtimestamp(unixtime, tz=dtm.UTC if tzinfo is None else tzinfo)
 
 
 def extract_tzinfo_from_defaults(bot: "Bot | None") -> dtm.tzinfo | None:
@@ -212,24 +158,9 @@ def extract_tzinfo_from_defaults(bot: "Bot | None") -> dtm.tzinfo | None:
     Extracts the timezone info from the default values of the bot.
     If the bot has no default values, :obj:`None` is returned.
     """
-    # We don't use `ininstance(bot, ExtBot)` here so that this works
-    # without the job-queue extra dependencies as well
-    if bot is None:
-        return None
-
-    if hasattr(bot, "defaults") and bot.defaults:
-        return bot.defaults.tzinfo
-    return None
-
-
-def _datetime_to_float_timestamp(dt_obj: dtm.datetime) -> float:
-    """
-    Converts a datetime object to a float timestamp (with sub-second precision).
-    If the datetime object is timezone-naive, it is assumed to be in UTC.
-    """
-    if dt_obj.tzinfo is None:
-        dt_obj = dt_obj.replace(tzinfo=dtm.UTC)
-    return dt_obj.timestamp()
+    # Avoid importing ExtBot into the core library.
+    defaults = getattr(bot, "defaults", None)
+    return defaults.tzinfo if defaults else None
 
 
 def get_zone_info(tz: str) -> zoneinfo.ZoneInfo:

@@ -31,7 +31,7 @@ from telegram import (
     Message,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -105,15 +105,9 @@ class TestGiveawayWithoutRequest:
         giveaway_bot = Giveaway.de_json(json_dict, offline_bot)
         giveaway_bot_tz = Giveaway.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        giveaway_bot_tz_offset = giveaway_bot_tz.winners_selection_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            giveaway_bot_tz.winners_selection_date.replace(tzinfo=None)
-        )
-
-        assert giveaway_raw.winners_selection_date.tzinfo == UTC
-        assert giveaway_bot.winners_selection_date.tzinfo == UTC
-        assert giveaway_bot_tz_offset == tz_bot_offset
+        assert giveaway_raw.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_bot.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_bot_tz.winners_selection_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, giveaway):
         giveaway_dict = giveaway.to_dict()
@@ -270,15 +264,9 @@ class TestGiveawayWinnersWithoutRequest:
         giveaway_winners_bot = GiveawayWinners.de_json(json_dict, offline_bot)
         giveaway_winners_bot_tz = GiveawayWinners.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        giveaway_winners_bot_tz_offset = giveaway_winners_bot_tz.winners_selection_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            giveaway_winners_bot_tz.winners_selection_date.replace(tzinfo=None)
-        )
-
-        assert giveaway_winners_raw.winners_selection_date.tzinfo == UTC
-        assert giveaway_winners_bot.winners_selection_date.tzinfo == UTC
-        assert giveaway_winners_bot_tz_offset == tz_bot_offset
+        assert giveaway_winners_raw.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_winners_bot.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_winners_bot_tz.winners_selection_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, giveaway_winners):
         giveaway_winners_dict = giveaway_winners.to_dict()
