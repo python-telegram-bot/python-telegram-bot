@@ -38,6 +38,7 @@ from telegram.ext._handlers.inlinequeryhandler import InlineQueryHandler
 from telegram.ext._handlers.stringcommandhandler import StringCommandHandler
 from telegram.ext._handlers.stringregexhandler import StringRegexHandler
 from telegram.ext._handlers.typehandler import TypeHandler
+from telegram.ext._jobqueue import _get_callback_name
 from telegram.ext._utils.trackingdict import TrackingDict
 from telegram.ext._utils.types import CCT, ConversationDict, ConversationKey
 
@@ -909,9 +910,14 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
 
         elif new_state is not None:
             if new_state not in self.states:
+                # Nested conversations don't have a callback, so we use the handler itself instead
+                callback_name = (
+                    repr(_get_callback_name(getattr(handler, "callback", handler)))
+                    if handler is not None
+                    else "BaseHandler"
+                )
                 warn(
-                    f"{repr(handler.callback.__name__) if handler is not None else 'BaseHandler'} "
-                    f"returned state {new_state} which is unknown to the "
+                    f"{callback_name} returned state {new_state} which is unknown to the "
                     f"ConversationHandler{' ' + self.name if self.name is not None else ''}.",
                     stacklevel=2,
                 )

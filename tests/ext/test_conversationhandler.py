@@ -724,6 +724,57 @@ class TestConversationHandler:
                 == "'callback' returned state 69 which is unknown to the ConversationHandler xyz."
             )
 
+    @pytest.mark.parametrize(
+        ("handler_type", "expected_name"),
+        [
+            ("partial", "partial"),
+            ("callable_object", "CallableObject"),
+            ("nested_conversation", "ConversationHandler"),
+        ],
+    )
+    async def test_unknown_state_warning_without_callback_name(
+        self, app, bot, user1, recwarn, handler_type, expected_name
+    ):
+        """Not every handler has a callback with a `__name__`. The warning must still be issued
+        and the new state must be stored."""
+
+        async def callback(_, __):
+            return 69
+
+        class CallableObject:
+            async def __call__(self, _, __):
+                return 69
+
+        if handler_type == "partial":
+            entry_point = CommandHandler("start", functools.partial(callback))
+        elif handler_type == "callable_object":
+            entry_point = CommandHandler("start", CallableObject())
+        else:
+            entry_point = ConversationHandler(
+                entry_points=[CommandHandler("start", self.end)],
+                states={},
+                fallbacks=[],
+                map_to_parent={self.END: 69},
+            )
+
+        handler = ConversationHandler(
+            entry_points=[entry_point], states={}, fallbacks=[], name="xyz"
+        )
+        app.add_handler(handler)
+        message = make_command_message("/start", bot=bot)
+        message._set("from_user", user1)
+
+        async with app:
+            await app.process_update(Update(update_id=0, message=message))
+
+        assert len(recwarn) == 1
+        assert recwarn[0].category is PTBUserWarning
+        assert str(recwarn[0].message) == (
+            f"'{expected_name}' returned state 69 which is unknown to the ConversationHandler xyz."
+        )
+        assert handler.check_update(Update(update_id=1, message=message)) is None
+        assert handler._conversations == {(message.chat.id, user1.id): 69}
+
     async def test_conversation_handler_per_chat(self, app, bot, user1, user2):
         handler = ConversationHandler(
             entry_points=self.entry_points,
