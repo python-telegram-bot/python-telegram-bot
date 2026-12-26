@@ -1,0 +1,5 @@
+documentation = "Clarify how ``Job.run()`` marks chat and user data for the next persistence update."
+[[pull_requests]]
+uid = "5442"
+author_uids = ["ilyazheprog"]
+closes_threads = []
