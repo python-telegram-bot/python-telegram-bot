@@ -24,6 +24,8 @@ Note:
     and the error callback handling, which were added as part of the bug fix in #5030.
 """
 
+import asyncio
+
 import pytest
 
 from telegram.error import InvalidToken, RetryAfter, TelegramError, TimedOut
@@ -243,3 +245,29 @@ class TestNetworkRetryLoop:
         )
 
         assert call_count == success_after
+
+    async def test_stop_event_interrupts_waiting_for_next_retry(self):
+        """Stopping must not wait for the full retry interval."""
+        stop_event = asyncio.Event()
+        failed = asyncio.Event()
+
+        async def action_with_flood_control():
+            failed.set()
+            raise RetryAfter(30)
+
+        task = asyncio.create_task(
+            network_retry_loop(
+                action_cb=action_with_flood_control,
+                description="Test stop",
+                interval=0,
+                stop_event=stop_event,
+                max_retries=-1,
+                repeat_on_success=True,
+            )
+        )
+        await failed.wait()
+        await asyncio.sleep(0.05)
+        assert not task.done()
+
+        stop_event.set()
+        await asyncio.wait_for(task, timeout=1)

@@ -197,4 +197,11 @@ async def network_retry_loop(
             retries += 1
 
         if cur_interval:
-            await asyncio.sleep(cur_interval)
+            if stop_event:
+                # Don't make the caller wait for the whole interval when stopping
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(stop_event.wait(), timeout=cur_interval)
+                    _LOGGER.debug("%s Cancelled", log_prefix)
+                    break
+            else:
+                await asyncio.sleep(cur_interval)
