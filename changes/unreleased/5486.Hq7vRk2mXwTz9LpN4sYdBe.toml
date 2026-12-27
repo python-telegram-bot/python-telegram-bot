@@ -1,0 +1,5 @@
+bugfixes = "Raise ``ValueError`` in ``JobQueue.run_daily`` if ``days`` is empty or contains values outside of 0-6"
+[[pull_requests]]
+uid = "5486"
+author_uids = ["prassu017"]
+closes_threads = ["5485"]
