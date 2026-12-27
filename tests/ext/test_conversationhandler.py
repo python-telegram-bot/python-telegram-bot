@@ -1041,7 +1041,7 @@ class TestConversationHandler:
         assert not handler.check_update(Update(0, shipping_query=shipping_query))
 
     @pytest.mark.parametrize("jq", [True, False])
-    async def test_no_running_job_queue_warning(self, app, bot, user1, recwarn, jq):
+    async def test_no_running_job_queue_warning(self, app, bot, one_time_bot, user1, recwarn, jq):
         handler = ConversationHandler(
             entry_points=self.entry_points,
             states=self.states,
@@ -1049,7 +1049,7 @@ class TestConversationHandler:
             conversation_timeout=0.5,
         )
         if not jq:
-            app = ApplicationBuilder().token(bot.token).job_queue(None).build()
+            app = ApplicationBuilder().bot(one_time_bot).job_queue(None).build()
         app.add_handler(handler)
 
         message = Message(
@@ -1084,14 +1084,14 @@ class TestConversationHandler:
                 ), "wrong stacklevel!"
             # now set app.job_queue back to it's original value
 
-    async def test_schedule_job_exception(self, app, bot, user1, monkeypatch, caplog):
+    async def test_schedule_job_exception(self, bot, one_time_bot, user1, monkeypatch, caplog):
         def mocked_run_once(*a, **kw):
             raise Exception("job error")
 
         class DictJB(JobQueue):
             pass
 
-        app = ApplicationBuilder().token(bot.token).job_queue(DictJB()).build()
+        app = ApplicationBuilder().bot(one_time_bot).job_queue(DictJB()).build()
         monkeypatch.setattr(app.job_queue, "run_once", mocked_run_once)
         handler = ConversationHandler(
             entry_points=self.entry_points,
