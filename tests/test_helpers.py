@@ -105,6 +105,12 @@ class TestHelpers:
         payload = None
         assert expected == helpers.create_deep_linked_url(username, payload)
 
+        # Without a payload, `group=True` must still produce a group link
+        expected = f"https://t.me/{username}?startgroup"
+        assert expected == helpers.create_deep_linked_url(username, group=True)
+        assert expected == helpers.create_deep_linked_url(username, "", group=True)
+        assert expected == helpers.create_deep_linked_url(username, None, group=True)
+
         with pytest.raises(ValueError, match="Only the following characters"):
             helpers.create_deep_linked_url(username, "text with spaces")
 
