@@ -1321,6 +1321,59 @@ class TestApplication:
             await asyncio.sleep(0.05)
             assert stop_task.done()
 
+    @pytest.mark.parametrize("source", ["non_blocking_handler", "create_task"])
+    async def test_await_tasks_created_during_stop(self, app, source, recwarn):
+        started = asyncio.Event()
+        proceed = asyncio.Event()
+        finished = []
+
+        async def slow():
+            await asyncio.sleep(0.1)
+            finished.append(True)
+
+        async def non_blocking_callback(update, context):
+            await slow()
+
+        async def blocking_callback(update, context):
+            started.set()
+            await proceed.wait()
+            context.application.create_task(slow())
+
+        if source == "non_blocking_handler":
+            app.add_handler(TypeHandler(object, non_blocking_callback, block=False))
+        else:
+            app.add_handler(TypeHandler(object, blocking_callback))
+
+        async with app:
+            await app.start()
+            await app.update_queue.put(1)
+            if source == "create_task":
+                await started.wait()
+                # Let the callback continue only after `stop` was called
+                asyncio.get_running_loop().call_later(0.05, proceed.set)
+            await app.stop()
+            assert finished == [True]
+
+        assert not [w for w in recwarn if "won't be automatically awaited" in str(w.message)]
+
+    async def test_await_tasks_created_by_tasks_during_stop(self, app):
+        finished = []
+
+        async def inner():
+            await asyncio.sleep(0.05)
+            finished.append("inner")
+
+        async def outer():
+            await asyncio.sleep(0.05)
+            app.create_task(inner())
+            finished.append("outer")
+
+        async with app:
+            await app.start()
+            app.create_task(outer())
+            await app.stop()
+            assert finished == ["outer", "inner"]
+
     async def test_create_task_awaiting_future(self, app):
         async def callback():
             await asyncio.sleep(0.01)

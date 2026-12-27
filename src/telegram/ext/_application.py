@@ -240,6 +240,7 @@ class Application(
             "__update_persistence_lock",
             "__update_persistence_task",
             "__stop_running_marker",
+            "__track_tasks",
             "_chat_data",
             "_chat_ids_to_be_deleted_in_persistence",
             "_chat_ids_to_be_updated_in_persistence",
@@ -350,6 +351,9 @@ class Application(
         self.__update_persistence_event = asyncio.Event()
         self.__update_persistence_lock = asyncio.Lock()
         self.__create_task_tasks: set[asyncio.Task] = set()  # Used for awaiting tasks upon exit
+        # Whether `stop` will await tasks created via `create_task`. In contrast to `running`, this
+        # stays `True` while `stop` is still processing pending updates and jobs.
+        self.__track_tasks = False
         self.__stop_running_marker = asyncio.Event()
 
     async def __aenter__(self) -> Self:
@@ -609,6 +613,7 @@ class Application(
         self._check_initialized()
 
         self._running = True
+        self.__track_tasks = True
         self.__update_persistence_event.clear()
 
         try:
@@ -630,6 +635,7 @@ class Application(
 
         except Exception:
             self._running = False
+            self.__track_tasks = False
             raise
 
     async def stop(self) -> None:
@@ -687,7 +693,10 @@ class Application(
             _LOGGER.debug("JobQueue stopped")
 
         _LOGGER.debug("Waiting for `create_task` calls to be processed")
-        await asyncio.gather(*self.__create_task_tasks, return_exceptions=True)
+        # Tasks may create further tasks, so we have to repeat this until there are none left
+        while self.__create_task_tasks:
+            await asyncio.gather(*self.__create_task_tasks, return_exceptions=True)
+        self.__track_tasks = False
 
         # Make sure that this is the *last* step of stopping the application!
         if self.persistence and self.__update_persistence_task:
@@ -1093,7 +1102,8 @@ class Application(
             * If :paramref:`coroutine` raises an exception, it will be set on the task created by
               this method even though it's handled by :meth:`process_error`.
             * If the application is currently running, tasks created by this method will be
-              awaited with :meth:`stop`.
+              awaited with :meth:`stop`. This includes tasks that are created while :meth:`stop`
+              is still waiting for pending updates, jobs or other tasks.
 
         .. seealso:: :wiki:`Concurrency`
 
@@ -1137,7 +1147,7 @@ class Application(
             name=name,
         )
 
-        if self.running:
+        if self.__track_tasks:
             self.__create_task_tasks.add(task)
             task.add_done_callback(self.__create_task_done_callback)
         else:
