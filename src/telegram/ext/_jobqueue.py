@@ -572,6 +572,8 @@ class JobQueue(Generic[CCT]):
 
                 .. versionchanged:: 20.0
                     Changed day of the week mapping of 0-6 from monday-sunday to sunday-saturday.
+                .. versionchanged:: NEXT.VERSION
+                    Raises :exc:`ValueError` if empty or if a value is not in the range 0-6.
 
             data (:obj:`object`, optional): Additional data needed for the callback function.
                 Can be accessed through :attr:`Job.data` in the callback. Defaults to
@@ -599,7 +601,14 @@ class JobQueue(Generic[CCT]):
             :class:`telegram.ext.Job`: The new :class:`Job` instance that has been added to the job
             queue.
 
+        Raises:
+            ValueError: If :paramref:`days` is empty or contains a value outside of ``0-6``.
+
         """
+        # Negative values would otherwise index the mapping from the end
+        if not days or any(day not in _ALL_DAYS for day in days):
+            raise ValueError("`days` must contain at least one day and only values from 0 to 6")
+
         if not job_kwargs:
             job_kwargs = {}
 

@@ -476,6 +476,12 @@ class TestJobQueue:
         scheduled_time = job_queue.jobs()[0].next_t.timestamp()
         assert scheduled_time == pytest.approx(expected_reschedule_time, abs=1)
 
+    @pytest.mark.parametrize("days", [(-1,), (7,), (0, -1), ()])
+    async def test_run_daily_invalid_days(self, job_queue, days):
+        with pytest.raises(ValueError, match="only values from 0 to 6"):
+            job_queue.run_daily(self.job_run_once, dtm.time(12), days=days)
+        assert not job_queue.jobs()
+
     async def test_run_monthly(self, job_queue, timezone):
         delta, now = 1, dtm.datetime.now(timezone)
         expected_reschedule_time = now + dtm.timedelta(seconds=delta)
