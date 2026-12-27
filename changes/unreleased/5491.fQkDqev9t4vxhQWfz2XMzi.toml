@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``Updater.stop`` waiting for the whole retry interval if polling for updates has just failed."
+[[pull_requests]]
+uid = "5491"
+author_uids = ["GivenFLY"]
+closes_threads = ["5490"]
