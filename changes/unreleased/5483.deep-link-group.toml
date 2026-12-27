@@ -1,0 +1,10 @@
+bugfixes = "Fixed `helpers.create_deep_linked_url()` ignoring `group=True` when no payload was given; it now returns a `?startgroup` link."
+
+[[pull_requests]]
+uid = "5483"
+author_uids = ["abdullahtools90-hub"]
+closes_threads = ["5482"]
+
+
+
+
