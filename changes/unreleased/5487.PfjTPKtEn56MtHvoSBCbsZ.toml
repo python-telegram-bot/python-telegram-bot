@@ -1,0 +1,5 @@
+bugfixes = "Fixed data being lost in the persistence if it was stored shortly after calling ``Application.drop_chat_data`` or ``Application.drop_user_data`` for the same ID."
+[[pull_requests]]
+uid = "5487"
+author_uids = ["Pandusss"]
+closes_threads = []
