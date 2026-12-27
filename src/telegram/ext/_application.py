@@ -1495,6 +1495,10 @@ class Application(
 
         .. versionadded:: 20.0
 
+        .. versionchanged:: NEXT.VERSION
+            If new data is stored for the same chat before the next run of
+            :meth:`update_persistence`, the new data is persisted instead of being deleted.
+
         Args:
             chat_id (:obj:`int`): The chat id to delete. The entry will be deleted even if it is
                 not empty.
@@ -1513,6 +1517,10 @@ class Application(
             avoid or handle such situations.
 
         .. versionadded:: 20.0
+
+        .. versionchanged:: NEXT.VERSION
+            If new data is stored for the same user before the next run of
+            :meth:`update_persistence`, the new data is persisted instead of being deleted.
 
         Args:
             user_id (:obj:`int`): The user id to delete. The entry will be deleted even if it is
@@ -1704,8 +1712,12 @@ class Application(
             delete_ids = self._chat_ids_to_be_deleted_in_persistence
             self._chat_ids_to_be_deleted_in_persistence = set()
 
+            # Data that was stored after dropping the entry must be kept. Empty entries don't
+            # count, since CallbackContext.refresh_data re-creates them for every update.
+            recreated_ids = {chat_id for chat_id in delete_ids if self._chat_data.get(chat_id)}
+            delete_ids -= recreated_ids
             # We don't want to update any data that has been deleted!
-            update_ids -= delete_ids
+            update_ids = (update_ids - delete_ids) | recreated_ids
 
             for chat_id in update_ids:
                 coroutines.add(
@@ -1720,8 +1732,12 @@ class Application(
             delete_ids = self._user_ids_to_be_deleted_in_persistence
             self._user_ids_to_be_deleted_in_persistence = set()
 
+            # Data that was stored after dropping the entry must be kept. Empty entries don't
+            # count, since CallbackContext.refresh_data re-creates them for every update.
+            recreated_ids = {user_id for user_id in delete_ids if self._user_data.get(user_id)}
+            delete_ids -= recreated_ids
             # We don't want to update any data that has been deleted!
-            update_ids -= delete_ids
+            update_ids = (update_ids - delete_ids) | recreated_ids
 
             for user_id in update_ids:
                 coroutines.add(

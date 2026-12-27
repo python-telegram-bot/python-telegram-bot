@@ -1084,6 +1084,33 @@ class TestBasePersistence:
             assert not papp.persistence.updated_user_ids
 
     @filled_papp
+    @pytest.mark.parametrize("marked", [True, False])
+    async def test_drop_and_recreate_data(self, papp: Application, marked):
+        async with papp:
+            papp.drop_chat_data(1)
+            papp.drop_chat_data(2)
+            papp.drop_user_data(1)
+            papp.drop_user_data(2)
+
+            papp.chat_data[1]["new_key"] = "new_value"
+            papp.user_data[1]["new_key"] = "new_value"
+            # Mere access re-creates an empty entry
+            assert papp.chat_data[2] == {}
+            assert papp.user_data[2] == {}
+            if marked:
+                papp.mark_data_for_update_persistence(chat_ids=[1, 2], user_ids=[1, 2])
+
+            await papp.update_persistence()
+
+            # The new data replaces the dropped data, empty entries are still deleted
+            assert papp.persistence.chat_data == {1: {"new_key": "new_value"}}
+            assert papp.persistence.updated_chat_ids == {1: 1}
+            assert papp.persistence.dropped_chat_ids == {2: 1}
+            assert papp.persistence.user_data == {1: {"new_key": "new_value"}}
+            assert papp.persistence.updated_user_ids == {1: 1}
+            assert papp.persistence.dropped_user_ids == {2: 1}
+
+    @filled_papp
     async def test_migrate_chat_data(self, papp: Application):
         async with papp:
             assert papp.persistence.chat_data == {1: {"key": "value"}, 2: {"foo": "bar"}}
