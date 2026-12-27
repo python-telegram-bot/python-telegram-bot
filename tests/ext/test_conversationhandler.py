@@ -39,6 +39,7 @@ from telegram import (
     Update,
     User,
 )
+from telegram.error import TelegramError
 from telegram.ext import (
     ApplicationBuilder,
     ApplicationHandlerStop,
@@ -2094,6 +2095,52 @@ class TestConversationHandler:
             assert not self.is_timeout
 
             await app.stop()
+
+    async def test_timeout_ends_conversation_if_timeout_handler_raises(self, app, bot, user1):
+        async def raise_error(update, context):
+            raise TelegramError("Forbidden: bot was blocked by the user")
+
+        errors = []
+
+        async def error_handler(update, context):
+            errors.append(context.error)
+
+        handler = ConversationHandler(
+            entry_points=self.entry_points,
+            states={
+                self.THIRSTY: [],
+                ConversationHandler.TIMEOUT: [TypeHandler(Update, raise_error)],
+            },
+            fallbacks=self.fallbacks,
+            conversation_timeout=0.2,
+        )
+        app.add_handler(handler)
+        app.add_error_handler(error_handler)
+
+        message = Message(
+            0,
+            None,
+            self.group,
+            from_user=user1,
+            text="/start",
+            entities=[
+                MessageEntity(type=MessageEntity.BOT_COMMAND, offset=0, length=len("/start"))
+            ],
+        )
+        message.set_bot(bot)
+        update = Update(update_id=0, message=message)
+
+        async with app:
+            await app.start()
+            await app.process_update(update)
+            assert handler._conversations[(self.group.id, user1.id)] == self.THIRSTY
+            await asyncio.sleep(0.5)
+            await app.stop()
+
+        assert len(errors) == 1
+        assert (self.group.id, user1.id) not in handler._conversations
+        # The user can start over
+        assert handler.check_update(update)
 
     async def test_conversation_handler_block_dont_override(self, app):
         """This just makes sure that we don't change any attributes of the handlers of the conv"""

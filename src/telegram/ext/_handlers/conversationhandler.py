@@ -940,18 +940,21 @@ class ConversationHandler(BaseHandler[Update, CCT, object]):
 
         # Now run all handlers which are in TIMEOUT state
         handlers = self.states.get(self.TIMEOUT, [])
-        for handler in handlers:
-            check = handler.check_update(ctxt.update)
-            if check is not None and check is not False:
-                try:
-                    await handler.handle_update(
-                        ctxt.update, ctxt.application, check, callback_context
-                    )
-                except ApplicationHandlerStop:
-                    warn(
-                        "ApplicationHandlerStop in TIMEOUT state of "
-                        "ConversationHandler has no effect. Ignoring.",
-                        stacklevel=2,
-                    )
-
-        self._update_state(self.END, ctxt.conversation_key)
+        try:
+            for handler in handlers:
+                check = handler.check_update(ctxt.update)
+                if check is not None and check is not False:
+                    try:
+                        await handler.handle_update(
+                            ctxt.update, ctxt.application, check, callback_context
+                        )
+                    except ApplicationHandlerStop:
+                        warn(
+                            "ApplicationHandlerStop in TIMEOUT state of "
+                            "ConversationHandler has no effect. Ignoring.",
+                            stacklevel=2,
+                        )
+        finally:
+            # End the conversation even if a TIMEOUT handler raised. The timeout job is already
+            # gone, so the conversation would otherwise stay in its state forever.
+            self._update_state(self.END, ctxt.conversation_key)
