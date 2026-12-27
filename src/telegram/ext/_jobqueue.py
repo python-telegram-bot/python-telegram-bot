@@ -568,7 +568,10 @@ class JobQueue(Generic[CCT]):
                 be used, which is UTC unless :attr:`telegram.ext.Defaults.tzinfo` is used.
             days (tuple[:obj:`int`], optional): Defines on which days of the week the job should
                 run (where ``0-6`` correspond to sunday - saturday). By default, the job will run
-                every day.
+                every day. The sequence must not be empty and each day must be in this range.
+
+                .. versionchanged:: NEXT.VERSION
+                    Invalid or empty weekday sequences now raise :exc:`ValueError`.
 
                 .. versionchanged:: 20.0
                     Changed day of the week mapping of 0-6 from monday-sunday to sunday-saturday.
@@ -600,6 +603,9 @@ class JobQueue(Generic[CCT]):
             queue.
 
         """
+        if not days or any(not 0 <= day < len(self._CRON_MAPPING) for day in days):
+            raise ValueError("days must contain weekdays between 0 and 6")
+
         if not job_kwargs:
             job_kwargs = {}
 
