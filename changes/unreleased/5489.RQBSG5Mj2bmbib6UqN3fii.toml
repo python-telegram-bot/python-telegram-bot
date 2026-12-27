@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``ConversationHandler`` not ending a conversation on timeout if a handler in the ``TIMEOUT`` state raises an exception."
+[[pull_requests]]
+uid = "5489"
+author_uids = ["GivenFLY"]
+closes_threads = ["5488"]
