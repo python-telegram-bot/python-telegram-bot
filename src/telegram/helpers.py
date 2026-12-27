@@ -186,7 +186,9 @@ def create_deep_linked_url(
 
     base_url = f"https://t.me/{bot_username}"
     if not payload:
-        return base_url
+        # The group link does not need a payload: `?startgroup` alone prompts
+        # the user to select a group to add the bot to.
+        return f"{base_url}?startgroup" if group else base_url
 
     if len(payload) > MessageLimit.DEEP_LINK_LENGTH:
         raise ValueError(
