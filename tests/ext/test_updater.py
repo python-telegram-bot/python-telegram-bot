@@ -24,6 +24,7 @@ from collections import defaultdict
 from http import HTTPStatus
 from pathlib import Path
 from random import randrange
+from types import SimpleNamespace
 
 import pytest
 
@@ -48,7 +49,10 @@ if TEST_WITH_OPT_DEPS:
     except ImportError:
         UNIX_AVAILABLE = False
 
-    from telegram.ext._utils.webhookhandler import WebhookServer
+    import tornado.web
+
+    from telegram.ext._utils import webhookhandler
+    from telegram.ext._utils.webhookhandler import TelegramHandler, WebhookServer
 
 
 @pytest.mark.skipif(
@@ -833,6 +837,35 @@ class TestUpdater:
             assert (await updater.update_queue.get()).to_dict() == update.to_dict()
             await updater.stop()
             assert not updater.running
+
+    def test_webhook_wrong_secret_token_not_logged(self, monkeypatch, caplog):
+        compared = []
+
+        def fake_compare_digest(a, b):
+            compared.append((a, b))
+            return a == b
+
+        monkeypatch.setattr(webhookhandler, "compare_digest", fake_compare_digest, raising=False)
+        handler = TelegramHandler.__new__(TelegramHandler)
+        handler.secret_token = "SecretToken"
+        handler.request = SimpleNamespace(
+            headers={
+                "Content-Type": "application/json",
+                "X-Telegram-Bot-Api-Secret-Token": "WrongTokenXYZ",
+            }
+        )
+        with (
+            caplog.at_level(logging.DEBUG, logger="telegram.ext.Updater"),
+            pytest.raises(tornado.web.HTTPError),
+        ):
+            handler._validate_post()
+        assert compared == [(b"WrongTokenXYZ", b"SecretToken")]
+        assert "WrongTokenXYZ" not in caplog.text
+
+        # A non-ASCII token must be rejected, not raise a TypeError from the comparison
+        handler.request.headers["X-Telegram-Bot-Api-Secret-Token"] = "WróngToken"
+        with pytest.raises(tornado.web.HTTPError):
+            handler._validate_post()
 
     async def test_unix_webhook_mutually_exclusive_params(self, updater):
         async with updater:

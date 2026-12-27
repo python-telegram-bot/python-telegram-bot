@@ -21,6 +21,7 @@ import asyncio
 import json
 from http import HTTPStatus
 from pathlib import Path
+from secrets import compare_digest
 from socket import socket
 from ssl import SSLContext
 from types import TracebackType
@@ -202,8 +203,8 @@ class TelegramHandler(tornado.web.RequestHandler):
                 raise tornado.web.HTTPError(
                     HTTPStatus.FORBIDDEN, reason="Request did not include the secret token"
                 )
-            if token != self.secret_token:
-                _LOGGER.debug("Request had the wrong secret token: %s", token)
+            if not compare_digest(token.encode(), self.secret_token.encode()):
+                _LOGGER.debug("Request had the wrong secret token")
                 raise tornado.web.HTTPError(
                     HTTPStatus.FORBIDDEN, reason="Request had the wrong secret token"
                 )
