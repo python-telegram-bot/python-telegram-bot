@@ -36,7 +36,7 @@ from threading import Thread
 
 import pytest
 
-from telegram import Bot, Chat, Message, MessageEntity, User
+from telegram import Bot, Chat, Message, MessageEntity, Update, User
 from telegram.error import InvalidToken, TelegramError
 from telegram.ext import (
     Application,
@@ -47,6 +47,7 @@ from telegram.ext import (
     CommandHandler,
     ContextTypes,
     Defaults,
+    DictPersistence,
     JobQueue,
     MessageHandler,
     PicklePersistence,
@@ -1320,6 +1321,82 @@ class TestApplication:
             event_1.set()
             await asyncio.sleep(0.05)
             assert stop_task.done()
+
+    async def test_stop_awaits_non_blocking_handler_for_pending_update(
+        self, offline_bot, dummy_message, recwarn
+    ):
+        finished = asyncio.Event()
+
+        async def callback(update, context):
+            await asyncio.sleep(0.1)
+            context.user_data["saved"] = True
+            finished.set()
+
+        persistence = DictPersistence()
+        app = ApplicationBuilder().bot(offline_bot).updater(None).persistence(persistence).build()
+        app.add_handler(MessageHandler(filters.ALL, callback, block=False))
+
+        async with app:
+            await app.start()
+            await app.update_queue.put(Update(1, message=dummy_message))
+            await app.stop()
+            assert finished.is_set()
+            assert not any("won't be automatically awaited" in str(w.message) for w in recwarn)
+            after_stop_task = app.create_task(asyncio.sleep(0))
+            await after_stop_task
+            assert any("won't be automatically awaited" in str(w.message) for w in recwarn)
+
+        user_data = await persistence.get_user_data()
+        assert user_data[dummy_message.from_user.id]["saved"] is True
+
+    async def test_stop_awaits_nested_create_task_during_stop(
+        self, offline_bot, dummy_message, recwarn
+    ):
+        nested_finished = asyncio.Event()
+        handler_saw_stopped = False
+
+        async def nested():
+            await asyncio.sleep(0.1)
+            nested_finished.set()
+
+        async def callback(update, context):
+            nonlocal handler_saw_stopped
+            handler_saw_stopped = not context.application.running
+            context.application.create_task(nested())
+
+        app = ApplicationBuilder().bot(offline_bot).updater(None).build()
+        app.add_handler(MessageHandler(filters.ALL, callback, block=False))
+
+        async with app:
+            await app.start()
+            await app.update_queue.put(Update(1, message=dummy_message))
+            await app.stop()
+            assert handler_saw_stopped
+            assert nested_finished.is_set()
+            assert not any("won't be automatically awaited" in str(w.message) for w in recwarn)
+
+    async def test_stop_awaits_non_blocking_error_handler_for_pending_update(
+        self, offline_bot, dummy_message, recwarn
+    ):
+        error_handled = asyncio.Event()
+
+        async def failing_callback(update, context):
+            raise RuntimeError("boom")
+
+        async def error_handler(update, context):
+            await asyncio.sleep(0.1)
+            error_handled.set()
+
+        app = ApplicationBuilder().bot(offline_bot).updater(None).build()
+        app.add_handler(MessageHandler(filters.ALL, failing_callback))
+        app.add_error_handler(error_handler, block=False)
+
+        async with app:
+            await app.start()
+            await app.update_queue.put(Update(1, message=dummy_message))
+            await app.stop()
+            assert error_handled.is_set()
+            assert not any("won't be automatically awaited" in str(w.message) for w in recwarn)
 
     async def test_create_task_awaiting_future(self, app):
         async def callback():
