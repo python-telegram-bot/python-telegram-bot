@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``TelegramObject.to_dict(recursive=False)`` converting objects in sequences to dictionaries."
+[[pull_requests]]
+uid = "5497"
+author_uids = ["stredevirad"]
+closes_threads = ["5496"]
