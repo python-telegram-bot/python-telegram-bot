@@ -652,6 +652,9 @@ class TelegramObject:
                 itself. Defaults to :obj:`True`.
 
                 .. versionadded:: 20.0
+                .. versionchanged:: NEXT.VERSION
+                    Passing :obj:`False` also preserves Telegram objects in sequences and nested
+                    sequences.
 
         Returns:
             :obj:`dict`
@@ -672,13 +675,15 @@ class TelegramObject:
 
                 val = []  # empty list to append our converted values to
                 for item in value:
-                    if hasattr(item, "to_dict"):
-                        val.append(item.to_dict(recursive=recursive))
+                    if recursive and hasattr(item, "to_dict"):
+                        val.append(item.to_dict(recursive=True))
                     # This branch is useful for e.g. tuple[tuple[PhotoSize|KeyboardButton]]
                     elif isinstance(item, tuple | list):
                         val.append(
                             [
-                                i.to_dict(recursive=recursive) if hasattr(i, "to_dict") else i
+                                i.to_dict(recursive=True)
+                                if recursive and hasattr(i, "to_dict")
+                                else i
                                 for i in item
                             ]
                         )
