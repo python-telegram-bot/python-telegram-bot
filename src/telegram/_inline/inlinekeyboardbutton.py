@@ -18,7 +18,7 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an object that represents a Telegram InlineKeyboardButton."""
 
-from typing import Final
+from typing import ClassVar
 
 from telegram import constants
 from telegram._copytextbutton import CopyTextButton
@@ -26,10 +26,11 @@ from telegram._games.callbackgame import CallbackGame
 from telegram._loginurl import LoginUrl
 from telegram._switchinlinequerychosenchat import SwitchInlineQueryChosenChat
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._webappinfo import WebAppInfo
 
 
+@tg_dataclass()
 class InlineKeyboardButton(TelegramObject):
     """This object represents one button of an inline keyboard.
 
@@ -177,168 +178,29 @@ class InlineKeyboardButton(TelegramObject):
             .. versionadded:: 22.7
 
     Attributes:
-        text (:obj:`str`): Label text on the button.
-        url (:obj:`str`): Optional. HTTP or tg:// url to be opened when the button is pressed.
-            Links ``tg://user?id=<user_id>`` can be used to mention a user by
-            their ID without using a username, if this is allowed by their privacy settings.
-
-            .. versionchanged:: 13.9
-               You can now mention a user using ``tg://user?id=<user_id>``.
-        login_url (:class:`telegram.LoginUrl`): Optional. An ``HTTPS`` URL used to automatically
-            authorize the user. Can be used as a replacement for the Telegram Login Widget.
-
-            Caution:
-                Only ``HTTPS`` links are allowed after Bot API 6.1.
         callback_data (:obj:`str` | :obj:`object`): Optional. Data to be sent in a callback query
             to the bot when the button is pressed, UTF-8
             :tg-const:`telegram.InlineKeyboardButton.MIN_CALLBACK_DATA`-
             :tg-const:`telegram.InlineKeyboardButton.MAX_CALLBACK_DATA` bytes.
-        web_app (:class:`telegram.WebAppInfo`): Optional. Description of the `Web App
-            <https://core.telegram.org/bots/webapps>`_  that will be launched when the user presses
-            the button. The Web App will be able to send an arbitrary message on behalf of the user
-            using the method :meth:`~telegram.Bot.answer_web_app_query`. Available only in
-            private chats between a user and the bot. Not supported for messages sent on behalf of
-            a Telegram Business account.
-
-            .. versionadded:: 20.0
-        switch_inline_query (:obj:`str`): Optional. If set, pressing the button will prompt the
-            user to select one of their chats, open that chat and insert the bot's username and the
-            specified inline query in the input field. May be empty, in which case just the bot's
-            username will be inserted. Not supported for messages sent on behalf of a Telegram
-            Business account.
-
-            Tip:
-                This is similar to the parameter :paramref:`switch_inline_query_chosen_chat`,
-                but gives no control over which chats can be selected.
-        switch_inline_query_current_chat (:obj:`str`): Optional. If set, pressing the button will
-            insert the bot's username and the specified inline query in the current chat's input
-            field. May be empty, in which case only the bot's username will be inserted.
-
-            This offers a quick way for the user to open your bot in inline mode in the same chat
-            - good for selecting something from multiple options. Not supported in channels and for
-            messages sent on behalf of a Telegram Business account.
-        copy_text (:class:`telegram.CopyTextButton`): Optional. Description of the button that
-            copies the specified text to the clipboard.
-
-            .. versionadded:: 21.7
-        style (:obj:`str`): Optional. Style of the button. Must be one of
-            :tg-const:`telegram.constants.KeyboardButtonStyle.PRIMARY` (blue),
-            :tg-const:`telegram.constants.KeyboardButtonStyle.SUCCESS` (green), and
-            :tg-const:`telegram.constants.KeyboardButtonStyle.DANGER` (red).
-            Color name aliases :tg-const:`telegram.constants.KeyboardButtonStyle.BLUE`,
-            :tg-const:`telegram.constants.KeyboardButtonStyle.GREEN`, and
-            :tg-const:`telegram.constants.KeyboardButtonStyle.RED` are also available.
-            If omitted, then an app-specific style is used.
-
-            .. versionadded:: 22.7
-        callback_game (:class:`telegram.CallbackGame`): Optional. Description of the game that will
-            be launched when the user presses the button.
-
-            Note:
-                This type of button **must** always be the first button in the first row.
-        pay (:obj:`bool`): Optional. Specify :obj:`True`, to send a Pay button.
-            Substrings ``“⭐️”`` and ``“XTR”`` in the buttons's text will be replaced with a
-            Telegram Star icon.
-
-            Note:
-                This type of button **must** always be the first button in the first row and can
-                only be used in invoice messages.
-        switch_inline_query_chosen_chat (:class:`telegram.SwitchInlineQueryChosenChat`): Optional.
-            If set, pressing the button will prompt the user to select one of their chats of the
-            specified type, open that chat and insert the bot's username and the specified inline
-            query in the input field. Not supported for messages sent on behalf of a Telegram
-            Business account.
-
-            .. versionadded:: 20.3
-
-            Tip:
-                This is similar to :attr:`switch_inline_query`, but gives more control on
-                which chats can be selected.
-
-            Caution:
-                The PTB team has discovered that this field works correctly only if your Telegram
-                client is released after April 20th 2023.
-        icon_custom_emoji_id (:obj:`str`): Optional. Unique identifier of the custom emoji shown
-            before the text of the button. Can only be used by bots that purchased additional
-            usernames on `Fragment <https://fragment.com/>`_ or in the messages directly sent by
-            the bot to private, group and supergroup chats if the owner of the bot has a Telegram
-            Premium subscription.
-
-            .. versionadded:: 22.7
     """
 
-    __slots__ = (
-        "callback_data",
-        "callback_game",
-        "copy_text",
-        "icon_custom_emoji_id",
-        "login_url",
-        "pay",
-        "style",
-        "switch_inline_query",
-        "switch_inline_query_chosen_chat",
-        "switch_inline_query_current_chat",
-        "text",
-        "url",
-        "web_app",
+    # Required
+    text: str = tg_field(
+        compare=True,
     )
-
-    def __init__(
-        self,
-        text: str,
-        url: str | None = None,
-        callback_data: str | object | None = None,
-        switch_inline_query: str | None = None,
-        switch_inline_query_current_chat: str | None = None,
-        callback_game: CallbackGame | None = None,
-        pay: bool | None = None,
-        login_url: LoginUrl | None = None,
-        web_app: WebAppInfo | None = None,
-        switch_inline_query_chosen_chat: SwitchInlineQueryChosenChat | None = None,
-        copy_text: CopyTextButton | None = None,
-        style: str | None = None,
-        icon_custom_emoji_id: str | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required
-        self.text: str = text
-
-        # Optionals
-        self.url: str | None = url
-        self.login_url: LoginUrl | None = login_url
-        self.callback_data: str | object | None = callback_data
-        self.switch_inline_query: str | None = switch_inline_query
-        self.switch_inline_query_current_chat: str | None = switch_inline_query_current_chat
-        self.callback_game: CallbackGame | None = callback_game
-        self.pay: bool | None = pay
-        self.web_app: WebAppInfo | None = web_app
-        self.switch_inline_query_chosen_chat: SwitchInlineQueryChosenChat | None = (
-            switch_inline_query_chosen_chat
-        )
-        self.copy_text: CopyTextButton | None = copy_text
-        self.style: str | None = style
-        self.icon_custom_emoji_id: str | None = icon_custom_emoji_id
-        self._id_attrs = ()
-        self._set_id_attrs()
-
-        self._freeze()
-
-    def _set_id_attrs(self) -> None:
-        self._id_attrs = (
-            self.text,
-            self.url,
-            self.login_url,
-            self.callback_data,
-            self.web_app,
-            self.switch_inline_query,
-            self.switch_inline_query_current_chat,
-            self.callback_game,
-            self.pay,
-            self.style,
-            self.icon_custom_emoji_id,
-        )
+    # Optional
+    url: str | None = tg_field(compare=True, default=None)
+    callback_data: str | object | None = tg_field(compare=True, default=None)
+    switch_inline_query: str | None = tg_field(compare=True, default=None)
+    switch_inline_query_current_chat: str | None = tg_field(compare=True, default=None)
+    callback_game: CallbackGame | None = tg_field(compare=True, default=None)
+    pay: bool | None = tg_field(compare=True, default=None)
+    login_url: LoginUrl | None = tg_field(compare=True, default=None)
+    web_app: WebAppInfo | None = tg_field(compare=True, default=None)
+    switch_inline_query_chosen_chat: SwitchInlineQueryChosenChat | None = tg_field(default=None)
+    copy_text: CopyTextButton | None = tg_field(default=None)
+    style: str | None = tg_field(compare=True, default=None)
+    icon_custom_emoji_id: str | None = tg_field(compare=True, default=None)
 
     def update_callback_data(self, callback_data: str | object) -> None:
         """
@@ -350,16 +212,15 @@ class InlineKeyboardButton(TelegramObject):
         Args:
             callback_data (:class:`object`): The new callback data.
         """
-        with self._unfrozen():
-            self.callback_data = callback_data
-            self._set_id_attrs()
 
-    MIN_CALLBACK_DATA: Final[int] = constants.InlineKeyboardButtonLimit.MIN_CALLBACK_DATA
+        self._set("callback_data", callback_data)
+
+    MIN_CALLBACK_DATA: ClassVar[int] = constants.InlineKeyboardButtonLimit.MIN_CALLBACK_DATA
     """:const:`telegram.constants.InlineKeyboardButtonLimit.MIN_CALLBACK_DATA`
 
     .. versionadded:: 20.0
     """
-    MAX_CALLBACK_DATA: Final[int] = constants.InlineKeyboardButtonLimit.MAX_CALLBACK_DATA
+    MAX_CALLBACK_DATA: ClassVar[int] = constants.InlineKeyboardButtonLimit.MAX_CALLBACK_DATA
     """:const:`telegram.constants.InlineKeyboardButtonLimit.MAX_CALLBACK_DATA`
 
     .. versionadded:: 20.0

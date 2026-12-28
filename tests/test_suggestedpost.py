@@ -35,9 +35,8 @@ from telegram._suggestedpost import (
     SuggestedPostPrice,
     SuggestedPostRefunded,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import SuggestedPostInfoState
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -50,19 +49,10 @@ def suggested_post_parameters():
 
 class SuggestedPostParametersTestBase:
     price = SuggestedPostPrice(currency="XTR", amount=100)
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestSuggestedPostParametersWithoutRequest(SuggestedPostParametersTestBase):
-    def test_slot_behaviour(self, suggested_post_parameters):
-        for attr in suggested_post_parameters.__slots__:
-            assert getattr(suggested_post_parameters, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_parameters)) == len(
-            set(mro_slots(suggested_post_parameters))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "price": self.price.to_dict(),
@@ -83,15 +73,9 @@ class TestSuggestedPostParametersWithoutRequest(SuggestedPostParametersTestBase)
         spp_bot_raw = SuggestedPostParameters.de_json(json_dict, raw_bot)
         spp_bot_tz = SuggestedPostParameters.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spp_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spp_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spp_bot.send_date.tzinfo == UTC
-        assert spp_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
+        assert spp_bot.send_date.tzinfo is dtm.UTC
+        assert spp_bot_raw.send_date.tzinfo is dtm.UTC
+        assert spp_bot_tz.send_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, suggested_post_parameters):
         spp_dict = suggested_post_parameters.to_dict()
@@ -130,17 +114,10 @@ def suggested_post_info():
 class SuggestedPostInfoTestBase:
     state = SuggestedPostInfoState.PENDING
     price = SuggestedPostPrice(currency="XTR", amount=100)
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase):
-    def test_slot_behaviour(self, suggested_post_info):
-        for attr in suggested_post_info.__slots__:
-            assert getattr(suggested_post_info, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(suggested_post_info)) == len(set(mro_slots(suggested_post_info))), (
-            "duplicate slot"
-        )
-
     def test_type_enum_conversion(self):
         assert type(SuggestedPostInfo("pending").state) is SuggestedPostInfoState
         assert SuggestedPostInfo("unknown").state == "unknown"
@@ -168,15 +145,9 @@ class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase):
         spi_bot_raw = SuggestedPostInfo.de_json(json_dict, raw_bot)
         spi_bot_tz = SuggestedPostInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spi_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spi_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spi_bot.send_date.tzinfo == UTC
-        assert spi_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
+        assert spi_bot.send_date.tzinfo is dtm.UTC
+        assert spi_bot_raw.send_date.tzinfo is dtm.UTC
+        assert spi_bot_tz.send_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, suggested_post_info):
         spi_dict = suggested_post_info.to_dict()
@@ -216,13 +187,6 @@ class SuggestedPostPriceTestBase:
 
 
 class TestSuggestedPostPriceWithoutRequest(SuggestedPostPriceTestBase):
-    def test_slot_behaviour(self, suggested_post_price):
-        for attr in suggested_post_price.__slots__:
-            assert getattr(suggested_post_price, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(suggested_post_price)) == len(set(mro_slots(suggested_post_price))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "currency": self.currency,
@@ -270,15 +234,6 @@ class SuggestedPostDeclinedTestBase:
 
 
 class TestSuggestedPostDeclinedWithoutRequest(SuggestedPostDeclinedTestBase):
-    def test_slot_behaviour(self, suggested_post_declined):
-        for attr in suggested_post_declined.__slots__:
-            assert getattr(suggested_post_declined, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_declined)) == len(
-            set(mro_slots(suggested_post_declined))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "suggested_post_message": self.suggested_post_message.to_dict(),
@@ -332,13 +287,6 @@ class SuggestedPostPaidTestBase:
 
 
 class TestSuggestedPostPaidWithoutRequest(SuggestedPostPaidTestBase):
-    def test_slot_behaviour(self, suggested_post_paid):
-        for attr in suggested_post_paid.__slots__:
-            assert getattr(suggested_post_paid, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(suggested_post_paid)) == len(set(mro_slots(suggested_post_paid))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "suggested_post_message": self.suggested_post_message.to_dict(),
@@ -402,15 +350,6 @@ class SuggestedPostRefundedTestBase:
 
 
 class TestSuggestedPostRefundedWithoutRequest(SuggestedPostRefundedTestBase):
-    def test_slot_behaviour(self, suggested_post_refunded):
-        for attr in suggested_post_refunded.__slots__:
-            assert getattr(suggested_post_refunded, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_refunded)) == len(
-            set(mro_slots(suggested_post_refunded))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "suggested_post_message": self.suggested_post_message.to_dict(),
@@ -458,21 +397,12 @@ def suggested_post_approved():
 
 
 class SuggestedPostApprovedTestBase:
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     suggested_post_message = Message(1, dtm.datetime.now(), Chat(1, ""), text="post this pls.")
     price = SuggestedPostPrice(currency="XTR", amount=100)
 
 
 class TestSuggestedPostApprovedWithoutRequest(SuggestedPostApprovedTestBase):
-    def test_slot_behaviour(self, suggested_post_approved):
-        for attr in suggested_post_approved.__slots__:
-            assert getattr(suggested_post_approved, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_approved)) == len(
-            set(mro_slots(suggested_post_approved))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "send_date": to_timestamp(self.send_date),
@@ -496,15 +426,9 @@ class TestSuggestedPostApprovedWithoutRequest(SuggestedPostApprovedTestBase):
         spa_bot_raw = SuggestedPostApproved.de_json(json_dict, raw_bot)
         spi_bot_tz = SuggestedPostApproved.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spi_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spi_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spa_bot.send_date.tzinfo == UTC
-        assert spa_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
+        assert spa_bot.send_date.tzinfo is dtm.UTC
+        assert spa_bot_raw.send_date.tzinfo is dtm.UTC
+        assert spi_bot_tz.send_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, suggested_post_approved):
         spa_dict = suggested_post_approved.to_dict()
@@ -552,15 +476,6 @@ class SuggestedPostApprovalFailedTestBase:
 
 
 class TestSuggestedPostApprovalFailedWithoutRequest(SuggestedPostApprovalFailedTestBase):
-    def test_slot_behaviour(self, suggested_post_approval_failed):
-        for attr in suggested_post_approval_failed.__slots__:
-            assert getattr(suggested_post_approval_failed, attr, "err") != "err", (
-                f"got extra slot '{attr}'"
-            )
-        assert len(mro_slots(suggested_post_approval_failed)) == len(
-            set(mro_slots(suggested_post_approval_failed))
-        ), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "price": self.price.to_dict(),

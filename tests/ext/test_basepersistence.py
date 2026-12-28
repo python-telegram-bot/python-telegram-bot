@@ -721,9 +721,8 @@ class TestBasePersistence:
     @papp_store_all_or_none
     async def test_update_persistence_loop_call_count_job(self, papp: Application, caplog):
         async with papp:
-            await papp.job_queue.start()
-            papp.job_queue.run_once(self.job_callback(), when=1.5, chat_id=1, user_id=1)
-            await asyncio.sleep(2.5)
+            job = papp.job_queue.run_once(self.job_callback(), when=0, chat_id=1, user_id=1)
+            await job.run(papp)
             assert not papp.persistence.updated_bot_data
             assert not papp.persistence.updated_chat_ids
             assert not papp.persistence.updated_user_ids
@@ -767,8 +766,8 @@ class TestBasePersistence:
 
             # Nothing should have been updated after running job without associated user/chat_data
             papp.persistence.reset_tracking()
-            papp.job_queue.run_once(self.job_callback(), when=0.1)
-            await asyncio.sleep(0.2)
+            job = papp.job_queue.run_once(self.job_callback(), when=0)
+            await job.run(papp)
             with caplog.at_level(logging.ERROR):
                 await papp.update_persistence()
             # Make sure that "nothing updated" is not just due to an error
@@ -878,11 +877,10 @@ class TestBasePersistence:
         )
 
         async with papp:
-            await papp.job_queue.start()
-            papp.job_queue.run_once(
-                self.job_callback(chat_id=chat_id), when=1.5, chat_id=1, user_id=1
+            job = papp.job_queue.run_once(
+                self.job_callback(chat_id=chat_id), when=0, chat_id=1, user_id=1
             )
-            await asyncio.sleep(2.5)
+            await job.run(papp)
 
             assert not papp.persistence.bot_data
             assert papp.persistence.bot_data is not papp.bot_data

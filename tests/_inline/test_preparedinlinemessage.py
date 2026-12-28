@@ -21,8 +21,7 @@ import datetime as dtm
 import pytest
 
 from telegram import Location, PreparedInlineMessage
-from telegram._utils.datetime import UTC, to_timestamp
-from tests.auxil.slots import mro_slots
+from telegram._utils.datetime import to_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -35,16 +34,10 @@ def prepared_inline_message():
 
 class PreparedInlineMessageTestBase:
     id = "some_uid"
-    expiration_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    expiration_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestPreparedInlineMessageWithoutRequest(PreparedInlineMessageTestBase):
-    def test_slot_behaviour(self, prepared_inline_message):
-        inst = prepared_inline_message
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self, prepared_inline_message):
         assert prepared_inline_message.id == self.id
         assert prepared_inline_message.expiration_date == self.expiration_date
@@ -71,13 +64,9 @@ class TestPreparedInlineMessageWithoutRequest(PreparedInlineMessageTestBase):
         pim_raw = PreparedInlineMessage.de_json(json_dict, raw_bot)
         pim_tz = PreparedInlineMessage.de_json(json_dict, tz_bot)
 
-        # comparing utcoffset because comparing tzinfo objects is not reliable
-        offset = pim_tz.expiration_date.utcoffset()
-        offset_tz = tz_bot.defaults.tzinfo.utcoffset(pim_tz.expiration_date.replace(tzinfo=None))
-
-        assert pim.expiration_date.tzinfo == UTC
-        assert pim_raw.expiration_date.tzinfo == UTC
-        assert offset_tz == offset
+        assert pim.expiration_date.tzinfo is dtm.UTC
+        assert pim_raw.expiration_date.tzinfo is dtm.UTC
+        assert pim_tz.expiration_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, prepared_inline_message):
         prepared_inline_message_dict = prepared_inline_message.to_dict()

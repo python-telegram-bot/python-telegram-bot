@@ -18,14 +18,15 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains the class that represent a Telegram InlineQueryResultsButton."""
 
-from typing import Final
+from typing import ClassVar
 
 from telegram import constants
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._webappinfo import WebAppInfo
 
 
+@tg_dataclass()
 class InlineQueryResultsButton(TelegramObject):
     """This object represents a button to be shown above inline query results. You **must** use
     exactly one of the optional fields.
@@ -56,49 +57,19 @@ class InlineQueryResultsButton(TelegramObject):
                 doing so, passes a start parameter that instructs the bot to return an OAuth link.
                 Once done, the bot can offer a switch_inline button so that the user can easily
                 return to the chat where they wanted to use the bot's inline capabilities.
-
-    Attributes:
-        text (:obj:`str`): Label text on the button.
-        web_app (:class:`telegram.WebAppInfo`): Optional. Description of the
-            `Web App <https://core.telegram.org/bots/webapps>`_ that will be launched when the
-            user presses the button. The Web App will be able to switch back to the inline mode
-            using the method ``web_app_switch_inline_query`` inside the Web App.
-        start_parameter (:obj:`str`): Optional. Deep-linking parameter for the
-            :tg-const:`telegram.constants.InlineQueryResultsButtonLimit.MIN_START_PARAMETER_LENGTH`
-            -
-            :tg-const:`telegram.constants.InlineQueryResultsButtonLimit.MAX_START_PARAMETER_LENGTH`
-            characters, only ``A-Z``, ``a-z``, ``0-9``, ``_`` and ``-`` are allowed.
-
     """
 
-    __slots__ = ("start_parameter", "text", "web_app")
+    # Required
+    text: str = tg_field(compare=True)
+    # Optional
+    web_app: WebAppInfo | None = tg_field(compare=True, default=None)
+    start_parameter: str | None = tg_field(compare=True, default=None)
 
-    def __init__(
-        self,
-        text: str,
-        web_app: WebAppInfo | None = None,
-        start_parameter: str | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-
-        # Required
-        self.text: str = text
-
-        # Optional
-        self.web_app: WebAppInfo | None = web_app
-        self.start_parameter: str | None = start_parameter
-
-        self._id_attrs = (self.text, self.web_app, self.start_parameter)
-
-        self._freeze()
-
-    MIN_START_PARAMETER_LENGTH: Final[int] = (
+    MIN_START_PARAMETER_LENGTH: ClassVar[int] = (
         constants.InlineQueryResultsButtonLimit.MIN_START_PARAMETER_LENGTH
     )
     """:const:`telegram.constants.InlineQueryResultsButtonLimit.MIN_START_PARAMETER_LENGTH`"""
-    MAX_START_PARAMETER_LENGTH: Final[int] = (
+    MAX_START_PARAMETER_LENGTH: ClassVar[int] = (
         constants.InlineQueryResultsButtonLimit.MAX_START_PARAMETER_LENGTH
     )
     """:const:`telegram.constants.InlineQueryResultsButtonLimit.MAX_START_PARAMETER_LENGTH`"""

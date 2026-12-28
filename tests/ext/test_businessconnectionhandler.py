@@ -34,9 +34,9 @@ from telegram import (
     Update,
     User,
 )
-from telegram._utils.datetime import UTC
 from telegram.ext import BusinessConnectionHandler, CallbackContext, JobQueue
 from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 message = Message(1, None, Chat(1, ""), from_user=User(1, "", False), text="Text")
 
@@ -72,7 +72,7 @@ def false_update(request):
 
 @pytest.fixture(scope="class")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="class")
@@ -81,7 +81,7 @@ def business_connection(bot):
         id="1",
         user_chat_id=1,
         user=User(1, "name", username="user_a", is_bot=False),
-        date=dtm.datetime.now(tz=UTC),
+        date=dtm.datetime.now(tz=dtm.UTC),
         is_enabled=True,
         rights=BusinessBotRights(can_reply=True),
     )
@@ -156,9 +156,9 @@ class TestBusinessConnectionHandler:
         handler = BusinessConnectionHandler(self.callback, username=["@user_b"])
         assert not handler.check_update(business_connection_update)
 
-        business_connection_update.business_connection.user._unfreeze()
-        business_connection_update.business_connection.user.username = None
-        assert not handler.check_update(business_connection_update)
+        with unfrozen(business_connection_update.business_connection.user):
+            business_connection_update.business_connection.user.username = None
+            assert not handler.check_update(business_connection_update)
 
     def test_other_update_types(self, false_update):
         handler = BusinessConnectionHandler(self.callback)

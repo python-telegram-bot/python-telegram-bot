@@ -19,9 +19,10 @@
 """This module contains an object that represents a Telegram StarAmount."""
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class StarAmount(TelegramObject):
     """Describes an amount of Telegram Stars.
 
@@ -35,30 +36,7 @@ class StarAmount(TelegramObject):
             Stars; from :tg-const:`telegram.constants.NanostarLimit.MIN_AMOUNT`
             to :tg-const:`telegram.constants.NanostarLimit.MAX_AMOUNT`; can be
             negative if and only if :attr:`amount` is non-positive.
-
-    Attributes:
-        amount (:obj:`int`): Integer amount of Telegram Stars, rounded to ``0``; can be negative.
-        nanostar_amount (:obj:`int`): Optional. The number of
-            :tg-const:`telegram.constants.Nanostar.VALUE` shares of Telegram
-            Stars; from :tg-const:`telegram.constants.NanostarLimit.MIN_AMOUNT`
-            to :tg-const:`telegram.constants.NanostarLimit.MAX_AMOUNT`; can be
-            negative if and only if :attr:`amount` is non-positive.
-
     """
 
-    __slots__ = ("amount", "nanostar_amount")
-
-    def __init__(
-        self,
-        amount: int,
-        nanostar_amount: int | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.amount: int = amount
-        self.nanostar_amount: int | None = nanostar_amount
-
-        self._id_attrs = (self.amount, self.nanostar_amount)
-
-        self._freeze()
+    amount: int = tg_field(compare=True)
+    nanostar_amount: int | None = tg_field(compare=True, default=None)

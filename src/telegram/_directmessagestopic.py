@@ -20,9 +20,10 @@
 
 from telegram._telegramobject import TelegramObject
 from telegram._user import User
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class DirectMessagesTopic(TelegramObject):
     """
     This class represents a topic for direct messages in a chat.
@@ -33,39 +34,15 @@ class DirectMessagesTopic(TelegramObject):
     .. versionadded:: 22.4
 
     Args:
-        topic_id (:obj:`int`): Unique identifier of the topic. This number may have more than 32
-            significant bits and some programming languages may have difficulty/silent defects in
-            interpreting it. But it has at most 52 significant bits, so a 64-bit integer or
-            double-precision float type are safe for storing this identifier.
+        topic_id (:obj:`int`): Unique identifier of the topic.
         user (:class:`telegram.User`, optional): Information about the user that created the topic.
 
             .. hint::
                 According to Telegram, this field is always present as of Bot API 9.2.
-
-    Attributes:
-        topic_id (:obj:`int`): Unique identifier of the topic. This number may have more than 32
-            significant bits and some programming languages may have difficulty/silent defects in
-            interpreting it. But it has at most 52 significant bits, so a 64-bit integer or
-            double-precision float type are safe for storing this identifier.
-        user (:class:`telegram.User`): Optional. Information about the user that created the topic.
-
-            .. hint::
-                According to Telegram, this field is always present as of Bot API 9.2.
-
     """
 
-    __slots__ = ("topic_id", "user")
+    # Required:
+    topic_id: int = tg_field(compare=True)
 
-    def __init__(
-        self, topic_id: int, user: User | None = None, *, api_kwargs: JSONDict | None = None
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-
-        # Required:
-        self.topic_id: int = topic_id
-
-        # Optionals:
-        self.user: User | None = user
-
-        self._id_attrs = (self.topic_id, self.user)
-        self._freeze()
+    # Optionals:
+    user: User | None = tg_field(compare=True, default=None)

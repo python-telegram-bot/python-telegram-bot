@@ -33,9 +33,8 @@ from telegram import (
     Dice,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ChatMemberStatus
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -64,7 +63,7 @@ class ChatMemberTestBase:
     can_react_to_messages = True
     can_delete_stories = True
     can_manage_topics = True
-    until_date = dtm.datetime.now(UTC).replace(microsecond=0)
+    until_date = dtm.datetime.now(dtm.UTC).replace(microsecond=0)
     can_send_polls = True
     can_send_other_messages = True
     can_add_web_page_previews = True
@@ -83,12 +82,6 @@ class ChatMemberTestBase:
 
 
 class TestChatMemberWithoutRequest(ChatMemberTestBase):
-    def test_slot_behaviour(self, chat_member):
-        inst = chat_member
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_status_enum_conversion(self, chat_member):
         assert type(ChatMember(ChatMemberTestBase.user, "member").status) is ChatMemberStatus
         assert ChatMember(ChatMemberTestBase.user, "unknown").status == "unknown"
@@ -182,12 +175,6 @@ def chat_member_administrator():
 
 class TestChatMemberAdministratorWithoutRequest(ChatMemberTestBase):
     status = ChatMemberStatus.ADMINISTRATOR
-
-    def test_slot_behaviour(self, chat_member_administrator):
-        inst = chat_member_administrator
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot):
         data = {
@@ -322,12 +309,6 @@ def chat_member_banned():
 class TestChatMemberBannedWithoutRequest(ChatMemberTestBase):
     status = ChatMemberStatus.BANNED
 
-    def test_slot_behaviour(self, chat_member_banned):
-        inst = chat_member_banned
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         data = {
             "user": self.user.to_dict(),
@@ -351,15 +332,9 @@ class TestChatMemberBannedWithoutRequest(ChatMemberTestBase):
         cmb_bot = ChatMemberBanned.de_json(json_dict, offline_bot)
         cmb_bot_tz = ChatMemberBanned.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        cmb_bot_tz_offset = cmb_bot_tz.until_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            cmb_bot_tz.until_date.replace(tzinfo=None)
-        )
-
-        assert cmb_raw.until_date.tzinfo == UTC
-        assert cmb_bot.until_date.tzinfo == UTC
-        assert cmb_bot_tz_offset == tz_bot_offset
+        assert cmb_raw.until_date.tzinfo is dtm.UTC
+        assert cmb_bot.until_date.tzinfo is dtm.UTC
+        assert cmb_bot_tz.until_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_banned):
         assert chat_member_banned.to_dict() == {
@@ -371,10 +346,10 @@ class TestChatMemberBannedWithoutRequest(ChatMemberTestBase):
     def test_equality(self, chat_member_banned):
         a = chat_member_banned
         b = ChatMemberBanned(
-            User(1, "test_user", is_bot=False), dtm.datetime.now(UTC).replace(microsecond=0)
+            User(1, "test_user", is_bot=False), dtm.datetime.now(dtm.UTC).replace(microsecond=0)
         )
         c = ChatMemberBanned(
-            User(2, "test_bot", is_bot=True), dtm.datetime.now(UTC).replace(microsecond=0)
+            User(2, "test_bot", is_bot=True), dtm.datetime.now(dtm.UTC).replace(microsecond=0)
         )
         d = Dice(5, "test")
 
@@ -395,12 +370,6 @@ def chat_member_left():
 
 class TestChatMemberLeftWithoutRequest(ChatMemberTestBase):
     status = ChatMemberStatus.LEFT
-
-    def test_slot_behaviour(self, chat_member_left):
-        inst = chat_member_left
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot):
         data = {"user": self.user.to_dict()}
@@ -441,12 +410,6 @@ def chat_member_member():
 class TestChatMemberMemberWithoutRequest(ChatMemberTestBase):
     status = ChatMemberStatus.MEMBER
 
-    def test_slot_behaviour(self, chat_member_member):
-        inst = chat_member_member
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         data = {"user": self.user.to_dict(), "until_date": to_timestamp(self.until_date)}
         chat_member = ChatMemberMember.de_json(data, offline_bot)
@@ -467,15 +430,9 @@ class TestChatMemberMemberWithoutRequest(ChatMemberTestBase):
         cmm_bot = ChatMemberMember.de_json(json_dict, offline_bot)
         cmm_bot_tz = ChatMemberMember.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        cmm_bot_tz_offset = cmm_bot_tz.until_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            cmm_bot_tz.until_date.replace(tzinfo=None)
-        )
-
-        assert cmm_raw.until_date.tzinfo == UTC
-        assert cmm_bot.until_date.tzinfo == UTC
-        assert cmm_bot_tz_offset == tz_bot_offset
+        assert cmm_raw.until_date.tzinfo is dtm.UTC
+        assert cmm_bot.until_date.tzinfo is dtm.UTC
+        assert cmm_bot_tz.until_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_member):
         assert chat_member_member.to_dict() == {
@@ -510,12 +467,6 @@ def chat_member_owner():
 
 class TestChatMemberOwnerWithoutRequest(ChatMemberTestBase):
     status = ChatMemberStatus.OWNER
-
-    def test_slot_behaviour(self, chat_member_owner):
-        inst = chat_member_owner
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot):
         data = {
@@ -585,12 +536,6 @@ def chat_member_restricted():
 class TestChatMemberRestrictedWithoutRequest(ChatMemberTestBase):
     status = ChatMemberStatus.RESTRICTED
 
-    def test_slot_behaviour(self, chat_member_restricted):
-        inst = chat_member_restricted
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         data = {
             "user": self.user.to_dict(),
@@ -649,15 +594,9 @@ class TestChatMemberRestrictedWithoutRequest(ChatMemberTestBase):
         cmr_bot = ChatMemberRestricted.de_json(json_dict, offline_bot)
         cmr_bot_tz = ChatMemberRestricted.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        cmr_bot_tz_offset = cmr_bot_tz.until_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            cmr_bot_tz.until_date.replace(tzinfo=None)
-        )
-
-        assert cmr_raw.until_date.tzinfo == UTC
-        assert cmr_bot.until_date.tzinfo == UTC
-        assert cmr_bot_tz_offset == tz_bot_offset
+        assert cmr_raw.until_date.tzinfo is dtm.UTC
+        assert cmr_bot.until_date.tzinfo is dtm.UTC
+        assert cmr_bot_tz.until_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_restricted):
         assert chat_member_restricted.to_dict() == {

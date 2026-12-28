@@ -21,9 +21,8 @@ import datetime as dtm
 import pytest
 
 from telegram import ChatInviteLink, User
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.warnings import PTBDeprecationWarning
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -62,11 +61,6 @@ class ChatInviteLinkTestBase:
 
 
 class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase):
-    def test_slot_behaviour(self, invite_link):
-        for attr in invite_link.__slots__:
-            assert getattr(invite_link, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(invite_link)) == len(set(mro_slots(invite_link))), "duplicate slot"
-
     def test_de_json_required_args(self, offline_bot, creator):
         json_dict = {
             "invite_link": self.link,
@@ -95,7 +89,7 @@ class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase):
             "expire_date": to_timestamp(self.expire_date),
             "member_limit": self.member_limit,
             "name": self.name,
-            "pending_join_request_count": str(self.pending_join_request_count),
+            "pending_join_request_count": self.pending_join_request_count,
             "subscription_period": int(self.subscription_period.total_seconds()),
             "subscription_price": self.subscription_price,
         }
@@ -126,22 +120,16 @@ class TestChatInviteLinkWithoutRequest(ChatInviteLinkTestBase):
             "expire_date": to_timestamp(self.expire_date),
             "member_limit": self.member_limit,
             "name": self.name,
-            "pending_join_request_count": str(self.pending_join_request_count),
+            "pending_join_request_count": self.pending_join_request_count,
         }
 
         invite_link_raw = ChatInviteLink.de_json(json_dict, raw_bot)
         invite_link_bot = ChatInviteLink.de_json(json_dict, offline_bot)
         invite_link_tz = ChatInviteLink.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        invite_offset = invite_link_tz.expire_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            invite_link_tz.expire_date.replace(tzinfo=None)
-        )
-
-        assert invite_link_raw.expire_date.tzinfo == UTC
-        assert invite_link_bot.expire_date.tzinfo == UTC
-        assert invite_offset == tz_bot_offset
+        assert invite_link_raw.expire_date.tzinfo is dtm.UTC
+        assert invite_link_bot.expire_date.tzinfo is dtm.UTC
+        assert invite_link_tz.expire_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, invite_link):
         invite_link_dict = invite_link.to_dict()

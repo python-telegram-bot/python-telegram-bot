@@ -1,0 +1,5 @@
+bugfixes = 'Escape ``)`` and ``\`` in the link target of ``MessageEntity.URL`` entities in ``Message.text_markdown_v2_urled`` and ``Message.caption_markdown_v2_urled``'
+[[pull_requests]]
+uid = "5431"
+author_uids = ["AresWei"]
+closes_threads = []

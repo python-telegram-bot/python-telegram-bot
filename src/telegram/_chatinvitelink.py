@@ -22,11 +22,12 @@ import datetime as dtm
 
 from telegram._telegramobject import TelegramObject
 from telegram._user import User
-from telegram._utils.argumentparsing import to_timedelta
+from telegram._utils.argumentparsing import int_to_timedelta
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.datetime import get_timedelta_value
-from telegram._utils.types import JSONDict, TimePeriod
 
 
+@tg_dataclass()
 class ChatInviteLink(TelegramObject):
     """This object represents an invite link for a chat.
 
@@ -81,32 +82,6 @@ class ChatInviteLink(TelegramObject):
             .. versionadded:: 21.5
 
     Attributes:
-        invite_link (:obj:`str`): The invite link. If the link was created by another chat
-            administrator, then the second part of the link will be replaced with ``'…'``.
-        creator (:class:`telegram.User`): Creator of the link.
-        creates_join_request (:obj:`bool`): :obj:`True`, if users joining the chat via
-            the link need to be approved by chat administrators.
-
-            .. versionadded:: 13.8
-        is_primary (:obj:`bool`): :obj:`True`, if the link is primary.
-        is_revoked (:obj:`bool`): :obj:`True`, if the link is revoked.
-        expire_date (:class:`datetime.datetime`): Optional. Date when the link will expire or
-            has been expired.
-
-            .. versionchanged:: 20.3
-                |datetime_localization|
-        member_limit (:obj:`int`): Optional. Maximum number of users that can be members
-            of the chat simultaneously after joining the chat via this invite link;
-            :tg-const:`telegram.constants.ChatInviteLinkLimit.MIN_MEMBER_LIMIT`-
-            :tg-const:`telegram.constants.ChatInviteLinkLimit.MAX_MEMBER_LIMIT`.
-        name (:obj:`str`): Optional. Invite link name.
-            0-:tg-const:`telegram.constants.ChatInviteLinkLimit.NAME_LENGTH` characters.
-
-            .. versionadded:: 13.8
-        pending_join_request_count (:obj:`int`): Optional. Number of pending join requests
-            created using this link.
-
-            .. versionadded:: 13.8
         subscription_period (:obj:`int` | :class:`datetime.timedelta`): Optional. The number of
             seconds the subscription will be active for before the next payment.
 
@@ -114,71 +89,24 @@ class ChatInviteLink(TelegramObject):
 
             .. deprecated:: v22.2
                 |time-period-int-deprecated|
-        subscription_price (:obj:`int`): Optional. The amount of Telegram Stars a user must pay
-            initially and after each subsequent subscription period to be a member of the chat
-            using the link.
-
-            .. versionadded:: 21.5
-
     """
 
-    __slots__ = (
-        "_subscription_period",
-        "creates_join_request",
-        "creator",
-        "expire_date",
-        "invite_link",
-        "is_primary",
-        "is_revoked",
-        "member_limit",
-        "name",
-        "pending_join_request_count",
-        "subscription_price",
+    # Required
+    invite_link: str = tg_field(compare=True)
+    creator: User = tg_field(compare=True)
+    creates_join_request: bool = tg_field(compare=True)
+    is_primary: bool = tg_field(compare=True)
+    is_revoked: bool = tg_field(compare=True)
+
+    # Optionals
+    expire_date: dtm.datetime | None = tg_field(default=None)
+    member_limit: int | None = tg_field(default=None)
+    name: str | None = tg_field(default=None)
+    pending_join_request_count: int | None = tg_field(default=None)
+    _subscription_period: dtm.timedelta | None = tg_field(
+        default=None, alias="subscription_period", converter=int_to_timedelta
     )
-
-    def __init__(
-        self,
-        invite_link: str,
-        creator: User,
-        creates_join_request: bool,
-        is_primary: bool,
-        is_revoked: bool,
-        expire_date: dtm.datetime | None = None,
-        member_limit: int | None = None,
-        name: str | None = None,
-        pending_join_request_count: int | None = None,
-        subscription_period: TimePeriod | None = None,
-        subscription_price: int | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required
-        self.invite_link: str = invite_link
-        self.creator: User = creator
-        self.creates_join_request: bool = creates_join_request
-        self.is_primary: bool = is_primary
-        self.is_revoked: bool = is_revoked
-
-        # Optionals
-        self.expire_date: dtm.datetime | None = expire_date
-        self.member_limit: int | None = member_limit
-        self.name: str | None = name
-        self.pending_join_request_count: int | None = (
-            int(pending_join_request_count) if pending_join_request_count is not None else None
-        )
-        self._subscription_period: dtm.timedelta | None = to_timedelta(subscription_period)
-        self.subscription_price: int | None = subscription_price
-
-        self._id_attrs = (
-            self.invite_link,
-            self.creates_join_request,
-            self.creator,
-            self.is_primary,
-            self.is_revoked,
-        )
-
-        self._freeze()
+    subscription_price: int | None = tg_field(default=None)
 
     @property
     def subscription_period(self) -> int | dtm.timedelta | None:

@@ -18,12 +18,14 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an object that represents a Telegram ChatPermission."""
 
+import dataclasses
 from typing import Self
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class ChatPermissions(TelegramObject):
     """Describes actions that a non-administrator user is allowed to take in a chat.
 
@@ -44,13 +46,13 @@ class ChatPermissions(TelegramObject):
           :attr:`can_send_videos`, :attr:`can_send_video_notes` and :attr:`can_send_voice_notes`
           are considered as well when comparing objects of this type in terms of equality.
         * Removed deprecated argument and attribute ``can_send_media_messages``.
+
     .. versionchanged:: 22.7
         :attr:`can_edit_tag` is considered as well when comparing objects of
         this type in terms of equality.
     .. versionchanged:: 22.8
         :attr:`can_react_to_messages` is considered as well when comparing objects of
         this type in terms of equality.
-
 
     Note:
         Though not stated explicitly in the official docs, Telegram changes not only the
@@ -100,80 +102,12 @@ class ChatPermissions(TelegramObject):
             tag.
 
             .. versionadded:: 22.7
+
         can_react_to_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed to react
             to messages. If omitted, defaults to the value of :attr:`can_send_messages`.
 
             .. versionadded:: 22.8
-
-    Attributes:
-        can_send_messages (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to send text
-            messages, contacts, locations and venues.
-        can_send_polls (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to send polls,
-            implies :attr:`can_send_messages`.
-        can_send_other_messages (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to
-            send animations, games, stickers and use inline bots.
-        can_add_web_page_previews (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to
-            add web page previews to their messages.
-        can_change_info (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to change the
-            chat title, photo and other settings. Ignored in public supergroups.
-        can_invite_users (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to invite
-            new users to the chat.
-        can_pin_messages (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to pin
-            messages. Ignored in public supergroups.
-        can_manage_topics (:obj:`bool`): Optional. :obj:`True`, if the user is allowed
-            to create forum topics. If omitted defaults to the value of
-            :attr:`can_pin_messages`.
-
-            .. versionadded:: 20.0
-        can_send_audios (:obj:`bool`): :obj:`True`, if the user is allowed to send audios.
-
-            .. versionadded:: 20.1
-        can_send_documents (:obj:`bool`): :obj:`True`, if the user is allowed to send documents.
-
-            .. versionadded:: 20.1
-        can_send_photos (:obj:`bool`): :obj:`True`, if the user is allowed to send photos.
-
-            .. versionadded:: 20.1
-        can_send_videos (:obj:`bool`): :obj:`True`, if the user is allowed to send videos.
-
-            .. versionadded:: 20.1
-        can_send_video_notes (:obj:`bool`): :obj:`True`, if the user is allowed to send video
-            notes.
-
-            .. versionadded:: 20.1
-        can_send_voice_notes (:obj:`bool`): :obj:`True`, if the user is allowed to send voice
-            notes.
-
-            .. versionadded:: 20.1
-        can_edit_tag (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to edit their own
-            tag.
-
-            .. versionadded:: 22.7
-        can_react_to_messages (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to react
-            to messages. If omitted, defaults to the value of :attr:`can_send_messages`.
-
-            .. versionadded:: 22.8
-
     """
-
-    __slots__ = (
-        "can_add_web_page_previews",
-        "can_change_info",
-        "can_edit_tag",
-        "can_invite_users",
-        "can_manage_topics",
-        "can_pin_messages",
-        "can_react_to_messages",
-        "can_send_audios",
-        "can_send_documents",
-        "can_send_messages",
-        "can_send_other_messages",
-        "can_send_photos",
-        "can_send_polls",
-        "can_send_video_notes",
-        "can_send_videos",
-        "can_send_voice_notes",
-    )
 
     __REMOVED_API_FIELDS__ = frozenset(
         {
@@ -181,66 +115,23 @@ class ChatPermissions(TelegramObject):
         }
     )
 
-    def __init__(
-        self,
-        can_send_messages: bool | None = None,
-        can_send_polls: bool | None = None,
-        can_send_other_messages: bool | None = None,
-        can_add_web_page_previews: bool | None = None,
-        can_change_info: bool | None = None,
-        can_invite_users: bool | None = None,
-        can_pin_messages: bool | None = None,
-        can_manage_topics: bool | None = None,
-        can_send_audios: bool | None = None,
-        can_send_documents: bool | None = None,
-        can_send_photos: bool | None = None,
-        can_send_videos: bool | None = None,
-        can_send_video_notes: bool | None = None,
-        can_send_voice_notes: bool | None = None,
-        can_edit_tag: bool | None = None,
-        can_react_to_messages: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required
-        self.can_send_messages: bool | None = can_send_messages
-        self.can_send_polls: bool | None = can_send_polls
-        self.can_send_other_messages: bool | None = can_send_other_messages
-        self.can_add_web_page_previews: bool | None = can_add_web_page_previews
-        self.can_change_info: bool | None = can_change_info
-        self.can_invite_users: bool | None = can_invite_users
-        self.can_pin_messages: bool | None = can_pin_messages
-        self.can_manage_topics: bool | None = can_manage_topics
-        self.can_send_audios: bool | None = can_send_audios
-        self.can_send_documents: bool | None = can_send_documents
-        self.can_send_photos: bool | None = can_send_photos
-        self.can_send_videos: bool | None = can_send_videos
-        self.can_send_video_notes: bool | None = can_send_video_notes
-        self.can_send_voice_notes: bool | None = can_send_voice_notes
-        self.can_edit_tag: bool | None = can_edit_tag
-        self.can_react_to_messages: bool | None = can_react_to_messages
-
-        self._id_attrs = (
-            self.can_send_messages,
-            self.can_send_polls,
-            self.can_send_other_messages,
-            self.can_add_web_page_previews,
-            self.can_change_info,
-            self.can_invite_users,
-            self.can_pin_messages,
-            self.can_manage_topics,
-            self.can_send_audios,
-            self.can_send_documents,
-            self.can_send_photos,
-            self.can_send_videos,
-            self.can_send_video_notes,
-            self.can_send_voice_notes,
-            self.can_edit_tag,
-            self.can_react_to_messages,
-        )
-
-        self._freeze()
+    # Optional
+    can_send_messages: bool | None = tg_field(compare=True, default=None)
+    can_send_polls: bool | None = tg_field(compare=True, default=None)
+    can_send_other_messages: bool | None = tg_field(compare=True, default=None)
+    can_add_web_page_previews: bool | None = tg_field(compare=True, default=None)
+    can_change_info: bool | None = tg_field(compare=True, default=None)
+    can_invite_users: bool | None = tg_field(compare=True, default=None)
+    can_pin_messages: bool | None = tg_field(compare=True, default=None)
+    can_manage_topics: bool | None = tg_field(compare=True, default=None)
+    can_send_audios: bool | None = tg_field(compare=True, default=None)
+    can_send_documents: bool | None = tg_field(compare=True, default=None)
+    can_send_photos: bool | None = tg_field(compare=True, default=None)
+    can_send_videos: bool | None = tg_field(compare=True, default=None)
+    can_send_video_notes: bool | None = tg_field(compare=True, default=None)
+    can_send_voice_notes: bool | None = tg_field(compare=True, default=None)
+    can_edit_tag: bool | None = tg_field(compare=True, default=None)
+    can_react_to_messages: bool | None = tg_field(compare=True, default=None)
 
     @classmethod
     def all_permissions(cls) -> Self:
@@ -252,7 +143,9 @@ class ChatPermissions(TelegramObject):
         .. versionadded:: 20.0
 
         """
-        return cls(*(True,) * len(cls.__slots__))
+        return cls(
+            *(True for field in dataclasses.fields(cls) if field.init and not field.kw_only)
+        )
 
     @classmethod
     def no_permissions(cls) -> Self:
@@ -262,4 +155,6 @@ class ChatPermissions(TelegramObject):
 
         .. versionadded:: 20.0
         """
-        return cls(*(False,) * len(cls.__slots__))
+        return cls(
+            *(False for field in dataclasses.fields(cls) if field.init and not field.kw_only)
+        )

@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 from telegram._inline.inlinekeyboardbutton import InlineKeyboardButton
 from telegram._menubutton import MenuButton
 from telegram._telegramobject import TelegramObject
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.types import (
     CorrectOptionIds,
@@ -77,6 +78,7 @@ if TYPE_CHECKING:
     from telegram._utils.types import FileInput, ReplyMarkup
 
 
+@tg_dataclass()
 class User(TelegramObject):
     """This object represents a Telegram user or bot.
 
@@ -138,126 +140,30 @@ class User(TelegramObject):
 
             .. versionadded:: 22.8
 
-    Attributes:
-        id (:obj:`int`): Unique identifier for this user or bot.
-        is_bot (:obj:`bool`): :obj:`True`, if this user is a bot.
-        first_name (:obj:`str`): User's or bot's first name.
-        last_name (:obj:`str`): Optional. User's or bot's last name.
-        username (:obj:`str`): Optional. User's or bot's username.
-        language_code (:obj:`str`): Optional. IETF language tag of the user's language.
-        can_join_groups (:obj:`str`): Optional. :obj:`True`, if the bot can be invited to groups.
-            Returned only in :attr:`telegram.Bot.get_me` requests.
-        can_read_all_group_messages (:obj:`str`): Optional. :obj:`True`, if privacy mode is
-            disabled for the bot. Returned only in :attr:`telegram.Bot.get_me` requests.
-        supports_inline_queries (:obj:`str`): Optional. :obj:`True`, if the bot supports inline
-            queries. Returned only in :attr:`telegram.Bot.get_me` requests.
-        is_premium (:obj:`bool`): Optional. :obj:`True`, if this user is a Telegram
-            Premium user.
-
-            .. versionadded:: 20.0
-        added_to_attachment_menu (:obj:`bool`): Optional. :obj:`True`, if this user added
-            the bot to the attachment menu.
-
-            .. versionadded:: 20.0
-        can_connect_to_business (:obj:`bool`): Optional. :obj:`True`,  if the bot can be connected
-            to a Telegram Business account to receive its messages. Returned only in
-            :meth:`telegram.Bot.get_me`.
-
-            .. versionadded:: 21.1
-        has_main_web_app (:obj:`bool`) Optional. :obj:`True`, if the bot has the main Web App.
-            Returned only in :meth:`telegram.Bot.get_me`.
-
-            .. versionadded:: 21.5
-        has_topics_enabled (:obj:`bool`): Optional. :obj:`True`, if the bot has forum topic mode
-            enabled in private chats. Returned only in :meth:`telegram.Bot.get_me`.
-
-            .. versionadded:: 22.6
-        allows_users_to_create_topics (:obj:`bool`): Optional. :obj:`True`, if the bot allows
-            users to create and delete topics in private chats. Returned only in
-            :meth:`telegram.Bot.get_me`.
-
-            .. versionadded:: 22.7
-        can_manage_bots (:obj:`bool`): Optional. :obj:`True`, if other bots can be created to be
-            controlled by the bot. Returned only in :meth:`telegram.Bot.get_me`.
-
-            .. versionadded:: 22.8
-        supports_guest_queries (:obj:`bool`): Optional. :obj:`True`, if the bot supports guest
-            queries from chats it is not a member of. Returned only in
-            :meth:`telegram.Bot.get_me`.
-
-            .. versionadded:: 22.8
-
-    .. |user_chat_id_note| replace:: This shortcuts build on the assumption that :attr:`User.id`
+    .. |user_chat_id_note| replace:: This shortcut builds on the assumption that :attr:`User.id`
         coincides with the :attr:`Chat.id` of the private chat with the user. This has been the
         case so far, but Telegram does not guarantee that this stays this way.
     """
 
-    __slots__ = (
-        "added_to_attachment_menu",
-        "allows_users_to_create_topics",
-        "can_connect_to_business",
-        "can_join_groups",
-        "can_manage_bots",
-        "can_read_all_group_messages",
-        "first_name",
-        "has_main_web_app",
-        "has_topics_enabled",
-        "id",
-        "is_bot",
-        "is_premium",
-        "language_code",
-        "last_name",
-        "supports_guest_queries",
-        "supports_inline_queries",
-        "username",
-    )
-
-    def __init__(
-        self,
-        id: int,
-        first_name: str,
-        is_bot: bool,
-        last_name: str | None = None,
-        username: str | None = None,
-        language_code: str | None = None,
-        can_join_groups: bool | None = None,
-        can_read_all_group_messages: bool | None = None,
-        supports_inline_queries: bool | None = None,
-        is_premium: bool | None = None,
-        added_to_attachment_menu: bool | None = None,
-        can_connect_to_business: bool | None = None,
-        has_main_web_app: bool | None = None,
-        has_topics_enabled: bool | None = None,
-        allows_users_to_create_topics: bool | None = None,
-        can_manage_bots: bool | None = None,
-        supports_guest_queries: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required
-        self.id: int = id
-        self.first_name: str = first_name
-        self.is_bot: bool = is_bot
-        # Optionals
-        self.last_name: str | None = last_name
-        self.username: str | None = username
-        self.language_code: str | None = language_code
-        self.can_join_groups: bool | None = can_join_groups
-        self.can_read_all_group_messages: bool | None = can_read_all_group_messages
-        self.supports_inline_queries: bool | None = supports_inline_queries
-        self.is_premium: bool | None = is_premium
-        self.added_to_attachment_menu: bool | None = added_to_attachment_menu
-        self.can_connect_to_business: bool | None = can_connect_to_business
-        self.has_main_web_app: bool | None = has_main_web_app
-        self.has_topics_enabled: bool | None = has_topics_enabled
-        self.allows_users_to_create_topics: bool | None = allows_users_to_create_topics
-        self.can_manage_bots: bool | None = can_manage_bots
-        self.supports_guest_queries: bool | None = supports_guest_queries
-
-        self._id_attrs = (self.id,)
-
-        self._freeze()
+    # Required
+    id: int = tg_field(compare=True)
+    first_name: str = tg_field()
+    is_bot: bool = tg_field()
+    # Optional
+    last_name: str | None = tg_field(default=None)
+    username: str | None = tg_field(default=None)
+    language_code: str | None = tg_field(default=None)
+    can_join_groups: bool | None = tg_field(default=None)
+    can_read_all_group_messages: bool | None = tg_field(default=None)
+    supports_inline_queries: bool | None = tg_field(default=None)
+    is_premium: bool | None = tg_field(default=None)
+    added_to_attachment_menu: bool | None = tg_field(default=None)
+    can_connect_to_business: bool | None = tg_field(default=None)
+    has_main_web_app: bool | None = tg_field(default=None)
+    has_topics_enabled: bool | None = tg_field(default=None)
+    allows_users_to_create_topics: bool | None = tg_field(default=None)
+    can_manage_bots: bool | None = tg_field(default=None)
+    supports_guest_queries: bool | None = tg_field(default=None)
 
     @property
     def name(self) -> str:

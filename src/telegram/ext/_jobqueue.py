@@ -32,11 +32,10 @@ try:
 except ImportError:
     APS_AVAILABLE = False
 
-from telegram._utils.datetime import UTC, localize
+from telegram._utils.datetime import extract_tzinfo_from_defaults, to_float_timestamp
 from telegram._utils.logging import get_logger
 from telegram._utils.repr import build_repr_with_selected_attrs
 from telegram._utils.types import JSONDict
-from telegram.ext._extbot import ExtBot
 from telegram.ext._utils.types import CCT, JobCallback
 
 if TYPE_CHECKING:
@@ -171,21 +170,11 @@ class JobQueue(Generic[CCT]):
             dict[:obj:`str`, :obj:`object`]: The configuration values as dictionary.
 
         """
-        timezone: dtm.tzinfo = UTC
-        if (
-            self._application
-            and isinstance(self.application.bot, ExtBot)
-            and self.application.bot.defaults
-        ):
-            timezone = self.application.bot.defaults.tzinfo or UTC
-
+        bot = self.application.bot if self._application else None
         return {
-            "timezone": timezone,
+            "timezone": extract_tzinfo_from_defaults(bot) or dtm.UTC,
             "executors": {"default": self._executor},
         }
-
-    def _tz_now(self) -> dtm.datetime:
-        return dtm.datetime.now(self.scheduler.timezone)
 
     @overload
     def _parse_time_input(self, time: None, shift_day: bool = False) -> None: ...
@@ -205,19 +194,18 @@ class JobQueue(Generic[CCT]):
         if time is None:
             return None
         if isinstance(time, int | float):
-            return self._tz_now() + dtm.timedelta(seconds=time)
+            time = dtm.timedelta(seconds=time)
         if isinstance(time, dtm.timedelta):
-            return self._tz_now() + time
+            # Measure elapsed time in UTC even if the local clock changes during the delay.
+            return (dtm.datetime.now(dtm.UTC) + time).astimezone(self.scheduler.timezone)
         if isinstance(time, dtm.time):
-            date_time = dtm.datetime.combine(
-                dtm.datetime.now(tz=time.tzinfo or self.scheduler.timezone).date(), time
-            )
-            if date_time.tzinfo is None:
-                # dtm.combine uses the tzinfo of `time`, which might be None, so we still have
-                # to localize it
-                date_time = localize(date_time, self.scheduler.timezone)
-            if shift_day and date_time <= dtm.datetime.now(UTC):
-                date_time += dtm.timedelta(days=1)
+            timezone = time.tzinfo or self.scheduler.timezone
+            now = dtm.datetime.now(dtm.UTC)
+            today = now.astimezone(timezone).date()
+            date_time = dtm.datetime.combine(today, time, tzinfo=timezone)
+            if shift_day and date_time <= now:
+                # Combine again to preserve time.fold when tomorrow has a repeated hour.
+                return dtm.datetime.combine(today + dtm.timedelta(days=1), time, tzinfo=timezone)
             return date_time
         return time
 
@@ -357,10 +345,9 @@ class JobQueue(Generic[CCT]):
         queue.
 
         Note:
-            For a note about DST, please see the documentation of `APScheduler`_.
-
-        .. _`APScheduler`: https://apscheduler.readthedocs.io/en/stable/modules/triggers/cron.html
-                           #daylight-saving-time-behavior
+            The interval measures elapsed time. For example, a job that runs every 24 hours
+            may run at a different local time after a daylight saving time transition.
+            Use :meth:`run_daily` to schedule a job at a specific local time each day.
 
         Args:
             callback (:term:`coroutine function`): The callback function that should be executed by
@@ -448,8 +435,13 @@ class JobQueue(Generic[CCT]):
         dt_first = self._parse_time_input(first)
         dt_last = self._parse_time_input(last)
 
-        if dt_last and dt_first and dt_last < dt_first:
-            raise ValueError("'last' must not be before 'first'!")
+        if dt_last and dt_first:
+            # Direct comparison ignores fold for datetimes with the same timezone.
+            timezone = self.scheduler.timezone
+            if to_float_timestamp(dt_last, tzinfo=timezone) < to_float_timestamp(
+                dt_first, tzinfo=timezone
+            ):
+                raise ValueError("'last' must not be before 'first'!")
 
         if isinstance(interval, dtm.timedelta):
             interval = interval.total_seconds()

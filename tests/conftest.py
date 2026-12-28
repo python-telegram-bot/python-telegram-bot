@@ -18,6 +18,7 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import os
 import zoneinfo
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -42,9 +43,6 @@ from tests.auxil.envvars import TEST_WITH_OPT_DEPS, env_var_2_bool
 from tests.auxil.files import data_file
 from tests.auxil.networking import NonchalantHttpxRequest
 from tests.auxil.pytest_classes import PytestBot, make_bot
-
-if TEST_WITH_OPT_DEPS:
-    import pytz
 
 
 # This is here instead of in setup.cfg due to https://github.com/pytest-dev/pytest/issues/8343
@@ -273,25 +271,9 @@ def false_update(request):
     return Update(update_id=1, **request.param)
 
 
-@pytest.fixture(
-    scope="session",
-    params=[pytz.timezone, zoneinfo.ZoneInfo] if TEST_WITH_OPT_DEPS else [zoneinfo.ZoneInfo],
-)
-def _tz_implementation(request):
-    # This fixture is used to parametrize the timezone fixture
-    # This is similar to what @pyttest.mark.parametrize does but for fixtures
-    # However, this is needed only internally for the `tzinfo` fixture, so we keep it private
-    return request.param
-
-
 @pytest.fixture(scope="session", params=["Europe/Berlin", "Asia/Singapore", "UTC"])
-def tzinfo(request, _tz_implementation):
-    return _tz_implementation(request.param)
-
-
-@pytest.fixture(scope="session")
-def timezone(tzinfo):
-    return tzinfo
+def timezone(request):
+    return zoneinfo.ZoneInfo(request.param)
 
 
 @pytest.fixture
@@ -307,3 +289,30 @@ def dummy_message():
 @pytest.fixture(scope="session")
 def dummy_message_dict(dummy_message):
     return dummy_message.to_dict()
+
+
+@contextmanager
+def unfrozen(obj):
+    """Helper for mutating TelegramObjects duration tests"""
+    cls = type(obj)
+    original_setattr = cls.__setattr__
+    original_delattr = cls.__delattr__
+
+    def set_attribute(instance, name, value):
+        # Identity check is needed so that only that only `obj` is affected
+        if instance is obj:
+            instance._set(name, value)
+        else:
+            original_setattr(instance, name, value)
+
+    def delete_attribute(instance, name):
+        # Identity check is needed so that only that only `obj` is affected
+        if instance is obj:
+            object.__delattr__(instance, name)
+        else:
+            original_delattr(instance, name)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(cls, "__setattr__", set_attribute)
+        patch.setattr(cls, "__delattr__", delete_attribute)
+        yield obj

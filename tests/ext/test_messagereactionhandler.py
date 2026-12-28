@@ -36,9 +36,9 @@ from telegram import (
     Update,
     User,
 )
-from telegram._utils.datetime import UTC
 from telegram.ext import CallbackContext, JobQueue, MessageReactionHandler
 from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 message = Message(1, None, Chat(1, ""), from_user=User(1, "", False), text="Text")
 
@@ -74,7 +74,7 @@ def false_update(request):
 
 @pytest.fixture(scope="class")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="class")
@@ -89,10 +89,8 @@ def message_reaction_updated(time, bot):
         actor_chat=Chat(2, Chat.SUPERGROUP),
     )
     mr.set_bot(bot)
-    mr._unfreeze()
-    mr.chat._unfreeze()
-    mr.user._unfreeze()
-    return mr
+    with unfrozen(mr), unfrozen(mr.chat), unfrozen(mr.user):
+        yield mr
 
 
 @pytest.fixture(scope="class")
@@ -107,9 +105,8 @@ def message_reaction_count_updated(time, bot):
         ],
     )
     mr.set_bot(bot)
-    mr._unfreeze()
-    mr.chat._unfreeze()
-    return mr
+    with unfrozen(mr), unfrozen(mr.chat):
+        yield mr
 
 
 @pytest.fixture

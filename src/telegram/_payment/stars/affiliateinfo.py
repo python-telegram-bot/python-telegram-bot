@@ -21,13 +21,14 @@
 from typing import TYPE_CHECKING
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 if TYPE_CHECKING:
     from telegram._chat import Chat
     from telegram._user import User
 
 
+@tg_dataclass()
 class AffiliateInfo(TelegramObject):
     """Contains information about the affiliate that received a commission via this transaction.
 
@@ -52,54 +53,10 @@ class AffiliateInfo(TelegramObject):
             :tg-const:`~telegram.constants.NanostarLimit.MIN_AMOUNT` to
             :tg-const:`~telegram.constants.NanostarLimit.MAX_AMOUNT`;
             can be negative for refunds
-
-    Attributes:
-        affiliate_user (:class:`telegram.User`): Optional. The bot or the user that received an
-            affiliate commission if it was received by a bot or a user
-        affiliate_chat (:class:`telegram.Chat`): Optional. The chat that received an affiliate
-            commission if it was received by a chat
-        commission_per_mille (:obj:`int`): The number of Telegram Stars received by the affiliate
-            for each 1000 Telegram Stars received by the bot from referred users
-        amount (:obj:`int`): Integer amount of Telegram Stars received by the affiliate from the
-            transaction, rounded to 0; can be negative for refunds
-        nanostar_amount (:obj:`int`): Optional. The number of
-            :tg-const:`~telegram.constants.Nanostar.VALUE` shares of Telegram
-            Stars received by the affiliate; from
-            :tg-const:`~telegram.constants.NanostarLimit.MIN_AMOUNT` to
-            :tg-const:`~telegram.constants.NanostarLimit.MAX_AMOUNT`;
-            can be negative for refunds
     """
 
-    __slots__ = (
-        "affiliate_chat",
-        "affiliate_user",
-        "amount",
-        "commission_per_mille",
-        "nanostar_amount",
-    )
-
-    def __init__(
-        self,
-        commission_per_mille: int,
-        amount: int,
-        affiliate_user: "User | None" = None,
-        affiliate_chat: "Chat | None" = None,
-        nanostar_amount: int | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        self.affiliate_user: User | None = affiliate_user
-        self.affiliate_chat: Chat | None = affiliate_chat
-        self.commission_per_mille: int = commission_per_mille
-        self.amount: int = amount
-        self.nanostar_amount: int | None = nanostar_amount
-
-        self._id_attrs = (
-            self.affiliate_user,
-            self.affiliate_chat,
-            self.commission_per_mille,
-            self.amount,
-            self.nanostar_amount,
-        )
-        self._freeze()
+    commission_per_mille: int = tg_field(compare=True)
+    amount: int = tg_field(compare=True)
+    affiliate_user: "User | None" = tg_field(compare=True, default=None)
+    affiliate_chat: "Chat | None" = tg_field(compare=True, default=None)
+    nanostar_amount: int | None = tg_field(compare=True, default=None)

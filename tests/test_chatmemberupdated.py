@@ -27,12 +27,12 @@ from telegram import (
     ChatMember,
     ChatMemberAdministrator,
     ChatMemberBanned,
+    ChatMemberMember,
     ChatMemberOwner,
     ChatMemberUpdated,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
-from tests.auxil.slots import mro_slots
+from telegram._utils.datetime import to_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +47,7 @@ def chat():
 
 @pytest.fixture(scope="module")
 def old_chat_member(user):
-    return ChatMember(user, ChatMemberUpdatedTestBase.old_status)
+    return ChatMemberMember(user)
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +72,7 @@ def new_chat_member(user):
 
 @pytest.fixture(scope="module")
 def time():
-    return dtm.datetime.now(tz=UTC)
+    return dtm.datetime.now(tz=dtm.UTC)
 
 
 @pytest.fixture(scope="module")
@@ -88,17 +88,10 @@ def chat_member_updated(user, chat, old_chat_member, new_chat_member, invite_lin
 
 
 class ChatMemberUpdatedTestBase:
-    old_status = ChatMember.MEMBER
     new_status = ChatMember.ADMINISTRATOR
 
 
 class TestChatMemberUpdatedWithoutRequest(ChatMemberUpdatedTestBase):
-    def test_slot_behaviour(self, chat_member_updated):
-        action = chat_member_updated
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json_required_args(
         self, offline_bot, user, chat, old_chat_member, new_chat_member, time
     ):
@@ -174,15 +167,9 @@ class TestChatMemberUpdatedWithoutRequest(ChatMemberUpdatedTestBase):
         chat_member_updated_raw = ChatMemberUpdated.de_json(json_dict, raw_bot)
         chat_member_updated_tz = ChatMemberUpdated.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        message_offset = chat_member_updated_tz.date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            chat_member_updated_tz.date.replace(tzinfo=None)
-        )
-
-        assert chat_member_updated_raw.date.tzinfo == UTC
-        assert chat_member_updated_bot.date.tzinfo == UTC
-        assert message_offset == tz_bot_offset
+        assert chat_member_updated_raw.date.tzinfo is dtm.UTC
+        assert chat_member_updated_bot.date.tzinfo is dtm.UTC
+        assert chat_member_updated_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_member_updated):
         chat_member_updated_dict = chat_member_updated.to_dict()

@@ -35,13 +35,14 @@ from telegram import (
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
     UniqueGiftColors,
+    User,
     UserRating,
 )
 from telegram._gifts import AcceptedGiftTypes
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ReactionEmoji
 from telegram.warnings import PTBDeprecationWarning
-from tests.auxil.slots import mro_slots
+from tests.conftest import unfrozen
 
 
 @pytest.fixture(scope="module")
@@ -98,8 +99,8 @@ def chat_full_info(bot):
         first_profile_audio=ChatFullInfoTestBase.first_profile_audio,
     )
     chat.set_bot(bot)
-    chat._unfreeze()
-    return chat
+    with unfrozen(chat):
+        yield chat
 
 
 # Shortcut methods are tested in test_chat.py.
@@ -130,7 +131,7 @@ class ChatFullInfoTestBase:
     is_forum = True
     active_usernames = ["These", "Are", "Usernames!"]
     emoji_status_custom_emoji_id = "VeryUniqueCustomEmojiID"
-    emoji_status_expiration_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    emoji_status_expiration_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     has_aggressive_anti_spam_enabled = True
     has_hidden_members = True
     available_reactions = [
@@ -175,13 +176,6 @@ class ChatFullInfoTestBase:
 
 
 class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
-    def test_slot_behaviour(self, chat_full_info):
-        cfi = chat_full_info
-        for attr in cfi.__slots__:
-            assert getattr(cfi, attr, "err") != "err", f"got extra slot '{attr}'"
-
-        assert len(mro_slots(cfi)) == len(set(mro_slots(cfi))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "id": self.id_,
@@ -302,15 +296,9 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         cfi_bot_raw = ChatFullInfo.de_json(json_dict, raw_bot)
         cfi_bot_tz = ChatFullInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        emoji_expire_offset = cfi_bot_tz.emoji_status_expiration_date.utcoffset()
-        emoji_expire_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            cfi_bot_tz.emoji_status_expiration_date.replace(tzinfo=None)
-        )
-
-        assert cfi_bot.emoji_status_expiration_date.tzinfo == UTC
-        assert cfi_bot_raw.emoji_status_expiration_date.tzinfo == UTC
-        assert emoji_expire_offset_tz == emoji_expire_offset
+        assert cfi_bot.emoji_status_expiration_date.tzinfo is dtm.UTC
+        assert cfi_bot_raw.emoji_status_expiration_date.tzinfo is dtm.UTC
+        assert cfi_bot_tz.emoji_status_expiration_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_full_info):
         cfi = chat_full_info
@@ -415,3 +403,41 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         )
         assert isinstance(cfi.active_usernames, tuple)
         assert cfi.active_usernames == ()
+
+    def test_equality(self, chat_full_info):
+        a = chat_full_info
+        b = ChatFullInfo(
+            self.id_,
+            self.type_,
+            self.accent_color_id,
+            self.max_reaction_count,
+            self.accepted_gift_types,
+        )
+        c = ChatFullInfo(
+            self.id_,
+            "",
+            -99,
+            -99,
+            AcceptedGiftTypes(False, False, False, False, False),
+        )
+        d = ChatFullInfo(
+            0,
+            self.type_,
+            self.accent_color_id,
+            self.max_reaction_count,
+            self.accepted_gift_types,
+        )
+        e = User(self.id_, "", False)
+
+        assert a == b
+        assert hash(a) == hash(b)
+        assert a is not b
+
+        assert a == c
+        assert hash(a) == hash(c)
+
+        assert a != d
+        assert hash(a) != hash(d)
+
+        assert a != e
+        assert hash(a) != hash(e)

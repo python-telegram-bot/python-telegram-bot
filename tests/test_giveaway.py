@@ -31,8 +31,7 @@ from telegram import (
     Message,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
-from tests.auxil.slots import mro_slots
+from telegram._utils.datetime import to_timestamp
 
 
 @pytest.fixture(scope="module")
@@ -62,11 +61,6 @@ class TestGiveawayWithoutRequest:
     country_codes = ["DE", "US"]
     premium_subscription_month_count = 3
     prize_star_count = 99
-
-    def test_slot_behaviour(self, giveaway):
-        for attr in giveaway.__slots__:
-            assert getattr(giveaway, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway)) == len(set(mro_slots(giveaway))), "duplicate slot"
 
     def test_de_json(self, offline_bot):
         json_dict = {
@@ -111,15 +105,9 @@ class TestGiveawayWithoutRequest:
         giveaway_bot = Giveaway.de_json(json_dict, offline_bot)
         giveaway_bot_tz = Giveaway.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        giveaway_bot_tz_offset = giveaway_bot_tz.winners_selection_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            giveaway_bot_tz.winners_selection_date.replace(tzinfo=None)
-        )
-
-        assert giveaway_raw.winners_selection_date.tzinfo == UTC
-        assert giveaway_bot.winners_selection_date.tzinfo == UTC
-        assert giveaway_bot_tz_offset == tz_bot_offset
+        assert giveaway_raw.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_bot.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_bot_tz.winners_selection_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, giveaway):
         giveaway_dict = giveaway.to_dict()
@@ -178,13 +166,6 @@ def giveaway_created():
 class TestGiveawayCreatedWithoutRequest:
     prize_star_count = 99
 
-    def test_slot_behaviour(self, giveaway_created):
-        for attr in giveaway_created.__slots__:
-            assert getattr(giveaway_created, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway_created)) == len(set(mro_slots(giveaway_created))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, bot):
         json_dict = {
             "prize_star_count": self.prize_star_count,
@@ -235,13 +216,6 @@ class TestGiveawayWinnersWithoutRequest:
     prize_description = "prize_description"
     prize_star_count = 99
 
-    def test_slot_behaviour(self, giveaway_winners):
-        for attr in giveaway_winners.__slots__:
-            assert getattr(giveaway_winners, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway_winners)) == len(set(mro_slots(giveaway_winners))), (
-            "duplicate slot"
-        )
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "chat": self.chat.to_dict(),
@@ -290,15 +264,9 @@ class TestGiveawayWinnersWithoutRequest:
         giveaway_winners_bot = GiveawayWinners.de_json(json_dict, offline_bot)
         giveaway_winners_bot_tz = GiveawayWinners.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        giveaway_winners_bot_tz_offset = giveaway_winners_bot_tz.winners_selection_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            giveaway_winners_bot_tz.winners_selection_date.replace(tzinfo=None)
-        )
-
-        assert giveaway_winners_raw.winners_selection_date.tzinfo == UTC
-        assert giveaway_winners_bot.winners_selection_date.tzinfo == UTC
-        assert giveaway_winners_bot_tz_offset == tz_bot_offset
+        assert giveaway_winners_raw.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_winners_bot.winners_selection_date.tzinfo is dtm.UTC
+        assert giveaway_winners_bot_tz.winners_selection_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, giveaway_winners):
         giveaway_winners_dict = giveaway_winners.to_dict()
@@ -381,13 +349,6 @@ class TestGiveawayCompletedWithoutRequest:
         chat=Chat(1, Chat.CHANNEL),
         from_user=User(1, "user1", False),
     )
-
-    def test_slot_behaviour(self, giveaway_completed):
-        for attr in giveaway_completed.__slots__:
-            assert getattr(giveaway_completed, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(giveaway_completed)) == len(set(mro_slots(giveaway_completed))), (
-            "duplicate slot"
-        )
 
     def test_de_json(self, offline_bot):
         json_dict = {

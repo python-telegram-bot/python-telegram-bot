@@ -34,9 +34,8 @@ from telegram._uniquegift import (
     UniqueGiftModel,
     UniqueGiftSymbol,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import OwnedGiftType
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture
@@ -80,7 +79,7 @@ class OwnedGiftTestBase:
             rarity_per_mille=30,
         ),
     )
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     owned_gift_id = "not_real_id"
     sender_user = User(1, "test user", False)
     text = "test text"
@@ -96,18 +95,12 @@ class OwnedGiftTestBase:
     prepaid_upgrade_star_count = 200
     can_be_transferred = True
     transfer_star_count = 300
-    next_transfer_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    next_transfer_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     is_upgrade_separate = False
     unique_gift_number = 37
 
 
 class TestOwnedGiftWithoutRequest(OwnedGiftTestBase):
-    def test_slot_behaviour(self, owned_gift):
-        inst = owned_gift
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_type_enum_conversion(self, owned_gift):
         assert type(OwnedGift("regular").type) is OwnedGiftType
         assert OwnedGift("unknown").type == "unknown"
@@ -193,12 +186,6 @@ def owned_gift_regular():
 
 class TestOwnedGiftRegularWithoutRequest(OwnedGiftTestBase):
     type = OwnedGiftType.REGULAR
-
-    def test_slot_behaviour(self, owned_gift_regular):
-        inst = owned_gift_regular
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
 
     def test_de_json(self, offline_bot):
         json_dict = {
@@ -311,12 +298,6 @@ def owned_gift_unique():
 class TestOwnedGiftUniqueWithoutRequest(OwnedGiftTestBase):
     type = OwnedGiftType.UNIQUE
 
-    def test_slot_behaviour(self, owned_gift_unique):
-        inst = owned_gift_unique
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "gift": self.unique_gift.to_dict(),
@@ -399,7 +380,7 @@ class OwnedGiftsTestBase:
                 remaining_count=5,
                 upgrade_star_count=5,
             ),
-            send_date=dtm.datetime.now(tz=UTC).replace(microsecond=0),
+            send_date=dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0),
             owned_gift_id="some_id_1",
         ),
         OwnedGiftUnique(
@@ -426,18 +407,13 @@ class OwnedGiftsTestBase:
                     rarity_per_mille=30,
                 ),
             ),
-            send_date=dtm.datetime.now(tz=UTC).replace(microsecond=0),
+            send_date=dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0),
             owned_gift_id="some_id_2",
         ),
     ]
 
 
 class TestOwnedGiftsWithoutRequest(OwnedGiftsTestBase):
-    def test_slot_behaviour(self, owned_gifts):
-        for attr in owned_gifts.__slots__:
-            assert getattr(owned_gifts, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(owned_gifts)) == len(set(mro_slots(owned_gifts))), "duplicate slot"
-
     def test_de_json(self, offline_bot):
         json_dict = {
             "total_count": self.total_count,

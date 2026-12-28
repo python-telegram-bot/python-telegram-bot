@@ -18,15 +18,15 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains an objects that are related to Telegram input checklists."""
 
-from collections.abc import Sequence
-
 from telegram._messageentity import MessageEntity
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_NONE
-from telegram._utils.types import JSONDict, ODVInput
+from telegram._utils.types import ODVInput
 
 
+@tg_dataclass()
 class InputChecklistTask(TelegramObject):
     """
     Describes a task to add to a checklist.
@@ -51,52 +51,15 @@ class InputChecklistTask(TelegramObject):
             List of special entities that appear in the text, which can be specified instead of
             parse_mode. Currently, only bold, italic, underline, strikethrough, spoiler,
             custom_emoji, and date_time entities are allowed.
-
-    Attributes:
-        id (:obj:`int`):
-            Unique identifier of the task; must be positive and unique among all task identifiers
-            currently present in the checklist.
-        text (:obj:`str`):
-            Text of the task;
-            :tg-const:`telegram.constants.InputChecklistLimit.MIN_TEXT_LENGTH`\
--:tg-const:`telegram.constants.InputChecklistLimit.MAX_TEXT_LENGTH` characters after
-            entities parsing.
-        parse_mode (:obj:`str`):
-            Optional. |parse_mode|
-        text_entities (Sequence[:class:`telegram.MessageEntity`]):
-            Optional. List of special entities that appear in the text, which can be specified
-            instead of parse_mode. Currently, only bold, italic, underline, strikethrough, spoiler,
-            custom_emoji, and date_time entities are allowed.
-
     """
 
-    __slots__ = (
-        "id",
-        "parse_mode",
-        "text",
-        "text_entities",
-    )
-
-    def __init__(
-        self,
-        id: int,  # pylint: disable=redefined-builtin
-        text: str,
-        parse_mode: ODVInput[str] = DEFAULT_NONE,
-        text_entities: Sequence[MessageEntity] | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.id: int = id
-        self.text: str = text
-        self.parse_mode: ODVInput[str] = parse_mode
-        self.text_entities: tuple[MessageEntity, ...] = parse_sequence_arg(text_entities)
-
-        self._id_attrs = (self.id,)
-
-        self._freeze()
+    id: int = tg_field(compare=True)
+    text: str = tg_field()
+    parse_mode: ODVInput[str] = tg_field(default=DEFAULT_NONE)
+    text_entities: tuple[MessageEntity, ...] = tg_field(default=None, converter=parse_sequence_arg)
 
 
+@tg_dataclass()
 class InputChecklist(TelegramObject):
     """
     Describes a checklist to create.
@@ -127,60 +90,13 @@ class InputChecklist(TelegramObject):
             Pass :obj:`True` if other users can add tasks to the checklist.
         others_can_mark_tasks_as_done (:obj:`bool`, optional):
             Pass :obj:`True` if other users can mark tasks as done or not done in the checklist.
-
-    Attributes:
-        title (:obj:`str`):
-            Title of the checklist;
-            :tg-const:`telegram.constants.InputChecklistLimit.MIN_TITLE_LENGTH`\
--:tg-const:`telegram.constants.InputChecklistLimit.MAX_TITLE_LENGTH` characters after
-            entities parsing.
-        parse_mode (:obj:`str`):
-            Optional. |parse_mode|
-        title_entities (Sequence[:class:`telegram.MessageEntity`]):
-            Optional. List of special entities that appear in the title, which
-            can be specified instead of :paramref:`parse_mode`. Currently, only bold, italic,
-            underline, strikethrough, spoiler, and custom_emoji, and date_time entities are allowed
-        tasks (Sequence[:class:`telegram.InputChecklistTask`]):
-            List of
-            :tg-const:`telegram.constants.InputChecklistLimit.MIN_TASK_NUMBER`\
--:tg-const:`telegram.constants.InputChecklistLimit.MAX_TASK_NUMBER` tasks in
-            the checklist.
-        others_can_add_tasks (:obj:`bool`):
-            Optional. Pass :obj:`True` if other users can add tasks to the checklist.
-        others_can_mark_tasks_as_done (:obj:`bool`):
-            Optional. Pass :obj:`True` if other users can mark tasks as done or not done in
-            the checklist.
-
     """
 
-    __slots__ = (
-        "others_can_add_tasks",
-        "others_can_mark_tasks_as_done",
-        "parse_mode",
-        "tasks",
-        "title",
-        "title_entities",
+    title: str = tg_field()
+    tasks: tuple[InputChecklistTask, ...] = tg_field(compare=True, converter=parse_sequence_arg)
+    parse_mode: ODVInput[str] = tg_field(default=DEFAULT_NONE)
+    title_entities: tuple[MessageEntity, ...] = tg_field(
+        default=None, converter=parse_sequence_arg
     )
-
-    def __init__(
-        self,
-        title: str,
-        tasks: Sequence[InputChecklistTask],
-        parse_mode: ODVInput[str] = DEFAULT_NONE,
-        title_entities: Sequence[MessageEntity] | None = None,
-        others_can_add_tasks: bool | None = None,
-        others_can_mark_tasks_as_done: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.title: str = title
-        self.tasks: tuple[InputChecklistTask, ...] = parse_sequence_arg(tasks)
-        self.parse_mode: ODVInput[str] = parse_mode
-        self.title_entities: tuple[MessageEntity, ...] = parse_sequence_arg(title_entities)
-        self.others_can_add_tasks: bool | None = others_can_add_tasks
-        self.others_can_mark_tasks_as_done: bool | None = others_can_mark_tasks_as_done
-
-        self._id_attrs = (self.tasks,)
-
-        self._freeze()
+    others_can_add_tasks: bool | None = tg_field(default=None)
+    others_can_mark_tasks_as_done: bool | None = tg_field(default=None)

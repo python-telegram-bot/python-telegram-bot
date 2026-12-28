@@ -19,8 +19,7 @@
 """This module contains objects that represent owned gifts."""
 
 import datetime as dtm
-from collections.abc import Sequence
-from typing import ClassVar, Final
+from typing import ClassVar
 
 from telegram import constants
 from telegram._gifts import Gift
@@ -28,12 +27,12 @@ from telegram._messageentity import MessageEntity
 from telegram._telegramobject import TelegramObject
 from telegram._uniquegift import UniqueGift
 from telegram._user import User
-from telegram._utils import enum
 from telegram._utils.argumentparsing import parse_sequence_arg
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.entities import parse_message_entities, parse_message_entity
-from telegram._utils.types import JSONDict
 
 
+@tg_dataclass()
 class OwnedGift(TelegramObject):
     """This object describes a gift received and owned by a user or a chat. Currently, it
     can be one of:
@@ -48,16 +47,11 @@ class OwnedGift(TelegramObject):
 
     Args:
         type (:obj:`str`): Type of the owned gift.
-
-    Attributes:
-        type (:obj:`str`): Type of the owned gift.
     """
 
-    __slots__ = ("type",)
-
-    REGULAR: Final[str] = constants.OwnedGiftType.REGULAR
+    REGULAR: ClassVar[str] = constants.OwnedGiftType.REGULAR
     """:const:`telegram.constants.OwnedGiftType.REGULAR`"""
-    UNIQUE: Final[str] = constants.OwnedGiftType.UNIQUE
+    UNIQUE: ClassVar[str] = constants.OwnedGiftType.UNIQUE
     """:const:`telegram.constants.OwnedGiftType.UNIQUE`"""
 
     __DE_JSON_DISPATCH__: ClassVar[tuple[str, dict[str, str]] | None] = (
@@ -68,19 +62,10 @@ class OwnedGift(TelegramObject):
         },
     )
 
-    def __init__(
-        self,
-        type: str,  # pylint: disable=redefined-builtin
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        self.type: str = enum.get_member(constants.OwnedGiftType, type, type)
-
-        self._id_attrs = (self.type,)
-        self._freeze()
+    type: str = tg_field(compare=True, enum=constants.OwnedGiftType)
 
 
+@tg_dataclass()
 class OwnedGifts(TelegramObject):
     """Contains the list of gifts received and owned by a user or a chat.
 
@@ -94,38 +79,14 @@ class OwnedGifts(TelegramObject):
         gifts (Sequence[:class:`telegram.OwnedGift`]): The list of gifts.
         next_offset (:obj:`str`, optional): Offset for the next request. If empty,
             then there are no more results.
-
-    Attributes:
-        total_count (:obj:`int`): The total number of gifts owned by the user or the chat.
-        gifts (Sequence[:class:`telegram.OwnedGift`]): The list of gifts.
-        next_offset (:obj:`str`): Optional. Offset for the next request. If empty,
-            then there are no more results.
     """
 
-    __slots__ = (
-        "gifts",
-        "next_offset",
-        "total_count",
-    )
-
-    def __init__(
-        self,
-        total_count: int,
-        gifts: Sequence[OwnedGift],
-        next_offset: str | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.total_count: int = total_count
-        self.gifts: tuple[OwnedGift, ...] = parse_sequence_arg(gifts)
-        self.next_offset: str | None = next_offset
-
-        self._id_attrs = (self.total_count, self.gifts)
-
-        self._freeze()
+    total_count: int = tg_field(compare=True)
+    gifts: tuple[OwnedGift, ...] = tg_field(compare=True, converter=parse_sequence_arg)
+    next_offset: str | None = tg_field(default=None)
 
 
+@tg_dataclass()
 class OwnedGiftRegular(OwnedGift):
     """Describes a regular gift owned by a user or a chat.
 
@@ -168,94 +129,28 @@ class OwnedGiftRegular(OwnedGift):
 
     Attributes:
         type (:obj:`str`): Type of the gift, always :attr:`~telegram.OwnedGift.REGULAR`.
-        gift (:class:`telegram.Gift`): Information about the regular gift.
-        owned_gift_id (:obj:`str`): Optional. Unique identifier of the gift for the bot; for
-            gifts received on behalf of business accounts only.
-        sender_user (:class:`telegram.User`): Optional. Sender of the gift if it is a known user.
-        send_date (:obj:`datetime.datetime`): Date the gift was sent as :class:`datetime.datetime`.
-            |datetime_localization|.
-        text (:obj:`str`): Optional. Text of the message that was added to the gift.
-        entities (Sequence[:class:`telegram.MessageEntity`]): Optional. Special entities that
-            appear in the text.
-        is_private (:obj:`bool`): Optional. :obj:`True`, if the sender and gift text are shown
-            only to the gift receiver; otherwise, everyone will be able to see them.
-        is_saved (:obj:`bool`): Optional. :obj:`True`, if the gift is displayed on the account's
-            profile page; for gifts received on behalf of business accounts only.
-        can_be_upgraded (:obj:`bool`): Optional. :obj:`True`, if the gift can be upgraded to a
-            unique gift; for gifts received on behalf of business accounts only.
-        was_refunded (:obj:`bool`): Optional. :obj:`True`, if the gift was refunded and isn't
-            available anymore.
-        convert_star_count (:obj:`int`): Optional. Number of Telegram Stars that can be
-            claimed by the receiver instead of the gift; omitted if the gift cannot be converted
-            to Telegram Stars; for gifts received on behalf of business accounts only.
-        prepaid_upgrade_star_count (:obj:`int`): Optional. Number of Telegram Stars that were
-            paid for the ability to upgrade the gift.
-        is_upgrade_separate (:obj:`bool`): Optional. :obj:`True`, if the gift's upgrade was
-            purchased after the gift was sent; for gifts received on behalf of business accounts
-
-            .. versionadded:: 22.6
-        unique_gift_number (:obj:`int`): Optional. Unique number reserved for this gift when
-            upgraded. See the number field in :class:`~telegram.UniqueGift`
-
-            ... versionadded:: 22.6
-
     """
 
-    __slots__ = (
-        "can_be_upgraded",
-        "convert_star_count",
-        "entities",
-        "gift",
-        "is_private",
-        "is_saved",
-        "is_upgrade_separate",
-        "owned_gift_id",
-        "prepaid_upgrade_star_count",
-        "send_date",
-        "sender_user",
-        "text",
-        "unique_gift_number",
-        "was_refunded",
-    )
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=OwnedGift.REGULAR)
 
-    def __init__(
-        self,
-        gift: Gift,
-        send_date: dtm.datetime,
-        owned_gift_id: str | None = None,
-        sender_user: User | None = None,
-        text: str | None = None,
-        entities: Sequence[MessageEntity] | None = None,
-        is_private: bool | None = None,
-        is_saved: bool | None = None,
-        can_be_upgraded: bool | None = None,
-        was_refunded: bool | None = None,
-        convert_star_count: int | None = None,
-        prepaid_upgrade_star_count: int | None = None,
-        is_upgrade_separate: bool | None = None,
-        unique_gift_number: int | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=OwnedGift.REGULAR, api_kwargs=api_kwargs)
+    # Required
+    gift: Gift = tg_field(compare=True)
+    send_date: dtm.datetime = tg_field(compare=True)
 
-        with self._unfrozen():
-            self.gift: Gift = gift
-            self.send_date: dtm.datetime = send_date
-            self.owned_gift_id: str | None = owned_gift_id
-            self.sender_user: User | None = sender_user
-            self.text: str | None = text
-            self.entities: tuple[MessageEntity, ...] = parse_sequence_arg(entities)
-            self.is_private: bool | None = is_private
-            self.is_saved: bool | None = is_saved
-            self.can_be_upgraded: bool | None = can_be_upgraded
-            self.was_refunded: bool | None = was_refunded
-            self.convert_star_count: int | None = convert_star_count
-            self.prepaid_upgrade_star_count: int | None = prepaid_upgrade_star_count
-            self.is_upgrade_separate: bool | None = is_upgrade_separate
-            self.unique_gift_number: int | None = unique_gift_number
-
-            self._id_attrs = (self.type, self.gift, self.send_date)
+    # Optional
+    owned_gift_id: str | None = tg_field(default=None)
+    sender_user: User | None = tg_field(default=None)
+    text: str | None = tg_field(default=None)
+    entities: tuple[MessageEntity, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    is_private: bool | None = tg_field(default=None)
+    is_saved: bool | None = tg_field(default=None)
+    can_be_upgraded: bool | None = tg_field(default=None)
+    was_refunded: bool | None = tg_field(default=None)
+    convert_star_count: int | None = tg_field(default=None)
+    prepaid_upgrade_star_count: int | None = tg_field(default=None)
+    is_upgrade_separate: bool | None = tg_field(default=None)
+    unique_gift_number: int | None = tg_field(default=None)
 
     def parse_entity(self, entity: MessageEntity) -> str:
         """Returns the text in :attr:`text`
@@ -312,6 +207,7 @@ class OwnedGiftRegular(OwnedGift):
         return parse_message_entities(self.text, self.entities, types)
 
 
+@tg_dataclass()
 class OwnedGiftUnique(OwnedGift):
     """
     Describes a unique gift received and owned by a user or a chat.
@@ -341,58 +237,19 @@ class OwnedGiftUnique(OwnedGift):
 
     Attributes:
         type (:obj:`str`): Type of the owned gift, always :tg-const:`~telegram.OwnedGift.UNIQUE`.
-        gift (:class:`telegram.UniqueGift`): Information about the unique gift.
-        owned_gift_id (:obj:`str`): Optional. Unique identifier of the received gift for the
-            bot; for gifts received on behalf of business accounts only.
-        sender_user (:class:`telegram.User`): Optional. Sender of the gift if it is a known user.
-        send_date (:obj:`datetime.datetime`): Date the gift was sent as :class:`datetime.datetime`.
-            |datetime_localization|
-        is_saved (:obj:`bool`): Optional. :obj:`True`, if the gift is displayed on the account's
-            profile page; for gifts received on behalf of business accounts only.
-        can_be_transferred (:obj:`bool`): Optional. :obj:`True`, if the gift can be transferred to
-            another owner; for gifts received on behalf of business accounts only.
-        transfer_star_count (:obj:`int`): Optional. Number of Telegram Stars that must be paid
-            to transfer the gift; omitted if the bot cannot transfer the gift.
-        next_transfer_date (:obj:`datetime.datetime`): Optional. Date when the gift can be
-            transferred. If it's in the past, then the gift can be transferred now.
-            |datetime_localization|
-            .. versionadded:: 22.3
     """
 
-    __slots__ = (
-        "can_be_transferred",
-        "gift",
-        "is_saved",
-        "next_transfer_date",
-        "owned_gift_id",
-        "send_date",
-        "sender_user",
-        "transfer_star_count",
-    )
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=OwnedGift.UNIQUE)
 
-    def __init__(
-        self,
-        gift: UniqueGift,
-        send_date: dtm.datetime,
-        owned_gift_id: str | None = None,
-        sender_user: User | None = None,
-        is_saved: bool | None = None,
-        can_be_transferred: bool | None = None,
-        transfer_star_count: int | None = None,
-        next_transfer_date: dtm.datetime | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=OwnedGift.UNIQUE, api_kwargs=api_kwargs)
+    # Required
+    gift: UniqueGift = tg_field(compare=True)
+    send_date: dtm.datetime = tg_field(compare=True)
 
-        with self._unfrozen():
-            self.gift: UniqueGift = gift
-            self.send_date: dtm.datetime = send_date
-            self.owned_gift_id: str | None = owned_gift_id
-            self.sender_user: User | None = sender_user
-            self.is_saved: bool | None = is_saved
-            self.can_be_transferred: bool | None = can_be_transferred
-            self.transfer_star_count: int | None = transfer_star_count
-            self.next_transfer_date: dtm.datetime | None = next_transfer_date
-
-            self._id_attrs = (self.type, self.gift, self.send_date)
+    # Optional
+    owned_gift_id: str | None = tg_field(default=None)
+    sender_user: User | None = tg_field(default=None)
+    is_saved: bool | None = tg_field(default=None)
+    can_be_transferred: bool | None = tg_field(default=None)
+    transfer_star_count: int | None = tg_field(default=None)
+    next_transfer_date: dtm.datetime | None = tg_field(default=None)

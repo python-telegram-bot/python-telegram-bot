@@ -18,12 +18,12 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import asyncio
 import calendar
-import contextlib
 import datetime as dtm
 import logging
 import platform
 import re
 import time
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -39,12 +39,7 @@ from tests.auxil.envvars import GITHUB_ACTIONS, TEST_WITH_OPT_DEPS
 from tests.auxil.pytest_classes import make_bot
 from tests.auxil.slots import mro_slots
 
-if TEST_WITH_OPT_DEPS:
-    import pytz
-
-    UTC = pytz.utc
-else:
-    UTC = dtm.UTC
+pytestmark = pytest.mark.no_req
 
 
 class CustomContext(CallbackContext):
@@ -86,13 +81,6 @@ class TestJobQueue:
     job_time = 0
     received_error = None
 
-    @staticmethod
-    def normalize(datetime: dtm.datetime, timezone: dtm.tzinfo) -> dtm.datetime:
-        with contextlib.suppress(AttributeError):
-            return timezone.normalize(datetime)
-
-        return datetime
-
     async def test_repr(self, app):
         jq = JobQueue()
         jq.set_application(app)
@@ -122,6 +110,7 @@ class TestJobQueue:
 
         tz_app = ApplicationBuilder().defaults(Defaults(tzinfo=timezone)).token(bot.token).build()
         assert tz_app.job_queue.scheduler_configuration["timezone"] is timezone
+        assert tz_app.job_queue.scheduler.timezone is timezone
 
     async def job_run_once(self, context):
         if (
@@ -182,8 +171,6 @@ class TestJobQueue:
 
     async def test_run_once_timezone(self, job_queue, timezone):
         """Test the correct handling of aware datetimes"""
-        # we're parametrizing this with two different UTC offsets to exclude the possibility
-        # of an xpass when the test is run in a timezone with the same UTC offset
         when = dtm.datetime.now(timezone)
         job_queue.run_once(self.job_run_once, when)
         await asyncio.sleep(0.1)
@@ -279,6 +266,15 @@ class TestJobQueue:
     async def test_run_repeating_last_before_first(self, job_queue):
         with pytest.raises(ValueError, match="'last' must not be before 'first'!"):
             job_queue.run_repeating(self.job_run_once, 0.5, first=1, last=0.5)
+
+    def test_run_repeating_repeated_hour(self, job_queue):
+        berlin = ZoneInfo("Europe/Berlin")
+        first = dtm.datetime(2024, 10, 27, 2, 45, tzinfo=berlin)
+        last = dtm.datetime(2024, 10, 27, 2, 15, tzinfo=berlin, fold=1)
+        # The second 02:15 occurs after the first 02:45.
+        job_queue.run_repeating(self.job_run_once, 60, first=first, last=last)
+        with pytest.raises(ValueError, match="'last' must not be before 'first'!"):
+            job_queue.run_repeating(self.job_run_once, 60, first=last, last=first)
 
     async def test_run_repeating_timedelta(self, job_queue):
         job_queue.run_repeating(self.job_run_once, dtm.timedelta(seconds=0.1))
@@ -383,9 +379,38 @@ class TestJobQueue:
         await asyncio.sleep(0.6)
         assert pytest.approx(self.job_time) == expected_time
 
+    @pytest.mark.parametrize(
+        ("day", "when"),
+        [
+            (27, 3600),
+            (27, dtm.timedelta(hours=1)),
+            (27, dtm.time(2, 30, fold=1)),
+            (26, dtm.time(2, 30, fold=1)),
+        ],
+    )
+    def test_run_once_repeated_hour(self, monkeypatch, day, when):
+        berlin = ZoneInfo("Europe/Berlin")
+        # Start at 02:30 CEST on the day of the transition or the day before.
+        now = dtm.datetime(2024, 10, day, 0, 30, tzinfo=dtm.UTC)
+
+        class FixedDatetime(dtm.datetime):
+            # Python 3.11 drops fold when combine constructs a datetime subclass.
+            combine = dtm.datetime.combine
+
+            @classmethod
+            def now(cls, tz=None):
+                return now.astimezone(tz)
+
+        queue = JobQueue()
+        queue.scheduler.configure(timezone=berlin)
+        monkeypatch.setattr(dtm, "datetime", FixedDatetime)
+        result = queue.run_once(self.job_run_once, when).job.trigger.run_date
+        assert result.tzinfo is berlin
+        assert result.astimezone(dtm.UTC) == dtm.datetime(2024, 10, 27, 1, 30, tzinfo=dtm.UTC)
+
     async def test_time_unit_dt_datetime(self, job_queue):
         # Testing running at a specific datetime
-        delta, now = dtm.timedelta(seconds=0.5), dtm.datetime.now(UTC)
+        delta, now = dtm.timedelta(seconds=0.5), dtm.datetime.now(dtm.UTC)
         when = now + delta
         expected_time = when.timestamp()
 
@@ -395,7 +420,7 @@ class TestJobQueue:
 
     async def test_time_unit_dt_time_today(self, job_queue):
         # Testing running at a specific time today
-        delta, now = 0.5, dtm.datetime.now(UTC)
+        delta, now = 0.5, dtm.datetime.now(dtm.UTC)
         expected_time = now + dtm.timedelta(seconds=delta)
         when = expected_time.time()
         expected_time = expected_time.timestamp()
@@ -407,7 +432,7 @@ class TestJobQueue:
     async def test_time_unit_dt_time_tomorrow(self, job_queue):
         # Testing running at a specific time that has passed today. Since we can't wait a day, we
         # test if the job's next scheduled execution time has been calculated correctly
-        delta, now = -2, dtm.datetime.now(UTC)
+        delta, now = -2, dtm.datetime.now(dtm.UTC)
         when = (now + dtm.timedelta(seconds=delta)).time()
         expected_time = (now + dtm.timedelta(seconds=delta, days=1)).timestamp()
 
@@ -427,7 +452,7 @@ class TestJobQueue:
         assert self.job_time == pytest.approx(expected_time)
 
     async def test_run_daily(self, job_queue):
-        delta, now = 1, dtm.datetime.now(UTC)
+        delta, now = 1, dtm.datetime.now(dtm.UTC)
         time_of_day = (now + dtm.timedelta(seconds=delta)).time()
         expected_reschedule_time = (now + dtm.timedelta(seconds=delta, days=1)).timestamp()
 
@@ -435,11 +460,11 @@ class TestJobQueue:
         await asyncio.sleep(delta + 0.1)
         assert self.result == 1
         scheduled_time = job_queue.jobs()[0].next_t.timestamp()
-        assert scheduled_time == pytest.approx(expected_reschedule_time)
+        assert scheduled_time == pytest.approx(expected_reschedule_time, abs=1)
 
     @pytest.mark.parametrize("weekday", [0, 1, 2, 3, 4, 5, 6])
     async def test_run_daily_days_of_week(self, job_queue, weekday):
-        delta, now = 1, dtm.datetime.now(UTC)
+        delta, now = 1, dtm.datetime.now(dtm.UTC)
         time_of_day = (now + dtm.timedelta(seconds=delta)).time()
         # offset in days until next weekday
         offset = (weekday + 6 - now.weekday()) % 7
@@ -449,12 +474,12 @@ class TestJobQueue:
         job_queue.run_daily(self.job_run_once, time_of_day, days=[weekday])
         await asyncio.sleep(delta + 0.1)
         scheduled_time = job_queue.jobs()[0].next_t.timestamp()
-        assert scheduled_time == pytest.approx(expected_reschedule_time)
+        assert scheduled_time == pytest.approx(expected_reschedule_time, abs=1)
 
     async def test_run_monthly(self, job_queue, timezone):
         delta, now = 1, dtm.datetime.now(timezone)
         expected_reschedule_time = now + dtm.timedelta(seconds=delta)
-        time_of_day = expected_reschedule_time.time().replace(tzinfo=timezone)
+        time_of_day = expected_reschedule_time.timetz()
 
         day = now.day
         this_months_days = calendar.monthrange(now.year, now.month)[1]
@@ -467,41 +492,29 @@ class TestJobQueue:
         if day > next_months_days:
             expected_reschedule_time += dtm.timedelta(next_months_days)
 
-        expected_reschedule_time = self.normalize(expected_reschedule_time, timezone)
-        # Adjust the hour for the special case that between now and next month a DST switch happens
-        expected_reschedule_time += dtm.timedelta(
-            hours=time_of_day.hour - expected_reschedule_time.hour
-        )
         expected_reschedule_time = expected_reschedule_time.timestamp()
 
         job_queue.run_monthly(self.job_run_once, time_of_day, day)
         await asyncio.sleep(delta + 0.1)
         assert self.result == 1
         scheduled_time = job_queue.jobs()[0].next_t.timestamp()
-        assert scheduled_time == pytest.approx(expected_reschedule_time, rel=1e-3)
+        assert scheduled_time == pytest.approx(expected_reschedule_time, abs=1)
 
     async def test_run_monthly_non_strict_day(self, job_queue, timezone):
         delta, now = 1, dtm.datetime.now(timezone)
         expected_reschedule_time = now + dtm.timedelta(seconds=delta)
-        time_of_day = expected_reschedule_time.time().replace(tzinfo=timezone)
+        time_of_day = expected_reschedule_time.timetz()
 
         expected_reschedule_time += dtm.timedelta(
             calendar.monthrange(now.year, now.month)[1]
         ) - dtm.timedelta(days=now.day)
-        # Adjust the hour for the special case that between now & end of month a DST switch happens
-        expected_reschedule_time = self.normalize(expected_reschedule_time, timezone)
-        expected_reschedule_time += dtm.timedelta(
-            hours=time_of_day.hour - expected_reschedule_time.hour
-        )
         expected_reschedule_time = expected_reschedule_time.timestamp()
 
         job_queue.run_monthly(self.job_run_once, time_of_day, -1)
         scheduled_time = job_queue.jobs()[0].next_t.timestamp()
-        assert scheduled_time == pytest.approx(expected_reschedule_time)
+        assert scheduled_time == pytest.approx(expected_reschedule_time, abs=1)
 
     async def test_default_tzinfo(self, tz_bot):
-        # we're parametrizing this with two different UTC offsets to exclude the possibility
-        # of an xpass when the test is run in a timezone with the same UTC offset
         app = ApplicationBuilder().bot(tz_bot).build()
         jq = app.job_queue
         await jq.start()

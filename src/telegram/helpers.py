@@ -98,7 +98,7 @@ def mention_markdown(user_id: int | str, name: str, version: MarkdownVersion = 1
     Args:
         user_id (:obj:`int`): The user's id which you want to mention.
         name (:obj:`str`): The name the mention is showing.
-        version (:obj:`int` | :obj:`str`): Use to specify the version of Telegram's Markdown.
+        version (:obj:`int`): Use to specify the version of Telegram's Markdown.
             Either ``1`` or ``2``. Defaults to ``1``.
 
     Returns:

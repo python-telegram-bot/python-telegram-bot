@@ -21,13 +21,12 @@ import datetime as dtm
 import pytest
 
 from telegram import Bot, File, FileCredentials, PassportElementError, PassportFile
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from tests.auxil.bot_method_checks import (
     check_defaults_handling,
     check_shortcut_call,
     check_shortcut_signature,
 )
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="class")
@@ -46,16 +45,10 @@ class PassportFileTestBase:
     file_id = "data"
     file_unique_id = "adc3145fd2e84d95b64d68eaa22aa33e"
     file_size = 50
-    file_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    file_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestPassportFileWithoutRequest(PassportFileTestBase):
-    def test_slot_behaviour(self, passport_file):
-        inst = passport_file
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self, passport_file):
         assert passport_file.file_id == self.file_id
         assert passport_file.file_unique_id == self.file_unique_id
@@ -83,13 +76,9 @@ class TestPassportFileWithoutRequest(PassportFileTestBase):
         pf_raw = PassportFile.de_json(json_dict, raw_bot)
         pf_tz = PassportFile.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        date_offset = pf_tz.file_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(pf_tz.file_date.replace(tzinfo=None))
-
-        assert pf_raw.file_date.tzinfo == UTC
-        assert pf.file_date.tzinfo == UTC
-        assert date_offset == tz_bot_offset
+        assert pf_raw.file_date.tzinfo is dtm.UTC
+        assert pf.file_date.tzinfo is dtm.UTC
+        assert pf_tz.file_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_de_json_decrypted(self, offline_bot):
         json_dict = {
@@ -141,4 +130,4 @@ class TestPassportFileWithoutRequest(PassportFileTestBase):
         assert await check_defaults_handling(passport_file.get_file, passport_file.get_bot())
 
         monkeypatch.setattr(passport_file.get_bot(), "get_file", make_assertion)
-        assert (await passport_file.get_file()).file_id == "True"
+        assert (await passport_file.get_file()).file_id is True

@@ -142,7 +142,6 @@ import sys
 from enum import Enum
 from typing import Final, NamedTuple
 
-from telegram._utils.datetime import UTC
 from telegram._utils.enum import FloatEnum, IntEnum, StringEnum
 
 
@@ -203,7 +202,7 @@ SUPPORTED_WEBHOOK_PORTS: Final[list[int]] = [443, 80, 88, 8443]
 #  and :class:`telegram.ChecklistTask`.
 #:
 #: .. versionadded:: 20.8
-ZERO_DATE: Final[dtm.datetime] = dtm.datetime(1970, 1, 1, tzinfo=UTC)
+ZERO_DATE: Final[dtm.datetime] = dtm.datetime(1970, 1, 1, tzinfo=dtm.UTC)
 
 
 class AccentColor(Enum):
@@ -788,12 +787,12 @@ class BusinessLimit(IntEnum):
       :meth:`telegram.Bot.get_user_gifts`.
     """
     MIN_STAR_COUNT = 1
-    """:obj:`int`: Minimum number of Telegram Stars to be transfered. Relevant for
+    """:obj:`int`: Minimum number of Telegram Stars to be transferred. Relevant for
     :paramref:`~telegram.Bot.transfer_business_account_stars.star_count` of
     :meth:`telegram.Bot.transfer_business_account_stars`.
     """
     MAX_STAR_COUNT = 10000
-    """:obj:`int`: Maximum number of Telegram Stars to be transfered. Relevant for
+    """:obj:`int`: Maximum number of Telegram Stars to be transferred. Relevant for
     :paramref:`~telegram.Bot.transfer_business_account_stars.star_count` of
     :meth:`telegram.Bot.transfer_business_account_stars`.
     """
@@ -3610,7 +3609,7 @@ class UniqueGiftInfoOrigin(StringEnum):
     .. versionadded:: 22.3
     """
     TRANSFER = "transfer"
-    """:obj:`str` gift transfered"""
+    """:obj:`str` gift transferred"""
     UPGRADE = "upgrade"
     """:obj:`str` gift upgraded"""
 
@@ -3834,7 +3833,7 @@ class InvoiceLimit(IntEnum):
     .. versionadded:: 21.8
     """
     SUBSCRIPTION_MAX_PRICE = 10000
-    """:obj:`int`: The maximum price of a subscription created wtih
+    """:obj:`int`: The maximum price of a subscription created with
     :meth:`telegram.Bot.create_invoice_link`.
 
     .. versionadded:: 21.9

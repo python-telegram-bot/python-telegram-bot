@@ -1,0 +1,5 @@
+bugfixes = "Fixed importing Telegram classes on Python 3.15 without ``typing_extensions`` installed by importing ``dataclass_transform`` from ``typing``."
+[[pull_requests]]
+uid = "5447"
+author_uids = ["Pranavv-dev"]
+closes_threads = []

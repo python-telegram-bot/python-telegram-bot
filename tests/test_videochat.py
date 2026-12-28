@@ -27,9 +27,8 @@ from telegram import (
     VideoChatScheduled,
     VideoChatStarted,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.warnings import PTBDeprecationWarning
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -43,12 +42,6 @@ def user2():
 
 
 class TestVideoChatStartedWithoutRequest:
-    def test_slot_behaviour(self):
-        action = VideoChatStarted()
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json(self):
         video_chat_started = VideoChatStarted.de_json({}, None)
         assert video_chat_started.api_kwargs == {}
@@ -59,15 +52,15 @@ class TestVideoChatStartedWithoutRequest:
         video_chat_dict = video_chat_started.to_dict()
         assert video_chat_dict == {}
 
+    def test_equality(self):
+        first = VideoChatStarted()
+        second = VideoChatStarted()
+        assert first == second
+        assert hash(first) == hash(second)
+
 
 class TestVideoChatEndedWithoutRequest:
     duration = dtm.timedelta(seconds=100)
-
-    def test_slot_behaviour(self):
-        action = VideoChatEnded(8)
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
 
     def test_de_json(self):
         json_dict = {"duration": int(self.duration.total_seconds())}
@@ -123,12 +116,6 @@ class TestVideoChatEndedWithoutRequest:
 
 
 class TestVideoChatParticipantsInvitedWithoutRequest:
-    def test_slot_behaviour(self, user1):
-        action = VideoChatParticipantsInvited([user1])
-        for attr in action.__slots__:
-            assert getattr(action, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(action)) == len(set(mro_slots(action))), "duplicate slot"
-
     def test_de_json(self, user1, user2, offline_bot):
         json_data = {"users": [user1.to_dict(), user2.to_dict()]}
         video_chat_participants = VideoChatParticipantsInvited.de_json(json_data, offline_bot)
@@ -176,12 +163,6 @@ class TestVideoChatParticipantsInvitedWithoutRequest:
 class TestVideoChatScheduledWithoutRequest:
     start_date = dtm.datetime.now(dtm.UTC)
 
-    def test_slot_behaviour(self):
-        inst = VideoChatScheduled(self.start_date)
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self):
         assert VideoChatScheduled(self.start_date).start_date == self.start_date
 
@@ -199,15 +180,9 @@ class TestVideoChatScheduledWithoutRequest:
         videochat_bot = VideoChatScheduled.de_json(json_dict, offline_bot)
         videochat_tz = VideoChatScheduled.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        videochat_offset = videochat_tz.start_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            videochat_tz.start_date.replace(tzinfo=None)
-        )
-
-        assert videochat_raw.start_date.tzinfo == UTC
-        assert videochat_bot.start_date.tzinfo == UTC
-        assert videochat_offset == tz_bot_offset
+        assert videochat_raw.start_date.tzinfo is dtm.UTC
+        assert videochat_bot.start_date.tzinfo is dtm.UTC
+        assert videochat_tz.start_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self):
         video_chat_scheduled = VideoChatScheduled(self.start_date)

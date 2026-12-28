@@ -19,26 +19,25 @@
 """This module contains objects that represent paid media in Telegram."""
 
 import datetime as dtm
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, ClassVar, Final
+from typing import TYPE_CHECKING, ClassVar
 
 from telegram import constants
 from telegram._files.livephoto import LivePhoto
 from telegram._files.video import Video
 from telegram._telegramobject import TelegramObject
-from telegram._utils import enum
 from telegram._utils.argumentparsing import (
+    int_to_timedelta,
     parse_sequence_arg,
-    to_timedelta,
 )
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.datetime import get_timedelta_value
-from telegram._utils.types import JSONDict, TimePeriod
 
 if TYPE_CHECKING:
     from telegram._files.photosize import PhotoSize
     from telegram._user import User
 
 
+@tg_dataclass()
 class PaidMedia(TelegramObject):
     """Describes the paid media added to a message. Currently, it can be one of:
 
@@ -53,12 +52,7 @@ class PaidMedia(TelegramObject):
 
     Args:
         type (:obj:`str`): Type of the paid media.
-
-    Attributes:
-        type (:obj:`str`): Type of the paid media.
     """
-
-    __slots__ = ("type",)
 
     __DE_JSON_DISPATCH__: ClassVar[tuple[str, dict[str, str]] | None] = (
         "type",
@@ -70,28 +64,19 @@ class PaidMedia(TelegramObject):
         },
     )
 
-    PREVIEW: Final[str] = constants.PaidMediaType.PREVIEW
+    PREVIEW: ClassVar[str] = constants.PaidMediaType.PREVIEW
     """:const:`telegram.constants.PaidMediaType.PREVIEW`"""
-    PHOTO: Final[str] = constants.PaidMediaType.PHOTO
+    PHOTO: ClassVar[str] = constants.PaidMediaType.PHOTO
     """:const:`telegram.constants.PaidMediaType.PHOTO`"""
-    VIDEO: Final[str] = constants.PaidMediaType.VIDEO
+    VIDEO: ClassVar[str] = constants.PaidMediaType.VIDEO
     """:const:`telegram.constants.PaidMediaType.VIDEO`"""
-    LIVE_PHOTO: Final[str] = constants.PaidMediaType.LIVE_PHOTO
+    LIVE_PHOTO: ClassVar[str] = constants.PaidMediaType.LIVE_PHOTO
     """:const:`telegram.constants.PaidMediaType.LIVE_PHOTO`"""
 
-    def __init__(
-        self,
-        type: str,  # pylint: disable=redefined-builtin
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        self.type: str = enum.get_member(constants.PaidMediaType, type, type)
-
-        self._id_attrs = (self.type,)
-        self._freeze()
+    type: str = tg_field(compare=True, enum=constants.PaidMediaType)
 
 
+@tg_dataclass()
 class PaidMediaPreview(PaidMedia):
     """The paid media isn't available before the payment.
 
@@ -106,7 +91,6 @@ class PaidMediaPreview(PaidMedia):
        equality comparison now considers integer durations and equivalent timedeltas as equal.
 
     Args:
-        type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.PREVIEW`.
         width (:obj:`int`, optional): Media width as defined by the sender.
         height (:obj:`int`, optional): Media height as defined by the sender.
         duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of the media in
@@ -117,8 +101,6 @@ class PaidMediaPreview(PaidMedia):
 
     Attributes:
         type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.PREVIEW`.
-        width (:obj:`int`): Optional. Media width as defined by the sender.
-        height (:obj:`int`): Optional. Media height as defined by the sender.
         duration (:obj:`int` | :class:`datetime.timedelta`): Optional. Duration of the media in
             seconds as defined by the sender.
 
@@ -126,30 +108,21 @@ class PaidMediaPreview(PaidMedia):
                 |time-period-int-deprecated|
     """
 
-    __slots__ = ("_duration", "height", "width")
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=PaidMedia.PREVIEW)
 
-    def __init__(
-        self,
-        width: int | None = None,
-        height: int | None = None,
-        duration: TimePeriod | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=PaidMedia.PREVIEW, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.width: int | None = width
-            self.height: int | None = height
-            self._duration: dtm.timedelta | None = to_timedelta(duration)
-
-            self._id_attrs = (self.type, self.width, self.height, self._duration)
+    width: int | None = tg_field(compare=True, default=None)
+    height: int | None = tg_field(compare=True, default=None)
+    _duration: dtm.timedelta | None = tg_field(
+        compare=True, alias="duration", default=None, converter=int_to_timedelta
+    )
 
     @property
     def duration(self) -> int | dtm.timedelta | None:
         return get_timedelta_value(self._duration, attribute="duration")
 
 
+@tg_dataclass()
 class PaidMediaPhoto(PaidMedia):
     """
     The paid media is a photo.
@@ -160,30 +133,19 @@ class PaidMediaPhoto(PaidMedia):
     .. versionadded:: 21.4
 
     Args:
-        type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.PHOTO`.
         photo (Sequence[:class:`telegram.PhotoSize`]): The photo.
 
     Attributes:
         type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.PHOTO`.
-        photo (tuple[:class:`telegram.PhotoSize`]): The photo.
     """
 
-    __slots__ = ("photo",)
+    # Attribute only (init=False)
+    type: str = tg_field(compare=True, init=False, default=PaidMedia.PHOTO)
 
-    def __init__(
-        self,
-        photo: Sequence["PhotoSize"],
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=PaidMedia.PHOTO, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.photo: tuple[PhotoSize, ...] = parse_sequence_arg(photo)
-
-            self._id_attrs = (self.type, self.photo)
+    photo: tuple["PhotoSize", ...] = tg_field(compare=True, converter=parse_sequence_arg)
 
 
+@tg_dataclass()
 class PaidMediaVideo(PaidMedia):
     """
     The paid media is a video.
@@ -194,30 +156,19 @@ class PaidMediaVideo(PaidMedia):
     .. versionadded:: 21.4
 
     Args:
-        type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.VIDEO`.
         video (:class:`telegram.Video`): The video.
 
     Attributes:
         type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.VIDEO`.
-        video (:class:`telegram.Video`): The video.
     """
 
-    __slots__ = ("video",)
+    # Attribute only (init=False)
+    type: str = tg_field(compare=True, init=False, default=PaidMedia.VIDEO)
 
-    def __init__(
-        self,
-        video: Video,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=PaidMedia.VIDEO, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.video: Video = video
-
-            self._id_attrs = (self.type, self.video)
+    video: Video = tg_field(compare=True)
 
 
+@tg_dataclass()
 class PaidMediaLivePhoto(PaidMedia):
     """
     The paid media is a live photo.
@@ -228,7 +179,6 @@ class PaidMediaLivePhoto(PaidMedia):
     .. versionadded:: 22.8
 
     Args:
-        type (:obj:`str`): Type of the paid media, always :tg-const:`telegram.PaidMedia.LIVE_PHOTO`
         live_photo (:class:`telegram.LivePhoto`): The photo.
 
     Attributes:
@@ -237,21 +187,13 @@ class PaidMediaLivePhoto(PaidMedia):
 
     """
 
-    __slots__ = ("live_photo",)
+    # Attribute only (init=False)
+    type: str = tg_field(compare=True, init=False, default=PaidMedia.LIVE_PHOTO)
 
-    def __init__(
-        self,
-        live_photo: LivePhoto,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(type=PaidMedia.LIVE_PHOTO, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.live_photo: LivePhoto = live_photo
-            self._id_attrs = (self.type, self.live_photo)
+    live_photo: LivePhoto = tg_field(compare=True)
 
 
+@tg_dataclass()
 class PaidMediaInfo(TelegramObject):
     """
     Describes the paid media added to a message.
@@ -265,30 +207,13 @@ class PaidMediaInfo(TelegramObject):
         star_count (:obj:`int`): The number of Telegram Stars that must be paid to buy access to
             the media.
         paid_media (Sequence[:class:`telegram.PaidMedia`]): Information about the paid media.
-
-    Attributes:
-        star_count (:obj:`int`): The number of Telegram Stars that must be paid to buy access to
-            the media.
-        paid_media (tuple[:class:`telegram.PaidMedia`]): Information about the paid media.
     """
 
-    __slots__ = ("paid_media", "star_count")
-
-    def __init__(
-        self,
-        star_count: int,
-        paid_media: Sequence[PaidMedia],
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        self.star_count: int = star_count
-        self.paid_media: tuple[PaidMedia, ...] = parse_sequence_arg(paid_media)
-
-        self._id_attrs = (self.star_count, self.paid_media)
-        self._freeze()
+    star_count: int = tg_field(compare=True)
+    paid_media: tuple[PaidMedia, ...] = tg_field(compare=True, converter=parse_sequence_arg)
 
 
+@tg_dataclass()
 class PaidMediaPurchased(TelegramObject):
     """This object contains information about a paid media purchase.
 
@@ -303,24 +228,7 @@ class PaidMediaPurchased(TelegramObject):
     Args:
         from_user (:class:`telegram.User`): User who purchased the media.
         paid_media_payload (:obj:`str`): Bot-specified paid media payload.
-
-    Attributes:
-        from_user (:class:`telegram.User`): User who purchased the media.
-        paid_media_payload (:obj:`str`): Bot-specified paid media payload.
     """
 
-    __slots__ = ("from_user", "paid_media_payload")
-
-    def __init__(
-        self,
-        from_user: "User",
-        paid_media_payload: str,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        self.from_user: User = from_user
-        self.paid_media_payload: str = paid_media_payload
-
-        self._id_attrs = (self.from_user, self.paid_media_payload)
-        self._freeze()
+    from_user: "User" = tg_field(compare=True)
+    paid_media_payload: str = tg_field(compare=True)

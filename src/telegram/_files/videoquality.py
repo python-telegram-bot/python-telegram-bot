@@ -19,9 +19,10 @@
 """This module contains an object that represents a Telegram VideoQuality."""
 
 from telegram._files._basemedium import _BaseMedium
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class VideoQuality(_BaseMedium):
     """This object represents a video file of a specific quality.
 
@@ -41,42 +42,11 @@ class VideoQuality(_BaseMedium):
         codec (:obj:`str`): Codec that was used to encode the video,
             for example, ``h264``, ``h265``, or ``av01``
         file_size (:obj:`int`, optional):  File size in bytes.
-
-    Attributes:
-        file_id (:obj:`str`): Identifier for this file, which can be used
-            to download or reuse the file.
-        file_unique_id (:obj:`str`): Unique identifier for this file, which
-            is supposed to be the same over time and for different bots.
-            Can't be used to download or reuse the file.
-        width (:obj:`int`): Video width.
-        height (:obj:`int`): Video height.
-        codec (:obj:`str`): Codec that was used to encode the video,
-            for example, ``h264``, ``h265``, or ``av01``
-        file_size (:obj:`int`): Optional. File size in bytes.
-
     """
 
-    __slots__ = ("codec", "height", "width")
-
-    def __init__(
-        self,
-        file_id: str,
-        file_unique_id: str,
-        width: int,
-        height: int,
-        codec: str,
-        file_size: int | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(
-            file_id=file_id,
-            file_unique_id=file_unique_id,
-            file_size=file_size,
-            api_kwargs=api_kwargs,
-        )
-        with self._unfrozen():
-            # Required
-            self.width: int = width
-            self.height: int = height
-            self.codec: str = codec
+    # Required
+    width: int = tg_field()
+    height: int = tg_field()
+    codec: str = tg_field()
+    # Optional
+    file_size: int | None = tg_field(default=None)

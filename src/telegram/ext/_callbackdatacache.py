@@ -58,10 +58,6 @@ class InvalidCallbackData(TelegramError):
     Args:
         callback_data (:obj:`int`, optional): The button data of which the callback data could not
             be found.
-
-    Attributes:
-        callback_data (:obj:`int`): Optional. The button data of which the callback data could not
-            be found.
     """
 
     __slots__ = ("callback_data",)
@@ -142,15 +138,10 @@ class CallbackDataCache:
         bot (:class:`telegram.ext.ExtBot`): The bot this cache is for.
         maxsize (:obj:`int`, optional): Maximum number of items in each of the internal mappings.
             Defaults to ``1024``.
-
         persistent_data (tuple[list[tuple[:obj:`str`, :obj:`float`, \
         dict[:obj:`str`, :class:`object`]]], dict[:obj:`str`, :obj:`str`]], optional): \
         Data to initialize the cache with, as returned by \
         :meth:`telegram.ext.BasePersistence.get_callback_data`.
-
-    Attributes:
-        bot (:class:`telegram.ext.ExtBot`): The bot this cache is for.
-
     """
 
     __slots__ = ("_callback_queries", "_keyboard_data", "_maxsize", "bot")
@@ -258,7 +249,7 @@ class CallbackDataCache:
             return reply_markup
 
         self._keyboard_data[keyboard_uuid] = keyboard_data
-        return InlineKeyboardMarkup(buttons)
+        return InlineKeyboardMarkup(buttons)  # type: ignore[arg-type]
 
     @staticmethod
     def __put_button(callback_data: object, keyboard_data: _KeyboardData) -> str:
@@ -390,8 +381,7 @@ class CallbackDataCache:
 
             # Get the cached callback data for the CallbackQuery
             keyboard_uuid, button_data = self.__get_keyboard_uuid_and_button_data(data)
-            with callback_query._unfrozen():
-                callback_query.data = button_data  # type: ignore[assignment]
+            callback_query._set("data", button_data)
 
             # Map the callback queries ID to the keyboards UUID for later use
             if not mapped and not isinstance(button_data, InvalidCallbackData):

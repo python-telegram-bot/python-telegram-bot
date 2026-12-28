@@ -18,12 +18,14 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains the class which represents a Telegram ChatAdministratorRights."""
 
+import dataclasses
 from typing import Self
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class ChatAdministratorRights(TelegramObject):
     """Represents the rights of an administrator in a chat.
 
@@ -116,150 +118,27 @@ class ChatAdministratorRights(TelegramObject):
             value of :attr:`can_pin_messages`.
 
             .. versionadded:: 22.7
-
-    Attributes:
-        is_anonymous (:obj:`bool`): :obj:`True`, if the user's presence in the chat is hidden.
-        can_manage_chat (:obj:`bool`): :obj:`True`, if the administrator can access the chat event
-            log, get boost list, see hidden supergroup and channel members, report spam messages
-            and ignore slow mode. Implied by any other administrator privilege.
-        can_delete_messages (:obj:`bool`): :obj:`True`, if the administrator can delete messages of
-            other users.
-        can_manage_video_chats (:obj:`bool`): :obj:`True`, if the administrator can manage video
-            chats.
-        can_restrict_members (:obj:`bool`): :obj:`True`, if the administrator can restrict, ban or
-            unban chat members, or access supergroup statistics.
-        can_promote_members (:obj:`bool`): :obj:`True`, if the administrator can add new
-            administrators with a subset of their own privileges or demote administrators that he
-            has promoted, directly or indirectly (promoted by administrators that were appointed by
-            the user.)
-        can_change_info (:obj:`bool`): :obj:`True`, if the user is allowed to change the chat title
-            ,photo and other settings.
-        can_invite_users (:obj:`bool`): :obj:`True`, if the user is allowed to invite new users to
-            the chat.
-        can_post_messages (:obj:`bool`): Optional. :obj:`True`, if the administrator can post
-            messages in the channel, or access channel statistics; for channels only.
-        can_edit_messages (:obj:`bool`): Optional. :obj:`True`, if the administrator can edit
-            messages of other users and can pin messages; for channels only.
-        can_pin_messages (:obj:`bool`): Optional. :obj:`True`, if the user is allowed to pin
-            messages; for groups and supergroups only.
-        can_post_stories (:obj:`bool`): :obj:`True`, if the administrator can post
-            stories to the chat.
-
-            .. versionadded:: 20.6
-            .. versionchanged:: 21.0
-                |non_optional_story_argument|
-        can_edit_stories (:obj:`bool`): :obj:`True`, if the administrator can edit stories posted
-            by other users, post stories to the chat page, pin chat stories, and access the chat's
-            story archive
-
-            .. versionadded:: 20.6
-            .. versionchanged:: 21.0
-                |non_optional_story_argument|
-        can_delete_stories (:obj:`bool`): :obj:`True`, if the administrator can delete
-            stories posted by other users.
-
-            .. versionadded:: 20.6
-            .. versionchanged:: 21.0
-                |non_optional_story_argument|
-        can_manage_topics (:obj:`bool`): Optional. :obj:`True`, if the user is allowed
-            to create, rename, close, and reopen forum topics; for supergroups only.
-
-            .. versionadded:: 20.0
-        can_manage_direct_messages (:obj:`bool`): Optional. :obj:`True`, if the administrator can
-            manage direct messages of the channel and decline suggested posts; for channels only.
-
-            .. versionadded:: 22.4
-        can_manage_tags (:obj:`bool`): Optional. :obj:`True`, if the administrator can edit the
-            tags of regular members; for groups and supergroups only. If omitted defaults to the
-            value of :attr:`can_pin_messages`.
-
-            .. versionadded:: 22.7
     """
 
-    __slots__ = (
-        "can_change_info",
-        "can_delete_messages",
-        "can_delete_stories",
-        "can_edit_messages",
-        "can_edit_stories",
-        "can_invite_users",
-        "can_manage_chat",
-        "can_manage_direct_messages",
-        "can_manage_tags",
-        "can_manage_topics",
-        "can_manage_video_chats",
-        "can_pin_messages",
-        "can_post_messages",
-        "can_post_stories",
-        "can_promote_members",
-        "can_restrict_members",
-        "is_anonymous",
-    )
-
-    def __init__(
-        self,
-        is_anonymous: bool,
-        can_manage_chat: bool,
-        can_delete_messages: bool,
-        can_manage_video_chats: bool,
-        can_restrict_members: bool,
-        can_promote_members: bool,
-        can_change_info: bool,
-        can_invite_users: bool,
-        can_post_stories: bool,
-        can_edit_stories: bool,
-        can_delete_stories: bool,
-        can_post_messages: bool | None = None,
-        can_edit_messages: bool | None = None,
-        can_pin_messages: bool | None = None,
-        can_manage_topics: bool | None = None,
-        can_manage_direct_messages: bool | None = None,
-        can_manage_tags: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ) -> None:
-        super().__init__(api_kwargs=api_kwargs)
-        # Required
-        self.is_anonymous: bool = is_anonymous
-        self.can_manage_chat: bool = can_manage_chat
-        self.can_delete_messages: bool = can_delete_messages
-        self.can_manage_video_chats: bool = can_manage_video_chats
-        self.can_restrict_members: bool = can_restrict_members
-        self.can_promote_members: bool = can_promote_members
-        self.can_change_info: bool = can_change_info
-        self.can_invite_users: bool = can_invite_users
-        self.can_post_stories: bool = can_post_stories
-        self.can_edit_stories: bool = can_edit_stories
-        self.can_delete_stories: bool = can_delete_stories
-        # Optionals
-        self.can_post_messages: bool | None = can_post_messages
-        self.can_edit_messages: bool | None = can_edit_messages
-        self.can_pin_messages: bool | None = can_pin_messages
-        self.can_manage_topics: bool | None = can_manage_topics
-        self.can_manage_direct_messages: bool | None = can_manage_direct_messages
-        self.can_manage_tags: bool | None = can_manage_tags
-
-        self._id_attrs = (
-            self.is_anonymous,
-            self.can_manage_chat,
-            self.can_delete_messages,
-            self.can_manage_video_chats,
-            self.can_restrict_members,
-            self.can_promote_members,
-            self.can_change_info,
-            self.can_invite_users,
-            self.can_post_messages,
-            self.can_edit_messages,
-            self.can_pin_messages,
-            self.can_manage_topics,
-            self.can_post_stories,
-            self.can_edit_stories,
-            self.can_delete_stories,
-            self.can_manage_direct_messages,
-            self.can_manage_tags,
-        )
-
-        self._freeze()
+    # Required
+    is_anonymous: bool = tg_field(compare=True)
+    can_manage_chat: bool = tg_field(compare=True)
+    can_delete_messages: bool = tg_field(compare=True)
+    can_manage_video_chats: bool = tg_field(compare=True)
+    can_restrict_members: bool = tg_field(compare=True)
+    can_promote_members: bool = tg_field(compare=True)
+    can_change_info: bool = tg_field(compare=True)
+    can_invite_users: bool = tg_field(compare=True)
+    can_post_stories: bool = tg_field(compare=True)
+    can_edit_stories: bool = tg_field(compare=True)
+    can_delete_stories: bool = tg_field(compare=True)
+    # Optionals
+    can_post_messages: bool | None = tg_field(compare=True, default=None)
+    can_edit_messages: bool | None = tg_field(compare=True, default=None)
+    can_pin_messages: bool | None = tg_field(compare=True, default=None)
+    can_manage_topics: bool | None = tg_field(compare=True, default=None)
+    can_manage_direct_messages: bool | None = tg_field(compare=True, default=None)
+    can_manage_tags: bool | None = tg_field(compare=True, default=None)
 
     @classmethod
     def all_rights(cls) -> Self:
@@ -270,7 +149,9 @@ class ChatAdministratorRights(TelegramObject):
 
         .. versionadded:: 20.0
         """
-        return cls(*(True,) * len(cls.__slots__))
+        return cls(
+            *(True for field in dataclasses.fields(cls) if field.init and not field.kw_only)
+        )
 
     @classmethod
     def no_rights(cls) -> Self:
@@ -280,4 +161,6 @@ class ChatAdministratorRights(TelegramObject):
 
         .. versionadded:: 20.0
         """
-        return cls(*(False,) * len(cls.__slots__))
+        return cls(
+            *(False for field in dataclasses.fields(cls) if field.init and not field.kw_only)
+        )

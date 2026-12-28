@@ -30,10 +30,9 @@ from telegram import (
     MessageEntity,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ZERO_DATE
 from tests.auxil.build_messages import make_message
-from tests.auxil.slots import mro_slots
 
 
 class ChecklistTaskTestBase:
@@ -45,7 +44,7 @@ class ChecklistTaskTestBase:
     ]
     completed_by_user = User(id=1, first_name="Test", last_name="User", is_bot=False)
     completed_by_chat = Chat(id=-100, type=Chat.SUPERGROUP, title="Test Chat")
-    completion_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    completion_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 @pytest.fixture(scope="module")
@@ -61,13 +60,6 @@ def checklist_task():
 
 
 class TestChecklistTaskWithoutRequest(ChecklistTaskTestBase):
-    def test_slot_behaviour(self, checklist_task):
-        for attr in checklist_task.__slots__:
-            assert getattr(checklist_task, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist_task)) == len(set(mro_slots(checklist_task))), (
-            "duplicate slot"
-        )
-
     def test_to_dict(self, checklist_task):
         clt_dict = checklist_task.to_dict()
         assert isinstance(clt_dict, dict)
@@ -121,22 +113,16 @@ class TestChecklistTaskWithoutRequest(ChecklistTaskTestBase):
         clt_bot_raw = ChecklistTask.de_json(json_dict, raw_bot)
         clt_bot_tz = ChecklistTask.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        completion_date_offset = clt_bot_tz.completion_date.utcoffset()
-        completion_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            clt_bot_tz.completion_date.replace(tzinfo=None)
-        )
-
-        assert clt_bot.completion_date.tzinfo == UTC
-        assert clt_bot_raw.completion_date.tzinfo == UTC
-        assert completion_date_offset_tz == completion_date_offset
+        assert clt_bot.completion_date.tzinfo is dtm.UTC
+        assert clt_bot_raw.completion_date.tzinfo is dtm.UTC
+        assert clt_bot_tz.completion_date.tzinfo is tz_bot.defaults.tzinfo
 
     @pytest.mark.parametrize(
         ("completion_date", "expected"),
         [
             (None, None),
             (0, ZERO_DATE),
-            (1735689600, dtm.datetime(2025, 1, 1, tzinfo=UTC)),
+            (1735689600, dtm.datetime(2025, 1, 1, tzinfo=dtm.UTC)),
         ],
     )
     def test_de_json_completion_date(self, offline_bot, completion_date, expected):
@@ -215,11 +201,6 @@ def checklist():
 
 
 class TestChecklistWithoutRequest(ChecklistTestBase):
-    def test_slot_behaviour(self, checklist):
-        for attr in checklist.__slots__:
-            assert getattr(checklist, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist)) == len(set(mro_slots(checklist))), "duplicate slot"
-
     def test_to_dict(self, checklist):
         cl_dict = checklist.to_dict()
         assert isinstance(cl_dict, dict)
@@ -310,13 +291,6 @@ def checklist_tasks_done():
 
 
 class TestChecklistTasksDoneWithoutRequest(ChecklistTasksDoneTestBase):
-    def test_slot_behaviour(self, checklist_tasks_done):
-        for attr in checklist_tasks_done.__slots__:
-            assert getattr(checklist_tasks_done, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist_tasks_done)) == len(set(mro_slots(checklist_tasks_done))), (
-            "duplicate slot"
-        )
-
     def test_to_dict(self, checklist_tasks_done):
         cltd_dict = checklist_tasks_done.to_dict()
         assert isinstance(cltd_dict, dict)
@@ -386,13 +360,6 @@ def checklist_tasks_added():
 
 
 class TestChecklistTasksAddedWithoutRequest(ChecklistTasksAddedTestBase):
-    def test_slot_behaviour(self, checklist_tasks_added):
-        for attr in checklist_tasks_added.__slots__:
-            assert getattr(checklist_tasks_added, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(checklist_tasks_added)) == len(
-            set(mro_slots(checklist_tasks_added))
-        ), "duplicate slot"
-
     def test_to_dict(self, checklist_tasks_added):
         clta_dict = checklist_tasks_added.to_dict()
         assert isinstance(clta_dict, dict)

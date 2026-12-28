@@ -18,7 +18,6 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This modules contains objects that represents Telegram Replies"""
 
-from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from telegram._chat import Chat
@@ -45,14 +44,16 @@ from telegram._poll import Poll
 from telegram._story import Story
 from telegram._telegramobject import TelegramObject
 from telegram._utils.argumentparsing import parse_sequence_arg
+from telegram._utils.dataclass import tg_dataclass, tg_field
 from telegram._utils.defaultvalue import DEFAULT_NONE
-from telegram._utils.types import JSONDict, ODVInput
+from telegram._utils.types import ODVInput
 
 if TYPE_CHECKING:
     from telegram._files.contact import Contact
     from telegram._files.location import Location
 
 
+@tg_dataclass()
 class ExternalReplyInfo(TelegramObject):
     """
     This object contains information about a message that is being replied to, which may
@@ -118,159 +119,39 @@ class ExternalReplyInfo(TelegramObject):
             about the live photo.
 
             .. versionadded:: 22.8
-
-    Attributes:
-        origin (:class:`telegram.MessageOrigin`): Origin of the message replied to by the given
-            message.
-        chat (:class:`telegram.Chat`): Optional. Chat the original message belongs to. Available
-            only if the chat is a supergroup or a channel.
-        message_id (:obj:`int`): Optional. Unique message identifier inside the original chat.
-            Available only if the original chat is a supergroup or a channel.
-        link_preview_options (:class:`telegram.LinkPreviewOptions`): Optional. Options used for
-            link preview generation for the original message, if it is a text message.
-        animation (:class:`telegram.Animation`): Optional. Message is an animation, information
-            about the animation.
-        audio (:class:`telegram.Audio`): Optional. Message is an audio file, information about the
-            file.
-        document (:class:`telegram.Document`): Optional. Message is a general file, information
-            about the file.
-        photo (tuple[:class:`telegram.PhotoSize`]): Optional. Message is a photo, available sizes
-            of the photo.
-        sticker (:class:`telegram.Sticker`): Optional. Message is a sticker, information about the
-            sticker.
-        story (:class:`telegram.Story`): Optional. Message is a forwarded story.
-        video (:class:`telegram.Video`): Optional. Message is a video, information about the video.
-        video_note (:class:`telegram.VideoNote`): Optional. Message is a `video note
-            <https://telegram.org/blog/video-messages-and-telescope>`_, information about the video
-            message.
-        voice (:class:`telegram.Voice`): Optional. Message is a voice message, information about
-            the file.
-        has_media_spoiler (:obj:`bool`): Optional. :obj:`True`, if the message media is covered by
-            a spoiler animation.
-        checklist (:class:`telegram.Checklist`): Optional. Message is a checklist.
-
-            .. versionadded:: 22.3
-        contact (:class:`telegram.Contact`): Optional. Message is a shared contact, information
-            about the contact.
-        dice (:class:`telegram.Dice`): Optional. Message is a dice with random value.
-        game (:Class:`telegram.Game`): Optional. Message is a game, information about the game.
-            :ref:`More about games >> <games-tree>`.
-        giveaway (:class:`telegram.Giveaway`): Optional. Message is a scheduled giveaway,
-            information about the giveaway.
-        giveaway_winners (:class:`telegram.GiveawayWinners`): Optional. A giveaway with public
-            winners was completed.
-        invoice (:class:`telegram.Invoice`): Optional. Message is an invoice for a payment,
-            information about the invoice. :ref:`More about payments >> <payments-tree>`.
-        location (:class:`telegram.Location`): Optional. Message is a shared location, information
-            about the location.
-        poll (:class:`telegram.Poll`): Optional. Message is a native poll, information about the
-            poll.
-        venue (:class:`telegram.Venue`): Optional. Message is a venue, information about the venue.
-        paid_media (:class:`telegram.PaidMedia`): Optional. Message contains paid media;
-            information about the paid media.
-
-            .. versionadded:: 21.4
-        live_photo (:class:`telegram.LivePhoto`): Optional. Message is a live photo, information
-            about the live photo.
-
-            .. versionadded:: 22.8
-
     """
 
-    __slots__ = (
-        "animation",
-        "audio",
-        "chat",
-        "checklist",
-        "contact",
-        "dice",
-        "document",
-        "game",
-        "giveaway",
-        "giveaway_winners",
-        "has_media_spoiler",
-        "invoice",
-        "link_preview_options",
-        "live_photo",
-        "location",
-        "message_id",
-        "origin",
-        "paid_media",
-        "photo",
-        "poll",
-        "sticker",
-        "story",
-        "venue",
-        "video",
-        "video_note",
-        "voice",
-    )
-
-    def __init__(
-        self,
-        origin: MessageOrigin,
-        chat: Chat | None = None,
-        message_id: int | None = None,
-        link_preview_options: LinkPreviewOptions | None = None,
-        animation: Animation | None = None,
-        audio: Audio | None = None,
-        document: Document | None = None,
-        photo: Sequence[PhotoSize] | None = None,
-        sticker: Sticker | None = None,
-        story: Story | None = None,
-        video: Video | None = None,
-        video_note: VideoNote | None = None,
-        voice: Voice | None = None,
-        has_media_spoiler: bool | None = None,
-        contact: "Contact | None" = None,
-        dice: Dice | None = None,
-        game: Game | None = None,
-        giveaway: Giveaway | None = None,
-        giveaway_winners: GiveawayWinners | None = None,
-        invoice: Invoice | None = None,
-        location: "Location | None" = None,
-        poll: Poll | None = None,
-        venue: Venue | None = None,
-        paid_media: PaidMediaInfo | None = None,
-        checklist: Checklist | None = None,
-        live_photo: LivePhoto | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-
-        self.origin: MessageOrigin = origin
-        self.chat: Chat | None = chat
-        self.message_id: int | None = message_id
-        self.link_preview_options: LinkPreviewOptions | None = link_preview_options
-        self.animation: Animation | None = animation
-        self.audio: Audio | None = audio
-        self.document: Document | None = document
-        self.photo: tuple[PhotoSize, ...] | None = parse_sequence_arg(photo)
-        self.sticker: Sticker | None = sticker
-        self.story: Story | None = story
-        self.video: Video | None = video
-        self.video_note: VideoNote | None = video_note
-        self.voice: Voice | None = voice
-        self.has_media_spoiler: bool | None = has_media_spoiler
-        self.checklist: Checklist | None = checklist
-        self.contact: Contact | None = contact
-        self.dice: Dice | None = dice
-        self.game: Game | None = game
-        self.giveaway: Giveaway | None = giveaway
-        self.giveaway_winners: GiveawayWinners | None = giveaway_winners
-        self.invoice: Invoice | None = invoice
-        self.location: Location | None = location
-        self.poll: Poll | None = poll
-        self.venue: Venue | None = venue
-        self.paid_media: PaidMediaInfo | None = paid_media
-        self.live_photo: LivePhoto | None = live_photo
-
-        self._id_attrs = (self.origin,)
-
-        self._freeze()
+    # Required
+    origin: MessageOrigin = tg_field(compare=True)
+    # Optionals
+    chat: Chat | None = tg_field(default=None)
+    message_id: int | None = tg_field(default=None)
+    link_preview_options: LinkPreviewOptions | None = tg_field(default=None)
+    animation: Animation | None = tg_field(default=None)
+    audio: Audio | None = tg_field(default=None)
+    document: Document | None = tg_field(default=None)
+    photo: tuple[PhotoSize, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    sticker: Sticker | None = tg_field(default=None)
+    story: Story | None = tg_field(default=None)
+    video: Video | None = tg_field(default=None)
+    video_note: VideoNote | None = tg_field(default=None)
+    voice: Voice | None = tg_field(default=None)
+    has_media_spoiler: bool | None = tg_field(default=None)
+    contact: "Contact | None" = tg_field(default=None)
+    dice: Dice | None = tg_field(default=None)
+    game: Game | None = tg_field(default=None)
+    giveaway: Giveaway | None = tg_field(default=None)
+    giveaway_winners: GiveawayWinners | None = tg_field(default=None)
+    invoice: Invoice | None = tg_field(default=None)
+    location: "Location | None" = tg_field(default=None)
+    poll: Poll | None = tg_field(default=None)
+    venue: Venue | None = tg_field(default=None)
+    paid_media: PaidMediaInfo | None = tg_field(default=None)
+    checklist: Checklist | None = tg_field(default=None)
+    live_photo: LivePhoto | None = tg_field(default=None)
 
 
+@tg_dataclass()
 class TextQuote(TelegramObject):
     """
     This object contains information about the quoted part of a message that is replied to
@@ -292,50 +173,17 @@ class TextQuote(TelegramObject):
             custom_emoji, and date_time entities are kept in quotes.
         is_manual (:obj:`bool`, optional): :obj:`True`, if the quote was chosen manually by the
             message sender. Otherwise, the quote was added automatically by the server.
-
-    Attributes:
-        text (:obj:`str`): Text of the quoted part of a message that is replied to by the given
-            message.
-        position (:obj:`int`): Approximate quote position in the original message in UTF-16 code
-            units as specified by the sender.
-        entities (tuple[:class:`telegram.MessageEntity`]): Optional. Special entities that appear
-            in the quote. Currently, only bold, italic, underline, strikethrough, spoiler,
-            custom_emoji, and date_time entities are kept in quotes.
-        is_manual (:obj:`bool`): Optional. :obj:`True`, if the quote was chosen manually by the
-            message sender. Otherwise, the quote was added automatically by the server.
     """
 
-    __slots__ = (
-        "entities",
-        "is_manual",
-        "position",
-        "text",
-    )
-
-    def __init__(
-        self,
-        text: str,
-        position: int,
-        entities: Sequence[MessageEntity] | None = None,
-        is_manual: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-
-        self.text: str = text
-        self.position: int = position
-        self.entities: tuple[MessageEntity, ...] | None = parse_sequence_arg(entities)
-        self.is_manual: bool | None = is_manual
-
-        self._id_attrs = (
-            self.text,
-            self.position,
-        )
-
-        self._freeze()
+    # Required
+    text: str = tg_field(compare=True)
+    position: int = tg_field(compare=True)
+    # Optional
+    entities: tuple[MessageEntity, ...] = tg_field(default=None, converter=parse_sequence_arg)
+    is_manual: bool | None = tg_field(default=None)
 
 
+@tg_dataclass()
 class ReplyParameters(TelegramObject):
     """
     Describes reply parameters for the message that is being sent.
@@ -382,77 +230,18 @@ class ReplyParameters(TelegramObject):
             identifier of the specific poll option to be replied to.
 
             .. versionadded:: 22.8
-
-    Attributes:
-        message_id (:obj:`int`): Identifier of the message that will be replied to in the current
-            chat, or in the chat :paramref:`chat_id` if it is specified.
-        chat_id (:obj:`int` | :obj:`str`): Optional. If the message to be replied to is from a
-            different chat, |chat_id_channel|
-            Not supported for messages sent on behalf of a business account and messages from
-            channel direct messages chats.
-        allow_sending_without_reply (:obj:`bool`): Optional. |allow_sending_without_reply| Can be
-            used only for replies in the same chat and forum topic.
-        quote (:obj:`str`): Optional. Quoted part of the message to be replied to; 0-1024
-            characters after entities parsing. The quote must be an exact substring of the message
-            to be replied to, including bold, italic, underline, strikethrough, spoiler,
-            custom_emoji, and date_time entities. The message will fail to send if the quote isn't
-            found in the original message.
-        quote_parse_mode (:obj:`str`): Optional. Mode for parsing entities in the quote. See
-            :wiki:`formatting options <Code-snippets#message-formatting-bold-italic-code->` for
-            more details.
-        quote_entities (tuple[:class:`telegram.MessageEntity`]): Optional. A JSON-serialized list
-            of special entities that appear in the quote. It can be specified instead of
-            :paramref:`quote_parse_mode`.
-        quote_position (:obj:`int`): Optional. Position of the quote in the original message in
-            UTF-16 code units.
-        checklist_task_id (:obj:`int`): Optional. Identifier of the specific checklist task to be
-            replied to.
-
-            .. versionadded:: 22.4
-        poll_option_id (:obj:`str`): Optional. Persistent
-            identifier of the specific poll option to be replied to.
-
-            .. versionadded:: 22.8
     """
 
-    __slots__ = (
-        "allow_sending_without_reply",
-        "chat_id",
-        "checklist_task_id",
-        "message_id",
-        "poll_option_id",
-        "quote",
-        "quote_entities",
-        "quote_parse_mode",
-        "quote_position",
+    # Required
+    message_id: int = tg_field(compare=True)
+    # Optional
+    chat_id: int | str | None = tg_field(default=None)
+    allow_sending_without_reply: ODVInput[bool] = tg_field(default=DEFAULT_NONE)
+    quote: str | None = tg_field(default=None)
+    quote_parse_mode: ODVInput[str] = tg_field(default=DEFAULT_NONE)
+    quote_entities: tuple[MessageEntity, ...] = tg_field(
+        default=None, converter=parse_sequence_arg
     )
-
-    def __init__(
-        self,
-        message_id: int,
-        chat_id: int | str | None = None,
-        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
-        quote: str | None = None,
-        quote_parse_mode: ODVInput[str] = DEFAULT_NONE,
-        quote_entities: Sequence[MessageEntity] | None = None,
-        quote_position: int | None = None,
-        checklist_task_id: int | None = None,
-        poll_option_id: str | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-
-        self.message_id: int = message_id
-        self.chat_id: int | str | None = chat_id
-        self.allow_sending_without_reply: ODVInput[bool] = allow_sending_without_reply
-        self.quote: str | None = quote
-        self.quote_parse_mode: ODVInput[str] = quote_parse_mode
-        self.quote_entities: tuple[MessageEntity, ...] | None = parse_sequence_arg(quote_entities)
-        self.quote_position: int | None = quote_position
-        self.checklist_task_id: int | None = checklist_task_id
-        self.poll_option_id: str | None = poll_option_id
-
-        self._id_attrs = (self.message_id,)
-
-        self._freeze()
+    quote_position: int | None = tg_field(default=None)
+    checklist_task_id: int | None = tg_field(default=None)
+    poll_option_id: str | None = tg_field(default=None)

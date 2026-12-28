@@ -18,17 +18,16 @@
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 """This module contains objects related to chat backgrounds."""
 
-from collections.abc import Sequence
-from typing import ClassVar, Final
+from typing import ClassVar
 
 from telegram import constants
 from telegram._files.document import Document
 from telegram._telegramobject import TelegramObject
-from telegram._utils import enum
 from telegram._utils.argumentparsing import parse_sequence_arg
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class BackgroundFill(TelegramObject):
     """Base class for Telegram BackgroundFill Objects. It can be one of:
 
@@ -45,14 +44,7 @@ class BackgroundFill(TelegramObject):
         type (:obj:`str`): Type of the background fill. Can be one of:
             :attr:`~telegram.BackgroundFill.SOLID`, :attr:`~telegram.BackgroundFill.GRADIENT`
             or :attr:`~telegram.BackgroundFill.FREEFORM_GRADIENT`.
-
-    Attributes:
-        type (:obj:`str`): Type of the background fill. Can be one of:
-            :attr:`~telegram.BackgroundFill.SOLID`, :attr:`~telegram.BackgroundFill.GRADIENT`
-            or :attr:`~telegram.BackgroundFill.FREEFORM_GRADIENT`.
     """
-
-    __slots__ = ("type",)
 
     __DE_JSON_DISPATCH__: ClassVar[tuple[str, dict[str, str]] | None] = (
         "type",
@@ -63,29 +55,19 @@ class BackgroundFill(TelegramObject):
         },
     )
 
-    SOLID: Final[constants.BackgroundFillType] = constants.BackgroundFillType.SOLID
+    SOLID: ClassVar[constants.BackgroundFillType] = constants.BackgroundFillType.SOLID
     """:const:`telegram.constants.BackgroundFillType.SOLID`"""
-    GRADIENT: Final[constants.BackgroundFillType] = constants.BackgroundFillType.GRADIENT
+    GRADIENT: ClassVar[constants.BackgroundFillType] = constants.BackgroundFillType.GRADIENT
     """:const:`telegram.constants.BackgroundFillType.GRADIENT`"""
-    FREEFORM_GRADIENT: Final[constants.BackgroundFillType] = (
+    FREEFORM_GRADIENT: ClassVar[constants.BackgroundFillType] = (
         constants.BackgroundFillType.FREEFORM_GRADIENT
     )
     """:const:`telegram.constants.BackgroundFillType.FREEFORM_GRADIENT`"""
 
-    def __init__(
-        self,
-        type: str,  # pylint: disable=redefined-builtin
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required by all subclasses
-        self.type: str = enum.get_member(constants.BackgroundFillType, type, type)
-
-        self._id_attrs = (self.type,)
-        self._freeze()
+    type: str = tg_field(compare=True, enum=constants.BackgroundFillType)
 
 
+@tg_dataclass()
 class BackgroundFillSolid(BackgroundFill):
     """
     The background is filled using the selected color.
@@ -101,25 +83,15 @@ class BackgroundFillSolid(BackgroundFill):
     Attributes:
         type (:obj:`str`): Type of the background fill. Always
             :attr:`~telegram.BackgroundFill.SOLID`.
-        color (:obj:`int`): The color of the background fill in the `RGB24` format.
     """
 
-    __slots__ = ("color",)
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundFill.SOLID)
 
-    def __init__(
-        self,
-        color: int,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.SOLID, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.color: int = color
-
-            self._id_attrs = (self.color,)
+    color: int = tg_field(compare=True)
 
 
+@tg_dataclass()
 class BackgroundFillGradient(BackgroundFill):
     """
     The background is a gradient fill.
@@ -141,33 +113,17 @@ class BackgroundFillGradient(BackgroundFill):
     Attributes:
         type (:obj:`str`): Type of the background fill. Always
             :attr:`~telegram.BackgroundFill.GRADIENT`.
-        top_color (:obj:`int`): Top color of the gradient in the `RGB24` format.
-        bottom_color (:obj:`int`): Bottom color of the gradient in the `RGB24` format.
-        rotation_angle (:obj:`int`): Clockwise rotation angle of the background
-            fill in degrees;
-            0-:tg-const:`telegram.constants.BackgroundFillLimit.MAX_ROTATION_ANGLE`.
     """
 
-    __slots__ = ("bottom_color", "rotation_angle", "top_color")
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundFill.GRADIENT)
 
-    def __init__(
-        self,
-        top_color: int,
-        bottom_color: int,
-        rotation_angle: int,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.GRADIENT, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.top_color: int = top_color
-            self.bottom_color: int = bottom_color
-            self.rotation_angle: int = rotation_angle
-
-            self._id_attrs = (self.top_color, self.bottom_color, self.rotation_angle)
+    top_color: int = tg_field(compare=True)
+    bottom_color: int = tg_field(compare=True)
+    rotation_angle: int = tg_field(compare=True)
 
 
+@tg_dataclass()
 class BackgroundFillFreeformGradient(BackgroundFill):
     """
     The background is a freeform gradient that rotates after every message in the chat.
@@ -184,26 +140,15 @@ class BackgroundFillFreeformGradient(BackgroundFill):
     Attributes:
         type (:obj:`str`): Type of the background fill. Always
             :attr:`~telegram.BackgroundFill.FREEFORM_GRADIENT`.
-        colors (Sequence[:obj:`int`]): A list of the 3 or 4 base colors that are used to
-            generate the freeform gradient in the `RGB24` format
     """
 
-    __slots__ = ("colors",)
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundFill.FREEFORM_GRADIENT)
 
-    def __init__(
-        self,
-        colors: Sequence[int],
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.FREEFORM_GRADIENT, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.colors: tuple[int, ...] = parse_sequence_arg(colors)
-
-            self._id_attrs = (self.colors,)
+    colors: tuple[int, ...] = tg_field(compare=True, converter=parse_sequence_arg)
 
 
+@tg_dataclass()
 class BackgroundType(TelegramObject):
     """Base class for Telegram BackgroundType Objects. It can be one of:
 
@@ -222,16 +167,7 @@ class BackgroundType(TelegramObject):
             :attr:`~telegram.BackgroundType.FILL`, :attr:`~telegram.BackgroundType.WALLPAPER`
             :attr:`~telegram.BackgroundType.PATTERN` or
             :attr:`~telegram.BackgroundType.CHAT_THEME`.
-
-    Attributes:
-        type (:obj:`str`): Type of the background. Can be one of:
-            :attr:`~telegram.BackgroundType.FILL`, :attr:`~telegram.BackgroundType.WALLPAPER`
-            :attr:`~telegram.BackgroundType.PATTERN` or
-            :attr:`~telegram.BackgroundType.CHAT_THEME`.
-
     """
-
-    __slots__ = ("type",)
 
     __DE_JSON_DISPATCH__: ClassVar[tuple[str, dict[str, str]] | None] = (
         "type",
@@ -243,29 +179,19 @@ class BackgroundType(TelegramObject):
         },
     )
 
-    FILL: Final[constants.BackgroundTypeType] = constants.BackgroundTypeType.FILL
+    FILL: ClassVar[constants.BackgroundTypeType] = constants.BackgroundTypeType.FILL
     """:const:`telegram.constants.BackgroundTypeType.FILL`"""
-    WALLPAPER: Final[constants.BackgroundTypeType] = constants.BackgroundTypeType.WALLPAPER
+    WALLPAPER: ClassVar[constants.BackgroundTypeType] = constants.BackgroundTypeType.WALLPAPER
     """:const:`telegram.constants.BackgroundTypeType.WALLPAPER`"""
-    PATTERN: Final[constants.BackgroundTypeType] = constants.BackgroundTypeType.PATTERN
+    PATTERN: ClassVar[constants.BackgroundTypeType] = constants.BackgroundTypeType.PATTERN
     """:const:`telegram.constants.BackgroundTypeType.PATTERN`"""
-    CHAT_THEME: Final[constants.BackgroundTypeType] = constants.BackgroundTypeType.CHAT_THEME
+    CHAT_THEME: ClassVar[constants.BackgroundTypeType] = constants.BackgroundTypeType.CHAT_THEME
     """:const:`telegram.constants.BackgroundTypeType.CHAT_THEME`"""
 
-    def __init__(
-        self,
-        type: str,  # pylint: disable=redefined-builtin
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        # Required by all subclasses
-        self.type: str = enum.get_member(constants.BackgroundTypeType, type, type)
-
-        self._id_attrs = (self.type,)
-        self._freeze()
+    type: str = tg_field(compare=True, enum=constants.BackgroundTypeType)
 
 
+@tg_dataclass()
 class BackgroundTypeFill(BackgroundType):
     """
     The background is automatically filled based on the selected colors.
@@ -284,30 +210,16 @@ class BackgroundTypeFill(BackgroundType):
     Attributes:
         type (:obj:`str`): Type of the background. Always
             :attr:`~telegram.BackgroundType.FILL`.
-        fill (:class:`telegram.BackgroundFill`): The background fill.
-        dark_theme_dimming (:obj:`int`): Dimming of the background in dark themes, as a
-            percentage;
-            0-:tg-const:`telegram.constants.BackgroundTypeLimit.MAX_DIMMING`.
     """
 
-    __slots__ = ("dark_theme_dimming", "fill")
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundType.FILL)
 
-    def __init__(
-        self,
-        fill: BackgroundFill,
-        dark_theme_dimming: int,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.FILL, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.fill: BackgroundFill = fill
-            self.dark_theme_dimming: int = dark_theme_dimming
-
-            self._id_attrs = (self.fill, self.dark_theme_dimming)
+    fill: BackgroundFill = tg_field(compare=True)
+    dark_theme_dimming: int = tg_field(compare=True)
 
 
+@tg_dataclass()
 class BackgroundTypeWallpaper(BackgroundType):
     """
     The background is a wallpaper in the `JPEG` format.
@@ -330,40 +242,20 @@ class BackgroundTypeWallpaper(BackgroundType):
     Attributes:
         type (:obj:`str`): Type of the background. Always
             :attr:`~telegram.BackgroundType.WALLPAPER`.
-        document (:class:`telegram.Document`): Document with the wallpaper
-        dark_theme_dimming (:obj:`int`): Dimming of the background in dark themes, as a
-            percentage;
-            0-:tg-const:`telegram.constants.BackgroundTypeLimit.MAX_DIMMING`.
-        is_blurred (:obj:`bool`): Optional. :obj:`True`, if the wallpaper is downscaled to fit
-            in a 450x450 square and then box-blurred with radius 12
-        is_moving (:obj:`bool`): Optional. :obj:`True`, if the background moves slightly
-            when the device is tilted
     """
 
-    __slots__ = ("dark_theme_dimming", "document", "is_blurred", "is_moving")
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundType.WALLPAPER)
 
-    def __init__(
-        self,
-        document: Document,
-        dark_theme_dimming: int,
-        is_blurred: bool | None = None,
-        is_moving: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.WALLPAPER, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            # Required
-            self.document: Document = document
-            self.dark_theme_dimming: int = dark_theme_dimming
-            # Optionals
-            self.is_blurred: bool | None = is_blurred
-            self.is_moving: bool | None = is_moving
-
-            self._id_attrs = (self.document, self.dark_theme_dimming)
+    # Required
+    document: Document = tg_field(compare=True)
+    dark_theme_dimming: int = tg_field(compare=True)
+    # Optionals
+    is_blurred: bool | None = tg_field(default=None)
+    is_moving: bool | None = tg_field(default=None)
 
 
+@tg_dataclass()
 class BackgroundTypePattern(BackgroundType):
     """
     The background is a ``.PNG`` or ``.TGV`` (gzipped subset of ``SVG`` with ``MIME`` type
@@ -391,51 +283,21 @@ class BackgroundTypePattern(BackgroundType):
     Attributes:
         type (:obj:`str`): Type of the background. Always
             :attr:`~telegram.BackgroundType.PATTERN`.
-        document (:class:`telegram.Document`): Document with the pattern.
-        fill (:class:`telegram.BackgroundFill`): The background fill that is combined with
-            the pattern.
-        intensity (:obj:`int`): Intensity of the pattern when it is shown above the filled
-            background;
-            0-:tg-const:`telegram.constants.BackgroundTypeLimit.MAX_INTENSITY`.
-        is_inverted (:obj:`int`): Optional. :obj:`True`, if the background fill must be applied
-            only to the pattern itself. All other pixels are black in this case. For dark
-            themes only.
-        is_moving (:obj:`bool`): Optional. :obj:`True`, if the background moves slightly
-            when the device is tilted.
     """
 
-    __slots__ = (
-        "document",
-        "fill",
-        "intensity",
-        "is_inverted",
-        "is_moving",
-    )
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundType.PATTERN)
 
-    def __init__(
-        self,
-        document: Document,
-        fill: BackgroundFill,
-        intensity: int,
-        is_inverted: bool | None = None,
-        is_moving: bool | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.PATTERN, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            # Required
-            self.document: Document = document
-            self.fill: BackgroundFill = fill
-            self.intensity: int = intensity
-            # Optionals
-            self.is_inverted: bool | None = is_inverted
-            self.is_moving: bool | None = is_moving
-
-            self._id_attrs = (self.document, self.fill, self.intensity)
+    # Required
+    document: Document = tg_field(compare=True)
+    fill: BackgroundFill = tg_field(compare=True)
+    intensity: int = tg_field(compare=True)
+    # Optionals
+    is_inverted: bool | None = tg_field(default=None)
+    is_moving: bool | None = tg_field(default=None)
 
 
+@tg_dataclass()
 class BackgroundTypeChatTheme(BackgroundType):
     """
     The background is taken directly from a built-in chat theme.
@@ -451,25 +313,14 @@ class BackgroundTypeChatTheme(BackgroundType):
     Attributes:
         type (:obj:`str`): Type of the background. Always
             :attr:`~telegram.BackgroundType.CHAT_THEME`.
-        theme_name (:obj:`str`): Name of the chat theme, which is usually an emoji.
     """
 
-    __slots__ = ("theme_name",)
-
-    def __init__(
-        self,
-        theme_name: str,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(type=self.CHAT_THEME, api_kwargs=api_kwargs)
-
-        with self._unfrozen():
-            self.theme_name: str = theme_name
-
-            self._id_attrs = (self.theme_name,)
+    # Attribute only (init=False)
+    type: str = tg_field(init=False, default=BackgroundType.CHAT_THEME)
+    theme_name: str = tg_field(compare=True)
 
 
+@tg_dataclass()
 class ChatBackground(TelegramObject):
     """
     This object represents a chat background.
@@ -481,21 +332,6 @@ class ChatBackground(TelegramObject):
 
     Args:
         type (:class:`telegram.BackgroundType`): Type of the background.
-
-    Attributes:
-        type (:class:`telegram.BackgroundType`): Type of the background.
     """
 
-    __slots__ = ("type",)
-
-    def __init__(
-        self,
-        type: BackgroundType,  # pylint: disable=redefined-builtin
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.type: BackgroundType = type
-
-        self._id_attrs = (self.type,)
-        self._freeze()
+    type: BackgroundType = tg_field(compare=True)

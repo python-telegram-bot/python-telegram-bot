@@ -1,0 +1,5 @@
+internal = "Fix chango creating extraneous commits on release PRs"
+[[pull_requests]]
+uid = "5400"
+author_uids = ["visveshkhanna"]
+closes_threads = ["5270"]

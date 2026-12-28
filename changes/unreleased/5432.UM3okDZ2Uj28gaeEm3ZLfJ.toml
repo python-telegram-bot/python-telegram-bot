@@ -1,0 +1,6 @@
+dependencies = "Update pre-commit hook httpx to >=0.29,<0.30"
+internal = "Update pre-commit hook httpx to >=0.29,<0.30"
+[[pull_requests]]
+uid = "5432"
+author_uids = ["renovate[bot]"]
+closes_threads = []

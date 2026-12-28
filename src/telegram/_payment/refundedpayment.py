@@ -19,9 +19,10 @@
 """This module contains an object that represents a Telegram RefundedPayment."""
 
 from telegram._telegramobject import TelegramObject
-from telegram._utils.types import JSONDict
+from telegram._utils.dataclass import tg_dataclass, tg_field
 
 
+@tg_dataclass()
 class RefundedPayment(TelegramObject):
     """This object contains basic information about a refunded payment.
 
@@ -43,49 +44,12 @@ class RefundedPayment(TelegramObject):
         invoice_payload (:obj:`str`): Bot-specified invoice payload.
         telegram_payment_charge_id (:obj:`str`): Telegram payment identifier.
         provider_payment_charge_id (:obj:`str`, optional): Provider payment identifier.
-
-    Attributes:
-        currency (:obj:`str`): Three-letter ISO 4217 `currency
-            <https://core.telegram.org/bots/payments#supported-currencies>`_ code, or ``XTR`` for
-            payments in |tg_stars|. Currently, always ``XTR``.
-        total_amount (:obj:`int`): Total refunded price in the *smallest units* of the currency
-            (integer, **not** float/double). For example, for a price of ``US$ 1.45``,
-            ``total_amount = 145``. See the *exp* parameter in
-            `currencies.json <https://core.telegram.org/bots/payments/currencies.json>`_,
-            it shows the number of digits past the decimal point for each currency
-            (2 for the majority of currencies).
-        invoice_payload (:obj:`str`): Bot-specified invoice payload.
-        telegram_payment_charge_id (:obj:`str`): Telegram payment identifier.
-        provider_payment_charge_id (:obj:`str`): Optional. Provider payment identifier.
-
     """
 
-    __slots__ = (
-        "currency",
-        "invoice_payload",
-        "provider_payment_charge_id",
-        "telegram_payment_charge_id",
-        "total_amount",
-    )
-
-    def __init__(
-        self,
-        currency: str,
-        total_amount: int,
-        invoice_payload: str,
-        telegram_payment_charge_id: str,
-        provider_payment_charge_id: str | None = None,
-        *,
-        api_kwargs: JSONDict | None = None,
-    ):
-        super().__init__(api_kwargs=api_kwargs)
-        self.currency: str = currency
-        self.total_amount: int = total_amount
-        self.invoice_payload: str = invoice_payload
-        self.telegram_payment_charge_id: str = telegram_payment_charge_id
-        # Optional
-        self.provider_payment_charge_id: str | None = provider_payment_charge_id
-
-        self._id_attrs = (self.telegram_payment_charge_id,)
-
-        self._freeze()
+    # Required
+    currency: str = tg_field()
+    total_amount: int = tg_field()
+    invoice_payload: str = tg_field()
+    telegram_payment_charge_id: str = tg_field(compare=True)
+    # Optional
+    provider_payment_charge_id: str | None = tg_field(default=None)
