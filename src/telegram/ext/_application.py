@@ -684,12 +684,12 @@ class Application(
                     await self.update_queue.join()
                     await self.__update_fetcher_task
             _LOGGER.debug("Application stopped fetching of updates.")
-    
+
             if self._job_queue:
                 _LOGGER.debug("Waiting for running jobs to finish")
                 await self._job_queue.stop(wait=True)  # type: ignore[union-attr]
                 _LOGGER.debug("JobQueue stopped")
-    
+
             _LOGGER.debug("Waiting for `create_task` calls to be processed")
             while self.__create_task_tasks:
                 tasks = list(self.__create_task_tasks)
