@@ -4642,7 +4642,11 @@ class Message(MaybeInaccessibleMessage):
         html_text = ""
         last_offset = 0
 
-        sorted_entities = sorted(entities.items(), key=lambda item: item[0].offset)
+        # Sort by length descending as tie-breaker so that an outer entity is processed
+        # before a nested entity starting at the same offset, regardless of input order
+        sorted_entities = sorted(
+            entities.items(), key=lambda item: (item[0].offset, -item[0].length)
+        )
         parsed_entities = []
 
         for entity, text in sorted_entities:
@@ -4873,7 +4877,11 @@ class Message(MaybeInaccessibleMessage):
         markdown_text = ""
         last_offset = 0
 
-        sorted_entities = sorted(entities.items(), key=lambda item: item[0].offset)
+        # Sort by length descending as tie-breaker so that an outer entity is processed
+        # before a nested entity starting at the same offset, regardless of input order
+        sorted_entities = sorted(
+            entities.items(), key=lambda item: (item[0].offset, -item[0].length)
+        )
         parsed_entities = []
 
         for entity, text in sorted_entities:
