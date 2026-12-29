@@ -20,6 +20,7 @@ import asyncio
 import copy
 import datetime as dtm
 from collections.abc import Sequence
+from dataclasses import replace
 
 import pytest
 
@@ -36,6 +37,7 @@ from telegram import (
     InputMediaSticker,
     InputMediaVenue,
     InputMediaVideo,
+    InputMediaVoiceNote,
     InputPaidMediaLivePhoto,
     InputPaidMediaPhoto,
     InputPaidMediaVideo,
@@ -44,6 +46,7 @@ from telegram import (
     Message,
     MessageEntity,
     ReplyParameters,
+    Voice,
 )
 from telegram.constants import BaseInputMediaType, ParseMode
 from telegram.error import BadRequest
@@ -162,6 +165,17 @@ def input_media_sticker():
     return InputMediaSticker(
         media=InputMediaStickerTestBase.media,
         emoji=InputMediaStickerTestBase.emoji,
+    )
+
+
+@pytest.fixture(scope="module")
+def input_media_voice_note():
+    return InputMediaVoiceNote(
+        media=InputMediaVoiceNoteTestBase.media,
+        caption=InputMediaVoiceNoteTestBase.caption,
+        parse_mode=InputMediaVoiceNoteTestBase.parse_mode,
+        caption_entities=InputMediaVoiceNoteTestBase.caption_entities,
+        duration=InputMediaVoiceNoteTestBase.duration,
     )
 
 
@@ -1084,6 +1098,72 @@ class TestInputMediaStickerWithoutRequest(InputMediaStickerTestBase):
         )
         assert input_media_sticker.media == data_file("telegram_sticker.png").as_uri()
         assert input_media_sticker.emoji == self.emoji
+
+
+class InputMediaVoiceNoteTestBase:
+    type_ = "voice_note"
+    media = "NOTAREALFILEID"
+    caption = "My Caption"
+    parse_mode = "Markdown"
+    caption_entities = [MessageEntity(MessageEntity.BOLD, 0, 2)]
+    duration = dtm.timedelta(seconds=4)
+
+
+class TestInputMediaVoiceNoteWithoutRequest(InputMediaVoiceNoteTestBase):
+    def test_expected_values(self, input_media_voice_note):
+        assert input_media_voice_note.type == self.type_
+        assert input_media_voice_note.media == self.media
+        assert input_media_voice_note.caption == self.caption
+        assert input_media_voice_note.parse_mode == self.parse_mode
+        assert input_media_voice_note.caption_entities == tuple(self.caption_entities)
+        assert input_media_voice_note.duration == self.duration
+
+        # Not in the list of InputMedia types of the Bot API
+        assert not isinstance(input_media_voice_note, InputMedia)
+
+    def test_to_dict(self, input_media_voice_note):
+        assert input_media_voice_note.to_dict() == {
+            "type": self.type_,
+            "media": self.media,
+            "caption": self.caption,
+            "parse_mode": self.parse_mode,
+            "caption_entities": [ce.to_dict() for ce in self.caption_entities],
+            "duration": 4,
+        }
+
+    def test_equality(self, input_media_voice_note):
+        same = replace(input_media_voice_note, duration=4)
+        assert input_media_voice_note == same
+        assert hash(input_media_voice_note) == hash(same)
+
+        for other in (
+            replace(input_media_voice_note, media="other"),
+            replace(input_media_voice_note, caption="other"),
+            replace(input_media_voice_note, parse_mode="HTML"),
+            replace(input_media_voice_note, caption_entities=()),
+            replace(input_media_voice_note, duration=5),
+            InputMediaAudio(self.media),
+        ):
+            assert input_media_voice_note != other
+            assert hash(input_media_voice_note) != hash(other)
+
+    def test_with_voice(self):
+        voice = Voice("file_id", "unique_id", dtm.timedelta(seconds=7))
+        input_media_voice_note = InputMediaVoiceNote(voice)
+        assert input_media_voice_note.media == voice.file_id
+        assert input_media_voice_note.duration == dtm.timedelta(seconds=7)
+        assert InputMediaVoiceNote(voice, duration=1).duration == dtm.timedelta(seconds=1)
+
+    def test_with_voice_file(self):
+        input_media_voice_note = InputMediaVoiceNote(
+            data_file("telegram.ogg").read_bytes(), filename="voice.ogg"
+        )
+        assert isinstance(input_media_voice_note.media, InputFile)
+        assert input_media_voice_note.media.filename == "voice.ogg"
+
+    def test_with_local_files(self):
+        input_media_voice_note = InputMediaVoiceNote(data_file("telegram.ogg"))
+        assert input_media_voice_note.media == data_file("telegram.ogg").as_uri()
 
 
 class TestInputMediaDocumentWithoutRequest(InputMediaDocumentTestBase):

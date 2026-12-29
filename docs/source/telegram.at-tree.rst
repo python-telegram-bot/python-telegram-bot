@@ -126,6 +126,7 @@ Available Types
     telegram.inputmediasticker
     telegram.inputmediavenue
     telegram.inputmediavideo
+    telegram.inputmediavoicenote
     telegram.inputpaidmedia
     telegram.inputpaidmedialivephoto
     telegram.inputpaidmediaphoto
@@ -136,6 +137,34 @@ Available Types
     telegram.inputprofilephotostatic
     telegram.inputpolloption
     telegram.inputpolloptionmedia
+    telegram.inputrichblock
+    telegram.inputrichblockanchor
+    telegram.inputrichblockanimation
+    telegram.inputrichblockaudio
+    telegram.inputrichblockbuttons
+    telegram.inputrichblockblockquotation
+    telegram.inputrichblockcollage
+    telegram.inputrichblockdetails
+    telegram.inputrichblockdivider
+    telegram.inputrichblockdocument
+    telegram.inputrichblockexpandableblockquotation
+    telegram.inputrichblockfooter
+    telegram.inputrichblocklist
+    telegram.inputrichblocklistitem
+    telegram.inputrichblockmap
+    telegram.inputrichblockmathematicalexpression
+    telegram.inputrichblockparagraph
+    telegram.inputrichblockphoto
+    telegram.inputrichblockpreformatted
+    telegram.inputrichblockpullquotation
+    telegram.inputrichblocksectionheading
+    telegram.inputrichblockslideshow
+    telegram.inputrichblocktable
+    telegram.inputrichblockthinking
+    telegram.inputrichblockvideo
+    telegram.inputrichblockvoicenote
+    telegram.inputrichmessage
+    telegram.inputrichmessagemedia
     telegram.inputstorycontent
     telegram.inputstorycontentphoto
     telegram.inputstorycontentvideo
@@ -198,6 +227,35 @@ Available Types
     telegram.replykeyboardmarkup
     telegram.replykeyboardremove
     telegram.replyparameters
+    telegram.richblock
+    telegram.richblockanchor
+    telegram.richblockanimation
+    telegram.richblockaudio
+    telegram.richblockbuttons
+    telegram.richblockblockquotation
+    telegram.richblockcaption
+    telegram.richblockcollage
+    telegram.richblockdetails
+    telegram.richblockdivider
+    telegram.richblockdocument
+    telegram.richblockexpandableblockquotation
+    telegram.richblockfooter
+    telegram.richblocklist
+    telegram.richblocklistitem
+    telegram.richblockmap
+    telegram.richblockmathematicalexpression
+    telegram.richblockparagraph
+    telegram.richblockphoto
+    telegram.richblockpreformatted
+    telegram.richblockpullquotation
+    telegram.richblocksectionheading
+    telegram.richblockslideshow
+    telegram.richblocktable
+    telegram.richblocktablecell
+    telegram.richblockthinking
+    telegram.richblockvideo
+    telegram.richblockvoicenote
+    telegram.richmessage
     telegram.richmessagebutton
     telegram.richtext
     telegram.richtextanchor

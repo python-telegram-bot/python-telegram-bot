@@ -197,6 +197,13 @@ def _parse_rich_text(value: RichTextInput) -> RichTextValue:
     return tuple(_parse_rich_text(item) for item in value)
 
 
+def _parse_optional_rich_text(
+    value: RichTextInput | None,
+) -> RichTextValue | None:
+    """Same as :func:`_parse_rich_text`, but passes :obj:`None` through for optional fields."""
+    return None if value is None else _parse_rich_text(value)
+
+
 @tg_dataclass()
 class RichTextBold(RichText):
     """A bold text.
@@ -835,8 +842,7 @@ class RichTextReferenceLink(RichText):
 
 @tg_dataclass()
 class RichMessageButton(TelegramObject):
-    """This object represents a button in a
-    `RichMessage <https://core.telegram.org/bots/api#richmessage>`_.
+    """This object represents a button in a :class:`telegram.RichMessage`.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if all their attributes are equal.
