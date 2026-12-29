@@ -1,0 +1,6 @@
+bugfixes = "Preserve regex matches in ``CallbackContext.matches`` when an XOR filter is combined with ``&`` or ``|``."
+
+[[pull_requests]]
+uid = "5502"
+author_uids = ["Kuang-xianxin"]
+closes_threads = []
