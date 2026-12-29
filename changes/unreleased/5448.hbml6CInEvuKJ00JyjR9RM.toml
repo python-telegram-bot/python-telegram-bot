@@ -1,0 +1,5 @@
+bugfixes = "Fixed values in ``TelegramObject.api_kwargs`` not being moved to attributes that were added after the object was pickled, e.g. when loading ``PicklePersistence`` data written by an older version of the library."
+[[pull_requests]]
+uid = "5448"
+author_uids = ["Pranavv-dev"]
+closes_threads = []
