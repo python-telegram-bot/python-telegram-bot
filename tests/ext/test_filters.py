@@ -2424,6 +2424,19 @@ class TestFilters:
         update.message.text = None
         assert (filters.FORWARDED ^ filters.Regex("^test$")).check_update(update) is True
 
+    @pytest.mark.parametrize(
+        "combined_filter",
+        [
+            filters.TEXT & (filters.Regex(r"order (\d+)") ^ filters.PHOTO),
+            (filters.PHOTO ^ filters.Regex(r"order (\d+)")) | filters.ALL,
+        ],
+    )
+    def test_nested_xor_preserves_regex_matches(self, update, combined_filter):
+        update.message.text = "order 123"
+        result = combined_filter.check_update(update)
+        assert isinstance(result, dict)
+        assert result["matches"][0].group(1) == "123"
+
     def test_inverted_filters(self, update):
         update.message.text = "/test"
         update.message.entities = [MessageEntity(MessageEntity.BOT_COMMAND, 0, 5)]
