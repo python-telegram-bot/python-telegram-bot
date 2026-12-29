@@ -1,0 +1,5 @@
+internal = "Use the offline bot in two ``ConversationHandler`` tests"
+[[pull_requests]]
+uid = "5481"
+author_uids = ["mobin14012"]
+closes_threads = []

@@ -27,7 +27,7 @@ from telegram import (
     RevenueWithdrawalStatePending,
     RevenueWithdrawalStateSucceeded,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import RevenueWithdrawalStateType
 
 
@@ -55,7 +55,7 @@ def revenue_withdrawal_state_failed():
 
 class RevenueWithdrawalStateTestBase:
     state = "failed"
-    date = dtm.datetime(2024, 1, 1, 0, 0, 0, 0, tzinfo=UTC)
+    date = dtm.datetime(2024, 1, 1, 0, 0, 0, 0, tzinfo=dtm.UTC)
     url = "url"
 
 
@@ -155,7 +155,7 @@ class TestRevenueWithdrawalStateSucceededWithoutRequest(RevenueWithdrawalStateTe
         b = RevenueWithdrawalStateSucceeded(date=self.date, url=self.url)
         c = RevenueWithdrawalStateSucceeded(date=self.date, url="other_url")
         d = RevenueWithdrawalStateSucceeded(
-            date=dtm.datetime(1900, 1, 1, 0, 0, 0, 0, tzinfo=UTC), url=self.url
+            date=dtm.datetime(1900, 1, 1, 0, 0, 0, 0, tzinfo=dtm.UTC), url=self.url
         )
         e = Dice(value=1, emoji="🎲")
 

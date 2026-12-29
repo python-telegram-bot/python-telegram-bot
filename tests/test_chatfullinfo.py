@@ -39,7 +39,7 @@ from telegram import (
     UserRating,
 )
 from telegram._gifts import AcceptedGiftTypes
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ReactionEmoji
 from telegram.warnings import PTBDeprecationWarning
 from tests.conftest import unfrozen
@@ -131,7 +131,7 @@ class ChatFullInfoTestBase:
     is_forum = True
     active_usernames = ["These", "Are", "Usernames!"]
     emoji_status_custom_emoji_id = "VeryUniqueCustomEmojiID"
-    emoji_status_expiration_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    emoji_status_expiration_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     has_aggressive_anti_spam_enabled = True
     has_hidden_members = True
     available_reactions = [
@@ -296,15 +296,9 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         cfi_bot_raw = ChatFullInfo.de_json(json_dict, raw_bot)
         cfi_bot_tz = ChatFullInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        emoji_expire_offset = cfi_bot_tz.emoji_status_expiration_date.utcoffset()
-        emoji_expire_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            cfi_bot_tz.emoji_status_expiration_date.replace(tzinfo=None)
-        )
-
-        assert cfi_bot.emoji_status_expiration_date.tzinfo == UTC
-        assert cfi_bot_raw.emoji_status_expiration_date.tzinfo == UTC
-        assert emoji_expire_offset_tz == emoji_expire_offset
+        assert cfi_bot.emoji_status_expiration_date.tzinfo is dtm.UTC
+        assert cfi_bot_raw.emoji_status_expiration_date.tzinfo is dtm.UTC
+        assert cfi_bot_tz.emoji_status_expiration_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_full_info):
         cfi = chat_full_info

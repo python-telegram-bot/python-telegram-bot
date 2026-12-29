@@ -42,7 +42,7 @@ from telegram import (
     Video,
 )
 from telegram._message import Message
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import PollType
 from telegram.warnings import PTBDeprecationWarning
 from tests.conftest import unfrozen
@@ -554,15 +554,9 @@ class TestPollWithoutRequest(PollTestBase):
         poll_bot = Poll.de_json(json_dict, offline_bot)
         poll_bot_tz = Poll.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        poll_bot_tz_offset = poll_bot_tz.close_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            poll_bot_tz.close_date.replace(tzinfo=None)
-        )
-
-        assert poll_raw.close_date.tzinfo == UTC
-        assert poll_bot.close_date.tzinfo == UTC
-        assert poll_bot_tz_offset == tz_bot_offset
+        assert poll_raw.close_date.tzinfo is dtm.UTC
+        assert poll_bot.close_date.tzinfo is dtm.UTC
+        assert poll_bot_tz.close_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, poll):
         poll_dict = poll.to_dict()

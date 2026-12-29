@@ -1,0 +1,8 @@
+breaking = """Remove ``pytz`` support.
+
+Support for ``pytz`` objects was deprecated in v21.10 and is now fully removed in v23, in line with our stability policy.
+"""
+[[pull_requests]]
+uid = "5463"
+author_uids = ["harshil21"]
+closes_threads = []

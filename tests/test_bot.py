@@ -91,7 +91,7 @@ from telegram import (
 )
 from telegram._payment.stars.staramount import StarAmount
 from telegram._utils.dataclass import tg_dataclass, tg_field
-from telegram._utils.datetime import UTC, from_timestamp, localize, to_timestamp
+from telegram._utils.datetime import from_timestamp, to_timestamp
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram._utils.strings import to_camel_case
 from telegram._utils.types import ODVInput
@@ -4243,7 +4243,7 @@ class TestBotWithRequest:
         add_seconds = dtm.timedelta(0, 70)
         time_in_future = timestamp + add_seconds
         expire_time = time_in_future if datetime else to_timestamp(time_in_future)
-        aware_time_in_future = localize(time_in_future, UTC)
+        aware_time_in_future = time_in_future.replace(tzinfo=dtm.UTC)
 
         invite_link = await bot.create_chat_invite_link(
             channel_id, expire_date=expire_time, member_limit=10
@@ -4256,7 +4256,7 @@ class TestBotWithRequest:
         add_seconds = dtm.timedelta(0, 80)
         time_in_future = timestamp + add_seconds
         expire_time = time_in_future if datetime else to_timestamp(time_in_future)
-        aware_time_in_future = localize(time_in_future, UTC)
+        aware_time_in_future = time_in_future.replace(tzinfo=dtm.UTC)
 
         edited_invite_link = await bot.edit_chat_invite_link(
             channel_id,

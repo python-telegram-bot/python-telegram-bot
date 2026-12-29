@@ -42,7 +42,6 @@ from telegram._inputchecklist import InputChecklist, InputChecklistTask
 from telegram._message import Message
 from telegram._ownedgift import OwnedGiftRegular, OwnedGifts
 from telegram._reply import ReplyParameters
-from telegram._utils.datetime import UTC
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram.constants import InputProfilePhotoType, InputStoryContentType
 from tests.auxil.files import data_file
@@ -94,7 +93,7 @@ class TestBusinessMethodsWithoutRequest(BusinessMethodsTestBase):
                         ),
                         star_count=5,
                     ),
-                    send_date=dtm.datetime.now(tz=UTC).replace(microsecond=0),
+                    send_date=dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0),
                     owned_gift_id="some_id_1",
                 )
             ],

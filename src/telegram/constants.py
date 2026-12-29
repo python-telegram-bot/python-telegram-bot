@@ -142,7 +142,6 @@ import sys
 from enum import Enum
 from typing import Final, NamedTuple
 
-from telegram._utils.datetime import UTC
 from telegram._utils.enum import FloatEnum, IntEnum, StringEnum
 
 
@@ -203,7 +202,7 @@ SUPPORTED_WEBHOOK_PORTS: Final[list[int]] = [443, 80, 88, 8443]
 #  and :class:`telegram.ChecklistTask`.
 #:
 #: .. versionadded:: 20.8
-ZERO_DATE: Final[dtm.datetime] = dtm.datetime(1970, 1, 1, tzinfo=UTC)
+ZERO_DATE: Final[dtm.datetime] = dtm.datetime(1970, 1, 1, tzinfo=dtm.UTC)
 
 
 class AccentColor(Enum):

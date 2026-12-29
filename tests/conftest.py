@@ -44,9 +44,6 @@ from tests.auxil.files import data_file
 from tests.auxil.networking import NonchalantHttpxRequest
 from tests.auxil.pytest_classes import PytestBot, make_bot
 
-if TEST_WITH_OPT_DEPS:
-    import pytz
-
 
 # This is here instead of in setup.cfg due to https://github.com/pytest-dev/pytest/issues/8343
 def pytest_runtestloop(session: pytest.Session):
@@ -274,25 +271,9 @@ def false_update(request):
     return Update(update_id=1, **request.param)
 
 
-@pytest.fixture(
-    scope="session",
-    params=[pytz.timezone, zoneinfo.ZoneInfo] if TEST_WITH_OPT_DEPS else [zoneinfo.ZoneInfo],
-)
-def _tz_implementation(request):
-    # This fixture is used to parametrize the timezone fixture
-    # This is similar to what @pyttest.mark.parametrize does but for fixtures
-    # However, this is needed only internally for the `tzinfo` fixture, so we keep it private
-    return request.param
-
-
 @pytest.fixture(scope="session", params=["Europe/Berlin", "Asia/Singapore", "UTC"])
-def tzinfo(request, _tz_implementation):
-    return _tz_implementation(request.param)
-
-
-@pytest.fixture(scope="session")
-def timezone(tzinfo):
-    return tzinfo
+def timezone(request):
+    return zoneinfo.ZoneInfo(request.param)
 
 
 @pytest.fixture

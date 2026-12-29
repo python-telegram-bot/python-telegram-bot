@@ -26,9 +26,6 @@ from telegram._utils import datetime as tg_dtm
 from telegram._utils.datetime import get_zone_info
 from telegram.ext import Defaults
 
-# sample time specification values categorised into absolute / delta / time-of-day
-from tests.auxil.envvars import TEST_WITH_OPT_DEPS
-
 # We do not parametrize tests with these variables, since there's a tiny chance that there is an
 # error while collecting the tests (happens when time goes from HH:59:00 -> HH+1:00:00) when we
 # run the test suite with multiple workers
@@ -45,51 +42,9 @@ ABSOLUTE_TIME_SPECS = [
 ]
 TIME_SPECS = ABSOLUTE_TIME_SPECS + RELATIVE_TIME_SPECS
 
-"""
-This part is here because pytz is just installed as dependency of the optional dependency
-APScheduler, so we don't always have pytz (unless the user installs it).
-Because imports in pytest are intricate, we just run
 
-    pytest -k test_datetime.py
-
-with the TEST_WITH_OPT_DEPS=False environment variable in addition to the regular test suite.
-"""
-
-
+@pytest.mark.no_req
 class TestDatetime:
-    def test_localize_utc(self):
-        dt = dtm.datetime(2023, 1, 1, 12, 0, 0)
-        localized_dt = tg_dtm.localize(dt, tg_dtm.UTC)
-        assert localized_dt.tzinfo == tg_dtm.UTC
-        assert localized_dt == dt.replace(tzinfo=tg_dtm.UTC)
-
-    @pytest.mark.skipif(not TEST_WITH_OPT_DEPS, reason="pytz not installed")
-    def test_localize_pytz(self):
-        dt = dtm.datetime(2023, 1, 1, 12, 0, 0)
-        import pytz  # noqa: PLC0415
-
-        tzinfo = pytz.timezone("Europe/Berlin")
-        localized_dt = tg_dtm.localize(dt, tzinfo)
-        assert localized_dt.hour == dt.hour
-        assert localized_dt.tzinfo is not None
-        assert tzinfo.utcoffset(dt) is not None
-
-    def test_localize_zoneinfo_naive(self):
-        dt = dtm.datetime(2023, 1, 1, 12, 0, 0)
-        tzinfo = zoneinfo.ZoneInfo("Europe/Berlin")
-        localized_dt = tg_dtm.localize(dt, tzinfo)
-        assert localized_dt.hour == dt.hour
-        assert localized_dt.tzinfo is not None
-        assert tzinfo.utcoffset(dt) is not None
-
-    def test_localize_zoneinfo_aware(self):
-        dt = dtm.datetime(2023, 1, 1, 12, 0, 0, tzinfo=dtm.UTC)
-        tzinfo = zoneinfo.ZoneInfo("Europe/Berlin")
-        localized_dt = tg_dtm.localize(dt, tzinfo)
-        assert localized_dt.hour == dt.hour + 1
-        assert localized_dt.tzinfo is not None
-        assert tzinfo.utcoffset(dt) is not None
-
     def test_to_float_timestamp_absolute_naive(self):
         """Conversion from timezone-naive datetime to timestamp.
         Naive datetimes should be assumed to be in UTC.
@@ -99,14 +54,10 @@ class TestDatetime:
 
     def test_to_float_timestamp_absolute_aware(self, timezone):
         """Conversion from timezone-aware datetime to timestamp"""
-        # we're parametrizing this with two different UTC offsets to exclude the possibility
-        # of an xpass when the test is run in a timezone with the same UTC offset
-        test_datetime = dtm.datetime(2019, 11, 11, 0, 26, 16, 10**5)
-        datetime = tg_dtm.localize(test_datetime, timezone)
-        assert (
-            tg_dtm.to_float_timestamp(datetime)
-            == 1573431976.1 - timezone.utcoffset(test_datetime).total_seconds()
-        )
+        naive = dtm.datetime(2019, 11, 11, 0, 26, 16, 10**5)
+        aware = naive.replace(tzinfo=timezone)
+        assert tg_dtm.to_float_timestamp(naive, tzinfo=timezone) == aware.timestamp()
+        assert tg_dtm.to_float_timestamp(aware, tzinfo=dtm.UTC) == aware.timestamp()
 
     def test_to_float_timestamp_absolute_no_reference(self):
         """A reference timestamp is only relevant for relative time specifications"""
@@ -126,7 +77,7 @@ class TestDatetime:
     def test_to_float_timestamp_time_of_day(self):
         """Conversion from time-of-day specification to timestamp"""
         hour, hour_delta = 12, 1
-        ref_t = tg_dtm._datetime_to_float_timestamp(dtm.datetime(1970, 1, 1, hour=hour))
+        ref_t = dtm.datetime(1970, 1, 1, hour=hour, tzinfo=dtm.UTC).timestamp()
 
         # test for a time of day that is still to come, and one in the past
         time_future, time_past = dtm.time(hour + hour_delta), dtm.time(hour - hour_delta)
@@ -135,22 +86,39 @@ class TestDatetime:
 
     def test_to_float_timestamp_time_of_day_timezone(self, timezone):
         """Conversion from timezone-aware time-of-day specification to timestamp"""
-        # we're parametrizing this with two different UTC offsets to exclude the possibility
-        # of an xpass when the test is run in a timezone with the same UTC offset
-        ref_datetime = dtm.datetime(1970, 1, 1, 12)
-        utc_offset = timezone.utcoffset(ref_datetime)
-        ref_t, time_of_day = (
-            tg_dtm._datetime_to_float_timestamp(ref_datetime),
-            ref_datetime.time(),
-        )
-        aware_time_of_day = tg_dtm.localize(ref_datetime, timezone).timetz()
+        reference = dtm.datetime(2024, 1, 1, 23, tzinfo=timezone).timestamp()
+        expected = dtm.datetime(2024, 1, 2, 1, tzinfo=timezone).timestamp()
+        assert tg_dtm.to_float_timestamp(dtm.time(1), reference, timezone) == expected
+        aware = dtm.time(1, tzinfo=timezone)
+        assert tg_dtm.to_float_timestamp(aware, reference, dtm.UTC) == expected
+        assert tg_dtm.to_float_timestamp(aware, expected) == expected
 
-        # first test that naive time is assumed to be utc:
-        assert tg_dtm.to_float_timestamp(time_of_day, ref_t) == pytest.approx(ref_t)
-        # test that by setting the timezone the timestamp changes accordingly:
-        assert tg_dtm.to_float_timestamp(aware_time_of_day, ref_t) == pytest.approx(
-            ref_t + (-utc_offset.total_seconds() % (24 * 60 * 60))
-        )
+    def test_to_float_timestamp_falsy_timezone(self):
+        class FalsyZoneInfo(zoneinfo.ZoneInfo):
+            def __bool__(self):
+                return False
+
+        timezone = FalsyZoneInfo("Asia/Singapore")
+        noon = dtm.datetime(2024, 1, 1, 12)
+        expected = dtm.datetime(2024, 1, 1, 4, tzinfo=dtm.UTC).timestamp()
+        assert tg_dtm.to_float_timestamp(noon, tzinfo=timezone) == expected
+        assert tg_dtm.to_float_timestamp(noon.time(), expected, timezone) == expected
+        assert tg_dtm.to_float_timestamp(dtm.time(12, tzinfo=timezone), expected) == expected
+
+    def test_to_float_timestamp_missing_hour(self):
+        berlin = zoneinfo.ZoneInfo("Europe/Berlin")
+        # At 03:10 CEST, the missing 02:30 resolves to 03:30 CEST using the pre-gap offset.
+        reference = dtm.datetime(2024, 3, 31, 1, 10, tzinfo=dtm.UTC).timestamp()
+        expected = dtm.datetime(2024, 3, 31, 1, 30, tzinfo=dtm.UTC).timestamp()
+        assert tg_dtm.to_float_timestamp(dtm.time(2, 30), reference, berlin) == expected
+
+    @pytest.mark.parametrize("day", [26, 27])
+    def test_to_float_timestamp_repeated_hour(self, day):
+        berlin = zoneinfo.ZoneInfo("Europe/Berlin")
+        # The second 02:30 on the 27th is still ahead at 02:45 CEST on either day.
+        reference = dtm.datetime(2024, 10, day, 0, 45, tzinfo=dtm.UTC).timestamp()
+        expected = dtm.datetime(2024, 10, 27, 1, 30, tzinfo=dtm.UTC).timestamp()
+        assert tg_dtm.to_float_timestamp(dtm.time(2, 30, fold=1), reference, berlin) == expected
 
     # see note on parametrization at the top of this file
     def test_to_float_timestamp_default_reference(self):
@@ -183,17 +151,13 @@ class TestDatetime:
         assert tg_dtm.from_timestamp(1573431976, tzinfo=None) == datetime
 
     def test_from_timestamp_aware(self, timezone):
-        # we're parametrizing this with two different UTC offsets to exclude the possibility
-        # of an xpass when the test is run in a timezone with the same UTC offset
-        test_datetime = dtm.datetime(2019, 11, 11, 0, 26, 16, 10**5)
-        datetime = tg_dtm.localize(test_datetime, timezone)
-        assert (
-            tg_dtm.from_timestamp(1573431976.1 - timezone.utcoffset(test_datetime).total_seconds())
-            == datetime
-        )
+        result = tg_dtm.from_timestamp(1573431976, tzinfo=timezone)
+        assert result.tzinfo is timezone
+        assert result == dtm.datetime(2019, 11, 11, 0, 26, 16, tzinfo=dtm.UTC)
 
     def test_extract_tzinfo_from_defaults(self, tz_bot, bot, raw_bot):
-        assert tg_dtm.extract_tzinfo_from_defaults(tz_bot) == tz_bot.defaults.tzinfo
+        assert tg_dtm.extract_tzinfo_from_defaults(tz_bot) is tz_bot.defaults.tzinfo
+        assert tg_dtm.extract_tzinfo_from_defaults(None) is None
         assert tg_dtm.extract_tzinfo_from_defaults(bot) is None
         assert tg_dtm.extract_tzinfo_from_defaults(raw_bot) is None
 

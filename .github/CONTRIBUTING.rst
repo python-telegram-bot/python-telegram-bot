@@ -4,6 +4,8 @@ How To Contribute
 
 Every open source project lives from the generous help by contributors that sacrifice their time and ``python-telegram-bot`` is no different. To make participation as pleasant as possible, this project adheres to the `Code of Conduct`_ by the Python Software Foundation.
 
+*Because of spam reason and our focus to get a rewrite and a lot of API updates through right now, we limit the open PRs for new contributors to one. So sorry, we are all in this AI spam fest together :). It will get better.*
+
 Setting things up
 =================
 
