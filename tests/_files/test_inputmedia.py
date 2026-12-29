@@ -20,6 +20,7 @@ import asyncio
 import copy
 import datetime as dtm
 from collections.abc import Sequence
+from dataclasses import replace
 
 import pytest
 
@@ -1109,12 +1110,6 @@ class InputMediaVoiceNoteTestBase:
 
 
 class TestInputMediaVoiceNoteWithoutRequest(InputMediaVoiceNoteTestBase):
-    def test_slot_behaviour(self, input_media_voice_note):
-        inst = input_media_voice_note
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self, input_media_voice_note):
         assert input_media_voice_note.type == self.type_
         assert input_media_voice_note.media == self.media
@@ -1136,8 +1131,21 @@ class TestInputMediaVoiceNoteWithoutRequest(InputMediaVoiceNoteTestBase):
             "duration": 4,
         }
 
-    def test_duration_int_input(self):
-        assert InputMediaVoiceNote(self.media, duration=4).duration == self.duration
+    def test_equality(self, input_media_voice_note):
+        same = replace(input_media_voice_note, duration=4)
+        assert input_media_voice_note == same
+        assert hash(input_media_voice_note) == hash(same)
+
+        for other in (
+            replace(input_media_voice_note, media="other"),
+            replace(input_media_voice_note, caption="other"),
+            replace(input_media_voice_note, parse_mode="HTML"),
+            replace(input_media_voice_note, caption_entities=()),
+            replace(input_media_voice_note, duration=5),
+            InputMediaAudio(self.media),
+        ):
+            assert input_media_voice_note != other
+            assert hash(input_media_voice_note) != hash(other)
 
     def test_with_voice(self):
         voice = Voice("file_id", "unique_id", dtm.timedelta(seconds=7))

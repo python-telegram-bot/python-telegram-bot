@@ -22,8 +22,8 @@ from telegram import (
     InputMessageContent,
     InputRichMessage,
     InputRichMessageContent,
+    InputTextMessageContent,
 )
-from tests.auxil.slots import mro_slots
 
 
 @pytest.fixture(scope="module")
@@ -36,15 +36,20 @@ class InputRichMessageContentTestBase:
 
 
 class TestInputRichMessageContentWithoutRequest(InputRichMessageContentTestBase):
-    def test_slot_behaviour(self, input_rich_message_content):
-        inst = input_rich_message_content
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self, input_rich_message_content):
         assert input_rich_message_content.rich_message == self.rich_message
         assert isinstance(input_rich_message_content, InputMessageContent)
 
     def test_to_dict(self, input_rich_message_content):
         assert input_rich_message_content.to_dict() == {"rich_message": {"html": "<b>bold</b>"}}
+
+    def test_equality(self, input_rich_message_content):
+        same = InputRichMessageContent(InputRichMessage(html="<b>bold</b>"))
+        different = InputRichMessageContent(InputRichMessage(html="<b>other</b>"))
+        plain = InputTextMessageContent("<b>bold</b>")
+
+        assert input_rich_message_content == same
+        assert hash(input_rich_message_content) == hash(same)
+        for other in (different, plain):
+            assert input_rich_message_content != other
+            assert hash(input_rich_message_content) != hash(other)

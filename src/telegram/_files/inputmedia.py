@@ -917,6 +917,10 @@ class InputMediaVoiceNote(_BaseInputMedia):
 
     .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`media`, :attr:`caption`, :attr:`parse_mode`,
+    :attr:`caption_entities` and :attr:`duration` are equal.
+
     .. versionadded:: NEXT.VERSION
 
     Args:
@@ -951,16 +955,18 @@ class InputMediaVoiceNote(_BaseInputMedia):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=BaseInputMediaType.VOICE_NOTE)
+    type: str = tg_field(compare=True, init=False, default=BaseInputMediaType.VOICE_NOTE)
     # Required
-    media: "str | InputFile" = tg_field(converter=_parse_voice_input)
+    media: "str | InputFile" = tg_field(compare=True, converter=_parse_voice_input)
     # Optional
-    caption: str | None = tg_field(default=None)
-    parse_mode: ODVInput[str] = tg_field(default=DEFAULT_NONE)
+    caption: str | None = tg_field(compare=True, default=None)
+    parse_mode: ODVInput[str] = tg_field(compare=True, default=DEFAULT_NONE)
     caption_entities: tuple[MessageEntity, ...] = tg_field(
-        default=None, converter=parse_sequence_arg
+        compare=True, default=None, converter=parse_sequence_arg
     )
-    duration: dtm.timedelta | None = tg_field(default=None, converter=int_to_timedelta)
+    duration: dtm.timedelta | None = tg_field(
+        compare=True, default=None, converter=int_to_timedelta
+    )
     # Keyword only
     filename: InitVar[str | None] = tg_field(default=None, kw_only=True)
 

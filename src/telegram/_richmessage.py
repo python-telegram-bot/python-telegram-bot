@@ -59,6 +59,9 @@ class RichMessage(TelegramObject):
 class InputRichMessageMedia(TelegramObject):
     """Describes a media element embedded in an outgoing rich message.
 
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`id` and :attr:`media` are equal.
+
     .. versionadded:: NEXT.VERSION
 
     Args:
@@ -74,7 +77,7 @@ class InputRichMessageMedia(TelegramObject):
     """
 
     # Required
-    id: str = tg_field()
+    id: str = tg_field(compare=True)
     media: (
         InputMediaAnimation
         | InputMediaAudio
@@ -82,13 +85,17 @@ class InputRichMessageMedia(TelegramObject):
         | InputMediaPhoto
         | InputMediaVideo
         | InputMediaVoiceNote
-    ) = tg_field()
+    ) = tg_field(compare=True)
 
 
 @tg_dataclass()
 class InputRichMessage(TelegramObject):
     """Describes a rich message to be sent. Exactly one of the fields :paramref:`html`,
     :paramref:`markdown`, or :paramref:`blocks` must be used.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`blocks`, :attr:`html`, :attr:`markdown`, :attr:`media`,
+    :attr:`is_rtl` and :attr:`skip_entity_detection` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -115,9 +122,13 @@ class InputRichMessage(TelegramObject):
     """
 
     # Optional
-    blocks: tuple[InputRichBlock, ...] = tg_field(default=None, converter=parse_sequence_arg)
-    html: str | None = tg_field(default=None)
-    markdown: str | None = tg_field(default=None)
-    media: tuple[InputRichMessageMedia, ...] = tg_field(default=None, converter=parse_sequence_arg)
-    is_rtl: bool | None = tg_field(default=None)
-    skip_entity_detection: bool | None = tg_field(default=None)
+    blocks: tuple[InputRichBlock, ...] = tg_field(
+        compare=True, default=None, converter=parse_sequence_arg
+    )
+    html: str | None = tg_field(compare=True, default=None)
+    markdown: str | None = tg_field(compare=True, default=None)
+    media: tuple[InputRichMessageMedia, ...] = tg_field(
+        compare=True, default=None, converter=parse_sequence_arg
+    )
+    is_rtl: bool | None = tg_field(compare=True, default=None)
+    skip_entity_detection: bool | None = tg_field(compare=True, default=None)
