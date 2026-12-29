@@ -946,11 +946,6 @@ class InputMediaVoiceNote(_BaseInputMedia):
     Attributes:
         type (:obj:`str`): :tg-const:`telegram.constants.BaseInputMediaType.VOICE_NOTE`.
         media (:obj:`str` | :class:`telegram.InputFile`): Voice message file to send.
-        caption (:obj:`str`): Optional. Caption of the voice message to be sent,
-            0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
-            entities parsing.
-        parse_mode (:obj:`str`): Optional. |parse_mode|
-        caption_entities (tuple[:class:`telegram.MessageEntity`]): Optional. |captionentitiesattr|
         duration (:class:`datetime.timedelta`): Optional. Duration of the voice message.
     """
 
