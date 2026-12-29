@@ -516,6 +516,7 @@ class _XORFilter(UpdateFilter):
         self.base_filter = base_filter
         self.xor_filter = xor_filter
         self.merged_filter = (base_filter & ~xor_filter) | (~base_filter & xor_filter)
+        self.data_filter = self.merged_filter.data_filter
 
     def filter(self, update: Update) -> bool | FilterDataDict | None:
         return self.merged_filter.check_update(update)
