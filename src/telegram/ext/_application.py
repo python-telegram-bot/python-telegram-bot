@@ -1500,7 +1500,8 @@ class Application(
                 not empty.
         """
         self._chat_data.pop(chat_id, None)
-        self._chat_ids_to_be_deleted_in_persistence.add(chat_id)
+        if self.persistence and self.persistence.store_data.chat_data:
+            self._chat_ids_to_be_deleted_in_persistence.add(chat_id)
 
     def drop_user_data(self, user_id: int) -> None:
         """Drops the corresponding entry from the :attr:`user_data`. Will also be deleted from
@@ -1519,7 +1520,8 @@ class Application(
                 not empty.
         """
         self._user_data.pop(user_id, None)
-        self._user_ids_to_be_deleted_in_persistence.add(user_id)
+        if self.persistence and self.persistence.store_data.user_data:
+            self._user_ids_to_be_deleted_in_persistence.add(user_id)
 
     def migrate_chat_data(
         self,
@@ -1585,22 +1587,26 @@ class Application(
         self._chat_data[new_chat_id] = self._chat_data[old_chat_id]
         self.drop_chat_data(old_chat_id)
 
-        self._chat_ids_to_be_updated_in_persistence.add(new_chat_id)
+        if self.persistence and self.persistence.store_data.chat_data:
+            self._chat_ids_to_be_updated_in_persistence.add(new_chat_id)
         # old_chat_id is marked for deletion by drop_chat_data above
 
     def _mark_for_persistence_update(
         self, *, update: object | None = None, job: "Job | None" = None
     ) -> None:
+        if not self.persistence:
+            return
+
         if isinstance(update, Update):
-            if update.effective_chat:
+            if self.persistence.store_data.chat_data and update.effective_chat:
                 self._chat_ids_to_be_updated_in_persistence.add(update.effective_chat.id)
-            if update.effective_user:
+            if self.persistence.store_data.user_data and update.effective_user:
                 self._user_ids_to_be_updated_in_persistence.add(update.effective_user.id)
 
         if job:
-            if job.chat_id:
+            if self.persistence.store_data.chat_data and job.chat_id:
                 self._chat_ids_to_be_updated_in_persistence.add(job.chat_id)
-            if job.user_id:
+            if self.persistence.store_data.user_data and job.user_id:
                 self._user_ids_to_be_updated_in_persistence.add(job.user_id)
 
     def mark_data_for_update_persistence(
@@ -1622,12 +1628,15 @@ class Application(
             user_ids (:obj:`int` | Collection[:obj:`int`], optional): User IDs to mark.
 
         """
-        if chat_ids:
+        if not self.persistence:
+            return
+
+        if self.persistence.store_data.chat_data and chat_ids:
             if isinstance(chat_ids, int):
                 self._chat_ids_to_be_updated_in_persistence.add(chat_ids)
             else:
                 self._chat_ids_to_be_updated_in_persistence.update(chat_ids)
-        if user_ids:
+        if self.persistence.store_data.user_data and user_ids:
             if isinstance(user_ids, int):
                 self._user_ids_to_be_updated_in_persistence.add(user_ids)
             else:

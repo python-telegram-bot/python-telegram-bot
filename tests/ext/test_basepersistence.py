@@ -1045,6 +1045,30 @@ class TestBasePersistence:
             else:
                 assert not papp.persistence.user_data
 
+    @pytest.mark.parametrize(
+        ("store_chat", "store_user"), [(None, None), (False, False), (True, False), (False, True)]
+    )
+    async def test_track_only_persisted_ids(self, bot_info, store_chat, store_user):
+        builder = ApplicationBuilder().bot(make_bot(bot_info, offline=True))
+        if store_chat is not None:
+            builder.persistence(
+                TrackingPersistence(PersistenceInput(chat_data=store_chat, user_data=store_user))
+            )
+        app = builder.build()
+        app._mark_for_persistence_update(update=make_message_update("text", bot=app.bot))
+        job = app.job_queue.run_once(self.job_callback(), when=0, chat_id=2, user_id=2)
+        await job.run(app)
+        app.mark_data_for_update_persistence(chat_ids=[3], user_ids=3)
+        app.migrate_chat_data(old_chat_id=4, new_chat_id=5)
+        app.drop_user_data(4)
+
+        assert app._chat_ids_to_be_updated_in_persistence == (
+            {1, 2, 3, 5} if store_chat else set()
+        )
+        assert app._user_ids_to_be_updated_in_persistence == ({1, 2, 3} if store_user else set())
+        assert app._chat_ids_to_be_deleted_in_persistence == ({4} if store_chat else set())
+        assert app._user_ids_to_be_deleted_in_persistence == ({4} if store_user else set())
+
     @filled_papp
     async def test_drop_chat_data(self, papp: Application):
         async with papp:
