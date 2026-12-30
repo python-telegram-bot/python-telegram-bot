@@ -17,14 +17,17 @@
 # You should have received a copy of the GNU Lesser Public License
 # along with this program.  If not, see [http://www.gnu.org/licenses/].
 import os
+from http import HTTPStatus
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryFile, mkstemp
+from types import SimpleNamespace
 
 import pytest
 
 from telegram import File, FileCredentials, Voice
-from telegram.error import TelegramError
+from telegram.error import NetworkError, TelegramError
+from telegram.request import BaseRequest
 from tests.auxil.files import data_file
 from tests.conftest import unfrozen
 
@@ -177,6 +180,158 @@ class TestFileWithoutRequest(FileTestBase):
             os.close(file_handle)
             custom_path.unlink(missing_ok=True)
 
+    async def test_download_default_does_not_stream(self, monkeypatch, file, tmp_path):
+        async def retrieve(*args, **kwargs):
+            return self.file_content
+
+        def retrieve_stream(*args, **kwargs):
+            pytest.fail("`retrieve_stream` must not be used by default")
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve", retrieve)
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+        target = tmp_path / "default.bin"
+
+        result = await file.download_to_drive(target)
+
+        assert result == target
+        assert target.read_bytes() == self.file_content
+
+    async def test_download_streams_chunks_to_drive(self, monkeypatch, file, tmp_path):
+        target = tmp_path / "streamed_file.bin"
+        chunks = [b"first-", b"second-", b"third"]
+        written_chunks = []
+        original_open = Path.open
+
+        class RecordingFile:
+            def __init__(self, file_obj):
+                self.file_obj = file_obj
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc_info):
+                self.file_obj.close()
+
+            def write(self, chunk):
+                written_chunks.append(chunk)
+                return self.file_obj.write(chunk)
+
+        def recording_open(path, mode="r", *args, **kwargs):
+            file_obj = original_open(path, mode, *args, **kwargs)
+            if path == target and mode == "wb":
+                return RecordingFile(file_obj)
+            return file_obj
+
+        async def retrieve_stream(*args, **kwargs):
+            for index, chunk in enumerate(chunks):
+                if index:
+                    # The previous chunks must already have been written.
+                    assert written_chunks == chunks[:index]
+                yield chunk
+
+        async def retrieve(*args, **kwargs):
+            pytest.fail("`retrieve` must not be used for unencrypted files")
+
+        monkeypatch.setattr(Path, "open", recording_open)
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+        monkeypatch.setattr(file.get_bot().request, "retrieve", retrieve)
+        result = await file.download_to_drive(target, stream=True)
+
+        assert result == target
+        assert written_chunks == chunks
+        assert target.read_bytes() == b"".join(chunks)
+
+    @pytest.mark.parametrize("pre_existing", [False, True])
+    async def test_download_stream_error_before_first_chunk_keeps_target(
+        self, monkeypatch, file, tmp_path, pre_existing
+    ):
+        target = tmp_path / "target.bin"
+        if pre_existing:
+            target.write_bytes(b"existing content")
+
+        async def retrieve_stream(*args, **kwargs):
+            if False:
+                yield b""
+            raise NetworkError("not found")
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+
+        with pytest.raises(NetworkError, match="not found"):
+            await file.download_to_drive(target, stream=True)
+
+        if pre_existing:
+            assert target.read_bytes() == b"existing content"
+        else:
+            assert not target.exists()
+
+    @pytest.mark.parametrize("pre_existing", [False, True])
+    async def test_download_stream_error_mid_stream_removes_partial_file(
+        self, monkeypatch, file, tmp_path, pre_existing
+    ):
+        target = tmp_path / "target.bin"
+        if pre_existing:
+            target.write_bytes(b"existing content")
+
+        async def retrieve_stream(*args, **kwargs):
+            yield b"partial"
+            raise NetworkError("connection lost")
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+
+        with pytest.raises(NetworkError, match="connection lost"):
+            await file.download_to_drive(target, stream=True)
+
+        assert not target.exists()
+
+    async def test_download_stream_empty_file_creates_target(self, monkeypatch, file, tmp_path):
+        target = tmp_path / "empty.bin"
+
+        async def retrieve_stream(*args, **kwargs):
+            if False:
+                yield b""
+
+        monkeypatch.setattr(file.get_bot().request, "retrieve_stream", retrieve_stream)
+
+        result = await file.download_to_drive(target, stream=True)
+
+        assert result == target
+        assert target.read_bytes() == b""
+
+    async def test_download_custom_base_request_fallback(self, tmp_path):
+        content = b"fallback content"
+
+        class CustomRequest(BaseRequest):
+            async def initialize(self) -> None:
+                pass
+
+            async def shutdown(self) -> None:
+                pass
+
+            @property
+            def read_timeout(self) -> float | None:
+                return 5.0
+
+            async def do_request(
+                self,
+                url,
+                method,
+                request_data=None,
+                read_timeout=BaseRequest.DEFAULT_NONE,
+                write_timeout=BaseRequest.DEFAULT_NONE,
+                connect_timeout=BaseRequest.DEFAULT_NONE,
+                pool_timeout=BaseRequest.DEFAULT_NONE,
+            ):
+                return HTTPStatus.OK, content
+
+        custom_file = File(self.file_id, self.file_unique_id, file_path=self.file_path)
+        custom_file.set_bot(SimpleNamespace(request=CustomRequest()))  # type: ignore[arg-type]
+        target = tmp_path / "fallback.bin"
+
+        result = await custom_file.download_to_drive(target, stream=True)
+
+        assert result == target
+        assert target.read_bytes() == content
+
     async def test_download_file_obj(self, monkeypatch, file):
         async def test(*args, **kwargs):
             return self.file_content
@@ -215,6 +370,24 @@ class TestFileWithoutRequest(FileTestBase):
             assert out_file.read_bytes() == data_file("image_decrypted.jpg").read_bytes()
         finally:
             out_file.unlink(missing_ok=True)
+
+    async def test_download_encrypted_stream_falls_back_to_retrieve(
+        self, monkeypatch, encrypted_file, tmp_path
+    ):
+        async def retrieve(*args, **kwargs):
+            return data_file("image_encrypted.jpg").read_bytes()
+
+        def retrieve_stream(*args, **kwargs):
+            pytest.fail("`retrieve_stream` must not be used for encrypted files")
+
+        monkeypatch.setattr(encrypted_file.get_bot().request, "retrieve", retrieve)
+        monkeypatch.setattr(encrypted_file.get_bot().request, "retrieve_stream", retrieve_stream)
+        target = tmp_path / "decrypted_stream.jpg"
+
+        result = await encrypted_file.download_to_drive(target, stream=True)
+
+        assert result == target
+        assert target.read_bytes() == data_file("image_decrypted.jpg").read_bytes()
 
     async def test_download_file_obj_encrypted(self, monkeypatch, encrypted_file):
         async def test(*args, **kwargs):

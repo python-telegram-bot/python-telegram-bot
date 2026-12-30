@@ -1,0 +1,5 @@
+features = "Add opt-in streaming downloads to ``File.download_to_drive`` via the ``stream`` parameter and ``BaseRequest.retrieve_stream``"
+[[pull_requests]]
+uid = "5453"
+author_uids = ["b1sted"]
+closes_threads = []

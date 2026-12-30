@@ -20,6 +20,7 @@
 
 import abc
 import json
+from collections.abc import AsyncGenerator
 from contextlib import AbstractAsyncContextManager
 from http import HTTPStatus
 from types import TracebackType
@@ -254,6 +255,63 @@ class BaseRequest(
             pool_timeout=pool_timeout,
         )
 
+    async def retrieve_stream(
+        self,
+        url: str,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+    ) -> AsyncGenerator[bytes, None]:
+        """Retrieve the contents of a file by its URL as a stream of chunks.
+
+        .. versionadded:: NEXT.VERSION
+
+        This method is intended for downloading large files without loading the entire file into
+        memory at once. The default implementation falls back to :meth:`retrieve` and yields the
+        complete payload as a single chunk. Therefore, custom subclasses of :class:`BaseRequest`
+        do not have to override this method, but can do so to support true streaming.
+
+        The returned async iterator should be closed when it is no longer needed, for example by
+        using :func:`contextlib.aclosing`. Implementations that override this method must ensure
+        that any underlying network response is closed when the iterator is closed or garbage
+        collected.
+
+        Warning:
+            This method will be called by the methods of :class:`telegram.Bot` and should *not* be
+            called manually.
+
+        Args:
+            url (:obj:`str`): The web location we want to retrieve.
+            read_timeout (:obj:`float` | :obj:`None`, optional): If passed, specifies the maximum
+                amount of time (in seconds) to wait for a response from Telegram's server instead
+                of the time specified during creating of this object. Defaults to
+                :attr:`DEFAULT_NONE`.
+            write_timeout (:obj:`float` | :obj:`None`, optional): If passed, specifies the maximum
+                amount of time (in seconds) to wait for a write operation to complete (in terms
+                of a network socket; i.e. POSTing a request or uploading a file) instead of the
+                time specified during creating of this object. Defaults to :attr:`DEFAULT_NONE`.
+            connect_timeout (:obj:`float` | :obj:`None`, optional): If passed, specifies the
+                maximum amount of time (in seconds) to wait for a connection attempt to a server
+                to succeed instead of the time specified during creating of this object. Defaults
+                to :attr:`DEFAULT_NONE`.
+            pool_timeout (:obj:`float` | :obj:`None`, optional): If passed, specifies the maximum
+                amount of time (in seconds) to wait for a connection to become available instead
+                of the time specified during creating of this object. Defaults to
+                :attr:`DEFAULT_NONE`.
+
+        Yields:
+            :obj:`bytes`: Chunks of the file contents.
+
+        """
+        yield await self.retrieve(
+            url,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+        )
+
     async def _request_wrapper(
         self,
         url: str,
@@ -314,6 +372,22 @@ class BaseRequest(
         except Exception as exc:
             raise NetworkError(f"Unknown error in HTTP implementation: {exc!r}") from exc
 
+        return self._process_response(code, payload)
+
+    def _process_response(self, code: int, payload: bytes) -> bytes:
+        """Validate an HTTP response code and raise the corresponding exception on errors.
+
+        Args:
+            code (:obj:`int`): The HTTP status code of the response.
+            payload (:obj:`bytes`): The response body.
+
+        Returns:
+            :obj:`bytes`: The payload, if the response code indicates success.
+
+        Raises:
+            TelegramError: If the response code indicates an error.
+
+        """
         if HTTPStatus.OK <= code <= 299:
             # 200-299 range are HTTP success statuses
             # starting with Py 3.12 we can use `HTTPStatus.is_success`
@@ -411,8 +485,8 @@ class BaseRequest(
         """Makes a request to the Bot API. Must be implemented by a subclass.
 
         Warning:
-            This method will be called by :meth:`post` and :meth:`retrieve`. It should *not* be
-            called manually.
+            This method will be called by :meth:`post`, :meth:`retrieve` and
+            :meth:`retrieve_stream`. It should *not* be called manually.
 
         Args:
             url (:obj:`str`): The URL to request.

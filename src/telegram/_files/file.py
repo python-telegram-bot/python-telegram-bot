@@ -21,6 +21,7 @@
 import shutil
 import urllib.parse as urllib_parse
 from base64 import b64decode
+from contextlib import ExitStack, aclosing
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO
 
@@ -95,6 +96,7 @@ class File(TelegramObject):
         write_timeout: ODVInput[float] = DEFAULT_NONE,
         connect_timeout: ODVInput[float] = DEFAULT_NONE,
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        stream: bool = False,
     ) -> Path:
         """
         Download this file. By default, the file is saved in the current working directory with
@@ -111,6 +113,15 @@ class File(TelegramObject):
             original file in order to decrypt the file without changing the existing one
             in-place.
 
+            If :paramref:`stream` is set to :obj:`True`, the file is downloaded in chunks and
+            written to disk as the chunks arrive. This reduces peak memory usage for large files
+            and parallel downloads. Encrypted files (e.g. passport files) are always downloaded
+            completely before decryption, as decryption requires the full file contents.
+
+            When :paramref:`stream` is :obj:`True` and an error occurs before the first chunk
+            arrives, the target file is not created or modified. If an error occurs after writing
+            has started, the partial target file is removed.
+
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         .. versionchanged:: 20.0
@@ -125,6 +136,9 @@ class File(TelegramObject):
             Raises :exc:`RuntimeError` if :attr:`file_path` is not set. Note that files without
             a :attr:`file_path` could never be downloaded, as this attribute is mandatory for that
             operation.
+
+        .. versionchanged:: NEXT.VERSION
+            Added the optional :paramref:`stream` parameter for chunked downloads.
 
         Args:
             custom_path (:class:`pathlib.Path` | :obj:`str` , optional): The path where the file
@@ -145,6 +159,12 @@ class File(TelegramObject):
             pool_timeout (:obj:`float` | :obj:`None`, optional): Value to pass to
                 :paramref:`telegram.request.BaseRequest.post.pool_timeout`. Defaults to
                 :attr:`~telegram.request.BaseRequest.DEFAULT_NONE`.
+            stream (:obj:`bool`, optional): If :obj:`True`, download the file in chunks using
+                :meth:`telegram.request.BaseRequest.retrieve_stream` and write each chunk to disk
+                as it arrives instead of loading the complete file into memory first. Defaults to
+                :obj:`False`.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :class:`pathlib.Path`: Returns the Path object the file was downloaded to.
@@ -181,7 +201,40 @@ class File(TelegramObject):
         else:
             filename = Path(Path(self.file_path).name)
 
-        buf = await self.get_bot().request.retrieve(
+        request = self.get_bot().request
+        if stream and not self._credentials:
+            chunks = request.retrieve_stream(
+                url,
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+            )
+            out_file: BinaryIO | None = None
+            with ExitStack() as stack:
+                try:
+                    async with aclosing(chunks):
+                        async for chunk in chunks:
+                            if out_file is None:
+                                out_file = stack.enter_context(
+                                    filename.open("wb")  # noqa: ASYNC230
+                                )
+                            out_file.write(chunk)
+                        if out_file is None:
+                            out_file = stack.enter_context(
+                                filename.open("wb")  # noqa: ASYNC230
+                            )
+                except BaseException:
+                    if out_file is not None:
+                        stack.close()
+                        filename.unlink(missing_ok=True)
+                    raise
+            return filename
+
+        # Decryption verifies the hash over the complete file, so encrypted files have to be
+        # buffered completely before they can be written to disk. The same path is used by default
+        # to preserve backward compatibility.
+        buf = await request.retrieve(
             url,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
