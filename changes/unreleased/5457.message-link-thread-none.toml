@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``Message.link`` appending ``?thread=None`` for replies that have no ``message_thread_id``."
+[[pull_requests]]
+uid = "5457"
+author_uids = ["basil-k-aji-dev"]
+closes_threads = []
