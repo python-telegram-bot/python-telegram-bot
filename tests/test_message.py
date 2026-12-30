@@ -836,14 +836,19 @@ class TestMessageWithoutRequest(MessageTestBase):
             )
             assert message_thread_id is None
 
-            for target_chat_id in (message.chat_id, message.chat.username):
+            target_chat_ids: list[int | str | None] = [message.chat_id, message.chat.username]
+            if message.chat.username:
+                target_chat_ids.append(f"@{message.chat.username}")
+            for target_chat_id in target_chat_ids:
                 message_thread_id = await method(
                     *args,
                     do_quote=message.build_reply_arguments(
                         target_chat_id=target_chat_id,
                     ),
                 )
-            assert message_thread_id == (message.message_thread_id if is_topic_message else None)
+                assert message_thread_id == (
+                    message.message_thread_id if is_topic_message else None
+                )
 
     def test_all_possibilities_de_json_and_to_dict(self, offline_bot, message_params):
         new = Message.de_json(message_params.to_dict(), offline_bot)
@@ -1706,6 +1711,30 @@ class TestMessageWithoutRequest(MessageTestBase):
         assert reply_kwargs["chat_id"] == expected
         assert reply_kwargs["reply_parameters"].chat_id == (None if expected == 3 else 3)
         assert reply_kwargs["reply_parameters"].message_id == message.message_id
+
+    @pytest.mark.parametrize(
+        ("chat_username", "target_chat_id", "expected_thread_id"),
+        argvalues=[
+            ("forumexample", -100123456, 31),
+            ("forumexample", "@forumexample", 31),
+            ("forumexample", "forumexample", 31),
+            ("forumexample", "@otherforum", None),
+            ("forumexample", -100999999, None),
+            (None, "@None", None),
+        ],
+    )
+    def test_parse_message_thread_id_username(
+        self, chat_username, target_chat_id, expected_thread_id
+    ):
+        chat = Chat(-100123456, Chat.SUPERGROUP, username=chat_username, is_forum=True)
+        msg = Message(
+            5,
+            dtm.datetime(2026, 1, 1, tzinfo=dtm.UTC),
+            chat,
+            is_topic_message=True,
+            message_thread_id=31,
+        )
+        assert msg._parse_message_thread_id(target_chat_id) == expected_thread_id
 
     @pytest.mark.parametrize(
         ("target_chat_id", "message_thread_id", "expected"),
