@@ -1515,6 +1515,48 @@ class TestApplication:
                 found_log = True
         assert found_log
 
+    def test_run_polling_invalid_token(self, one_time_bot, monkeypatch):
+        error = InvalidToken("TestMessage")
+        events = []
+        fallback_stop = None
+
+        async def get_updates(*args, **kwargs):
+            nonlocal fallback_stop
+            # Makes sure that the application is running before the error handler stops it
+            await asyncio.sleep(0.1)
+            # Makes sure that the test doesn't hang if the error handler is not called
+            fallback_stop = asyncio.get_running_loop().call_later(5, app.stop_running)
+            raise error
+
+        async def error_handler(_, context):
+            events.append(context.error)
+            fallback_stop.cancel()
+            context.application.stop_running()
+
+        async def post_stop(app: Application) -> None:
+            events.append("post_stop")
+
+        async def post_shutdown(app: Application) -> None:
+            events.append("post_shutdown")
+
+        app = (
+            Application.builder()
+            .application_class(PytestApplication)
+            .updater(PytestUpdater(one_time_bot, asyncio.Queue()))
+            .post_stop(post_stop)
+            .post_shutdown(post_shutdown)
+            .build()
+        )
+        app.add_error_handler(error_handler)
+        monkeypatch.setattr(app.bot, "get_updates", get_updates)
+        monkeypatch.setattr(app.bot, "delete_webhook", return_true)
+
+        app.run_polling(close_loop=False)
+
+        assert events == [error, "post_stop", "post_shutdown"]
+        assert not app.running
+        assert not app.updater.running
+
     @pytest.mark.skipif(
         platform.system() == "Windows",
         reason="Can't send signals without stopping whole process on windows",

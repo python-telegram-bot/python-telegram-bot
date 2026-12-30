@@ -32,7 +32,7 @@ from telegram._utils.defaultvalue import DEFAULT_80, DEFAULT_IP, DefaultValue
 from telegram._utils.logging import get_logger
 from telegram._utils.repr import build_repr_with_selected_attrs
 from telegram._utils.types import DVType, TimePeriod
-from telegram.error import TelegramError
+from telegram.error import InvalidToken, TelegramError
 from telegram.ext._utils.networkloop import network_retry_loop
 
 try:
@@ -258,6 +258,11 @@ class Updater(contextlib.AbstractAsyncContextManager["Updater"]):
                     The :paramref:`error_callback` must *not* be a :term:`coroutine function`! If
                     asynchronous behavior of the callback is wanted, please schedule a task from
                     within the callback.
+
+                .. versionchanged:: NEXT.VERSION
+                    The callback is now also called for :exc:`telegram.error.InvalidToken`.
+                    Polling for updates ends after this error, but :meth:`stop` must still be
+                    called.
 
         Returns:
             :class:`asyncio.Queue`: The update queue that can be filled from the main thread.
@@ -724,6 +729,10 @@ class Updater(contextlib.AbstractAsyncContextManager["Updater"]):
         .. seealso::
             :meth:`start_polling`, :meth:`start_webhook`
 
+        .. versionchanged:: NEXT.VERSION
+            No longer raises :exc:`telegram.error.InvalidToken` if polling ended because of an
+            invalid token.
+
         Raises:
             :exc:`RuntimeError`: If the updater is not running.
         """
@@ -753,15 +762,24 @@ class Updater(contextlib.AbstractAsyncContextManager["Updater"]):
             _LOGGER.debug("Waiting background polling task to finish up.")
             self.__polling_task_stop_event.set()
 
-            with contextlib.suppress(asyncio.CancelledError):
+            invalid_token = False
+            try:
                 await self.__polling_task
+            except asyncio.CancelledError:
                 # It only fails in rare edge-cases, e.g. when `stop()` is called directly
                 # after start_polling(), but lets better be safe than sorry ...
+                pass
+            except InvalidToken:
+                # Already reported via the error callback when the polling task ended
+                invalid_token = True
 
             self.__polling_task = None
             self.__polling_task_stop_event.clear()
 
-            if self.__polling_cleanup_cb:
+            if invalid_token:
+                # Calling `get_updates` one more time can only fail without a valid token
+                self.__polling_cleanup_cb = None
+            elif self.__polling_cleanup_cb:
                 await self.__polling_cleanup_cb()
                 self.__polling_cleanup_cb = None
             else:
