@@ -212,14 +212,19 @@ class AIORateLimiter(BaseRateLimiter[int]):
         args: Any,
         kwargs: dict[str, Any],
     ) -> bool | JSONDict | list[JSONDict]:
-        async def inner() -> bool | JSONDict | list[JSONDict]:
-            # In case a retry_after was hit, we wait with processing the request
-            await self._retry_after_event.wait()
-            return await callback(*args, **kwargs)
-
         if allow_paid_broadcast:
-            async with self._apb_limiter:
-                return await inner()
+            while True:
+                # Wait for any active RetryAfter *before* acquiring limiter capacity.
+                # Otherwise requests arriving during the backoff consume tokens and then
+                # queue up on the event, only to be released all at once when it is set.
+                while not self._retry_after_event.is_set():
+                    await self._retry_after_event.wait()
+                async with self._apb_limiter:
+                    # The event may have been cleared while waiting for limiter capacity.
+                    # Discard the acquired capacity and wait for the halt to be lifted instead
+                    # of calling the callback during a RetryAfter.
+                    if self._retry_after_event.is_set():
+                        return await callback(*args, **kwargs)
         else:
             base_context = self._base_limiter if (chat and self._base_limiter) else null_context()
             group_context = (
@@ -227,9 +232,18 @@ class AIORateLimiter(BaseRateLimiter[int]):
                 if group and self._group_max_rate
                 else null_context()
             )
-
-            async with group_context, base_context:
-                return await inner()
+            while True:
+                # Wait for any active RetryAfter *before* acquiring limiter capacity.
+                # Otherwise requests arriving during the backoff consume tokens and then
+                # queue up on the event, only to be released all at once when it is set.
+                while not self._retry_after_event.is_set():
+                    await self._retry_after_event.wait()
+                async with group_context, base_context:
+                    # The event may have been cleared while waiting for limiter capacity.
+                    # Discard the acquired capacity and wait for the halt to be lifted instead
+                    # of calling the callback during a RetryAfter.
+                    if self._retry_after_event.is_set():
+                        return await callback(*args, **kwargs)
 
     # mypy doesn't understand that the last run of the for loop raises an exception
     async def process_request(

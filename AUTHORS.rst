@@ -101,6 +101,7 @@ The following wonderful people contributed directly or indirectly to this projec
 - `Mohd Yusuf <https://github.com/mohdyusuf2312>`_
 - `naveenvhegde <https://github.com/naveenvhegde>`_
 - `neurrone <https://github.com/neurrone>`_
+- `Nikita Mandrykin <https://github.com/b1sted>`_
 - `NikitaPirate <https://github.com/NikitaPirate>`_
 - `Nikolai Krivenko <https://github.com/nkrivenko>`_
 - `njittam <https://github.com/njittam>`_
