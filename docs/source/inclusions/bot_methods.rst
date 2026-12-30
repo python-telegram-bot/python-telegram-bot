@@ -479,7 +479,7 @@
     * - :meth:`~telegram.Bot.transfer_gift`
       - Used for transferring owned unique gifts to another user.
     * - :meth:`~telegram.Bot.transfer_business_account_stars`
-      - Used for transfering Stars from the business account balance to the bot's balance.
+      - Used for transferring Stars from the business account balance to the bot's balance.
     * - :meth:`~telegram.Bot.send_checklist`
       - Used for sending a checklist on behalf of the business account.
     * - :meth:`~telegram.Bot.edit_message_checklist`

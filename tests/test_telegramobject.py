@@ -303,7 +303,7 @@ class TestTelegramObject:
             empty_tuple: tuple[Any, ...] = tg_field(default_factory=tuple, init=False)
 
         json = Subclass().to_json()
-        # Order isn't guarantied
+        # Order isn't guaranteed
         assert '"arg": "arg"' in json
         assert '"arg2": ["arg2", "arg2"]' in json
         assert '"arg3": {"arg3": "arg3"}' in json

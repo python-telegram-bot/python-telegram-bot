@@ -367,7 +367,7 @@ def make_assertion_for_link_preview_options(
     # if no_value_expected:
     #     # We always expect a value for link_preview_options, because we don't test the
     #     # case send_message(…, link_preview_options=None). Instead we focus on the more
-    #     # compicated case of send_message(…, link_preview_options=LinkPreviewOptions(arg=None))
+    #     # complicated case of send_message(…, link_preview_options=LinkPreviewOptions(arg=None))
     if manual_value_expected:
         if lpo.get("is_disabled") != manually_passed_value:
             pytest.fail(

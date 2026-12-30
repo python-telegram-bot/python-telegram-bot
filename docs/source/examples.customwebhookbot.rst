@@ -10,7 +10,7 @@ You can select your preferred framework by opening one of the tabs above the cod
     This can be useful for two use cases:
 
     1. For extending the functionality of your existing bot to handling updates of external services
-    2. For extending the functionality of your exisiting web application to also include chat bot functionality
+    2. For extending the functionality of your existing web application to also include chat bot functionality
 
     How the PTB and web framework components of the examples below are viewed surely depends on which use case one has in mind.
     We are fully aware that a combination of PTB with web frameworks will always mean finding a tradeoff between usability and best practices for both PTB and the web framework and these examples are certainly far from optimal solutions.

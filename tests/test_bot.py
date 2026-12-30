@@ -515,7 +515,7 @@ class TestBotWithoutRequest:
             assert a != e
             assert hash(a) != hash(e)
 
-            # We cant check equality for unintialized Bot object
+            # We cant check equality for uninitialized Bot object
             assert hash(a) != hash(f)
 
     @pytest.mark.parametrize(
@@ -4425,7 +4425,7 @@ class TestBotWithRequest:
     # are tested in the test_forum module.
     async def test_send_message_disable_web_page_preview(self, bot, chat_id):
         """Test that disable_web_page_preview is substituted for link_preview_options and that
-        it still works as expected for backward compatability."""
+        it still works as expected for backward compatibility."""
         msg = await bot.send_message(
             chat_id,
             "https://github.com/python-telegram-bot/python-telegram-bot",
