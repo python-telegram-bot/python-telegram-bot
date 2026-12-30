@@ -3,8 +3,3 @@ bugfixes = "Fixed ``BusinessOpeningHours`` returning wrong results for intervals
 uid = "5504"
 author_uids = ["lagom777"]
 closes_threads = []
-
-
-
-
-
