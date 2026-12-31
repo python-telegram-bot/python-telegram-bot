@@ -24,6 +24,7 @@ import pytest
 from telegram import (
     BotCommand,
     Chat,
+    MessageEntity,
     Sticker,
     UniqueGift,
     UniqueGiftBackdrop,
@@ -33,7 +34,7 @@ from telegram import (
     UniqueGiftModel,
     UniqueGiftSymbol,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import UniqueGiftInfoOrigin, UniqueGiftModelRarity
 
 
@@ -485,6 +486,9 @@ def unique_gift_info():
         last_resale_currency=UniqueGiftInfoTestBase.last_resale_currency,
         last_resale_amount=UniqueGiftInfoTestBase.last_resale_amount,
         next_transfer_date=UniqueGiftInfoTestBase.next_transfer_date,
+        text=UniqueGiftInfoTestBase.text,
+        entities=UniqueGiftInfoTestBase.entities,
+        is_private=UniqueGiftInfoTestBase.is_private,
     )
 
 
@@ -511,11 +515,14 @@ class UniqueGiftInfoTestBase:
         ),
     )
     origin = UniqueGiftInfo.UPGRADE
+    text = "🎁 Happy birthday"
+    entities = [MessageEntity(MessageEntity.BOLD, 3, 5), MessageEntity(MessageEntity.ITALIC, 9, 8)]
+    is_private = True
     owned_gift_id = "some_id"
     transfer_star_count = 10
     last_resale_currency = "XTR"
     last_resale_amount = 1234
-    next_transfer_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    next_transfer_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
@@ -528,6 +535,12 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
             "last_resale_currency": self.last_resale_currency,
             "last_resale_amount": self.last_resale_amount,
             "next_transfer_date": to_timestamp(self.next_transfer_date),
+            "text": self.text,
+            "entities": [
+                {"type": "bold", "offset": 3, "length": 5},
+                {"type": "italic", "offset": 9, "length": 8},
+            ],
+            "is_private": self.is_private,
         }
         unique_gift_info = UniqueGiftInfo.de_json(json_dict, offline_bot)
         assert unique_gift_info.api_kwargs == {}
@@ -538,6 +551,16 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
         assert unique_gift_info.last_resale_currency == self.last_resale_currency
         assert unique_gift_info.last_resale_amount == self.last_resale_amount
         assert unique_gift_info.next_transfer_date == self.next_transfer_date
+        assert unique_gift_info.text == self.text
+        assert unique_gift_info.entities == tuple(self.entities)
+        assert unique_gift_info.is_private is self.is_private
+
+        unique_gift_info = UniqueGiftInfo.de_json(
+            {"gift": self.gift.to_dict(), "origin": "upgrade"}, offline_bot
+        )
+        assert unique_gift_info.text is None
+        assert unique_gift_info.entities == ()
+        assert unique_gift_info.is_private is None
 
     def test_de_json_localization(self, tz_bot, offline_bot, raw_bot):
         json_dict = {
@@ -554,15 +577,9 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
         unique_gift_info_offline = UniqueGiftInfo.de_json(json_dict, offline_bot)
         unique_gift_info_tz = UniqueGiftInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        unique_gift_info_tz_offset = unique_gift_info_tz.next_transfer_date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(
-            unique_gift_info_tz.next_transfer_date.replace(tzinfo=None)
-        )
-
-        assert unique_gift_info_raw.next_transfer_date.tzinfo == UTC
-        assert unique_gift_info_offline.next_transfer_date.tzinfo == UTC
-        assert unique_gift_info_tz_offset == tz_bot_offset
+        assert unique_gift_info_raw.next_transfer_date.tzinfo is dtm.UTC
+        assert unique_gift_info_offline.next_transfer_date.tzinfo is dtm.UTC
+        assert unique_gift_info_tz.next_transfer_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, unique_gift_info):
         json_dict = unique_gift_info.to_dict()
@@ -573,6 +590,26 @@ class TestUniqueGiftInfoWithoutRequest(UniqueGiftInfoTestBase):
         assert json_dict["last_resale_currency"] == self.last_resale_currency
         assert json_dict["last_resale_amount"] == self.last_resale_amount
         assert json_dict["next_transfer_date"] == to_timestamp(self.next_transfer_date)
+        assert json_dict["text"] == self.text
+        assert json_dict["entities"] == [
+            {"type": "bold", "offset": 3, "length": 5},
+            {"type": "italic", "offset": 9, "length": 8},
+        ]
+        assert json_dict["is_private"] is self.is_private
+
+    def test_parse_entity(self, unique_gift_info):
+        assert unique_gift_info.parse_entity(self.entities[0]) == "Happy"
+
+        with pytest.raises(RuntimeError, match="UniqueGiftInfo has no 'text'"):
+            UniqueGiftInfo(self.gift, self.origin).parse_entity(self.entities[0])
+
+    def test_parse_entities(self, unique_gift_info):
+        bold, italic = self.entities
+        assert unique_gift_info.parse_entities() == {bold: "Happy", italic: "birthday"}
+        assert unique_gift_info.parse_entities([MessageEntity.ITALIC]) == {italic: "birthday"}
+
+        with pytest.raises(RuntimeError, match="UniqueGiftInfo has no 'text'"):
+            UniqueGiftInfo(self.gift, self.origin).parse_entities()
 
     def test_enum_type_conversion(self, unique_gift_info):
         assert type(unique_gift_info.origin) is UniqueGiftInfoOrigin

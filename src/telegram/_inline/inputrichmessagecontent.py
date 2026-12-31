@@ -27,6 +27,9 @@ from telegram._utils.dataclass import tg_dataclass, tg_field
 class InputRichMessageContent(InputMessageContent):
     """Represents the content of a rich message to be sent as the result of an inline query.
 
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`rich_message` is equal.
+
     .. versionadded:: NEXT.VERSION
 
     Args:
@@ -35,4 +38,4 @@ class InputRichMessageContent(InputMessageContent):
     """
 
     # Required
-    rich_message: InputRichMessage = tg_field()
+    rich_message: InputRichMessage = tg_field(compare=True)

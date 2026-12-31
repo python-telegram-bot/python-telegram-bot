@@ -35,7 +35,7 @@ from telegram._suggestedpost import (
     SuggestedPostPrice,
     SuggestedPostRefunded,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import SuggestedPostInfoState
 
 
@@ -49,7 +49,7 @@ def suggested_post_parameters():
 
 class SuggestedPostParametersTestBase:
     price = SuggestedPostPrice(currency="XTR", amount=100)
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestSuggestedPostParametersWithoutRequest(SuggestedPostParametersTestBase):
@@ -73,15 +73,9 @@ class TestSuggestedPostParametersWithoutRequest(SuggestedPostParametersTestBase)
         spp_bot_raw = SuggestedPostParameters.de_json(json_dict, raw_bot)
         spp_bot_tz = SuggestedPostParameters.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spp_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spp_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spp_bot.send_date.tzinfo == UTC
-        assert spp_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
+        assert spp_bot.send_date.tzinfo is dtm.UTC
+        assert spp_bot_raw.send_date.tzinfo is dtm.UTC
+        assert spp_bot_tz.send_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, suggested_post_parameters):
         spp_dict = suggested_post_parameters.to_dict()
@@ -120,7 +114,7 @@ def suggested_post_info():
 class SuggestedPostInfoTestBase:
     state = SuggestedPostInfoState.PENDING
     price = SuggestedPostPrice(currency="XTR", amount=100)
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
 
 
 class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase):
@@ -151,15 +145,9 @@ class TestSuggestedPostInfoWithoutRequest(SuggestedPostInfoTestBase):
         spi_bot_raw = SuggestedPostInfo.de_json(json_dict, raw_bot)
         spi_bot_tz = SuggestedPostInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spi_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spi_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spi_bot.send_date.tzinfo == UTC
-        assert spi_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
+        assert spi_bot.send_date.tzinfo is dtm.UTC
+        assert spi_bot_raw.send_date.tzinfo is dtm.UTC
+        assert spi_bot_tz.send_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, suggested_post_info):
         spi_dict = suggested_post_info.to_dict()
@@ -409,7 +397,7 @@ def suggested_post_approved():
 
 
 class SuggestedPostApprovedTestBase:
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     suggested_post_message = Message(1, dtm.datetime.now(), Chat(1, ""), text="post this pls.")
     price = SuggestedPostPrice(currency="XTR", amount=100)
 
@@ -438,15 +426,9 @@ class TestSuggestedPostApprovedWithoutRequest(SuggestedPostApprovedTestBase):
         spa_bot_raw = SuggestedPostApproved.de_json(json_dict, raw_bot)
         spi_bot_tz = SuggestedPostApproved.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        send_date_offset = spi_bot_tz.send_date.utcoffset()
-        send_date_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            spi_bot_tz.send_date.replace(tzinfo=None)
-        )
-
-        assert spa_bot.send_date.tzinfo == UTC
-        assert spa_bot_raw.send_date.tzinfo == UTC
-        assert send_date_offset_tz == send_date_offset
+        assert spa_bot.send_date.tzinfo is dtm.UTC
+        assert spa_bot_raw.send_date.tzinfo is dtm.UTC
+        assert spi_bot_tz.send_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, suggested_post_approved):
         spa_dict = suggested_post_approved.to_dict()

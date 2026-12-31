@@ -32,9 +32,13 @@ from telegram._files.inputmedia import (
 )
 from telegram._files.location import Location
 from telegram._richblock import RichBlockCaption, RichBlockTableCell, _parse_sequence_of_sequences
-from telegram._richtext import (
+
+# get_type_hints resolves RichTextInput in the generated constructor's module.
+from telegram._richtext import (  # pylint: disable=unused-import
     RichMessageButton,
+    RichTextInput,  # noqa: F401
     RichTextValue,
+    _decode_text,
     _parse_optional_rich_text,
     _parse_rich_text,
 )
@@ -73,6 +77,9 @@ class InputRichBlock(TelegramObject):
     * :class:`telegram.InputRichBlockVideo`
     * :class:`telegram.InputRichBlockVoiceNote`
     * :class:`telegram.InputRichBlockThinking`
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` is equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -130,12 +137,16 @@ class InputRichBlock(TelegramObject):
     THINKING: ClassVar[str] = constants.RichBlockType.THINKING
     """:const:`telegram.constants.RichBlockType.THINKING`"""
 
-    type: str = tg_field(enum=constants.RichBlockType)
+    type: str = tg_field(compare=True, enum=constants.RichBlockType)
 
 
 @tg_dataclass()
 class InputRichBlockListItem(TelegramObject):
     """An item of a list to be sent.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`blocks`, :attr:`has_checkbox`, :attr:`is_checked`,
+    :attr:`value` and :attr:`type` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -150,17 +161,20 @@ class InputRichBlockListItem(TelegramObject):
     """
 
     # Required
-    blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
+    blocks: tuple[InputRichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    has_checkbox: bool | None = tg_field(default=None)
-    is_checked: bool | None = tg_field(default=None)
-    value: int | None = tg_field(default=None)
-    type: str | None = tg_field(default=None, enum=constants.RichBlockListItemType)
+    has_checkbox: bool | None = tg_field(compare=True, default=None)
+    is_checked: bool | None = tg_field(compare=True, default=None)
+    value: int | None = tg_field(compare=True, default=None)
+    type: str | None = tg_field(compare=True, default=None, enum=constants.RichBlockListItemType)
 
 
 @tg_dataclass()
 class InputRichBlockParagraph(InputRichBlock):
     """A text paragraph, corresponding to the HTML tag ``<p>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`text` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -174,15 +188,18 @@ class InputRichBlockParagraph(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.PARAGRAPH)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.PARAGRAPH)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
 class InputRichBlockSectionHeading(InputRichBlock):
     """A section heading, corresponding to the HTML tags ``<h1>``, ``<h2>``, ``<h3>``, ``<h4>``,
     ``<h5>``, or ``<h6>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`text` and :attr:`size` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -201,15 +218,18 @@ class InputRichBlockSectionHeading(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.HEADING)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.HEADING)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
-    size: int = tg_field()
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
+    size: int = tg_field(compare=True)
 
 
 @tg_dataclass()
 class InputRichBlockPreformatted(InputRichBlock):
     """A preformatted text block, corresponding to the nested HTML tags ``<pre>`` and ``<code>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`text` and :attr:`language` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -224,16 +244,19 @@ class InputRichBlockPreformatted(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.PRE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.PRE)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     # Optional
-    language: str | None = tg_field(default=None)
+    language: str | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockFooter(InputRichBlock):
     """A footer, corresponding to the HTML tag ``<footer>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`text` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -247,14 +270,17 @@ class InputRichBlockFooter(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.FOOTER)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.FOOTER)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
 class InputRichBlockDivider(InputRichBlock):
     """A divider, corresponding to the HTML tag ``<hr/>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` is equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -264,13 +290,16 @@ class InputRichBlockDivider(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.DIVIDER)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.DIVIDER)
 
 
 @tg_dataclass()
 class InputRichBlockMathematicalExpression(InputRichBlock):
     """A block with a mathematical expression in LaTeX format, corresponding to the custom HTML tag
     ``<tg-math-block>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`expression` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -283,14 +312,17 @@ class InputRichBlockMathematicalExpression(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.MATHEMATICAL_EXPRESSION)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.MATHEMATICAL_EXPRESSION)
     # Required
-    expression: str = tg_field()
+    expression: str = tg_field(compare=True)
 
 
 @tg_dataclass()
 class InputRichBlockAnchor(InputRichBlock):
     """A block with an anchor, corresponding to the HTML tag ``<a>`` with the attribute ``name``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`name` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -303,15 +335,18 @@ class InputRichBlockAnchor(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.ANCHOR)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.ANCHOR)
     # Required
-    name: str = tg_field()
+    name: str = tg_field(compare=True)
 
 
 @tg_dataclass()
 class InputRichBlockList(InputRichBlock):
     """A list of blocks, corresponding to the HTML tag ``<ul>`` or ``<ol>`` with multiple nested
     tags ``<li>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`items` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -325,14 +360,19 @@ class InputRichBlockList(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.LIST)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.LIST)
     # Required
-    items: tuple[InputRichBlockListItem, ...] = tg_field(converter=parse_sequence_arg)
+    items: tuple[InputRichBlockListItem, ...] = tg_field(
+        compare=True, converter=parse_sequence_arg
+    )
 
 
 @tg_dataclass()
 class InputRichBlockBlockQuotation(InputRichBlock):
     """A block quotation, corresponding to the HTML tag ``<blockquote>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`blocks` and :attr:`credit` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -348,17 +388,22 @@ class InputRichBlockBlockQuotation(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.BLOCKQUOTE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.BLOCKQUOTE)
     # Required
-    blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
+    blocks: tuple[InputRichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    credit: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    credit: RichTextValue | None = tg_field(
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
 class InputRichBlockExpandableBlockQuotation(InputRichBlock):
     """A block quotation, corresponding to the HTML tag ``<blockquote>`` with the custom attribute
     ``"expandable"``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`blocks` and :attr:`credit` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -374,16 +419,21 @@ class InputRichBlockExpandableBlockQuotation(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.EXPANDABLE_BLOCKQUOTE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.EXPANDABLE_BLOCKQUOTE)
     # Required
-    blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
+    blocks: tuple[InputRichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    credit: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    credit: RichTextValue | None = tg_field(
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
 class InputRichBlockPullQuotation(InputRichBlock):
     """A quotation with centered text, loosely corresponding to the HTML tag ``<aside>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`text` and :attr:`credit` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -399,16 +449,21 @@ class InputRichBlockPullQuotation(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.PULLQUOTE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.PULLQUOTE)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     # Optional
-    credit: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    credit: RichTextValue | None = tg_field(
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
 class InputRichBlockCollage(InputRichBlock):
     """A collage, corresponding to the custom HTML tag ``<tg-collage>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`blocks` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -423,16 +478,19 @@ class InputRichBlockCollage(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.COLLAGE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.COLLAGE)
     # Required
-    blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
+    blocks: tuple[InputRichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockSlideshow(InputRichBlock):
     """A slideshow, corresponding to the custom HTML tag ``<tg-slideshow>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`blocks` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -447,16 +505,20 @@ class InputRichBlockSlideshow(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.SLIDESHOW)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.SLIDESHOW)
     # Required
-    blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
+    blocks: tuple[InputRichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockTable(InputRichBlock):
     """A table, corresponding to the HTML tag ``<table>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`cells`, :attr:`is_bordered`,
+    :attr:`is_striped`, :attr:`is_compact` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -476,21 +538,27 @@ class InputRichBlockTable(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.TABLE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.TABLE)
     # Required
     cells: tuple[tuple[RichBlockTableCell, ...], ...] = tg_field(
-        converter=_parse_sequence_of_sequences
+        compare=True, converter=_parse_sequence_of_sequences
     )
     # Optional
-    is_bordered: bool | None = tg_field(default=None)
-    is_striped: bool | None = tg_field(default=None)
-    is_compact: bool | None = tg_field(default=None)
-    caption: RichTextValue | None = tg_field(default=None, converter=_parse_optional_rich_text)
+    is_bordered: bool | None = tg_field(compare=True, default=None)
+    is_striped: bool | None = tg_field(compare=True, default=None)
+    is_compact: bool | None = tg_field(compare=True, default=None)
+    caption: RichTextValue | None = tg_field(
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
+    )
 
 
 @tg_dataclass()
 class InputRichBlockDetails(InputRichBlock):
     """An expandable block for details disclosure, corresponding to the HTML tag ``<details>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`summary`, :attr:`blocks` and :attr:`is_open`
+    are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -508,12 +576,14 @@ class InputRichBlockDetails(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.DETAILS)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.DETAILS)
     # Required
-    summary: RichTextValue = tg_field(converter=_parse_rich_text)
-    blocks: tuple[InputRichBlock, ...] = tg_field(converter=parse_sequence_arg)
+    summary: RichTextValue = tg_field(
+        compare=True, converter=_parse_rich_text, decoder=_decode_text
+    )
+    blocks: tuple[InputRichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    is_open: bool | None = tg_field(default=None)
+    is_open: bool | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
@@ -522,6 +592,10 @@ class InputRichBlockMap(InputRichBlock):
     height must not exceed :tg-const:`telegram.constants.RichBlockLimit.MAX_MAP_SIZE` in total.
     The width and height ratio must be at most
     :tg-const:`telegram.constants.RichBlockLimit.MAX_MAP_ASPECT_RATIO`.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`location`, :attr:`zoom`, :attr:`width`,
+    :attr:`height` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -542,20 +616,23 @@ class InputRichBlockMap(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.MAP)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.MAP)
     # Required
-    location: Location = tg_field()
+    location: Location = tg_field(compare=True)
     # Optional
-    zoom: int | None = tg_field(default=None)
-    width: int | None = tg_field(default=None)
-    height: int | None = tg_field(default=None)
-    caption: RichBlockCaption | None = tg_field(default=None)
+    zoom: int | None = tg_field(compare=True, default=None)
+    width: int | None = tg_field(compare=True, default=None)
+    height: int | None = tg_field(compare=True, default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockButtons(InputRichBlock):
     """A block containing a list of buttons that are shown in one row, corresponding to the
     custom HTML tag ``<tg-button-row>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`buttons` and :attr:`align` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -573,16 +650,21 @@ class InputRichBlockButtons(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.BUTTONS)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.BUTTONS)
     # Required
-    buttons: tuple[RichMessageButton, ...] = tg_field(converter=parse_sequence_arg)
+    buttons: tuple[RichMessageButton, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
-    align: str | None = tg_field(default=None, enum=constants.RichBlockHorizontalAlignment)
+    align: str | None = tg_field(
+        compare=True, default=None, enum=constants.RichBlockHorizontalAlignment
+    )
 
 
 @tg_dataclass()
 class InputRichBlockAnimation(InputRichBlock):
     """A block with an animation, corresponding to the HTML tag ``<video>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`animation` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -596,16 +678,19 @@ class InputRichBlockAnimation(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.ANIMATION)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.ANIMATION)
     # Required
-    animation: InputMediaAnimation = tg_field()
+    animation: InputMediaAnimation = tg_field(compare=True)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockAudio(InputRichBlock):
     """A block with a music file, corresponding to the HTML tag ``<audio>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`audio` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -619,16 +704,19 @@ class InputRichBlockAudio(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.AUDIO)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.AUDIO)
     # Required
-    audio: InputMediaAudio = tg_field()
+    audio: InputMediaAudio = tg_field(compare=True)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockDocument(InputRichBlock):
     """A block with a general file, corresponding to the custom HTML tag ``<tg-document>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`document` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -642,16 +730,19 @@ class InputRichBlockDocument(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.DOCUMENT)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.DOCUMENT)
     # Required
-    document: InputMediaDocument = tg_field()
+    document: InputMediaDocument = tg_field(compare=True)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockPhoto(InputRichBlock):
     """A block with a photo, corresponding to the HTML tag ``<img>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`photo` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -665,16 +756,19 @@ class InputRichBlockPhoto(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.PHOTO)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.PHOTO)
     # Required
-    photo: InputMediaPhoto = tg_field()
+    photo: InputMediaPhoto = tg_field(compare=True)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockVideo(InputRichBlock):
     """A block with a video, corresponding to the HTML tag ``<video>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`video` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -688,16 +782,19 @@ class InputRichBlockVideo(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.VIDEO)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.VIDEO)
     # Required
-    video: InputMediaVideo = tg_field()
+    video: InputMediaVideo = tg_field(compare=True)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
 class InputRichBlockVoiceNote(InputRichBlock):
     """A block with a voice note, corresponding to the HTML tag ``<audio>``.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type`, :attr:`voice_note` and :attr:`caption` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -711,11 +808,11 @@ class InputRichBlockVoiceNote(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.VOICE_NOTE)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.VOICE_NOTE)
     # Required
-    voice_note: InputMediaVoiceNote = tg_field()
+    voice_note: InputMediaVoiceNote = tg_field(compare=True)
     # Optional
-    caption: RichBlockCaption | None = tg_field(default=None)
+    caption: RichBlockCaption | None = tg_field(compare=True, default=None)
 
 
 @tg_dataclass()
@@ -725,6 +822,9 @@ class InputRichBlockThinking(InputRichBlock):
     :meth:`~telegram.Bot.send_rich_message_draft`; therefore, it can't be received in messages.
     See https://t.me/addemoji/AIActions for examples of custom emoji that are recommended for
     usage in the block.
+
+    Objects of this class are comparable in terms of equality. Two objects of this class are
+    considered equal, if their :attr:`type` and :attr:`text` are equal.
 
     .. versionadded:: NEXT.VERSION
 
@@ -740,6 +840,6 @@ class InputRichBlockThinking(InputRichBlock):
     """
 
     # Attribute only (init=False)
-    type: str = tg_field(init=False, default=InputRichBlock.THINKING)
+    type: str = tg_field(compare=True, init=False, default=InputRichBlock.THINKING)
     # Required
-    text: RichTextValue = tg_field(converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)

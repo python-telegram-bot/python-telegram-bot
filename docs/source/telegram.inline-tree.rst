@@ -43,4 +43,6 @@ To enable this option, send the ``/setinline`` command to `@BotFather <https://t
     telegram.inputcontactmessagecontent
     telegram.inputinvoicemessagecontent
     telegram.inputrichmessagecontent
+    telegram.inputwidgetmessagecontent
+    telegram.inputsharedwidgetmessagecontent
     telegram.preparedinlinemessage

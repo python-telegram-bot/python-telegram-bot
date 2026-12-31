@@ -27,17 +27,14 @@ Warning:
 import dataclasses
 import functools
 import inspect
-import operator
 from collections.abc import Callable, Sequence
 from dataclasses import MISSING, dataclass, field, is_dataclass
 from enum import Enum
-from types import GenericAlias, UnionType
-from typing import TYPE_CHECKING, Any, TypeVar, Union, get_args, get_origin
-
-from typing_extensions import dataclass_transform
+from types import GenericAlias
+from typing import TYPE_CHECKING, Any, TypeVar, dataclass_transform, get_args, get_origin
 
 from telegram._utils import enum as _enum
-from telegram._utils.de_json import unwrap_optional
+from telegram._utils.de_json import DeJsonValueTransformer, unwrap_optional
 
 if TYPE_CHECKING:
     from telegram import TelegramObject
@@ -47,6 +44,8 @@ TelegramObj = TypeVar("TelegramObj", bound="TelegramObject")
 
 CONVERTER_KEY = object()
 """Special marker for storing the `converter` function."""
+DECODER_KEY = object()
+"""Special marker for storing the field's `de_json` decoder."""
 ALIAS_KEY = object()
 """Special marker for storing the field's alias (i.e. its desired `__init__` name)."""
 ENUM_KEY = object()
@@ -56,7 +55,6 @@ ENUM_KEY = object()
 def to_sequence_annotation(annotation: object) -> GenericAlias:
     """Given a `tuple[T, ...]` returns a corresponding `Sequence[T]` recursively on `T`.
     Recursion is need to support cases such as (`InlineKeyboardMarkup.inline_keyboard`, ..etc)
-    and tuples inside a union, such as the nested RichText values of `TextQuote.rich_texts`.
 
     `Sequence[T]` is returned so that :meth:`TelegramObject._build_plan` can build the appropriate
     transformer, see its docstring.
@@ -65,14 +63,6 @@ def to_sequence_annotation(annotation: object) -> GenericAlias:
 
     if get_origin(item_type) is tuple:
         item_type = to_sequence_annotation(item_type)
-    elif get_origin(item_type) in (Union, UnionType):
-        item_type = functools.reduce(
-            operator.or_,
-            (
-                to_sequence_annotation(member) if get_origin(member) is tuple else member
-                for member in get_args(item_type)
-            ),
-        )
 
     return GenericAlias(Sequence, item_type)
 
@@ -91,8 +81,8 @@ def process_init(cls: type[_T]) -> type[_T]:
     2) Replaces type annotations of fields with converters with the annotation of the first
         converter parameter. With these special cases:
 
-            - Fields stored as tuples expose the corresponding :class:`collections.abc.Sequence`
-             annotation.
+            - Tuple fields without a custom decoder expose the corresponding
+              :class:`collections.abc.Sequence` annotation.
             - Parameter required/optional status is calculated based on :param:`tg_field.default`
 
     If aliases are present in the dataclass, a wrapper for __init__ is created to provide the
@@ -159,8 +149,12 @@ def process_init(cls: type[_T]) -> type[_T]:
             # because the existing field annotation already is the right input type
             pass
         elif converter is not None:
-            if get_origin(param.annotation) is tuple:
-                # Special case for tupel fields passing through parse_sequence_arg converter, we
+            if (
+                get_origin(param.annotation) is tuple
+                and DECODER_KEY not in dataclass_field.metadata
+            ):
+                # Custom decoders can handle recursive inputs described by the converter.
+                # For ordinary tuple fields passing through parse_sequence_arg, we
                 # *do not* rely on its first param for the correct annotation b/c (1) it uses a
                 # TypeVar and (2) covers all possible argument types (required and optional)
                 annotation = to_sequence_annotation(param.annotation)
@@ -210,6 +204,7 @@ def tg_field(
     compare: bool = False,
     kw_only: Any = MISSING,
     converter: Callable[[Any], Any] | None = None,
+    decoder: DeJsonValueTransformer | None = None,
     alias: str | None = None,
     enum: type[Enum] | None = None,
 ) -> Any:
@@ -225,6 +220,10 @@ def tg_field(
             :obj:`False`.
         converter (:obj:`callable`, optional): A callable used to convert values when assigning to
             the field. Mutually exclusive with :paramref:`enum`.
+        decoder (:obj:`callable`, optional): Overrides the transformation inferred from the
+            field's annotation in :meth:`telegram.TelegramObject.de_json`. Receives the raw
+            non-null value and the bot before construction. A :paramref:`converter`, if set,
+            still runs during construction.
         enum (:obj:`type[enum.Enum]`, optional): An enum class used to generate a default converter
             from. Mutually exclusive with :paramref:`converter`.
 
@@ -241,6 +240,9 @@ def tg_field(
 
     if converter is not None:
         field_metadata[CONVERTER_KEY] = converter
+
+    if decoder is not None:
+        field_metadata[DECODER_KEY] = decoder
 
     if enum is not None:
         field_metadata[ENUM_KEY] = True
@@ -295,7 +297,12 @@ def tg_dataclass(
 
         fields = dataclasses.fields(transformed_cls)
 
-        # Set the cache of (filed, converter) pairs
+        # Decoders use the incoming parameter name, converters use the stored attribute name.
+        transformed_cls.__FIELD_DECODERS__ = {
+            field.metadata.get(ALIAS_KEY, field.name): field.metadata[DECODER_KEY]
+            for field in fields
+            if field.init and DECODER_KEY in field.metadata
+        }
         transformed_cls.__FIELD_CONVERTERS__ = tuple(
             (dataclass_field.name, dataclass_field.metadata[CONVERTER_KEY])
             for dataclass_field in fields

@@ -34,7 +34,7 @@ from telegram._uniquegift import (
     UniqueGiftModel,
     UniqueGiftSymbol,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import OwnedGiftType
 
 
@@ -79,7 +79,7 @@ class OwnedGiftTestBase:
             rarity_per_mille=30,
         ),
     )
-    send_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    send_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     owned_gift_id = "not_real_id"
     sender_user = User(1, "test user", False)
     text = "test text"
@@ -95,7 +95,7 @@ class OwnedGiftTestBase:
     prepaid_upgrade_star_count = 200
     can_be_transferred = True
     transfer_star_count = 300
-    next_transfer_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    next_transfer_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     is_upgrade_separate = False
     unique_gift_number = 37
 
@@ -380,7 +380,7 @@ class OwnedGiftsTestBase:
                 remaining_count=5,
                 upgrade_star_count=5,
             ),
-            send_date=dtm.datetime.now(tz=UTC).replace(microsecond=0),
+            send_date=dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0),
             owned_gift_id="some_id_1",
         ),
         OwnedGiftUnique(
@@ -407,7 +407,7 @@ class OwnedGiftsTestBase:
                     rarity_per_mille=30,
                 ),
             ),
-            send_date=dtm.datetime.now(tz=UTC).replace(microsecond=0),
+            send_date=dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0),
             owned_gift_id="some_id_2",
         ),
     ]

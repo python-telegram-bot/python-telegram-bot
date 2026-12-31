@@ -1,0 +1,6 @@
+bugfixes = "Escape entity attribute values such as ``text_link`` URLs when generating HTML with ``Message.text_html``."
+
+[[pull_requests]]
+uid = "5423"
+author_uids = ["Senthil455"]
+closes_threads = ["5422"]

@@ -201,7 +201,7 @@ class TestLivePhotoWithoutRequest(LivePhotoTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_live_photo(chat_id, live_photo=live_photo, photo=photo)
+            await offline_bot.send_live_photo(chat_id=chat_id, live_photo=live_photo, photo=photo)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -235,7 +235,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
 
     async def test_send_all_args(self, bot, chat_id, video_file, live_photo, photo_file):
         message = await bot.send_live_photo(
-            chat_id,
+            chat_id=chat_id,
             live_photo=video_file,
             photo=photo_file,
             caption=self.caption,
@@ -266,10 +266,10 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
     ):
         tasks = asyncio.gather(
             default_bot.send_live_photo(
-                chat_id, photo=real_live_photo.photo[0], live_photo=real_live_photo
+                chat_id=chat_id, photo=real_live_photo.photo[0], live_photo=real_live_photo
             ),
             default_bot.send_live_photo(
-                chat_id,
+                chat_id=chat_id,
                 photo=real_live_photo.photo[0],
                 live_photo=real_live_photo,
                 protect_content=False,
@@ -287,7 +287,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
             MessageEntity(MessageEntity.ITALIC, 12, 4),
         ]
         message = await bot.send_live_photo(
-            chat_id,
+            chat_id=chat_id,
             photo=photo_file,
             live_photo=video_file,
             caption=test_string,
@@ -305,7 +305,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_live_photo(
-            chat_id, photo=photo_file, live_photo=video_file, caption=test_markdown_string
+            chat_id=chat_id, photo=photo_file, live_photo=video_file, caption=test_markdown_string
         )
         assert message.caption_markdown == test_markdown_string
         assert message.caption == test_string
@@ -317,7 +317,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_live_photo(
-            chat_id,
+            chat_id=chat_id,
             photo=photo_file,
             live_photo=video_file,
             caption=test_markdown_string,
@@ -333,7 +333,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_live_photo(
-            chat_id,
+            chat_id=chat_id,
             photo=photo_file,
             live_photo=video_file,
             caption=test_markdown_string,
@@ -354,11 +354,11 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
     async def test_send_live_photo_default_allow_sending_without_reply(
         self, default_bot, chat_id, video_file, photo_file, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_live_photo(
-                chat_id,
+                chat_id=chat_id,
                 photo=photo_file,
                 live_photo=video_file,
                 allow_sending_without_reply=custom,
@@ -367,7 +367,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_live_photo(
-                chat_id,
+                chat_id=chat_id,
                 photo=photo_file,
                 live_photo=video_file,
                 reply_to_message_id=reply_to_message.message_id,
@@ -376,7 +376,7 @@ class TestLivePhotoWithRequest(LivePhotoTestBase):
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_live_photo(
-                    chat_id,
+                    chat_id=chat_id,
                     photo=photo_file,
                     live_photo=video_file,
                     reply_to_message_id=reply_to_message.message_id,

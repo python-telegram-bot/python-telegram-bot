@@ -68,7 +68,9 @@ def offline_animation(offline_bot):
 async def animation(bot, chat_id):
     with data_file("game.gif").open("rb") as f, data_file("thumb.jpg").open("rb") as thumb:
         return (
-            await bot.send_animation(chat_id, animation=f, read_timeout=50, thumbnail=thumb)
+            await bot.send_animation(
+                chat_id=chat_id, animation=f, read_timeout=50, thumbnail=thumb
+            )
         ).animation
 
 
@@ -81,7 +83,7 @@ def animation_file():
 @pytest.fixture(scope="module")
 async def animated_sticker(bot, chat_id):
     with data_file("telegram_animated_sticker.tgs").open("rb") as f:
-        return (await bot.send_sticker(chat_id, sticker=f, read_timeout=50)).sticker
+        return (await bot.send_sticker(chat_id=chat_id, sticker=f, read_timeout=50)).sticker
 
 
 @pytest.fixture
@@ -109,7 +111,9 @@ def offline_audio(offline_bot):
 @pytest.fixture(scope="session")
 async def audio(bot, chat_id):
     with data_file("telegram.mp3").open("rb") as f, data_file("thumb.jpg").open("rb") as thumb:
-        return (await bot.send_audio(chat_id, audio=f, read_timeout=50, thumbnail=thumb)).audio
+        return (
+            await bot.send_audio(chat_id=chat_id, audio=f, read_timeout=50, thumbnail=thumb)
+        ).audio
 
 
 @pytest.fixture
@@ -136,7 +140,7 @@ def offline_document(offline_bot):
 @pytest.fixture(scope="session")
 async def document(bot, chat_id):
     with data_file("telegram.png").open("rb") as f:
-        return (await bot.send_document(chat_id, document=f, read_timeout=50)).document
+        return (await bot.send_document(chat_id=chat_id, document=f, read_timeout=50)).document
 
 
 @pytest.fixture
@@ -191,7 +195,7 @@ def offline_photolist(offline_bot):
 async def photolist(bot, chat_id):
     async def func():
         with data_file("telegram.jpg").open("rb") as f:
-            return (await bot.send_photo(chat_id, photo=f, read_timeout=50)).photo
+            return (await bot.send_photo(chat_id=chat_id, photo=f, read_timeout=50)).photo
 
     return await expect_bad_request(
         func, "Type of file mismatch", "Telegram did not accept the file."
@@ -220,7 +224,7 @@ def offline_sticker(offline_bot):
 @pytest.fixture(scope="module")
 async def sticker(bot, chat_id):
     with data_file("telegram.webp").open("rb") as f:
-        sticker = (await bot.send_sticker(chat_id, sticker=f, read_timeout=50)).sticker
+        sticker = (await bot.send_sticker(chat_id=chat_id, sticker=f, read_timeout=50)).sticker
         # necessary to properly test needs_repainting
         sticker._set("needs_repainting", True)
         return sticker
@@ -270,7 +274,9 @@ def offline_video(offline_bot):
 @pytest.fixture(scope="session")
 async def video(bot, chat_id):
     with data_file("telegram.mp4").open("rb") as f:
-        return (await bot.send_video(chat_id, video=f, start_timestamp=3, read_timeout=50)).video
+        return (
+            await bot.send_video(chat_id=chat_id, video=f, start_timestamp=3, read_timeout=50)
+        ).video
 
 
 @pytest.fixture
@@ -288,7 +294,7 @@ def video_sticker_file():
 @pytest.fixture(scope="module")
 def video_sticker(bot, chat_id):
     with data_file("telegram_video_sticker.webm").open("rb") as f:
-        return bot.send_sticker(chat_id, sticker=f, timeout=50).sticker
+        return bot.send_sticker(chat_id=chat_id, sticker=f, timeout=50).sticker
 
 
 @pytest.fixture(scope="session")
@@ -299,7 +305,7 @@ async def real_live_photo(bot, chat_id):
     ):
         return (
             await bot.send_live_photo(
-                chat_id,
+                chat_id=chat_id,
                 live_photo=video,
                 photo=photo,
                 read_timeout=50,

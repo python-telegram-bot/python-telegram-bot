@@ -31,7 +31,9 @@ from telegram import (
     ChatFullInfo,
     ChatLocation,
     ChatPermissions,
+    ChatShareThemeEmoji,
     Community,
+    EmojiTypeEmoji,
     Location,
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
@@ -41,7 +43,7 @@ from telegram import (
     UserRating,
 )
 from telegram._gifts import AcceptedGiftTypes
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 from telegram.constants import ReactionEmoji
 from telegram.warnings import PTBDeprecationWarning
 from tests.conftest import unfrozen
@@ -101,6 +103,7 @@ def chat_full_info(bot):
         unique_gift_colors=ChatFullInfoTestBase.unique_gift_colors,
         paid_message_star_count=ChatFullInfoTestBase.paid_message_star_count,
         ton_wallet_card=ChatFullInfoTestBase.ton_wallet_card,
+        share_theme=ChatFullInfoTestBase.share_theme,
         first_profile_audio=ChatFullInfoTestBase.first_profile_audio,
     )
     chat.set_bot(bot)
@@ -136,7 +139,7 @@ class ChatFullInfoTestBase:
     is_forum = True
     active_usernames = ["These", "Are", "Usernames!"]
     emoji_status_custom_emoji_id = "VeryUniqueCustomEmojiID"
-    emoji_status_expiration_date = dtm.datetime.now(tz=UTC).replace(microsecond=0)
+    emoji_status_expiration_date = dtm.datetime.now(tz=dtm.UTC).replace(microsecond=0)
     has_aggressive_anti_spam_enabled = True
     has_hidden_members = True
     available_reactions = [
@@ -176,6 +179,7 @@ class ChatFullInfoTestBase:
     )
     paid_message_star_count = 1234
     ton_wallet_card = TonWalletCard("wallet", "123", [])
+    share_theme = ChatShareThemeEmoji([EmojiTypeEmoji("🎉")], 42)
     first_profile_audio = Audio(
         file_id="file_id",
         file_unique_id="file_unique_id",
@@ -237,6 +241,11 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
             "unique_gift_colors": self.unique_gift_colors.to_dict(),
             "paid_message_star_count": self.paid_message_star_count,
             "ton_wallet_card": self.ton_wallet_card.to_dict(),
+            "share_theme": {
+                "type": "emoji",
+                "emojis": [{"type": "emoji", "emoji": "🎉"}],
+                "background_backdrop_id": 42,
+            },
             "first_profile_audio": self.first_profile_audio.to_dict(),
         }
 
@@ -295,6 +304,7 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi.unique_gift_colors == self.unique_gift_colors
         assert cfi.paid_message_star_count == self.paid_message_star_count
         assert cfi.ton_wallet_card == self.ton_wallet_card
+        assert cfi.share_theme == self.share_theme
         assert cfi.first_profile_audio == self.first_profile_audio
 
     def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
@@ -310,15 +320,9 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         cfi_bot_raw = ChatFullInfo.de_json(json_dict, raw_bot)
         cfi_bot_tz = ChatFullInfo.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing tzinfo objects is not reliable
-        emoji_expire_offset = cfi_bot_tz.emoji_status_expiration_date.utcoffset()
-        emoji_expire_offset_tz = tz_bot.defaults.tzinfo.utcoffset(
-            cfi_bot_tz.emoji_status_expiration_date.replace(tzinfo=None)
-        )
-
-        assert cfi_bot.emoji_status_expiration_date.tzinfo == UTC
-        assert cfi_bot_raw.emoji_status_expiration_date.tzinfo == UTC
-        assert emoji_expire_offset_tz == emoji_expire_offset
+        assert cfi_bot.emoji_status_expiration_date.tzinfo is dtm.UTC
+        assert cfi_bot_raw.emoji_status_expiration_date.tzinfo is dtm.UTC
+        assert cfi_bot_tz.emoji_status_expiration_date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_to_dict(self, chat_full_info):
         cfi = chat_full_info
@@ -385,6 +389,7 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi_dict["unique_gift_colors"] == cfi.unique_gift_colors.to_dict()
         assert cfi_dict["paid_message_star_count"] == cfi.paid_message_star_count
         assert cfi_dict["ton_wallet_card"] == cfi.ton_wallet_card.to_dict()
+        assert cfi_dict["share_theme"] == cfi.share_theme.to_dict()
         assert cfi_dict["first_profile_audio"] == cfi.first_profile_audio.to_dict()
 
     def test_time_period_properties(self, PTB_TIMEDELTA, chat_full_info):

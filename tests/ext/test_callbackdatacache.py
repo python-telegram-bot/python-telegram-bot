@@ -40,7 +40,6 @@ from telegram import (
     RichTextButton,
     User,
 )
-from telegram._utils.datetime import UTC
 from telegram._utils.defaultvalue import DEFAULT_NONE
 from telegram.ext import ExtBot
 from telegram.ext._callbackdatacache import CallbackDataCache, InvalidCallbackData, _KeyboardData
@@ -515,7 +514,7 @@ class TestCallbackDataCache:
         if time_method == "time":
             cutoff = time.time()
         elif time_method == "datetime":
-            cutoff = dtm.datetime.now(UTC)
+            cutoff = dtm.datetime.now(dtm.UTC)
         else:
             cutoff = dtm.datetime.now(tz_bot.defaults.tzinfo).replace(tzinfo=None)
             callback_data_cache.bot = tz_bot

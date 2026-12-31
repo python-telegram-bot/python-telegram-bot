@@ -60,7 +60,7 @@ def offline_voice(offline_bot):
 @pytest.fixture(scope="module")
 async def voice(bot, chat_id):
     with data_file("telegram.ogg").open("rb") as f:
-        return (await bot.send_voice(chat_id, voice=f, read_timeout=50)).voice
+        return (await bot.send_voice(chat_id=chat_id, voice=f, read_timeout=50)).voice
 
 
 class VoiceTestBase:
@@ -155,7 +155,7 @@ class TestVoiceWithoutRequest(VoiceTestBase):
 
     async def test_error_without_required_args(self, offline_bot, chat_id):
         with pytest.raises(TypeError):
-            await offline_bot.sendVoice(chat_id)
+            await offline_bot.sendVoice(chat_id=chat_id)
 
     async def test_send_voice_custom_filename(self, offline_bot, chat_id, voice_file, monkeypatch):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
@@ -163,14 +163,16 @@ class TestVoiceWithoutRequest(VoiceTestBase):
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
 
-        assert await offline_bot.send_voice(chat_id, voice_file, filename="custom_filename")
+        assert await offline_bot.send_voice(
+            chat_id=chat_id, voice=voice_file, filename="custom_filename"
+        )
 
     async def test_send_with_voice(self, monkeypatch, offline_bot, chat_id, offline_voice):
         async def make_assertion(url, request_data: RequestData, *args, **kwargs):
             return request_data.json_parameters["voice"] == offline_voice.file_id
 
         monkeypatch.setattr(offline_bot.request, "post", make_assertion)
-        assert await offline_bot.send_voice(chat_id, voice=offline_voice)
+        assert await offline_bot.send_voice(chat_id=chat_id, voice=offline_voice)
 
     @pytest.mark.parametrize("local_mode", [True, False])
     async def test_send_voice_local_files(
@@ -192,7 +194,7 @@ class TestVoiceWithoutRequest(VoiceTestBase):
                 return dummy_message_dict
 
             monkeypatch.setattr(offline_bot, "_post", make_assertion)
-            await offline_bot.send_voice(chat_id, file)
+            await offline_bot.send_voice(chat_id=chat_id, voice=file)
             assert test_flag
         finally:
             offline_bot._local_mode = False
@@ -234,7 +236,7 @@ class TestVoiceWithoutRequest(VoiceTestBase):
 
         monkeypatch.setattr(default_bot.request, "post", make_assertion)
         await default_bot.send_voice(
-            chat_id, offline_voice, reply_parameters=ReplyParameters(**kwargs)
+            chat_id=chat_id, voice=offline_voice, reply_parameters=ReplyParameters(**kwargs)
         )
 
 
@@ -242,8 +244,8 @@ class TestVoiceWithRequest(VoiceTestBase):
     @pytest.mark.parametrize("duration", [3, dtm.timedelta(seconds=3)])
     async def test_send_all_args(self, bot, chat_id, voice_file, voice, duration):
         message = await bot.send_voice(
-            chat_id,
-            voice_file,
+            chat_id=chat_id,
+            voice=voice_file,
             duration=duration,
             caption=self.caption,
             disable_notification=False,
@@ -274,7 +276,9 @@ class TestVoiceWithRequest(VoiceTestBase):
         assert tmp_file.is_file()
 
     async def test_send_ogg_url_file(self, bot, chat_id, voice):
-        message = await bot.sendVoice(chat_id, self.voice_file_url, duration=self.duration)
+        message = await bot.sendVoice(
+            chat_id=chat_id, voice=self.voice_file_url, duration=self.duration
+        )
 
         assert isinstance(message.voice, Voice)
         assert isinstance(message.voice.file_id, str)
@@ -286,7 +290,7 @@ class TestVoiceWithRequest(VoiceTestBase):
         assert message.voice.file_size == voice.file_size
 
     async def test_resend(self, bot, chat_id, voice):
-        message = await bot.sendVoice(chat_id, voice.file_id)
+        message = await bot.sendVoice(chat_id=chat_id, voice=voice.file_id)
 
         assert message.voice == voice
 
@@ -298,7 +302,7 @@ class TestVoiceWithRequest(VoiceTestBase):
             MessageEntity(MessageEntity.ITALIC, 12, 4),
         ]
         message = await bot.send_voice(
-            chat_id, voice_file, caption=test_string, caption_entities=entities
+            chat_id=chat_id, voice=voice_file, caption=test_string, caption_entities=entities
         )
 
         assert message.caption == test_string
@@ -309,7 +313,9 @@ class TestVoiceWithRequest(VoiceTestBase):
         test_string = "Italic Bold Code"
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
-        message = await default_bot.send_voice(chat_id, voice, caption=test_markdown_string)
+        message = await default_bot.send_voice(
+            chat_id=chat_id, voice=voice, caption=test_markdown_string
+        )
         assert message.caption_markdown == test_markdown_string
         assert message.caption == test_string
 
@@ -318,7 +324,7 @@ class TestVoiceWithRequest(VoiceTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_voice(
-            chat_id, voice, caption=test_markdown_string, parse_mode=None
+            chat_id=chat_id, voice=voice, caption=test_markdown_string, parse_mode=None
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -328,7 +334,7 @@ class TestVoiceWithRequest(VoiceTestBase):
         test_markdown_string = "_Italic_ *Bold* `Code`"
 
         message = await default_bot.send_voice(
-            chat_id, voice, caption=test_markdown_string, parse_mode="HTML"
+            chat_id=chat_id, voice=voice, caption=test_markdown_string, parse_mode="HTML"
         )
         assert message.caption == test_markdown_string
         assert message.caption_markdown == escape_markdown(test_markdown_string)
@@ -336,8 +342,8 @@ class TestVoiceWithRequest(VoiceTestBase):
     @pytest.mark.parametrize("default_bot", [{"protect_content": True}], indirect=True)
     async def test_send_voice_default_protect_content(self, chat_id, default_bot, voice):
         tasks = asyncio.gather(
-            default_bot.send_voice(chat_id, voice),
-            default_bot.send_voice(chat_id, voice, protect_content=False),
+            default_bot.send_voice(chat_id=chat_id, voice=voice),
+            default_bot.send_voice(chat_id=chat_id, voice=voice, protect_content=False),
         )
         protected, unprotected = await tasks
         assert protected.has_protected_content
@@ -355,31 +361,31 @@ class TestVoiceWithRequest(VoiceTestBase):
     async def test_send_voice_default_allow_sending_without_reply(
         self, default_bot, chat_id, voice, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             message = await default_bot.send_voice(
-                chat_id,
-                voice,
+                chat_id=chat_id,
+                voice=voice,
                 allow_sending_without_reply=custom,
                 reply_to_message_id=reply_to_message.message_id,
             )
             assert message.reply_to_message is None
         elif default_bot.defaults.allow_sending_without_reply:
             message = await default_bot.send_voice(
-                chat_id, voice, reply_to_message_id=reply_to_message.message_id
+                chat_id=chat_id, voice=voice, reply_to_message_id=reply_to_message.message_id
             )
             assert message.reply_to_message is None
         else:
             with pytest.raises(BadRequest, match="Message to be replied not found"):
                 await default_bot.send_voice(
-                    chat_id, voice, reply_to_message_id=reply_to_message.message_id
+                    chat_id=chat_id, voice=voice, reply_to_message_id=reply_to_message.message_id
                 )
 
     async def test_error_send_empty_file(self, bot, chat_id):
         with Path(os.devnull).open("rb") as file, pytest.raises(TelegramError):
-            await bot.sendVoice(chat_id, file)
+            await bot.sendVoice(chat_id=chat_id, voice=file)
 
     async def test_error_send_empty_file_id(self, bot, chat_id):
         with pytest.raises(TelegramError):
-            await bot.sendVoice(chat_id, "")
+            await bot.sendVoice(chat_id=chat_id, voice="")

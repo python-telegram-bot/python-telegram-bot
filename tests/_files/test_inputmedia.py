@@ -20,6 +20,7 @@ import asyncio
 import copy
 import datetime as dtm
 from collections.abc import Sequence
+from dataclasses import replace
 
 import pytest
 
@@ -1109,12 +1110,6 @@ class InputMediaVoiceNoteTestBase:
 
 
 class TestInputMediaVoiceNoteWithoutRequest(InputMediaVoiceNoteTestBase):
-    def test_slot_behaviour(self, input_media_voice_note):
-        inst = input_media_voice_note
-        for attr in inst.__slots__:
-            assert getattr(inst, attr, "err") != "err", f"got extra slot '{attr}'"
-        assert len(mro_slots(inst)) == len(set(mro_slots(inst))), "duplicate slot"
-
     def test_expected_values(self, input_media_voice_note):
         assert input_media_voice_note.type == self.type_
         assert input_media_voice_note.media == self.media
@@ -1136,8 +1131,21 @@ class TestInputMediaVoiceNoteWithoutRequest(InputMediaVoiceNoteTestBase):
             "duration": 4,
         }
 
-    def test_duration_int_input(self):
-        assert InputMediaVoiceNote(self.media, duration=4).duration == self.duration
+    def test_equality(self, input_media_voice_note):
+        same = replace(input_media_voice_note, duration=4)
+        assert input_media_voice_note == same
+        assert hash(input_media_voice_note) == hash(same)
+
+        for other in (
+            replace(input_media_voice_note, media="other"),
+            replace(input_media_voice_note, caption="other"),
+            replace(input_media_voice_note, parse_mode="HTML"),
+            replace(input_media_voice_note, caption_entities=()),
+            replace(input_media_voice_note, duration=5),
+            InputMediaAudio(self.media),
+        ):
+            assert input_media_voice_note != other
+            assert hash(input_media_voice_note) != hash(other)
 
     def test_with_voice(self):
         voice = Voice("file_id", "unique_id", dtm.timedelta(seconds=7))
@@ -1844,7 +1852,7 @@ class TestSendMediaGroupWithRequest:
         ext_bot = bot
         # We need to test 1) below both the bot and raw_bot and setting this up with
         # pytest.parametrize appears to be difficult ...
-        aws = {b.send_message(chat_id, text="test") for b in (ext_bot, raw_bot)}
+        aws = {b.send_message(chat_id=chat_id, text="test") for b in (ext_bot, raw_bot)}
         for msg_task in asyncio.as_completed(aws):
             m1 = await msg_task
             copied_media_group = copy.copy(media_group)
@@ -1930,7 +1938,7 @@ class TestSendMediaGroupWithRequest:
     async def test_send_media_group_default_allow_sending_without_reply(
         self, default_bot, chat_id, media_group, custom
     ):
-        reply_to_message = await default_bot.send_message(chat_id, "test")
+        reply_to_message = await default_bot.send_message(chat_id=chat_id, text="test")
         await reply_to_message.delete()
         if custom is not None:
             messages = await default_bot.send_media_group(
@@ -2057,7 +2065,7 @@ class TestSendMediaGroupWithRequest:
                 return InputMediaLivePhoto(video, photo, **kwargs)
             return None
 
-        message = await default_bot.send_photo(chat_id, photo)
+        message = await default_bot.send_photo(chat_id=chat_id, photo=photo)
 
         media = build_media(parse_mode=ParseMode.HTML, med_type=media_type)
         copied_media = copy.copy(media)

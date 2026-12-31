@@ -29,9 +29,13 @@ from telegram._files.location import Location
 from telegram._files.photosize import PhotoSize
 from telegram._files.video import Video
 from telegram._files.voice import Voice
-from telegram._richtext import (
+
+# get_type_hints resolves RichTextInput in the generated constructor's module.
+from telegram._richtext import (  # pylint: disable=unused-import
     RichMessageButton,
+    RichTextInput,  # noqa: F401
     RichTextValue,
+    _decode_text,
     _parse_optional_rich_text,
     _parse_rich_text,
 )
@@ -191,10 +195,10 @@ class RichBlockCaption(TelegramObject):
     """
 
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     # Optional
     credit: RichTextValue | None = tg_field(
-        compare=True, default=None, converter=_parse_optional_rich_text
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
     )
 
 
@@ -227,7 +231,7 @@ class RichBlockTableCell(TelegramObject):
     valign: str = tg_field(compare=True, enum=constants.RichBlockVerticalAlignment)
     # Optional
     text: RichTextValue | None = tg_field(
-        compare=True, default=None, converter=_parse_optional_rich_text
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
     )
     is_header: bool | None = tg_field(compare=True, default=None)
     colspan: int | None = tg_field(compare=True, default=None)
@@ -286,7 +290,7 @@ class RichBlockParagraph(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.PARAGRAPH)
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -316,7 +320,7 @@ class RichBlockSectionHeading(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.HEADING)
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     size: int = tg_field(compare=True)
 
 
@@ -342,7 +346,7 @@ class RichBlockPreformatted(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.PRE)
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     # Optional
     language: str | None = tg_field(compare=True, default=None)
 
@@ -368,7 +372,7 @@ class RichBlockFooter(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.FOOTER)
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
 
 
 @tg_dataclass()
@@ -486,7 +490,7 @@ class RichBlockBlockQuotation(RichBlock):
     blocks: tuple[RichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
     credit: RichTextValue | None = tg_field(
-        compare=True, default=None, converter=_parse_optional_rich_text
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
     )
 
 
@@ -516,7 +520,7 @@ class RichBlockExpandableBlockQuotation(RichBlock):
     blocks: tuple[RichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
     credit: RichTextValue | None = tg_field(
-        compare=True, default=None, converter=_parse_optional_rich_text
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
     )
 
 
@@ -543,10 +547,10 @@ class RichBlockPullQuotation(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.PULLQUOTE)
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)
     # Optional
     credit: RichTextValue | None = tg_field(
-        compare=True, default=None, converter=_parse_optional_rich_text
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
     )
 
 
@@ -639,7 +643,7 @@ class RichBlockTable(RichBlock):
     is_striped: bool | None = tg_field(compare=True, default=None)
     is_compact: bool | None = tg_field(compare=True, default=None)
     caption: RichTextValue | None = tg_field(
-        compare=True, default=None, converter=_parse_optional_rich_text
+        compare=True, default=None, converter=_parse_optional_rich_text, decoder=_decode_text
     )
 
 
@@ -668,7 +672,9 @@ class RichBlockDetails(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.DETAILS)
     # Required
-    summary: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    summary: RichTextValue = tg_field(
+        compare=True, converter=_parse_rich_text, decoder=_decode_text
+    )
     blocks: tuple[RichBlock, ...] = tg_field(compare=True, converter=parse_sequence_arg)
     # Optional
     is_open: bool | None = tg_field(compare=True, default=None)
@@ -934,4 +940,4 @@ class RichBlockThinking(RichBlock):
     # Attribute only (init=False)
     type: str = tg_field(init=False, default=RichBlock.THINKING)
     # Required
-    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text)
+    text: RichTextValue = tg_field(compare=True, converter=_parse_rich_text, decoder=_decode_text)

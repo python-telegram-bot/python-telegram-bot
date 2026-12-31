@@ -32,7 +32,7 @@ from telegram import (
     MessageOriginUser,
     User,
 )
-from telegram._utils.datetime import UTC, to_timestamp
+from telegram._utils.datetime import to_timestamp
 
 ignored = ["self", "api_kwargs"]
 
@@ -164,13 +164,9 @@ class TestMessageOriginTypesWithoutRequest:
         msgorigin_bot = MessageOrigin.de_json(json_dict, offline_bot)
         msgorigin_tz = MessageOrigin.de_json(json_dict, tz_bot)
 
-        # comparing utcoffsets because comparing timezones is unpredicatable
-        msgorigin_offset = msgorigin_tz.date.utcoffset()
-        tz_bot_offset = tz_bot.defaults.tzinfo.utcoffset(msgorigin_tz.date.replace(tzinfo=None))
-
-        assert msgorigin_raw.date.tzinfo == UTC
-        assert msgorigin_bot.date.tzinfo == UTC
-        assert msgorigin_offset == tz_bot_offset
+        assert msgorigin_raw.date.tzinfo is dtm.UTC
+        assert msgorigin_bot.date.tzinfo is dtm.UTC
+        assert msgorigin_tz.date.tzinfo is tz_bot.defaults.tzinfo
 
     def test_de_json_invalid_type(self, message_origin_type, offline_bot):
         json_dict = {"type": "invalid", "date": MODefaults.date}
