@@ -987,6 +987,22 @@ class TestApplication:
             assert self.count == 42
             assert task.done()
 
+    async def test_non_blocking_handler_of_pending_update(self, app):
+        # An update that is still queued when `stop` is called is processed while the application
+        # already counts as not running, so the tasks of its non-blocking handlers must still be
+        # awaited before `stop` returns. See #5494.
+        async def callback(update, context):
+            await asyncio.sleep(0.05)
+            self.count = 42
+
+        app.add_handler(TypeHandler(object, callback, block=False))
+
+        async with app:
+            await app.start()
+            await app.update_queue.put(1)
+            await app.stop()
+            assert self.count == 42
+
     async def test_non_blocking_handler_applicationhandlerstop(self, app, recwarn):
         async def callback(update, context):
             raise ApplicationHandlerStop

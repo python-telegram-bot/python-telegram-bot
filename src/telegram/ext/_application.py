@@ -240,6 +240,7 @@ class Application(
             "__update_persistence_lock",
             "__update_persistence_task",
             "__stop_running_marker",
+            "__stopping",
             "_chat_data",
             "_chat_ids_to_be_deleted_in_persistence",
             "_chat_ids_to_be_updated_in_persistence",
@@ -344,6 +345,9 @@ class Application(
         # A number of low-level helpers for the internal logic
         self._initialized = False
         self._running = False
+        # Whether stop() is currently waiting for pending updates, during which the tasks that
+        # handlers running non-blocking create must still be tracked for awaiting
+        self.__stopping = False
         self._job_queue: JQ = job_queue
         self.__update_fetcher_task: asyncio.Task | None = None
         self.__update_persistence_task: asyncio.Task | None = None
@@ -659,6 +663,7 @@ class Application(
             raise RuntimeError("This Application is not running!")
 
         self._running = False
+        self.__stopping = True
         self.__stop_running_marker.clear()
         _LOGGER.info("Application is stopping. This might take a moment.")
 
@@ -688,6 +693,7 @@ class Application(
 
         _LOGGER.debug("Waiting for `create_task` calls to be processed")
         await asyncio.gather(*self.__create_task_tasks, return_exceptions=True)
+        self.__stopping = False
 
         # Make sure that this is the *last* step of stopping the application!
         if self.persistence and self.__update_persistence_task:
@@ -1137,7 +1143,7 @@ class Application(
             name=name,
         )
 
-        if self.running:
+        if self.running or self.__stopping:
             self.__create_task_tasks.add(task)
             task.add_done_callback(self.__create_task_done_callback)
         else:
