@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``Bot.do_api_request`` raising ``AttributeError`` or ``IndexError`` when ``api_kwargs`` contains a raw ``media`` value, such as a list of dictionaries or an empty list."
+[[pull_requests]]
+uid = "5509"
+author_uids = ["AxtonJi"]
+closes_threads = ["5508"]
