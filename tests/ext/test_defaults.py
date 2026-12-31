@@ -23,7 +23,7 @@ import inspect
 import pytest
 
 from telegram import User
-from telegram.ext import Defaults
+from telegram.ext import Defaults, ExtBot
 from tests.auxil.slots import mro_slots
 
 
@@ -73,3 +73,14 @@ class TestDefaults:
 
         assert f == g
         assert hash(f) == hash(g)
+
+
+    def test_insert_defaults_keeps_raw_media_dicts(self):
+        bot = ExtBot("123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11", defaults=Defaults(parse_mode="HTML"))
+        data = {"media": [{"type": "photo", "media": "fixture"}]}
+        bot._insert_defaults(data)
+        assert data == {"media": [{"type": "photo", "media": "fixture"}]}
+
+        empty = {"media": []}
+        bot._insert_defaults(empty)
+        assert empty == {"media": []}
