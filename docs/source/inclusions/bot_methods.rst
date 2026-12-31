@@ -45,6 +45,10 @@
           - Used for sending live photos
         * - :meth:`~telegram.Bot.send_poll`
           - Used for sending polls
+        * - :meth:`~telegram.Bot.send_rich_message`
+          - Used for sending rich messages
+        * - :meth:`~telegram.Bot.send_rich_message_draft`
+          - Used for streaming partial rich messages
         * - :meth:`~telegram.Bot.send_sticker`
           - Used for sending stickers
         * - :meth:`~telegram.Bot.send_venue`

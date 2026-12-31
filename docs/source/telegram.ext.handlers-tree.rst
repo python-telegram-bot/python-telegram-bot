@@ -18,6 +18,7 @@ Handlers
     telegram.ext.filters
     telegram.ext.inlinequeryhandler
     telegram.ext.managedbotupdatedhandler
+    telegram.ext.messagegenerationstoppedhandler
     telegram.ext.messagehandler
     telegram.ext.messagereactionhandler
     telegram.ext.paidmediapurchasedhandler

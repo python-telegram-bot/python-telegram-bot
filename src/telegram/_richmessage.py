@@ -97,6 +97,13 @@ class InputRichMessage(TelegramObject):
     considered equal, if their :attr:`blocks`, :attr:`html`, :attr:`markdown`, :attr:`media`,
     :attr:`is_rtl` and :attr:`skip_entity_detection` are equal.
 
+    Note:
+        If your bot allows for arbitrary callback data, only the
+        :attr:`~telegram.RichMessageButton.callback_data` of buttons in :paramref:`blocks` is
+        stored. The data of callback buttons declared in :paramref:`html` or :paramref:`markdown`
+        is sent as is, and a press on such a button will have a
+        :class:`telegram.ext.InvalidCallbackData` as :attr:`telegram.CallbackQuery.data`.
+
     .. versionadded:: NEXT.VERSION
 
     Args:

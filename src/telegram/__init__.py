@@ -255,6 +255,7 @@ __all__ = (
     "Message",
     "MessageAutoDeleteTimerChanged",
     "MessageEntity",
+    "MessageGenerationStopped",
     "MessageId",
     "MessageOrigin",
     "MessageOriginChannel",
@@ -585,6 +586,7 @@ __lazy_modules__: list[str] = [
     "telegram._message",
     "telegram._messageautodeletetimerchanged",
     "telegram._messageentity",
+    "telegram._messagegenerationstopped",
     "telegram._messageid",
     "telegram._messageorigin",
     "telegram._messagereactionupdated",
@@ -876,6 +878,7 @@ from ._menubutton import MenuButton, MenuButtonCommands, MenuButtonDefault, Menu
 from ._message import InaccessibleMessage, MaybeInaccessibleMessage, Message
 from ._messageautodeletetimerchanged import MessageAutoDeleteTimerChanged
 from ._messageentity import MessageEntity
+from ._messagegenerationstopped import MessageGenerationStopped
 from ._messageid import MessageId
 from ._messageorigin import (
     MessageOrigin,

@@ -2667,6 +2667,11 @@ class MessageType(StringEnum):
 
     .. versionadded:: 21.0
     """
+    RICH_MESSAGE = "rich_message"
+    """:obj:`str`: Messages with :attr:`telegram.Message.rich_message`.
+
+    .. versionadded:: NEXT.VERSION
+    """
     SENDER_BOOST_COUNT = "sender_boost_count"
     """:obj:`str`: Messages with :attr:`telegram.Message.sender_boost_count`.
 
@@ -4185,6 +4190,11 @@ class UpdateType(StringEnum):
     """
     SHARED_WIDGET_QUERY = "shared_widget_query"
     """:obj:`str`: Updates with :attr:`telegram.Update.shared_widget_query`.
+
+    .. versionadded:: NEXT.VERSION
+    """
+    STOPPED_MESSAGE_GENERATION = "stopped_message_generation"
+    """:obj:`str`: Updates with :attr:`telegram.Update.stopped_message_generation`.
 
     .. versionadded:: NEXT.VERSION
     """

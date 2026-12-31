@@ -189,6 +189,7 @@ Available Types
     telegram.message
     telegram.messageautodeletetimerchanged
     telegram.messageentity
+    telegram.messagegenerationstopped
     telegram.messageid
     telegram.messageorigin
     telegram.messageoriginchannel

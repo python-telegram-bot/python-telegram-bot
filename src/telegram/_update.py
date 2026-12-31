@@ -30,6 +30,7 @@ from telegram._choseninlineresult import ChosenInlineResult
 from telegram._inline.inlinequery import InlineQuery
 from telegram._managedbot import ManagedBotUpdated
 from telegram._message import Message
+from telegram._messagegenerationstopped import MessageGenerationStopped
 from telegram._messagereactionupdated import MessageReactionCountUpdated, MessageReactionUpdated
 from telegram._paidmedia import PaidMediaPurchased
 from telegram._payment.botsubscriptionupdated import BotSubscriptionUpdated
@@ -189,6 +190,10 @@ class Update(TelegramObject):
             from a forwarded message with a shared widget.
 
             .. versionadded:: NEXT.VERSION
+        stopped_message_generation (:class:`telegram.MessageGenerationStopped`, optional): A user
+            asked the bot to stop the generation of a message.
+
+            .. versionadded:: NEXT.VERSION
 
     """
 
@@ -313,6 +318,11 @@ class Update(TelegramObject):
 
     .. versionadded:: NEXT.VERSION
     """
+    STOPPED_MESSAGE_GENERATION: ClassVar[str] = constants.UpdateType.STOPPED_MESSAGE_GENERATION
+    """:const:`telegram.constants.UpdateType.STOPPED_MESSAGE_GENERATION`
+
+    .. versionadded:: NEXT.VERSION
+    """
 
     ALL_TYPES: ClassVar[list[str]] = list(constants.UpdateType)
     """list[:obj:`str`]: A list of all available update types.
@@ -350,6 +360,7 @@ class Update(TelegramObject):
     subscription: BotSubscriptionUpdated | None = tg_field(default=None)
     widget_query: WidgetQuery | None = tg_field(default=None)
     shared_widget_query: SharedWidgetQuery | None = tg_field(default=None)
+    stopped_message_generation: MessageGenerationStopped | None = tg_field(default=None)
 
     _effective_user: "User | None" = tg_field(init=False, default=None)
     _effective_sender: "User | Chat | None" = tg_field(init=False, default=None)
@@ -368,6 +379,7 @@ class Update(TelegramObject):
         * :attr:`removed_chat_boost`
         * :attr:`message_reaction_count`
         * :attr:`deleted_business_messages`
+        * :attr:`stopped_message_generation`
 
         is present.
 
@@ -481,6 +493,7 @@ class Update(TelegramObject):
         * :attr:`removed_chat_boost`
         * :attr:`message_reaction_count`
         * :attr:`deleted_business_messages`
+        * :attr:`stopped_message_generation`
 
         is present.
 
@@ -550,7 +563,8 @@ class Update(TelegramObject):
             This property now also considers :attr:`guest_message`.
 
         .. versionchanged:: NEXT.VERSION
-            This property now also considers :attr:`widget_query`.
+            This property now also considers :attr:`widget_query` and
+            :attr:`stopped_message_generation`.
 
         Example:
             If :attr:`message` is present, this will give :attr:`telegram.Message.chat`.
@@ -599,6 +613,8 @@ class Update(TelegramObject):
 
         elif self.widget_query and self.widget_query.chat:
             chat = self.widget_query.chat
+        elif self.stopped_message_generation:
+            chat = self.stopped_message_generation.chat
 
         self._set("_effective_chat", chat)
         return chat

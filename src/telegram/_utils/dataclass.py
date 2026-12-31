@@ -81,8 +81,8 @@ def process_init(cls: type[_T]) -> type[_T]:
     2) Replaces type annotations of fields with converters with the annotation of the first
         converter parameter. With these special cases:
 
-            - Fields stored as tuples expose the corresponding :class:`collections.abc.Sequence`
-             annotation.
+            - Tuple fields without a custom decoder expose the corresponding
+              :class:`collections.abc.Sequence` annotation.
             - Parameter required/optional status is calculated based on :param:`tg_field.default`
 
     If aliases are present in the dataclass, a wrapper for __init__ is created to provide the
@@ -149,8 +149,12 @@ def process_init(cls: type[_T]) -> type[_T]:
             # because the existing field annotation already is the right input type
             pass
         elif converter is not None:
-            if get_origin(param.annotation) is tuple:
-                # Special case for tupel fields passing through parse_sequence_arg converter, we
+            if (
+                get_origin(param.annotation) is tuple
+                and DECODER_KEY not in dataclass_field.metadata
+            ):
+                # Custom decoders can handle recursive inputs described by the converter.
+                # For ordinary tuple fields passing through parse_sequence_arg, we
                 # *do not* rely on its first param for the correct annotation b/c (1) it uses a
                 # TypeVar and (2) covers all possible argument types (required and optional)
                 annotation = to_sequence_annotation(param.annotation)

@@ -35,6 +35,7 @@ if TYPE_CHECKING:
         GameHighScore,
         InlineKeyboardMarkup,
         InputMedia,
+        InputRichMessage,
         LinkPreviewOptions,
         MessageEntity,
         MessageId,
@@ -48,7 +49,8 @@ if TYPE_CHECKING:
 @tg_dataclass()
 class CallbackQuery(TelegramObject):
     """
-    This object represents an incoming callback query from a callback button in an inline keyboard.
+    This object represents an incoming callback query from a callback button in an inline keyboard
+    or in a rich message.
 
     If the button that originated the query was attached to a message sent by the bot, the field
     :attr:`message` will be present, unless :attr:`inline_message_id` is used instead as specified
@@ -167,11 +169,12 @@ class CallbackQuery(TelegramObject):
 
     async def edit_message_text(
         self,
-        text: str,
+        text: str | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         reply_markup: "InlineKeyboardMarkup | None" = None,
         entities: Sequence["MessageEntity"] | None = None,
         link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
+        rich_message: "InputRichMessage | None" = None,
         *,
         disable_web_page_preview: bool | None = None,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -195,6 +198,9 @@ class CallbackQuery(TelegramObject):
 
         .. versionchanged:: 20.8
            Raises :exc:`TypeError` if :attr:`message` is not accessible.
+
+        .. versionchanged:: NEXT.VERSION
+            Added the ``rich_message`` argument. The ``text`` argument is now optional.
 
         .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_message_text`.
 
@@ -224,9 +230,11 @@ class CallbackQuery(TelegramObject):
                 message_id=None,
                 # inline messages can not be sent on behalf of a bcid
                 business_connection_id=None,
+                rich_message=rich_message,
             )
         return await self._get_message().edit_text(
             text=text,
+            rich_message=rich_message,
             parse_mode=parse_mode,
             disable_web_page_preview=disable_web_page_preview,
             link_preview_options=link_preview_options,
@@ -533,6 +541,7 @@ class CallbackQuery(TelegramObject):
         entities: Sequence["MessageEntity"] | None = None,
         link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
         reply_markup: "InlineKeyboardMarkup | None" = None,
+        rich_message: "InputRichMessage | None" = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -559,6 +568,7 @@ class CallbackQuery(TelegramObject):
         """
         return await self._get_message().edit_ephemeral_text(
             text=text,
+            rich_message=rich_message,
             parse_mode=parse_mode,
             entities=entities,
             link_preview_options=link_preview_options,
