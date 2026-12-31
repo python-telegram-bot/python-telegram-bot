@@ -1,0 +1,5 @@
+bugfixes = "Made ``Application.stop`` wait for the tasks of non-blocking handlers that belong to updates which were still pending when it was called."
+[[pull_requests]]
+uid = "5507"
+author_uids = ["yashraj-ghemud"]
+closes_threads = ["5494"]
