@@ -104,7 +104,7 @@ from telegram.constants import (
     ReactionEmoji,
 )
 from telegram.error import BadRequest, EndPointNotFound, InvalidToken, TimedOut
-from telegram.ext import ExtBot, InvalidCallbackData
+from telegram.ext import Defaults, ExtBot, InvalidCallbackData
 from telegram.helpers import escape_markdown
 from telegram.request import BaseRequest, HTTPXRequest, RequestData
 from telegram.warnings import PTBUserWarning
@@ -2621,6 +2621,20 @@ class TestBotWithoutRequest:
             "banChatMember",
             api_kwargs={"chat_id": 2, "user_id": 32, "until_date": until_timestamp},
         )
+
+    @pytest.mark.parametrize("defaults", [None, Defaults(parse_mode="HTML")])
+    @pytest.mark.parametrize(
+        "media",
+        [[{"type": "photo", "media": "file_id"}], [], "file_id"],
+        ids=["dicts", "empty", "string"],
+    )
+    async def test_do_api_request_raw_media(self, bot_info, monkeypatch, defaults, media):
+        async def make_assertion(url, request_data: RequestData, *args, **kwargs):
+            return request_data.parameters["media"] == media
+
+        async with make_bot(bot_info, defaults=defaults) as bot:
+            monkeypatch.setattr(bot.request, "post", make_assertion)
+            assert await bot.do_api_request("send_test_media", api_kwargs={"media": media})
 
     async def test_business_connection_id_argument(
         self, offline_bot, monkeypatch, dummy_message_dict
