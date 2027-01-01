@@ -841,7 +841,7 @@ class Job(Generic[CCT]):
         self.user_id: int | None = user_id
 
         self._removed = False
-        self._enabled = False
+        self._enabled = True
 
         self._job = cast("APSJob", None)
 
