@@ -51,8 +51,13 @@ class CallbackQuery(TelegramObject):
     This object represents an incoming callback query from a callback button in an inline keyboard.
 
     If the button that originated the query was attached to a message sent by the bot, the field
-    :attr:`message` will be present. If the button was attached to a message sent via the bot (in
-    inline mode), the field :attr:`inline_message_id` will be present.
+    :attr:`message` will be present, unless :attr:`inline_message_id` is used instead as specified
+    by the parameter :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` of the method
+    :meth:`telegram.Bot.set_my_settings`. If the button was attached to a message sent via the bot
+    (in inline mode), the field :attr:`inline_message_id` will be present.
+
+    .. versionchanged:: NEXT.VERSION
+        :attr:`inline_message_id` can also be present for messages sent by the bot.
 
     Objects of this class are comparable in terms of equality. Two objects of this class are
     considered equal, if their :attr:`id` is equal.
@@ -85,7 +90,13 @@ class CallbackQuery(TelegramObject):
         data (:obj:`str`, optional): Data associated with the callback button. Be aware that the
             message, which originated the query, can contain no callback buttons with this data.
         inline_message_id (:obj:`str`, optional): Identifier of the message sent via the bot in
-            inline mode, that originated the query.
+            inline mode, that originated the query. Can also be present for messages sent by the
+            bot, as specified by the parameter
+            :paramref:`~telegram.Bot.set_my_settings.callback_query_mode` of the method
+            :meth:`telegram.Bot.set_my_settings`.
+
+            .. versionchanged:: NEXT.VERSION
+                Can also be present for messages sent by the bot.
         game_short_name (:obj:`str`, optional): Short name of a Game to be returned, serves as
             the unique identifier for the game.
 
@@ -185,9 +196,11 @@ class CallbackQuery(TelegramObject):
         .. versionchanged:: 20.8
            Raises :exc:`TypeError` if :attr:`message` is not accessible.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_message_text`.
+
         Returns:
-            :class:`telegram.Message`: On success, if edited message is sent by the bot, the
-            edited Message is returned, otherwise :obj:`True` is returned.
+            :class:`telegram.Message` | :obj:`bool`: The edited message on success, or
+            :obj:`True` for inline messages.
 
         Raises:
             :exc:`TypeError` if :attr:`message` is not accessible.
@@ -256,9 +269,11 @@ class CallbackQuery(TelegramObject):
         .. versionchanged:: 20.8
            Raises :exc:`TypeError` if :attr:`message` is not accessible.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_message_caption`.
+
         Returns:
-            :class:`telegram.Message`: On success, if edited message is sent by the bot, the
-            edited Message is returned, otherwise :obj:`True` is returned.
+            :class:`telegram.Message` | :obj:`bool`: The edited message on success, or
+            :obj:`True` for inline messages.
 
         Raises:
             :exc:`TypeError` if :attr:`message` is not accessible.
@@ -332,6 +347,63 @@ class CallbackQuery(TelegramObject):
             api_kwargs=api_kwargs,
         )
 
+    async def edit_message_widget_data(
+        self,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for either::
+
+            await update.callback_query.message.edit_widget_data(*args, **kwargs)
+
+        or::
+
+            await bot.edit_message_widget_data(
+                inline_message_id=update.callback_query.inline_message_id, *args, **kwargs,
+            )
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Bot.edit_message_widget_data` and
+        :meth:`telegram.Message.edit_widget_data`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`TypeError` if :attr:`message` is not accessible.
+
+        """
+        if self.inline_message_id:
+            return await self.get_bot().edit_message_widget_data(
+                inline_message_id=self.inline_message_id,
+                public_data=public_data,
+                chat_data=chat_data,
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+                api_kwargs=api_kwargs,
+                chat_id=None,
+                message_id=None,
+            )
+        return await self._get_message().edit_widget_data(
+            public_data=public_data,
+            chat_data=chat_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def edit_message_reply_markup(
         self,
         reply_markup: "InlineKeyboardMarkup | None" = None,
@@ -359,9 +431,11 @@ class CallbackQuery(TelegramObject):
         .. versionchanged:: 20.8
            Raises :exc:`TypeError` if :attr:`message` is not accessible.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_message_reply_markup`.
+
         Returns:
-            :class:`telegram.Message`: On success, if edited message is sent by the bot, the
-            edited Message is returned, otherwise :obj:`True` is returned.
+            :class:`telegram.Message` | :obj:`bool`: The edited message on success, or
+            :obj:`True` for inline messages.
 
         Raises:
             :exc:`TypeError` if :attr:`message` is not accessible.
@@ -417,9 +491,11 @@ class CallbackQuery(TelegramObject):
         .. versionchanged:: 20.8
            Raises :exc:`TypeError` if :attr:`message` is not accessible.
 
+        .. seealso:: For ephemeral messages, use :meth:`edit_ephemeral_message_media`.
+
         Returns:
-            :class:`telegram.Message`: On success, if edited message is not an inline message, the
-            edited Message is returned, otherwise :obj:`True` is returned.
+            :class:`telegram.Message` | :obj:`bool`: The edited message on success, or
+            :obj:`True` for inline messages.
 
         Raises:
             :exc:`TypeError` if :attr:`message` is not accessible.
@@ -442,6 +518,168 @@ class CallbackQuery(TelegramObject):
             )
         return await self._get_message().edit_media(
             media=media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_text(
+        self,
+        text: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        entities: Sequence["MessageEntity"] | None = None,
+        link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await update.callback_query.message.edit_ephemeral_text(*args, **kwargs)
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Message.edit_ephemeral_text`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`TypeError`: If :attr:`message` is missing or inaccessible.
+            :exc:`RuntimeError`: If :attr:`telegram.Message.ephemeral_message_id` or
+                :attr:`telegram.Message.receiver_user` is missing.
+        """
+        return await self._get_message().edit_ephemeral_text(
+            text=text,
+            parse_mode=parse_mode,
+            entities=entities,
+            link_preview_options=link_preview_options,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_caption(
+        self,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await update.callback_query.message.edit_ephemeral_caption(*args, **kwargs)
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Message.edit_ephemeral_caption`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`TypeError`: If :attr:`message` is missing or inaccessible.
+            :exc:`RuntimeError`: If :attr:`telegram.Message.ephemeral_message_id` or
+                :attr:`telegram.Message.receiver_user` is missing.
+        """
+        return await self._get_message().edit_ephemeral_caption(
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_media(
+        self,
+        media: "InputMedia",
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await update.callback_query.message.edit_ephemeral_media(*args, **kwargs)
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Message.edit_ephemeral_media`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`TypeError`: If :attr:`message` is missing or inaccessible.
+            :exc:`RuntimeError`: If :attr:`telegram.Message.ephemeral_message_id` or
+                :attr:`telegram.Message.receiver_user` is missing.
+        """
+        return await self._get_message().edit_ephemeral_media(
+            media=media,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_reply_markup(
+        self,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Shortcut for::
+
+            await update.callback_query.message.edit_ephemeral_reply_markup(*args, **kwargs)
+
+        For the documentation of the arguments, please see
+        :meth:`telegram.Message.edit_ephemeral_reply_markup`.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+
+        Raises:
+            :exc:`TypeError`: If :attr:`message` is missing or inaccessible.
+            :exc:`RuntimeError`: If :attr:`telegram.Message.ephemeral_message_id` or
+                :attr:`telegram.Message.receiver_user` is missing.
+        """
+        return await self._get_message().edit_ephemeral_reply_markup(
             reply_markup=reply_markup,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
@@ -717,18 +955,23 @@ class CallbackQuery(TelegramObject):
     ) -> bool:
         """Shortcut for::
 
-            await update.callback_query.message.delete(*args, **kwargs)
+            await update.callback_query.message.delete(**kwargs)
 
         For the documentation of the arguments, please see :meth:`telegram.Message.delete`.
 
         .. versionchanged:: 20.8
            Raises :exc:`TypeError` if :attr:`message` is not accessible.
 
+        .. versionchanged:: NEXT.VERSION
+           Supports ephemeral messages.
+
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
 
         Raises:
-            :exc:`TypeError` if :attr:`message` is not accessible.
+            :exc:`TypeError`: If :attr:`message` is missing or inaccessible.
+            :exc:`RuntimeError`: If the message is ephemeral and has no
+                :attr:`telegram.Message.receiver_user`.
 
         """
         return await self._get_message(action="delete").delete(

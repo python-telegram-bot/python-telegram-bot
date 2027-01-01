@@ -54,6 +54,7 @@ from telegram._botaccesssettings import BotAccessSettings  # pylint: disable=ung
 from telegram._botcommand import BotCommand
 from telegram._botcommandscope import BotCommandScope
 from telegram._botdescription import BotDescription, BotShortDescription
+from telegram._botfullinfo import BotFullInfo
 from telegram._botname import BotName
 from telegram._business import BusinessConnection
 from telegram._chatadministratorrights import ChatAdministratorRights
@@ -62,6 +63,7 @@ from telegram._chatfullinfo import ChatFullInfo
 from telegram._chatinvitelink import ChatInviteLink
 from telegram._chatmember import ChatMember
 from telegram._chatpermissions import ChatPermissions
+from telegram._chatsharetheme import ChatShareThemeBackdrops
 from telegram._files.animation import Animation
 from telegram._files.audio import Audio
 from telegram._files.chatphoto import ChatPhoto
@@ -98,8 +100,8 @@ from telegram._sentguestmessage import SentGuestMessage
 from telegram._sentwebappmessage import SentWebAppMessage
 from telegram._story import Story
 from telegram._telegramobject import TelegramObject
+from telegram._uniquegift import UniqueGift
 from telegram._update import Update
-from telegram._user import User
 from telegram._userprofilephotos import UserProfilePhotos
 from telegram._utils.argumentparsing import parse_lpo_and_dwpp, parse_sequence_arg
 from telegram._utils.defaultvalue import DEFAULT_NONE, DefaultValue
@@ -122,10 +124,11 @@ from telegram.error import EndPointNotFound, InvalidToken
 from telegram.request import BaseRequest, RequestData
 from telegram.request._httpxrequest import HTTPXRequest
 from telegram.request._requestparameter import RequestParameter
-from telegram.warnings import PTBUserWarning
+from telegram.warnings import PTBDeprecationWarning, PTBUserWarning
 
 if TYPE_CHECKING:
     from telegram import (
+        EphemeralMessageParameters,
         InlineKeyboardMarkup,
         InlineQueryResult,
         InputFile,
@@ -314,7 +317,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
     _base_url: str = tg_field(init=False)
     _base_file_url: str = tg_field(init=False)
     _request: tuple[BaseRequest, BaseRequest] = tg_field(init=False)
-    _bot_user: User | None = tg_field(init=False)
+    _bot_user: BotFullInfo | None = tg_field(init=False)
     _requests_initialized: bool = tg_field(init=False)
     _bot_initialized: bool = tg_field(init=False)
     _private_key: Any | None = tg_field(init=False)
@@ -536,8 +539,11 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         return self._request[1]
 
     @property
-    def bot(self) -> User:
-        """:class:`telegram.User`: User instance for the bot as returned by :meth:`get_me`.
+    def bot(self) -> BotFullInfo:
+        """:class:`telegram.BotFullInfo`: Information about the bot as returned by :meth:`get_me`.
+
+        .. versionchanged:: NEXT.VERSION
+            |bot_full_info_breaking|
 
         Warning:
             This value is the cached return value of :meth:`get_me`. If the bots profile is
@@ -568,18 +574,29 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         return self.bot.first_name
 
     @property
-    def last_name(self) -> str:
-        """:obj:`str`: Optional. Bot's last name. Shortcut for the corresponding attribute of
-        :attr:`bot`.
+    def last_name(self) -> None:
+        """:obj:`None`: Always :obj:`None`, as bots don't have a last name.
+
+        .. deprecated:: NEXT.VERSION
+            Bot API 10.5 no longer returns a last name for bots. This property will be removed in
+            future versions.
         """
-        return self.bot.last_name  # type: ignore
+        _ = self.bot  # raises if the bot is not initialized
+        warn(
+            PTBDeprecationWarning(
+                "NEXT.VERSION",
+                "`Bot.last_name` is deprecated, as Bot API 10.5 no longer returns a last name "
+                "for bots.",
+            ),
+            stacklevel=2,
+        )
 
     @property
     def username(self) -> str:
         """:obj:`str`: Bot's username. Shortcut for the corresponding attribute of
         :attr:`bot`.
         """
-        return self.bot.username  # type: ignore
+        return self.bot.username  # type: ignore[return-value]
 
     @property
     def link(self) -> str:
@@ -588,24 +605,24 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     @property
     def can_join_groups(self) -> bool:
-        """:obj:`bool`: Bot's :attr:`telegram.User.can_join_groups` attribute. Shortcut for the
-        corresponding attribute of :attr:`bot`.
+        """:obj:`bool`: Bot's :attr:`telegram.BotFullInfo.can_join_groups` attribute. Shortcut
+        for the corresponding attribute of :attr:`bot`.
         """
-        return self.bot.can_join_groups  # type: ignore
+        return self.bot.can_join_groups
 
     @property
     def can_read_all_group_messages(self) -> bool:
-        """:obj:`bool`: Bot's :attr:`telegram.User.can_read_all_group_messages` attribute.
-        Shortcut for the corresponding attribute of :attr:`bot`.
+        """:obj:`bool`: Bot's :attr:`telegram.BotFullInfo.can_read_all_group_messages`
+        attribute. Shortcut for the corresponding attribute of :attr:`bot`.
         """
-        return self.bot.can_read_all_group_messages  # type: ignore
+        return self.bot.can_read_all_group_messages
 
     @property
     def supports_inline_queries(self) -> bool:
-        """:obj:`bool`: Bot's :attr:`telegram.User.supports_inline_queries` attribute.
+        """:obj:`bool`: Bot's :attr:`telegram.BotFullInfo.supports_inline_queries` attribute.
         Shortcut for the corresponding attribute of :attr:`bot`.
         """
-        return self.bot.supports_inline_queries  # type: ignore
+        return self.bot.supports_inline_queries
 
     @property
     def name(self) -> str:
@@ -767,6 +784,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -811,6 +829,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 "caption_entities": caption_entities,
                 "direct_messages_topic_id": direct_messages_topic_id,
                 "disable_notification": disable_notification,
+                "ephemeral_message_parameters": ephemeral_message_parameters,
                 "link_preview_options": link_preview_options,
                 "message_thread_id": message_thread_id,
                 "message_effect_id": message_effect_id,
@@ -992,12 +1011,14 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         connect_timeout: ODVInput[float] = DEFAULT_NONE,
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
-    ) -> User:
+    ) -> BotFullInfo:
         """A simple method for testing your bot's auth token. Requires no parameters.
 
+        .. versionchanged:: NEXT.VERSION
+            |bot_full_info_breaking|
+
         Returns:
-            :class:`telegram.User`: A :class:`telegram.User` instance representing that bot if the
-            credentials are valid, :obj:`None` otherwise.
+            :class:`telegram.BotFullInfo`: Full information about the bot.
         """
         result = await self._post(
             "getMe",
@@ -1007,14 +1028,14 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             pool_timeout=pool_timeout,
             api_kwargs=api_kwargs,
         )
-        _bot_user = User.de_json(result, self)
+        _bot_user = BotFullInfo.de_json(result, self)
         self._set("_bot_user", _bot_user)
         return _bot_user
 
     async def send_message(
         self,
-        chat_id: int | str,
         text: str,
+        chat_id: int | str | None = None,
         parse_mode: ODVInput[str] = DEFAULT_NONE,
         entities: Sequence["MessageEntity"] | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -1028,6 +1049,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1041,11 +1063,14 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         """Use this method to send text messages.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             text (:obj:`str`): Text of the message to be sent. Max
                 :tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters after
                 entities parsing.
-            parse_mode (:obj:`str`): |parse_mode|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
+            parse_mode (:obj:`str`, optional): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
                 :paramref:`parse_mode`.
@@ -1089,6 +1114,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1155,6 +1184,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             connect_timeout=connect_timeout,
             pool_timeout=pool_timeout,
             api_kwargs=api_kwargs,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def delete_message(
@@ -1194,7 +1224,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             indirectly, via :meth:`telegram.Message.delete`)
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_id (:obj:`int`): Identifier of the message to delete.
 
         Returns:
@@ -1250,7 +1280,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
             message_thread_id (:obj:`int`, optional): Unique identifier for the target
                 message thread.
-            parse_mode (:obj:`str`): |parse_mode|
+            parse_mode (:obj:`str`, optional): |parse_mode|
             entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
                 entities that appear in message text, which can be specified instead of
                 :paramref:`parse_mode`.
@@ -1296,7 +1326,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_ids (Sequence[:obj:`int`]): A list of
                 :tg-const:`telegram.constants.BulkRequestLimit.MIN_LIMIT`-
                 :tg-const:`telegram.constants.BulkRequestLimit.MAX_LIMIT` identifiers of messages
@@ -1348,9 +1378,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             behaviour is undocumented and might be changed by Telegram.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_id (:obj:`int`): Message identifier in the chat specified in
                 :paramref:`from_chat_id`.
             video_start_timestamp (:obj:`int`, optional): New start timestamp for the
@@ -1429,9 +1458,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_ids (Sequence[:obj:`int`]): A list of
                 :tg-const:`telegram.constants.BulkRequestLimit.MIN_LIMIT`-
                 :tg-const:`telegram.constants.BulkRequestLimit.MAX_LIMIT` identifiers of messages
@@ -1473,8 +1501,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_photo(
         self,
-        chat_id: int | str,
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -1490,6 +1518,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1505,7 +1534,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             photo (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | :obj:`bytes` \
                 | :class:`pathlib.Path` | :class:`telegram.PhotoSize`): Photo to send.
                 |fileinput|
@@ -1522,6 +1550,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             caption (:obj:`str`, optional): Photo caption (may also be used when resending photos
                 by file_id), 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH`
                 characters after entities parsing.
@@ -1569,6 +1601,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1629,12 +1665,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_audio(
         self,
-        chat_id: int | str,
         audio: "FileInput | Audio",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         performer: str | None = None,
         title: str | None = None,
@@ -1652,6 +1689,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1678,7 +1716,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             audio (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Audio`): Audio file to
                 send. |fileinput|
@@ -1690,6 +1727,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             caption (:obj:`str`, optional): Audio caption,
                 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
                 entities parsing.
@@ -1741,6 +1782,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1803,12 +1848,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_document(
         self,
-        chat_id: int | str,
         document: "FileInput | Document",
+        chat_id: int | str | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
@@ -1824,6 +1870,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1847,7 +1894,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             document (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Document`): File to send.
                 |fileinput|
@@ -1862,6 +1908,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             caption (:obj:`str`, optional): Document caption (may also be used when resending
                 documents by file_id), 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH`
                 characters after entities parsing.
@@ -1908,6 +1958,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -1966,12 +2020,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_sticker(
         self,
-        chat_id: int | str,
         sticker: "FileInput | Sticker",
+        chat_id: int | str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
         reply_markup: "ReplyMarkup | None" = None,
         protect_content: ODVInput[bool] = DEFAULT_NONE,
@@ -1983,6 +2038,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -1998,7 +2054,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             sticker (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Sticker`): Sticker to send.
                 |fileinput| Video stickers can only be sent by a ``file_id``. Video and animated
@@ -2012,6 +2067,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             emoji (:obj:`str`, optional): Emoji associated with the sticker; only for just
                 uploaded stickers
 
@@ -2047,6 +2106,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2096,12 +2159,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video(
         self,
-        chat_id: int | str,
         video: "FileInput | Video",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -2124,6 +2188,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         start_timestamp: int | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2152,7 +2217,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             video (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | :obj:`bytes` \
                 | :class:`pathlib.Path` | :class:`telegram.Video`): Video file to send.
                 |fileinput|
@@ -2164,6 +2228,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent video
                 in seconds.
 
@@ -2231,6 +2299,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2297,12 +2369,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_video_note(
         self,
-        chat_id: int | str,
         video_note: "FileInput | VideoNote",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         length: int | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -2316,6 +2389,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2341,7 +2415,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             video_note (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.VideoNote`): Video note
                 to send.
@@ -2357,6 +2430,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent video
                 in seconds.
 
@@ -2399,6 +2476,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2456,12 +2537,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_animation(
         self,
-        chat_id: int | str,
         animation: "FileInput | Animation",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         width: int | None = None,
         height: int | None = None,
@@ -2481,6 +2563,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         show_caption_above_media: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2508,7 +2591,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             |removed_thumb_arg|
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             animation (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.Animation`): Animation to
                 send. |fileinput|
@@ -2516,6 +2598,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
                 .. versionchanged:: 13.2
                    Accept :obj:`bytes` as input.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             duration (:obj:`int` | :class:`datetime.timedelta`, optional): Duration of sent
                 animation in seconds.
 
@@ -2575,6 +2661,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2638,12 +2728,13 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_voice(
         self,
-        chat_id: int | str,
         voice: "FileInput | Voice",
+        chat_id: int | str | None = None,
         duration: TimePeriod | None = None,
         caption: str | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -2658,6 +2749,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -2686,7 +2778,6 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. seealso:: :wiki:`Working with Files and Media <Working-with-Files-and-Media>`
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             voice (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | :obj:`bytes` \
                 | :class:`pathlib.Path` | :class:`telegram.Voice`): Voice file to send.
                 |fileinput|
@@ -2698,6 +2789,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 .. versionchanged:: 20.0
                     File paths as input is also accepted for bots *not* running in
                     :paramref:`~telegram.Bot.local_mode`.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             caption (:obj:`str`, optional): Voice message caption,
                 0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
                 entities parsing.
@@ -2743,6 +2838,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -2801,6 +2900,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_media_group(
@@ -2843,7 +2943,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             Returns a tuple instead of a list.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             media (Sequence[:class:`telegram.InputMediaAudio`,\
                 :class:`telegram.InputMediaDocument`, :class:`telegram.InputMediaPhoto`,\
                 :class:`telegram.InputMediaVideo`, :class:`telegram.InputMediaLivePhoto`]): An
@@ -2987,7 +3087,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_location(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         disable_notification: ODVInput[bool] = DEFAULT_NONE,
@@ -3004,6 +3104,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -3014,26 +3115,28 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         pool_timeout: ODVInput[float] = DEFAULT_NONE,
         api_kwargs: JSONDict | None = None,
     ) -> Message:
-        """Use this method to send point on the map.
+        """Use this method to send a point on the map.
 
         Note:
             You can either supply a :paramref:`latitude` and :paramref:`longitude` or a
             :paramref:`location`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             latitude (:obj:`float`, optional): Latitude of location.
             longitude (:obj:`float`, optional): Longitude of location.
             horizontal_accuracy (:obj:`int`, optional): The radius of uncertainty for the location,
                 measured in meters;
                 0-:tg-const:`telegram.constants.LocationLimit.HORIZONTAL_ACCURACY`.
-            live_period (:obj:`int` | :class:`datetime.timedelta`, optional): Period in seconds for
-                which the location will be
-                updated, should be between
+            live_period (:obj:`int` | :class:`datetime.timedelta`, optional): Period in seconds
+                during which the location will be updated. Must be between
                 :tg-const:`telegram.constants.LocationLimit.MIN_LIVE_PERIOD` and
                 :tg-const:`telegram.constants.LocationLimit.MAX_LIVE_PERIOD`, or
                 :tg-const:`telegram.constants.LocationLimit.LIVE_PERIOD_FOREVER` for live
-                locations that can be edited indefinitely.
+                locations that can be edited indefinitely. Must be ``0`` for ephemeral messages.
 
                 .. versionchanged:: 21.11
                     |time-period-input|
@@ -3077,6 +3180,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -3146,6 +3253,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def edit_message_live_location(
@@ -3179,7 +3287,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
-                is not specified. |chat_id_channel|
+                is not specified. |chat_id|
             message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
                 specified. Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
@@ -3281,7 +3389,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
-                is not specified. |chat_id_channel|
+                is not specified. |chat_id|
             message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
                 specified. Identifier of the sent message with live location to stop.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
@@ -3316,7 +3424,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
     async def send_venue(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         latitude: float | None = None,
         longitude: float | None = None,
         title: str | None = None,
@@ -3335,6 +3443,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -3356,7 +3465,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
               behaviour is undocumented and might be changed by Telegram.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             latitude (:obj:`float`, optional): Latitude of venue.
             longitude (:obj:`float`, optional): Longitude of venue.
             title (:obj:`str`, optional): Name of the venue.
@@ -3400,6 +3512,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -3480,11 +3596,12 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_contact(
         self,
-        chat_id: int | str,
+        chat_id: int | str | None = None,
         phone_number: str | None = None,
         first_name: str | None = None,
         last_name: str | None = None,
@@ -3499,6 +3616,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         allow_paid_broadcast: bool | None = None,
         direct_messages_topic_id: int | None = None,
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -3517,7 +3635,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             :paramref:`vcard`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             phone_number (:obj:`str`, optional): Contact's phone number.
             first_name (:obj:`str`, optional): Contact's first name.
             last_name (:obj:`str`, optional): Contact's last name.
@@ -3554,6 +3675,10 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
 
                 .. versionadded:: 22.4
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -3625,6 +3750,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             allow_paid_broadcast=allow_paid_broadcast,
             direct_messages_topic_id=direct_messages_topic_id,
             suggested_post_parameters=suggested_post_parameters,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def send_game(
@@ -3745,7 +3871,9 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         a response from the bot will take a noticeable amount of time to arrive.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): Unique identifier for the target chat or username
+                of the target bot or supergroup in the format ``@username``. Channel chats and
+                channel direct messages chats aren't supported.
             action(:obj:`str`): Type of action to broadcast. Choose one, depending on what the user
                 is about to receive. For convenience look at the constants in
                 :class:`telegram.constants.ChatAction`.
@@ -4147,8 +4275,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 13.7
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): Unique identifier for the target group or username
-                of the target supergroup or channel (in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             user_id (:obj:`int`): Unique identifier of the target user.
             until_date (:obj:`int` | :obj:`datetime.datetime`, optional): Date when the user will
                 be unbanned, unix time. If user is banned for more than 366 days or less than 30
@@ -4202,8 +4329,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 13.9
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): Unique identifier for the target group or username
-                of the target supergroup or channel (in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             sender_chat_id (:obj:`int`): Unique identifier of the target sender chat.
 
         Returns:
@@ -4242,7 +4368,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         If you don't want this, use the parameter :paramref:`only_if_banned`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             user_id (:obj:`int`): Unique identifier of the target user.
             only_if_banned (:obj:`bool`, optional): Do nothing if the user is not banned.
 
@@ -4392,7 +4518,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
-                is not specified. |chat_id_channel|
+                is not specified. |chat_id|
             message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
                 specified. Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
@@ -4496,7 +4622,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if inline_message_id is not
-                specified. |chat_id_channel|
+                specified. |chat_id|
             message_id (:obj:`int`, optional): Required if inline_message_id is not specified.
                 Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if chat_id and message_id are not
@@ -4512,7 +4638,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                     |sequenceargs|
             reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
                 inline keyboard.
-            show_caption_above_media (:obj:`bool`, optional): Pass |show_cap_above_med|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the message media or the widget.
 
                 .. versionadded:: 21.3
             business_connection_id (:obj:`str`, optional): |business_id_str_edit|
@@ -4578,7 +4705,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             media (:class:`telegram.InputMedia`): An object for a new media content
                 of the message.
             chat_id (:obj:`int` | :obj:`str`, optional): Required if inline_message_id is not
-                specified. |chat_id_channel|
+                specified. |chat_id|
             message_id (:obj:`int`, optional): Required if inline_message_id is not specified.
                 Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if chat_id and message_id are not
@@ -4636,7 +4763,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         Args:
             chat_id (:obj:`int` | :obj:`str`, optional): Required if inline_message_id is not
-                specified. |chat_id_channel|
+                specified. |chat_id|
             message_id (:obj:`int`, optional): Required if inline_message_id is not specified.
                 Identifier of the message to edit.
             inline_message_id (:obj:`str`, optional): Required if chat_id and message_id are not
@@ -4948,7 +5075,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         """Use this method for your bot to leave a group, supergroup or channel.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel| Channel direct messages
+                chats aren't supported. Leave the corresponding channel instead.
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -4983,7 +5111,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             In accordance to Bot API 7.3, this method now returns a :class:`telegram.ChatFullInfo`.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
 
         Returns:
             :class:`telegram.ChatFullInfo`
@@ -5020,7 +5148,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             Returns a tuple instead of a list.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             return_bots (:obj:`bool`, optional): Pass :obj:`True` to additionally receive all bots
                 that are administrators of the chat. By default, bots other than the current bot
                 are omitted.
@@ -5060,7 +5188,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         .. versionadded:: 13.7
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
 
         Returns:
             :obj:`int`: Number of members in the chat.
@@ -5091,7 +5219,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         guaranteed to work for other users if the bot is an administrator in the chat.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group_channel|
             user_id (:obj:`int`): Unique identifier of the target user.
 
         Returns:
@@ -5377,7 +5505,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             As of Bot API 5.2, the parameter :paramref:`start_parameter` is optional.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             title (:obj:`str`): Product name. :tg-const:`telegram.Invoice.MIN_TITLE_LENGTH`-
                 :tg-const:`telegram.Invoice.MAX_TITLE_LENGTH` characters.
             description (:obj:`str`): Product description.
@@ -5832,6 +5960,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
         can_delete_stories: bool | None = None,
         can_manage_direct_messages: bool | None = None,
         can_manage_tags: bool | None = None,
+        can_send_welcome_messages: bool | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -5910,6 +6039,11 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
                 edit the tags of regular members; for groups and supergroups only.
 
                 .. versionadded:: 22.7
+            can_send_welcome_messages (:obj:`bool`, optional): Pass :obj:`True`, if the
+                administrator can manage chat welcome messages or directly send them in the case of
+                bots.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -5934,6 +6068,7 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             "can_delete_stories": can_delete_stories,
             "can_manage_direct_messages": can_manage_direct_messages,
             "can_manage_tags": can_manage_tags,
+            "can_send_welcome_messages": can_send_welcome_messages,
         }
 
         return await self._post(
@@ -6332,6 +6467,364 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
 
         return await self._post(
             "declineChatJoinRequest",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def answer_chat_join_request_query(
+        self,
+        chat_join_request_query_id: str,
+        result: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to process a received chat join request query.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_join_request_query_id (:obj:`str`): Unique identifier of the join request query.
+            result (:obj:`str`): Result of the query. Must be either
+                :tg-const:`telegram.constants.ChatJoinRequestQueryResult.APPROVE` to allow the
+                user to join the chat,
+                :tg-const:`telegram.constants.ChatJoinRequestQueryResult.DECLINE` to disallow the
+                user to join the chat, or
+                :tg-const:`telegram.constants.ChatJoinRequestQueryResult.QUEUE` to leave the
+                decision to other administrators.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_join_request_query_id": chat_join_request_query_id,
+            "result": result,
+        }
+
+        return await self._post(
+            "answerChatJoinRequestQuery",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def send_chat_join_request_web_app(
+        self,
+        chat_join_request_query_id: str,
+        web_app_url: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to process a received chat join request query by showing a Mini App
+        to the user before deciding the outcome. Call :meth:`answer_chat_join_request_query` to
+        resolve the join request query based on the user interaction with the Mini App.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_join_request_query_id (:obj:`str`): Unique identifier of the join request query.
+            web_app_url (:obj:`str`): An ``HTTPS`` URL of a Web App to be opened with additional
+                data as specified in `Initializing Web Apps
+                <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_join_request_query_id": chat_join_request_query_id,
+            "web_app_url": web_app_url,
+        }
+
+        return await self._post(
+            "sendChatJoinRequestWebApp",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_text(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        text: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        entities: Sequence["MessageEntity"] | None = None,
+        link_preview_options: ODVInput["LinkPreviewOptions"] = DEFAULT_NONE,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit an ephemeral text message.
+
+        Note:
+            It is not guaranteed that the user will receive the message edit event, especially if
+            they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to edit.
+            text (:obj:`str`, optional): New text of the message,
+                :tg-const:`telegram.constants.MessageLimit.MIN_TEXT_LENGTH`-
+                :tg-const:`telegram.constants.MessageLimit.MAX_TEXT_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            entities (Sequence[:class:`telegram.MessageEntity`], optional): Sequence of special
+                entities that appear in message text, which can be specified instead of
+                :paramref:`parse_mode`.
+            link_preview_options (:obj:`LinkPreviewOptions`, optional): Link preview generation
+                options for the message.
+            reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
+                inline keyboard.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+            "text": text,
+            "entities": entities,
+        }
+
+        return await self._send_message(
+            "editEphemeralMessageText",
+            data,
+            reply_markup=reply_markup,
+            parse_mode=parse_mode,
+            link_preview_options=link_preview_options,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_caption(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit the caption of an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message edit event, especially if
+            they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to edit.
+            caption (:obj:`str`, optional): New caption of the message,
+                0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass |show_cap_above_med|
+                Supported only for animation, live photo, photo and video messages.
+            reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
+                inline keyboard.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+            "show_caption_above_media": show_caption_above_media,
+        }
+
+        return await self._send_message(
+            "editEphemeralMessageCaption",
+            data,
+            reply_markup=reply_markup,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_media(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        media: "InputMedia",
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit the media of an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message edit event, especially if
+            they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to edit.
+            media (:class:`telegram.InputMedia`): An object for the new media content of the
+                message.
+            reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
+                inline keyboard.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+            "media": media,
+        }
+
+        return await self._send_message(
+            "editEphemeralMessageMedia",
+            data,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_ephemeral_message_reply_markup(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        reply_markup: "InlineKeyboardMarkup | None" = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit only the reply markup of an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message edit event, especially if
+            they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to edit.
+            reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for an
+                inline keyboard.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+        }
+
+        return await self._send_message(
+            "editEphemeralMessageReplyMarkup",
+            data,
+            reply_markup=reply_markup,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def delete_ephemeral_message(
+        self,
+        chat_id: int | str,
+        receiver_user_id: int,
+        ephemeral_message_id: int,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to delete an ephemeral message.
+
+        Note:
+            It is not guaranteed that the user will receive the message deletion event, especially
+            if they are offline.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            receiver_user_id (:obj:`int`): Identifier of the user who received the message.
+            ephemeral_message_id (:obj:`int`): Identifier of the ephemeral message to delete.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "receiver_user_id": receiver_user_id,
+            "ephemeral_message_id": ephemeral_message_id,
+        }
+
+        return await self._post(
+            "deleteEphemeralMessage",
             data,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
@@ -7411,7 +7904,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         Use this method to send a native poll.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id| Polls can't be sent to channel direct
+                messages chats.
             question (:obj:`str`): Poll question, :tg-const:`telegram.Poll.MIN_QUESTION_LENGTH`-
                 :tg-const:`telegram.Poll.MAX_QUESTION_LENGTH` characters.
             options (Sequence[:obj:`str` | :class:`telegram.InputPollOption`]): Sequence of
@@ -7650,7 +8144,7 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         Use this method to stop a poll which was sent by the bot.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_id (:obj:`int`): Identifier of the original message with the poll.
             reply_markup (:class:`telegram.InlineKeyboardMarkup`, optional): An object for a new
                 message inline keyboard.
@@ -7798,6 +8292,375 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
             api_kwargs=api_kwargs,
         )
 
+    async def send_widget(
+        self,
+        chat_id: int | str,
+        html: str,
+        message_thread_id: int | None = None,
+        width: int | None = None,
+        height: int | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        allow_queries: bool | None = None,
+        is_shared: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """Use this method to send a message with an
+        `HTML widget <https://core.telegram.org/bots/widgets>`_.
+
+        Note:
+            Currently, in the production environment, widgets can be sent only to private chats,
+            and sent widgets automatically have protected content and therefore can't be
+            forwarded.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            html (:obj:`str`): HTML code of the widget,
+                :tg-const:`telegram.constants.WidgetLimit.MIN_HTML_LENGTH`-
+                :tg-const:`telegram.constants.WidgetLimit.MAX_HTML_LENGTH` bytes. The code must
+                not exceed :tg-const:`telegram.constants.WidgetLimit.MAX_COMPRESSED_HTML_LENGTH`
+                bytes when compressed by ``zlib`` with the maximum compression level.
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            width (:obj:`int`, optional): Width of the widget in logical pixels; omit if the widget
+                must occupy the whole width of the message bubble. The width is clamped by the app
+                to the range from :tg-const:`telegram.constants.WidgetLimit.MIN_WIDTH` to the
+                maximum width of the message bubble.
+            height (:obj:`int`, optional): Height of the widget in logical pixels; omit if the
+                height of the widget isn't fixed. The height is clamped by the app to the range
+                :tg-const:`telegram.constants.WidgetLimit.MIN_HEIGHT`-
+                :tg-const:`telegram.constants.WidgetLimit.MAX_HEIGHT`.
+            public_data (:obj:`str`, optional): Public data of the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes, which will be
+                available wherever the widget is shown. If the widget is shared, then all messages
+                with it will have the same public data.
+            chat_data (:obj:`str`, optional): Data of the widget, which is specific to the message,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes.
+            caption (:obj:`str`, optional): Widget caption,
+                0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the widget.
+            allow_queries (:obj:`bool`, optional): Pass :obj:`True` to allow the widget to send
+                queries to the bot.
+            is_shared (:obj:`bool`, optional): Pass :obj:`True` to create a shared widget, which
+                can be sent again using the method :meth:`send_shared_widget`.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            protect_content (:obj:`bool`, optional): |protect_content|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options. An object for an inline keyboard, custom reply
+                keyboard, instructions to remove reply keyboard or to force a reply from the user.
+
+        Keyword Args:
+            allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+            reply_to_message_id (:obj:`int`, optional): |reply_to_msg_id|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent Message is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "html": html,
+            "width": width,
+            "height": height,
+            "public_data": public_data,
+            "chat_data": chat_data,
+            "show_caption_above_media": show_caption_above_media,
+            "allow_queries": allow_queries,
+            "is_shared": is_shared,
+        }
+
+        return await self._send_message(
+            "sendWidget",
+            data,
+            message_thread_id=message_thread_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            reply_to_message_id=reply_to_message_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def send_shared_widget(
+        self,
+        chat_id: int | str,
+        widget_id: str,
+        message_thread_id: int | None = None,
+        chat_data: str | None = None,
+        caption: str | None = None,
+        parse_mode: ODVInput[str] = DEFAULT_NONE,
+        caption_entities: Sequence["MessageEntity"] | None = None,
+        show_caption_above_media: bool | None = None,
+        disable_notification: ODVInput[bool] = DEFAULT_NONE,
+        protect_content: ODVInput[bool] = DEFAULT_NONE,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        reply_parameters: "ReplyParameters | None" = None,
+        reply_markup: "ReplyMarkup | None" = None,
+        *,
+        allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
+        reply_to_message_id: int | None = None,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> Message:
+        """Use this method to resend a shared widget created by the bot.
+
+        Note:
+            Currently, in the production environment, widgets can be sent only to private chats,
+            and sent widgets automatically have protected content and therefore can't be
+            forwarded.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`): |chat_id_group|
+            widget_id (:obj:`str`): Unique identifier of the shared widget, see
+                :attr:`telegram.Widget.id`.
+            message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
+            chat_data (:obj:`str`, optional): Data of the widget, which is specific to the message,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes.
+            caption (:obj:`str`, optional): Widget caption,
+                0-:tg-const:`telegram.constants.MessageLimit.CAPTION_LENGTH` characters after
+                entities parsing.
+            parse_mode (:obj:`str`, optional): |parse_mode|
+            caption_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                |caption_entities|
+            show_caption_above_media (:obj:`bool`, optional): Pass :obj:`True`, if the caption
+                must be shown above the widget.
+            disable_notification (:obj:`bool`, optional): |disable_notification|
+            protect_content (:obj:`bool`, optional): |protect_content|
+            allow_paid_broadcast (:obj:`bool`, optional): |allow_paid_broadcast|
+            message_effect_id (:obj:`str`, optional): |message_effect_id|
+            reply_parameters (:class:`telegram.ReplyParameters`, optional): |reply_parameters|
+            reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
+                :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
+                Additional interface options. An object for an inline keyboard, custom reply
+                keyboard, instructions to remove reply keyboard or to force a reply from the user.
+
+        Keyword Args:
+            allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+            reply_to_message_id (:obj:`int`, optional): |reply_to_msg_id|
+                Mutually exclusive with :paramref:`reply_parameters`, which this is a convenience
+                parameter for
+
+        Returns:
+            :class:`telegram.Message`: On success, the sent Message is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "widget_id": widget_id,
+            "chat_data": chat_data,
+            "show_caption_above_media": show_caption_above_media,
+        }
+
+        return await self._send_message(
+            "sendSharedWidget",
+            data,
+            message_thread_id=message_thread_id,
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            allow_sending_without_reply=allow_sending_without_reply,
+            reply_to_message_id=reply_to_message_id,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def answer_widget_query(
+        self,
+        widget_query_id: str,
+        data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to send an answer to a query from a widget, i.e. a
+        :class:`telegram.WidgetQuery` or a :class:`telegram.SharedWidgetQuery`. The query must be
+        answered within :tg-const:`telegram.constants.WidgetLimit.ANSWER_TIMEOUT` seconds. The
+        answer is received only by the widget that sent the query and doesn't change data of the
+        widget; use :meth:`edit_message_widget_data` or :meth:`edit_shared_widget_data` to change
+        it.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            widget_query_id (:obj:`str`): Unique identifier for the query to be answered.
+            data (:obj:`str`, optional): Data to be returned to the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        api_data: JSONDict = {"widget_query_id": widget_query_id, "data": data}
+
+        return await self._post(
+            "answerWidgetQuery",
+            api_data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_message_widget_data(
+        self,
+        chat_id: int | str | None = None,
+        message_id: int | None = None,
+        inline_message_id: str | None = None,
+        public_data: str | None = None,
+        chat_data: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit data of a widget in a message sent by the bot or via the bot
+        (for inline bots). Public data of a shared widget can be changed at most once per second.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            chat_id (:obj:`int` | :obj:`str`, optional): Required if :paramref:`inline_message_id`
+                is not specified. |chat_id_group|
+            message_id (:obj:`int`, optional): Required if :paramref:`inline_message_id` is not
+                specified. Identifier of the message with the widget.
+            inline_message_id (:obj:`str`, optional): Required if :paramref:`chat_id` and
+                :paramref:`message_id` are not specified. Identifier of the inline message.
+            public_data (:obj:`str`, optional): New public data of the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes; pass an empty
+                string to remove the public data. If omitted, then the public data isn't changed.
+            chat_data (:obj:`str`, optional): New data of the widget, which is specific to the
+                message, 0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes; pass
+                an empty string to remove the data. If omitted, then the data isn't changed.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "inline_message_id": inline_message_id,
+            "public_data": public_data,
+            "chat_data": chat_data,
+        }
+
+        return await self._post(
+            "editMessageWidgetData",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def edit_shared_widget_data(
+        self,
+        widget_id: str,
+        public_data: str,
+        cache_time: TimePeriod | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Use this method to edit public data of a shared widget created by the bot. A shared
+        widget can be edited at most once per second.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            widget_id (:obj:`str`): Unique identifier of the shared widget.
+            public_data (:obj:`str`): New public data of the widget,
+                0-:tg-const:`telegram.constants.WidgetLimit.MAX_DATA_LENGTH` bytes; pass an empty
+                string to remove the public data.
+            cache_time (:obj:`int` | :class:`datetime.timedelta`, optional): The maximum amount of
+                time in seconds that the public data of the widget may be cached client-side;
+                :tg-const:`telegram.constants.WidgetLimit.MIN_CACHE_TIME`-
+                :tg-const:`telegram.constants.WidgetLimit.MAX_CACHE_TIME`. If omitted, then the
+                current value is kept, which is 30 by default.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "widget_id": widget_id,
+            "public_data": public_data,
+            "cache_time": cache_time,
+        }
+
+        return await self._post(
+            "editSharedWidgetData",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def send_dice(
         self,
         chat_id: int | str,
@@ -7825,7 +8688,7 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         Use this method to send an animated emoji that will display a random value.
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             disable_notification (:obj:`bool`, optional): |disable_notification|
             reply_markup (:class:`InlineKeyboardMarkup` | :class:`ReplyKeyboardMarkup` | \
                 :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
@@ -8238,14 +9101,16 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         api_kwargs: JSONDict | None = None,
     ) -> MessageId:
         """Use this method to copy messages of any kind. Service messages, paid media messages,
-        giveaway messages, giveaway winners messages, and invoice messages
+        giveaway messages, giveaway winners messages, invoice messages, and widget messages
         can't be copied. The method is analogous to the method :meth:`forward_message`, but the
         copied message doesn't have a link to the original message.
 
+        .. versionchanged:: NEXT.VERSION
+            Widget messages can't be copied.
+
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_id (:obj:`int`): Message identifier in the chat specified in from_chat_id.
             video_start_timestamp (:obj:`int`, optional): New start timestamp for the
                 copied video in the message
@@ -8385,7 +9250,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         """
         Use this method to copy messages of any kind. If some of the specified messages can't be
         found or copied, they are skipped. Service messages, paid media messages, giveaway
-        messages, giveaway winners messages, and invoice messages can't be copied. A quiz poll can
+        messages, giveaway winners messages, invoice messages, and widget messages can't be
+        copied. A quiz poll can
         be copied only if the value
         of the field :attr:`telegram.Poll.correct_option_ids` is known to the bot. The method is
         analogous to the method :meth:`forward_messages`, but the copied messages don't have a
@@ -8394,9 +9260,8 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
-            from_chat_id (:obj:`int` | :obj:`str`): Unique identifier for the chat where the
-                original message was sent (or channel username in the format ``@channelusername``).
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
+            from_chat_id (:obj:`int` | :obj:`str`): |from_chat_id|
             message_ids (Sequence[:obj:`int`]): A list of
                 :tg-const:`telegram.constants.BulkRequestLimit.MIN_LIMIT` -
                 :tg-const:`telegram.constants.BulkRequestLimit.MAX_LIMIT` identifiers of messages
@@ -9386,6 +10251,119 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
             api_kwargs=api_kwargs,
         )
 
+    async def set_my_settings(
+        self,
+        supports_inline_queries: bool | None = None,
+        inline_query_placeholder: str | None = None,
+        needs_inline_query_location: bool | None = None,
+        inline_feedback_share_denominator: int | None = None,
+        can_join_groups: bool | None = None,
+        can_read_all_group_messages: bool | None = None,
+        can_connect_to_business: bool | None = None,
+        can_manage_bots: bool | None = None,
+        supports_guest_queries: bool | None = None,
+        supports_join_request_queries: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        has_topic_sidebar: bool | None = None,
+        can_communicate_with_bots: bool | None = None,
+        callback_query_mode: str | None = None,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """
+        Use this method to change the settings of the bot. Settings that aren't specified remain
+        unchanged.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            supports_inline_queries (:obj:`bool`, optional): Pass :obj:`True` to enable inline
+                mode for the bot or :obj:`False` to disable it.
+            inline_query_placeholder (:obj:`str`, optional): New placeholder for inline queries,
+                which is shown in the input field after the bot's username. Pass an empty string
+                to use the default placeholder.
+            needs_inline_query_location (:obj:`bool`, optional): Pass :obj:`True` to request the
+                location of the user with every inline query to the bot or :obj:`False` to stop
+                requesting it.
+            inline_feedback_share_denominator (:obj:`int`, optional): Denominator of the share of
+                chosen inline results received by the bot; the bot receives ``1`` out of
+                :paramref:`inline_feedback_share_denominator` chosen results. Must be one of
+                ``1``, ``10``, ``100``, or ``1000``. Pass ``0`` to stop receiving chosen inline
+                results.
+            can_join_groups (:obj:`bool`, optional): Pass :obj:`True` to allow adding the bot to
+                groups or :obj:`False` to disallow it.
+            can_read_all_group_messages (:obj:`bool`, optional): Pass :obj:`True` to disable
+                `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ for the bot
+                or :obj:`False` to enable it.
+            can_connect_to_business (:obj:`bool`, optional): Pass :obj:`True` to allow connecting
+                the bot to user accounts to manage them or :obj:`False` to disallow it.
+            can_manage_bots (:obj:`bool`, optional): Pass :obj:`True` to allow creating other bots
+                that will be controlled by the bot or :obj:`False` to disallow it.
+            supports_guest_queries (:obj:`bool`, optional): Pass :obj:`True` to allow guest
+                queries to the bot from chats it isn't a member of or :obj:`False` to disallow
+                them.
+            supports_join_request_queries (:obj:`bool`, optional): Pass :obj:`True` to allow
+                assigning the bot to process join request queries or :obj:`False` to disallow it.
+            has_topics_enabled (:obj:`bool`, optional): Pass :obj:`True` to enable forum topic
+                mode in private chats with the bot or :obj:`False` to disable it.
+            allows_users_to_create_topics (:obj:`bool`, optional): Pass :obj:`True` to allow
+                users to create and delete topics in private chats with the bot or :obj:`False`
+                to disallow it.
+            has_topic_sidebar (:obj:`bool`, optional): Pass :obj:`True` to show topics in private
+                chats with the bot in a sidebar or :obj:`False` to stop showing them in a sidebar.
+            can_communicate_with_bots (:obj:`bool`, optional): Pass :obj:`True` to allow the bot
+                to communicate with other bots in groups, private chats, and through business
+                accounts or :obj:`False` to disallow it.
+            callback_query_mode (:obj:`str`, optional): Mode in which the bot receives callback
+                queries from buttons in messages sent by the bot. Must be one of
+                :attr:`~telegram.constants.CallbackQueryMode.DEFAULT` (the field
+                :attr:`telegram.CallbackQuery.message` is always used and contains a
+                :class:`telegram.InaccessibleMessage` if the message is inaccessible to the bot),
+                :attr:`~telegram.constants.CallbackQueryMode.AUTO` (the field
+                :attr:`telegram.CallbackQuery.inline_message_id` is used instead of the field
+                :attr:`telegram.CallbackQuery.message` if the message is inaccessible to the bot;
+                the field :attr:`telegram.CallbackQuery.message` can still contain an inaccessible
+                message if the message has just been deleted), or
+                :attr:`~telegram.constants.CallbackQueryMode.INLINE` (the field
+                :attr:`telegram.CallbackQuery.inline_message_id` is always used instead of the
+                field :attr:`telegram.CallbackQuery.message`).
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "supports_inline_queries": supports_inline_queries,
+            "inline_query_placeholder": inline_query_placeholder,
+            "needs_inline_query_location": needs_inline_query_location,
+            "inline_feedback_share_denominator": inline_feedback_share_denominator,
+            "can_join_groups": can_join_groups,
+            "can_read_all_group_messages": can_read_all_group_messages,
+            "can_connect_to_business": can_connect_to_business,
+            "can_manage_bots": can_manage_bots,
+            "supports_guest_queries": supports_guest_queries,
+            "supports_join_request_queries": supports_join_request_queries,
+            "has_topics_enabled": has_topics_enabled,
+            "allows_users_to_create_topics": allows_users_to_create_topics,
+            "has_topic_sidebar": has_topic_sidebar,
+            "can_communicate_with_bots": can_communicate_with_bots,
+            "callback_query_mode": callback_query_mode,
+        }
+
+        return await self._post(
+            "setMySettings",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
     async def get_my_name(
         self,
         language_code: str | None = None,
@@ -9481,7 +10459,7 @@ CUSTOM_EMOJI_IDENTIFIER_LIMIT` custom emoji identifiers can be specified.
         .. versionadded:: 20.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
             message_id (:obj:`int`): Identifier of the target message. If the message belongs to a
                 media group, the reaction is set to the first non-deleted message in the group
                 instead.
@@ -10326,6 +11304,37 @@ MAX_UNIQUE_GIFT_AREAS` of :class:`telegram.StoryAreaTypeUniqueGift`.
             api_kwargs=api_kwargs,
         )
 
+    async def get_unique_gift(
+        self,
+        name: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> UniqueGift:
+        """Use this method to get information about a unique gift by its name.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            name (:obj:`str`): Unique name of the gift.
+
+        Returns:
+            :class:`telegram.UniqueGift`
+        """
+        result = await self._post(
+            "getUniqueGift",
+            {"name": name},
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+        return UniqueGift.de_json(result, self)
+
     async def convert_gift_to_stars(
         self,
         business_connection_id: str,
@@ -10358,6 +11367,46 @@ MAX_UNIQUE_GIFT_AREAS` of :class:`telegram.StoryAreaTypeUniqueGift`.
         }
         return await self._post(
             "convertGiftToStars",
+            data,
+            read_timeout=read_timeout,
+            write_timeout=write_timeout,
+            connect_timeout=connect_timeout,
+            pool_timeout=pool_timeout,
+            api_kwargs=api_kwargs,
+        )
+
+    async def delete_business_account_gift(
+        self,
+        business_connection_id: str,
+        owned_gift_id: str,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> bool:
+        """Deletes a regular gift owned by a managed business account without receiving Telegram
+        Stars for it. Requires the :attr:`~telegram.BusinessBotRights.can_convert_gifts_to_stars`
+        business bot right. The gift can be deleted only if it isn't limited (the field
+        :attr:`telegram.Gift.total_count` is omitted) and wasn't refunded.
+
+        .. versionadded:: NEXT.VERSION
+
+        Args:
+            business_connection_id (:obj:`str`): Unique identifier of the business connection.
+            owned_gift_id (:obj:`str`): Unique identifier of the regular gift that should be
+                deleted.
+
+        Returns:
+            :obj:`bool`: On success, :obj:`True` is returned.
+        """
+        data: JSONDict = {
+            "business_connection_id": business_connection_id,
+            "owned_gift_id": owned_gift_id,
+        }
+        return await self._post(
+            "deleteBusinessAccountGift",
             data,
             read_timeout=read_timeout,
             write_timeout=write_timeout,
@@ -10851,7 +11900,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 21.4
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel| If the chat is a channel, all
+            chat_id (:obj:`int` | :obj:`str`): |chat_id| If the chat is a channel, all
                 Telegram Star proceeds from this media will be credited to the chat's balance.
                 Otherwise, they will be credited to the bot's balance.
             star_count (:obj:`int`): The number of Telegram Stars that must be paid to buy access
@@ -11048,6 +12097,34 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
 
         return ChatInviteLink.de_json(result, self)
 
+    async def get_chat_share_theme_backdrops(
+        self,
+        *,
+        read_timeout: ODVInput[float] = DEFAULT_NONE,
+        write_timeout: ODVInput[float] = DEFAULT_NONE,
+        connect_timeout: ODVInput[float] = DEFAULT_NONE,
+        pool_timeout: ODVInput[float] = DEFAULT_NONE,
+        api_kwargs: JSONDict | None = None,
+    ) -> ChatShareThemeBackdrops:
+        """Use this method to get the list of backdrops, which can be used as the background
+        of a theme of the screen for sharing a link to a user or a chat. Requires no parameters.
+
+        .. versionadded:: NEXT.VERSION
+
+        Returns:
+            :class:`telegram.ChatShareThemeBackdrops`
+        """
+        return ChatShareThemeBackdrops.de_json(
+            await self._post(
+                "getChatShareThemeBackdrops",
+                read_timeout=read_timeout,
+                write_timeout=write_timeout,
+                connect_timeout=connect_timeout,
+                pool_timeout=pool_timeout,
+                api_kwargs=api_kwargs,
+            )
+        )
+
     async def get_available_gifts(
         self,
         *,
@@ -11160,6 +12237,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         self,
         chat_id: int | str,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -11172,11 +12251,24 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 21.10
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id| Channel direct messages chats can't be
+                verified.
             custom_description (:obj:`str`, optional): Custom description for the verification;
                 0- :tg-const:`telegram.constants.VerifyLimit.MAX_TEXT_LENGTH` characters. Must be
                 empty if the organization isn't allowed to provide a custom verification
                 description.
+            custom_description_parse_mode (:obj:`str`, optional): Mode for parsing entities in
+                :paramref:`custom_description`. See the constants in
+                :class:`telegram.constants.ParseMode` for the available modes. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
+            custom_description_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                Special entities that appear in :paramref:`custom_description`, which can be
+                specified instead of :paramref:`custom_description_parse_mode`. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -11184,6 +12276,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         data: JSONDict = {
             "chat_id": chat_id,
             "custom_description": custom_description,
+            "custom_description_parse_mode": custom_description_parse_mode,
+            "custom_description_entities": custom_description_entities,
         }
         return await self._post(
             "verifyChat",
@@ -11199,6 +12293,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         self,
         user_id: int,
         custom_description: str | None = None,
+        custom_description_parse_mode: ODVInput[str] | None = None,
+        custom_description_entities: Sequence["MessageEntity"] | None = None,
         *,
         read_timeout: ODVInput[float] = DEFAULT_NONE,
         write_timeout: ODVInput[float] = DEFAULT_NONE,
@@ -11216,6 +12312,18 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 0- :tg-const:`telegram.constants.VerifyLimit.MAX_TEXT_LENGTH` characters. Must be
                 empty if the organization isn't allowed to provide a custom verification
                 description.
+            custom_description_parse_mode (:obj:`str`, optional): Mode for parsing entities in
+                :paramref:`custom_description`. See the constants in
+                :class:`telegram.constants.ParseMode` for the available modes. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
+            custom_description_entities (Sequence[:class:`telegram.MessageEntity`], optional):
+                Special entities that appear in :paramref:`custom_description`, which can be
+                specified instead of :paramref:`custom_description_parse_mode`. Only
+                :attr:`telegram.MessageEntity.TEXT_LINK` entities are supported.
+
+                .. versionadded:: NEXT.VERSION
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -11223,6 +12331,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         data: JSONDict = {
             "user_id": user_id,
             "custom_description": custom_description,
+            "custom_description_parse_mode": custom_description_parse_mode,
+            "custom_description_entities": custom_description_entities,
         }
         return await self._post(
             "verifyUser",
@@ -11250,7 +12360,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 21.10
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
+            chat_id (:obj:`int` | :obj:`str`): |chat_id|
 
         Returns:
             :obj:`bool`: On success, :obj:`True` is returned.
@@ -11910,9 +13020,9 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
 
     async def send_live_photo(
         self,
-        chat_id: int | str,
         live_photo: "FileInput | LivePhoto",
         photo: "FileInput | PhotoSize",
+        chat_id: int | str | None = None,
         business_connection_id: str | None = None,
         message_thread_id: int | None = None,
         direct_messages_topic_id: int | None = None,
@@ -11928,6 +13038,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         suggested_post_parameters: "SuggestedPostParameters | None" = None,
         reply_parameters: "ReplyParameters | None" = None,
         reply_markup: "ReplyMarkup | None" = None,
+        ephemeral_message_parameters: "EphemeralMessageParameters | None" = None,
         *,
         allow_sending_without_reply: ODVInput[bool] = DEFAULT_NONE,
         reply_to_message_id: int | None = None,
@@ -11946,7 +13057,6 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
         .. versionadded:: 22.8
 
         Args:
-            chat_id (:obj:`int` | :obj:`str`): |chat_id_channel|
             live_photo (:obj:`str` | :term:`file object` | :class:`~telegram.InputFile` | \
                 :obj:`bytes` | :class:`pathlib.Path` | :class:`telegram.LivePhoto`): Live photo
                 video to send. Pass a ``file_id`` to send a file that exists on the Telegram
@@ -11966,6 +13076,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 Pass a ``file_id`` to send a file that exists on the Telegram servers (recommended)
                 . |uploadinputnopath| Sending live photos by a URL is currently unsupported.
                 Lastly you can pass an existing :class:`telegram.PhotoSize` object to send.
+            chat_id (:obj:`int` | :obj:`str`, optional): |chat_id_ephemeral|
+
+                .. versionchanged:: NEXT.VERSION
+                    |chat_id_optional|
             business_connection_id (:obj:`str`, optional): |business_id_str|
             message_thread_id (:obj:`int`, optional): |message_thread_id_arg|
             direct_messages_topic_id (:obj:`int`, optional): |direct_messages_topic_id|
@@ -11989,6 +13103,10 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
                 :class:`ReplyKeyboardRemove` | :class:`ForceReply`, optional):
                 Additional interface options. An object for an inline keyboard, custom reply
                 keyboard, instructions to remove reply keyboard or to force a reply from the user.
+            ephemeral_message_parameters (:class:`telegram.EphemeralMessageParameters`, \
+                optional): |ephemeral_message_parameters|
+
+                .. versionadded:: NEXT.VERSION
 
         Keyword Args:
             allow_sending_without_reply (:obj:`bool`, optional): |allow_sending_without_reply|
@@ -12038,6 +13156,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
             suggested_post_parameters=suggested_post_parameters,
             allow_sending_without_reply=allow_sending_without_reply,
             reply_to_message_id=reply_to_message_id,
+            ephemeral_message_parameters=ephemeral_message_parameters,
         )
 
     async def delete_message_reaction(
@@ -12135,12 +13254,7 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
 
     def to_dict(self, recursive: bool = True) -> JSONDict:  # noqa: ARG002
         """See :meth:`telegram.TelegramObject.to_dict`."""
-        data: JSONDict = {"id": self.id, "username": self.username, "first_name": self.first_name}
-
-        if self.last_name:
-            data["last_name"] = self.last_name
-
-        return data
+        return {"id": self.id, "username": self.username, "first_name": self.first_name}
 
     # camelCase aliases
     getMe = get_me
@@ -12271,6 +13385,20 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`approve_chat_join_request`"""
     declineChatJoinRequest = decline_chat_join_request
     """Alias for :meth:`decline_chat_join_request`"""
+    answerChatJoinRequestQuery = answer_chat_join_request_query
+    """Alias for :meth:`answer_chat_join_request_query`"""
+    sendChatJoinRequestWebApp = send_chat_join_request_web_app
+    """Alias for :meth:`send_chat_join_request_web_app`"""
+    editEphemeralMessageText = edit_ephemeral_message_text
+    """Alias for :meth:`edit_ephemeral_message_text`"""
+    editEphemeralMessageCaption = edit_ephemeral_message_caption
+    """Alias for :meth:`edit_ephemeral_message_caption`"""
+    editEphemeralMessageMedia = edit_ephemeral_message_media
+    """Alias for :meth:`edit_ephemeral_message_media`"""
+    editEphemeralMessageReplyMarkup = edit_ephemeral_message_reply_markup
+    """Alias for :meth:`edit_ephemeral_message_reply_markup`"""
+    deleteEphemeralMessage = delete_ephemeral_message
+    """Alias for :meth:`delete_ephemeral_message`"""
     setChatPhoto = set_chat_photo
     """Alias for :meth:`set_chat_photo`"""
     deleteChatPhoto = delete_chat_photo
@@ -12313,6 +13441,16 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`send_checklist`"""
     editMessageChecklist = edit_message_checklist
     """Alias for :meth:`edit_message_checklist`"""
+    sendWidget = send_widget
+    """Alias for :meth:`send_widget`"""
+    sendSharedWidget = send_shared_widget
+    """Alias for :meth:`send_shared_widget`"""
+    answerWidgetQuery = answer_widget_query
+    """Alias for :meth:`answer_widget_query`"""
+    editMessageWidgetData = edit_message_widget_data
+    """Alias for :meth:`edit_message_widget_data`"""
+    editSharedWidgetData = edit_shared_widget_data
+    """Alias for :meth:`edit_shared_widget_data`"""
     sendDice = send_dice
     """Alias for :meth:`send_dice`"""
     getMyCommands = get_my_commands
@@ -12383,6 +13521,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`set_sticker_mask_position`"""
     setMyName = set_my_name
     """Alias for :meth:`set_my_name`"""
+    setMySettings = set_my_settings
+    """Alias for :meth:`set_my_settings`"""
     getMyName = get_my_name
     """Alias for :meth:`get_my_name`"""
     unpinAllGeneralForumTopicMessages = unpin_all_general_forum_topic_messages
@@ -12421,8 +13561,12 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`set_business_account_profile_photo`"""
     removeBusinessAccountProfilePhoto = remove_business_account_profile_photo
     """Alias for :meth:`remove_business_account_profile_photo`"""
+    getUniqueGift = get_unique_gift
+    """Alias for :meth:`get_unique_gift`"""
     convertGiftToStars = convert_gift_to_stars
     """Alias for :meth:`convert_gift_to_stars`"""
+    deleteBusinessAccountGift = delete_business_account_gift
+    """Alias for :meth:`delete_business_account_gift`"""
     upgradeGift = upgrade_gift
     """Alias for :meth:`upgrade_gift`"""
     transferGift = transfer_gift
@@ -12443,6 +13587,8 @@ CHAT_ACTIVITY_TIMEOUT` seconds.
     """Alias for :meth:`create_chat_subscription_invite_link`"""
     editChatSubscriptionInviteLink = edit_chat_subscription_invite_link
     """Alias for :meth:`edit_chat_subscription_invite_link`"""
+    getChatShareThemeBackdrops = get_chat_share_theme_backdrops
+    """Alias for :meth:`get_chat_share_theme_backdrops`"""
     getAvailableGifts = get_available_gifts
     """Alias for :meth:`get_available_gifts`"""
     sendGift = send_gift

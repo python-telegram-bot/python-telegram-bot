@@ -64,7 +64,10 @@ class ChatPermissions(TelegramObject):
             messages, contacts, locations and venues.
         can_send_polls (:obj:`bool`, optional): :obj:`True`, if the user is allowed to send polls.
         can_send_other_messages (:obj:`bool`, optional): :obj:`True`, if the user is allowed to
-            send animations, games, stickers and use inline bots.
+            send animations, games, stickers, widgets and use inline bots.
+
+            .. versionchanged:: NEXT.VERSION
+                This permission now also allows sending widgets.
         can_add_web_page_previews (:obj:`bool`, optional): :obj:`True`, if the user is allowed to
             add web page previews to their messages.
         can_change_info (:obj:`bool`, optional): :obj:`True`, if the user is allowed to change the

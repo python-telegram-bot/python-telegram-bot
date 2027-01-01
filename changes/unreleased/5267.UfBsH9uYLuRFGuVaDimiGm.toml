@@ -6,7 +6,7 @@ documentation = """Documentation Improvements:
 - Disallow ``str`` input for ``version`` in ``telegram.helpers.mention_markdown``
 """
 pull_requests = [
-  { uid = "5267", author_uids = ["harshil21"] },
+  { uid = "5267", author_uids = ["harshil21"], closes_threads = ["5242"] },
   { uid = "5311", author_uids = ["JacksonElia"] },
   { uid = "5366", author_uids = ["MsfPablo"] },
   { uid = "5326", author_uids = ["darkdi"] },

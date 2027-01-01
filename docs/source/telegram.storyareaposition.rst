@@ -1,6 +1,5 @@
 StoryAreaPosition
 =================
 
-.. autoclass:: telegram.StoryAreaPosition
-    :members:
-    :show-inheritance:
+.. autodata:: telegram.StoryAreaPosition
+    :no-value:

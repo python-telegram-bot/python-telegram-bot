@@ -63,8 +63,7 @@ to name the test class as: ``TestXXXWithoutRequest`` for tests that don't make a
 Writing tests is a creative process; allowing you to design your test however you'd like, but there
 are a few conventions that you should follow:
 
-- Each new test class needs a ``test_slot_behaviour``, ``test_to_dict``, ``test_de_json`` and
-  ``test_equality`` (in most cases).
+- In most cases, each new test class needs ``test_to_dict``, ``test_de_json`` and ``test_equality``.
 
 - Make use of pytest's fixtures and parametrize wherever possible. Having knowledge of pytest's
   tooling can help you as well. You can look at the existing tests for examples and inspiration.

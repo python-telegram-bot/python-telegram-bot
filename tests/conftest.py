@@ -281,6 +281,20 @@ def tmp_file(tmp_path) -> Path:
     return tmp_path / uuid4().hex
 
 
+@pytest.fixture
+def offline_ephemeral_message(offline_bot):
+    message = Message(
+        message_id=0,
+        date=DATE,
+        chat=Chat(-100, Chat.SUPERGROUP),
+        from_user=User(offline_bot.id, "Bot", True),
+        receiver_user=User(1, "Receiver", False),
+        ephemeral_message_id=31,
+    )
+    message.set_bot(offline_bot)
+    return message
+
+
 @pytest.fixture(scope="session")
 def dummy_message():
     return make_message("dummy_message")

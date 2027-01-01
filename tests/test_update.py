@@ -23,6 +23,7 @@ from copy import deepcopy
 import pytest
 
 from telegram import (
+    BotSubscriptionUpdated,
     BusinessBotRights,
     BusinessConnection,
     BusinessMessagesDeleted,
@@ -49,10 +50,13 @@ from telegram import (
     PreCheckoutQuery,
     ReactionCount,
     ReactionTypeEmoji,
+    SharedWidgetQuery,
     ShippingAddress,
     ShippingQuery,
     Update,
     User,
+    WidgetQuery,
+    WidgetQueryTypeData,
 )
 from telegram._utils.datetime import from_timestamp
 from telegram.warnings import PTBUserWarning
@@ -155,12 +159,35 @@ managed_bot = ManagedBotUpdated(
     user=User(1, "creator", True),
     bot=User(2, "bot", True),
 )
+subscription = BotSubscriptionUpdated(
+    user=User(1, "subscriber", False),
+    invoice_payload="monthly",
+    state=BotSubscriptionUpdated.ACTIVE,
+)
 guest_message = Message(
     1,
     dtm.datetime.now(dtm.UTC).replace(tzinfo=None),
     Chat(1, ""),
     User(1, "", False),
     sender_chat=Chat(1, ""),
+)
+
+widget_query = WidgetQuery(
+    id="id",
+    from_user=User(1, "", False),
+    chat_instance="chat_instance",
+    type=WidgetQueryTypeData(),
+    data="data",
+    chat=Chat(1, ""),
+    message_id=1,
+)
+
+shared_widget_query = SharedWidgetQuery(
+    id="id",
+    from_user=User(1, "", False),
+    type=WidgetQueryTypeData(),
+    data="data",
+    widget_id="widget_id",
 )
 
 
@@ -219,6 +246,9 @@ params = [
     {"purchased_paid_media": purchased_paid_media},
     {"managed_bot": managed_bot},
     {"guest_message": guest_message},
+    {"subscription": subscription},
+    {"widget_query": widget_query},
+    {"shared_widget_query": shared_widget_query},
     # Must be last to conform with `ids` below!
     {"callback_query": CallbackQuery(1, User(1, "", False), "chat")},
 ]
@@ -249,6 +279,9 @@ all_types = (
     "purchased_paid_media",
     "managed_bot",
     "guest_message",
+    "subscription",
+    "widget_query",
+    "shared_widget_query",
 )
 
 ids = (*all_types, "callback_query_without_message")
@@ -325,6 +358,8 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.business_connection is not None
             or update.purchased_paid_media is not None
             or update.managed_bot is not None
+            or update.subscription is not None
+            or update.shared_widget_query is not None
         ):
             assert chat.id == 1
         else:
@@ -413,6 +448,19 @@ class TestUpdateWithoutRequest(UpdateTestBase):
         cached = update.effective_sender
         assert cached is sender
 
+    def test_effective_chat_widget_query_in_inline_message(self):
+        query = WidgetQuery(
+            id="id",
+            from_user=User(1, "", False),
+            chat_instance="chat_instance",
+            type=WidgetQueryTypeData(),
+            data="data",
+            inline_message_id="inline_message_id",
+        )
+        update = Update(update_id=1, widget_query=query)
+        assert update.effective_chat is None
+        assert update.effective_user == query.from_user
+
     def test_effective_sender_signed_channel_post(self):
         # channel_post with signatures can have its from_user
         user = User(1, "", False)
@@ -452,6 +500,9 @@ class TestUpdateWithoutRequest(UpdateTestBase):
             or update.business_connection is not None
             or update.purchased_paid_media is not None
             or update.managed_bot is not None
+            or update.subscription is not None
+            or update.widget_query is not None
+            or update.shared_widget_query is not None
         ):
             assert eff_message.message_id == message.message_id
         else:

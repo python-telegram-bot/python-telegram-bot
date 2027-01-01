@@ -109,6 +109,7 @@ class KeyboardButtonRequestChatTestBase:
         can_post_stories=False,
         can_edit_stories=False,
         can_delete_stories=False,
+        can_send_welcome_messages=False,
     )
     bot_administrator_rights = ChatAdministratorRights(
         True,
@@ -122,6 +123,7 @@ class KeyboardButtonRequestChatTestBase:
         can_post_stories=False,
         can_edit_stories=False,
         can_delete_stories=False,
+        can_send_welcome_messages=False,
     )
     bot_is_member = True
 

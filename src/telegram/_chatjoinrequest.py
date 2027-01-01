@@ -66,6 +66,13 @@ class ChatJoinRequest(TelegramObject):
         bio (:obj:`str`, optional): Bio of the user.
         invite_link (:class:`telegram.ChatInviteLink`, optional): Chat invite link that was used
             by the user to send the join request.
+        query_id (:obj:`str`, optional): Identifier of the join request query; for bots assigned
+            to process join requests only. If present, then the bot must call
+            :meth:`~telegram.Bot.send_chat_join_request_web_app` or directly call
+            :meth:`~telegram.Bot.answer_chat_join_request_query` within
+            :tg-const:`telegram.constants.ChatJoinRequestLimit.ANSWER_TIMEOUT` seconds.
+
+            .. versionadded:: NEXT.VERSION
 
     Attributes:
         invite_link (:class:`telegram.ChatInviteLink`): Optional. Chat invite link that was used
@@ -88,6 +95,7 @@ class ChatJoinRequest(TelegramObject):
     # Optionals
     bio: str | None = tg_field(default=None)
     invite_link: ChatInviteLink | None = tg_field(default=None)
+    query_id: str | None = tg_field(default=None)
 
     async def approve(
         self,

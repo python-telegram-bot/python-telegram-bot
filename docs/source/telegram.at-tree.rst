@@ -6,6 +6,7 @@ Available Types
 
     telegram.acceptedgifttypes
     telegram.animation
+    telegram.areaposition
     telegram.audio
     telegram.birthdate
     telegram.botaccesssettings
@@ -19,8 +20,10 @@ Available Types
     telegram.botcommandscopechatmember
     telegram.botcommandscopedefault
     telegram.botdescription
+    telegram.botfullinfo
     telegram.botname
     telegram.botshortdescription
+    telegram.botsubscriptionupdated
     telegram.businessbotrights
     telegram.businessconnection
     telegram.businessintro
@@ -71,11 +74,25 @@ Available Types
     telegram.chatpermissions
     telegram.chatphoto
     telegram.chatshared
+    telegram.chatsharetheme
+    telegram.chatsharethemebackdrop
+    telegram.chatsharethemebackdrops
+    telegram.chatsharethemeemoji
+    telegram.chatsharethemeuniquegift
+    telegram.community
+    telegram.communitychatadded
+    telegram.communitychatjoined
+    telegram.communitychatremoved
     telegram.contact
     telegram.dice
     telegram.directmessagepricechanged
     telegram.directmessagestopic
+    telegram.disabledbutton
     telegram.document
+    telegram.emojitype
+    telegram.emojitypecustomemoji
+    telegram.emojitypeemoji
+    telegram.ephemeralmessageparameters
     telegram.externalreplyinfo
     telegram.file
     telegram.forcereply
@@ -102,12 +119,14 @@ Available Types
     telegram.inputmediaanimation
     telegram.inputmediaaudio
     telegram.inputmediadocument
+    telegram.inputmedialink
     telegram.inputmedialivephoto
     telegram.inputmedialocation
     telegram.inputmediaphoto
     telegram.inputmediasticker
     telegram.inputmediavenue
     telegram.inputmediavideo
+    telegram.inputmediavoicenote
     telegram.inputpaidmedia
     telegram.inputpaidmedialivephoto
     telegram.inputpaidmediaphoto
@@ -118,6 +137,34 @@ Available Types
     telegram.inputprofilephotostatic
     telegram.inputpolloption
     telegram.inputpolloptionmedia
+    telegram.inputrichblock
+    telegram.inputrichblockanchor
+    telegram.inputrichblockanimation
+    telegram.inputrichblockaudio
+    telegram.inputrichblockbuttons
+    telegram.inputrichblockblockquotation
+    telegram.inputrichblockcollage
+    telegram.inputrichblockdetails
+    telegram.inputrichblockdivider
+    telegram.inputrichblockdocument
+    telegram.inputrichblockexpandableblockquotation
+    telegram.inputrichblockfooter
+    telegram.inputrichblocklist
+    telegram.inputrichblocklistitem
+    telegram.inputrichblockmap
+    telegram.inputrichblockmathematicalexpression
+    telegram.inputrichblockparagraph
+    telegram.inputrichblockphoto
+    telegram.inputrichblockpreformatted
+    telegram.inputrichblockpullquotation
+    telegram.inputrichblocksectionheading
+    telegram.inputrichblockslideshow
+    telegram.inputrichblocktable
+    telegram.inputrichblockthinking
+    telegram.inputrichblockvideo
+    telegram.inputrichblockvoicenote
+    telegram.inputrichmessage
+    telegram.inputrichmessagemedia
     telegram.inputstorycontent
     telegram.inputstorycontentphoto
     telegram.inputstorycontentvideo
@@ -126,6 +173,7 @@ Available Types
     telegram.keyboardbuttonrequestchat
     telegram.keyboardbuttonrequestmanagedbot
     telegram.keyboardbuttonrequestusers
+    telegram.link
     telegram.linkpreviewoptions
     telegram.livephoto
     telegram.location
@@ -161,6 +209,7 @@ Available Types
     telegram.paidmediapurchased
     telegram.paidmediavideo
     telegram.paidmessagepricechanged
+    telegram.paidmessageswaived
     telegram.photosize
     telegram.poll
     telegram.pollanswer
@@ -178,9 +227,68 @@ Available Types
     telegram.replykeyboardmarkup
     telegram.replykeyboardremove
     telegram.replyparameters
+    telegram.richblock
+    telegram.richblockanchor
+    telegram.richblockanimation
+    telegram.richblockaudio
+    telegram.richblockbuttons
+    telegram.richblockblockquotation
+    telegram.richblockcaption
+    telegram.richblockcollage
+    telegram.richblockdetails
+    telegram.richblockdivider
+    telegram.richblockdocument
+    telegram.richblockexpandableblockquotation
+    telegram.richblockfooter
+    telegram.richblocklist
+    telegram.richblocklistitem
+    telegram.richblockmap
+    telegram.richblockmathematicalexpression
+    telegram.richblockparagraph
+    telegram.richblockphoto
+    telegram.richblockpreformatted
+    telegram.richblockpullquotation
+    telegram.richblocksectionheading
+    telegram.richblockslideshow
+    telegram.richblocktable
+    telegram.richblocktablecell
+    telegram.richblockthinking
+    telegram.richblockvideo
+    telegram.richblockvoicenote
+    telegram.richmessage
+    telegram.richmessagebutton
+    telegram.richtext
+    telegram.richtextanchor
+    telegram.richtextanchorlink
+    telegram.richtextbankcardnumber
+    telegram.richtextbold
+    telegram.richtextbotcommand
+    telegram.richtextbutton
+    telegram.richtextcashtag
+    telegram.richtextcode
+    telegram.richtextcustomemoji
+    telegram.richtextdatetime
+    telegram.richtextemailaddress
+    telegram.richtexthashtag
+    telegram.richtextitalic
+    telegram.richtextmarked
+    telegram.richtextmathematicalexpression
+    telegram.richtextmention
+    telegram.richtextphonenumber
+    telegram.richtextreference
+    telegram.richtextreferencelink
+    telegram.richtextspoiler
+    telegram.richtextstrikethrough
+    telegram.richtextsubscript
+    telegram.richtextsuperscript
+    telegram.richtexttextmention
+    telegram.richtexttonaddress
+    telegram.richtextunderline
+    telegram.richtexturl
     telegram.sentguestmessage
     telegram.sentwebappmessage
     telegram.shareduser
+    telegram.sharedwidgetquery
     telegram.story
     telegram.storyarea
     telegram.storyareaposition
@@ -201,6 +309,11 @@ Available Types
     telegram.switchinlinequerychosenchat
     telegram.telegramobject
     telegram.textquote
+    telegram.tonnft
+    telegram.tonnftattribute
+    telegram.tonwalletcard
+    telegram.tonwalletcardsticker
+    telegram.tonwallettransfer
     telegram.uniquegift
     telegram.uniquegiftcolors
     telegram.uniquegiftbackdrop
@@ -227,5 +340,12 @@ Available Types
     telegram.webappdata
     telegram.webappinfo
     telegram.webhookinfo
+    telegram.widget
+    telegram.widgetquery
+    telegram.widgetquerytype
+    telegram.widgetquerytypedata
+    telegram.widgetquerytypesenttransaction
+    telegram.widgetquerytypesigndata
+    telegram.widgetquerywallet
     telegram.writeaccessallowed
 

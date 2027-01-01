@@ -26,6 +26,7 @@ from telegram import (
     Document,
     InputMediaPhoto,
     InputPollOption,
+    Link,
     LivePhoto,
     Location,
     MessageEntity,
@@ -130,6 +131,7 @@ def poll_media():
         sticker=PollMediaTestBase.sticker,
         venue=PollMediaTestBase.venue,
         video=PollMediaTestBase.video,
+        link=PollMediaTestBase.link,
     )
 
 
@@ -157,6 +159,7 @@ class PollMediaTestBase:
         mime_type="video/mp4",
         file_size=326534,
     )
+    link = Link("https://python-telegram-bot.org")
 
 
 class TestPollMediaWithoutRequest(PollMediaTestBase):
@@ -171,6 +174,7 @@ class TestPollMediaWithoutRequest(PollMediaTestBase):
             "sticker": self.sticker.to_dict(),
             "venue": self.venue.to_dict(),
             "video": self.video.to_dict(),
+            "link": self.link.to_dict(),
         }
         poll_media = PollMedia.de_json(json_dict, None)
 
@@ -184,6 +188,7 @@ class TestPollMediaWithoutRequest(PollMediaTestBase):
         assert poll_media.sticker == self.sticker
         assert poll_media.venue == self.venue
         assert poll_media.video == self.video
+        assert poll_media.link == self.link
 
     def test_to_dict(self, poll_media):
         poll_media_dict = poll_media.to_dict()
@@ -198,6 +203,7 @@ class TestPollMediaWithoutRequest(PollMediaTestBase):
         assert poll_media_dict["sticker"] == poll_media.sticker.to_dict()
         assert poll_media_dict["venue"] == poll_media.venue.to_dict()
         assert poll_media_dict["video"] == poll_media.video.to_dict()
+        assert poll_media_dict["link"] == poll_media.link.to_dict()
 
     def test_equality(self):
         a = PollMedia(photo=self.photo)
@@ -205,12 +211,23 @@ class TestPollMediaWithoutRequest(PollMediaTestBase):
         c = PollMedia(photo=(PhotoSize("file_id", "other_file_unique_id", 1, 1),))
         d = PollMedia(video=self.video)
         e = PollOption("text", 1, persistent_id="persistent_id")
+        f = PollMedia(link=self.link)
+        g = PollMedia(link=Link("https://core.telegram.org"))
 
         assert a == b
         assert hash(a) == hash(b)
 
         assert a != d
         assert hash(a) != hash(d)
+
+        assert a != f
+        assert hash(a) != hash(f)
+
+        assert f == PollMedia(link=Link(self.link.url))
+        assert hash(f) == hash(PollMedia(link=Link(self.link.url)))
+
+        assert f != g
+        assert hash(f) != hash(g)
 
         assert a != c
         assert hash(a) != hash(c)

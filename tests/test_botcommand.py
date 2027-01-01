@@ -24,20 +24,26 @@ from telegram import BotCommand, Dice
 
 @pytest.fixture(scope="module")
 def bot_command():
-    return BotCommand(command="start", description="A command")
+    return BotCommand(command="start", description="A command", is_ephemeral=True)
 
 
 class TestBotCommandWithoutRequest:
     command = "start"
     description = "A command"
+    is_ephemeral = True
 
     def test_de_json(self, offline_bot):
-        json_dict = {"command": self.command, "description": self.description}
+        json_dict = {
+            "command": self.command,
+            "description": self.description,
+            "is_ephemeral": self.is_ephemeral,
+        }
         bot_command = BotCommand.de_json(json_dict, offline_bot)
         assert bot_command.api_kwargs == {}
 
         assert bot_command.command == self.command
         assert bot_command.description == self.description
+        assert bot_command.is_ephemeral == self.is_ephemeral
 
     def test_to_dict(self, bot_command):
         bot_command_dict = bot_command.to_dict()
@@ -45,6 +51,7 @@ class TestBotCommandWithoutRequest:
         assert isinstance(bot_command_dict, dict)
         assert bot_command_dict["command"] == bot_command.command
         assert bot_command_dict["description"] == bot_command.description
+        assert bot_command_dict["is_ephemeral"] == bot_command.is_ephemeral
 
     def test_equality(self):
         a = BotCommand("start", "some description")
@@ -55,6 +62,10 @@ class TestBotCommandWithoutRequest:
 
         assert a == b
         assert hash(a) == hash(b)
+
+        ephemeral = BotCommand("start", "some description", is_ephemeral=True)
+        assert a == ephemeral
+        assert hash(a) == hash(ephemeral)
 
         assert a != c
         assert hash(a) != hash(c)

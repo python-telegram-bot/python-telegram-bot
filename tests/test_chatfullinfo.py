@@ -31,9 +31,13 @@ from telegram import (
     ChatFullInfo,
     ChatLocation,
     ChatPermissions,
+    ChatShareThemeEmoji,
+    Community,
+    EmojiTypeEmoji,
     Location,
     ReactionTypeCustomEmoji,
     ReactionTypeEmoji,
+    TonWalletCard,
     UniqueGiftColors,
     User,
     UserRating,
@@ -87,6 +91,8 @@ def chat_full_info(bot):
         business_location=ChatFullInfoTestBase.business_location,
         business_opening_hours=ChatFullInfoTestBase.business_opening_hours,
         birthdate=ChatFullInfoTestBase.birthdate,
+        community=ChatFullInfoTestBase.community,
+        guard_bot=ChatFullInfoTestBase.guard_bot,
         personal_chat=ChatFullInfoTestBase.personal_chat,
         first_name=ChatFullInfoTestBase.first_name,
         last_name=ChatFullInfoTestBase.last_name,
@@ -96,6 +102,8 @@ def chat_full_info(bot):
         rating=ChatFullInfoTestBase.rating,
         unique_gift_colors=ChatFullInfoTestBase.unique_gift_colors,
         paid_message_star_count=ChatFullInfoTestBase.paid_message_star_count,
+        ton_wallet_card=ChatFullInfoTestBase.ton_wallet_card,
+        share_theme=ChatFullInfoTestBase.share_theme,
         first_profile_audio=ChatFullInfoTestBase.first_profile_audio,
     )
     chat.set_bot(bot)
@@ -151,6 +159,8 @@ class ChatFullInfoTestBase:
     unrestrict_boost_count = 100
     custom_emoji_sticker_set_name = "custom_emoji_sticker_set_name"
     birthdate = Birthdate(1, 1)
+    community = Community(2**48, "PTB")
+    guard_bot = User(4, "guard", True, username="guard_bot")
     personal_chat = Chat(3, "private", "private")
     first_name = "first_name"
     last_name = "last_name"
@@ -168,6 +178,8 @@ class ChatFullInfoTestBase:
         dark_theme_other_colors=[0x900C3F, 0x581845],
     )
     paid_message_star_count = 1234
+    ton_wallet_card = TonWalletCard("wallet", "123", [])
+    share_theme = ChatShareThemeEmoji([EmojiTypeEmoji("🎉")], 42)
     first_profile_audio = Audio(
         file_id="file_id",
         file_unique_id="file_unique_id",
@@ -217,6 +229,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
             "unrestrict_boost_count": self.unrestrict_boost_count,
             "custom_emoji_sticker_set_name": self.custom_emoji_sticker_set_name,
             "birthdate": self.birthdate.to_dict(),
+            "community": self.community.to_dict(),
+            "guard_bot": self.guard_bot.to_dict(),
             "personal_chat": self.personal_chat.to_dict(),
             "first_name": self.first_name,
             "last_name": self.last_name,
@@ -226,6 +240,12 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
             "rating": self.rating.to_dict(),
             "unique_gift_colors": self.unique_gift_colors.to_dict(),
             "paid_message_star_count": self.paid_message_star_count,
+            "ton_wallet_card": self.ton_wallet_card.to_dict(),
+            "share_theme": {
+                "type": "emoji",
+                "emojis": [{"type": "emoji", "emoji": "🎉"}],
+                "background_backdrop_id": 42,
+            },
             "first_profile_audio": self.first_profile_audio.to_dict(),
         }
 
@@ -271,6 +291,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi.unrestrict_boost_count == self.unrestrict_boost_count
         assert cfi.custom_emoji_sticker_set_name == self.custom_emoji_sticker_set_name
         assert cfi.birthdate == self.birthdate
+        assert cfi.community == self.community
+        assert cfi.guard_bot == self.guard_bot
         assert cfi.personal_chat == self.personal_chat
         assert cfi.first_name == self.first_name
         assert cfi.last_name == self.last_name
@@ -281,6 +303,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi.rating == self.rating
         assert cfi.unique_gift_colors == self.unique_gift_colors
         assert cfi.paid_message_star_count == self.paid_message_star_count
+        assert cfi.ton_wallet_card == self.ton_wallet_card
+        assert cfi.share_theme == self.share_theme
         assert cfi.first_profile_audio == self.first_profile_audio
 
     def test_de_json_localization(self, offline_bot, raw_bot, tz_bot):
@@ -350,6 +374,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi_dict["custom_emoji_sticker_set_name"] == cfi.custom_emoji_sticker_set_name
         assert cfi_dict["unrestrict_boost_count"] == cfi.unrestrict_boost_count
         assert cfi_dict["birthdate"] == cfi.birthdate.to_dict()
+        assert cfi_dict["community"] == cfi.community.to_dict()
+        assert cfi_dict["guard_bot"] == cfi.guard_bot.to_dict()
         assert cfi_dict["personal_chat"] == cfi.personal_chat.to_dict()
         assert cfi_dict["first_name"] == cfi.first_name
         assert cfi_dict["last_name"] == cfi.last_name
@@ -362,6 +388,8 @@ class TestChatFullInfoWithoutRequest(ChatFullInfoTestBase):
         assert cfi_dict["rating"] == cfi.rating.to_dict()
         assert cfi_dict["unique_gift_colors"] == cfi.unique_gift_colors.to_dict()
         assert cfi_dict["paid_message_star_count"] == cfi.paid_message_star_count
+        assert cfi_dict["ton_wallet_card"] == cfi.ton_wallet_card.to_dict()
+        assert cfi_dict["share_theme"] == cfi.share_theme.to_dict()
         assert cfi_dict["first_profile_audio"] == cfi.first_profile_audio.to_dict()
 
     def test_time_period_properties(self, PTB_TIMEDELTA, chat_full_info):

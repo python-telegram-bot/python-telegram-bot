@@ -285,7 +285,7 @@ class TestCallbackDataCache:
             None,
             None,
             from_user=user if pass_from_user else None,
-            via_bot=callback_data_cache.bot.bot,
+            via_bot=User(callback_data_cache.bot.id, callback_data_cache.bot.first_name, True),
             reply_markup=callback_data_cache.process_keyboard(reply_markup),
         )
         callback_data_cache.process_message(message)

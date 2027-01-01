@@ -20,12 +20,12 @@
 
 import pytest
 
+from telegram import AreaPosition, StoryAreaPosition
 from telegram._dice import Dice
 from telegram._reaction import ReactionTypeEmoji
 from telegram._storyarea import (
     LocationAddress,
     StoryArea,
-    StoryAreaPosition,
     StoryAreaType,
     StoryAreaTypeLink,
     StoryAreaTypeLocation,
@@ -38,17 +38,17 @@ from telegram.constants import StoryAreaTypeType
 
 @pytest.fixture
 def story_area_position():
-    return StoryAreaPosition(
-        x_percentage=StoryAreaPositionTestBase.x_percentage,
-        y_percentage=StoryAreaPositionTestBase.y_percentage,
-        width_percentage=StoryAreaPositionTestBase.width_percentage,
-        height_percentage=StoryAreaPositionTestBase.height_percentage,
-        rotation_angle=StoryAreaPositionTestBase.rotation_angle,
-        corner_radius_percentage=StoryAreaPositionTestBase.corner_radius_percentage,
+    return AreaPosition(
+        x_percentage=AreaPositionTestBase.x_percentage,
+        y_percentage=AreaPositionTestBase.y_percentage,
+        width_percentage=AreaPositionTestBase.width_percentage,
+        height_percentage=AreaPositionTestBase.height_percentage,
+        rotation_angle=AreaPositionTestBase.rotation_angle,
+        corner_radius_percentage=AreaPositionTestBase.corner_radius_percentage,
     )
 
 
-class StoryAreaPositionTestBase:
+class AreaPositionTestBase:
     x_percentage = 50.0
     y_percentage = 10.0
     width_percentage = 15
@@ -57,7 +57,10 @@ class StoryAreaPositionTestBase:
     corner_radius_percentage = 8.0
 
 
-class TestStoryAreaPositionWithoutRequest(StoryAreaPositionTestBase):
+class TestAreaPositionWithoutRequest(AreaPositionTestBase):
+    def test_legacy_alias(self):
+        assert StoryAreaPosition is AreaPosition
+
     def test_expected_values(self, story_area_position):
         assert story_area_position.x_percentage == self.x_percentage
         assert story_area_position.y_percentage == self.y_percentage
@@ -77,7 +80,7 @@ class TestStoryAreaPositionWithoutRequest(StoryAreaPositionTestBase):
 
     def test_equality(self, story_area_position):
         a = story_area_position
-        b = StoryAreaPosition(
+        b = AreaPosition(
             self.x_percentage,
             self.y_percentage,
             self.width_percentage,
@@ -85,7 +88,7 @@ class TestStoryAreaPositionWithoutRequest(StoryAreaPositionTestBase):
             self.rotation_angle,
             self.corner_radius_percentage,
         )
-        c = StoryAreaPosition(
+        c = AreaPosition(
             self.x_percentage + 10.0,
             self.y_percentage,
             self.width_percentage,
@@ -161,7 +164,7 @@ def story_area():
 
 
 class StoryAreaTestBase:
-    position = StoryAreaPosition(
+    position = AreaPosition(
         x_percentage=50.0,
         y_percentage=10.0,
         width_percentage=15,

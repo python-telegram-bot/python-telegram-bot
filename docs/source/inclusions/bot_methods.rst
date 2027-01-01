@@ -55,6 +55,10 @@
           - Used for sending video notes
         * - :meth:`~telegram.Bot.send_voice`
           - Used for sending voice messages
+        * - :meth:`~telegram.Bot.send_widget`
+          - Used for sending HTML widgets
+        * - :meth:`~telegram.Bot.send_shared_widget`
+          - Used for resending a shared HTML widget
         * - :meth:`~telegram.Bot.copy_message`
           - Used for copying the contents of an arbitrary message
         * - :meth:`~telegram.Bot.copy_messages`
@@ -90,10 +94,14 @@
       - Used for answering a shipping query
     * - :meth:`~telegram.Bot.answer_web_app_query`
       - Used for answering a web app query
+    * - :meth:`~telegram.Bot.answer_widget_query`
+      - Used for answering a query from an HTML widget
     * - :meth:`~telegram.Bot.delete_message`
       - Used for deleting messages.
     * - :meth:`~telegram.Bot.delete_messages`
       - Used for deleting multiple messages as once.
+    * - :meth:`~telegram.Bot.delete_ephemeral_message`
+      - Used for deleting ephemeral messages
     * - :meth:`~telegram.Bot.edit_message_caption`
       - Used for editing captions
     * - :meth:`~telegram.Bot.edit_message_media`
@@ -104,6 +112,18 @@
       - Used for editing the reply markup on messages
     * - :meth:`~telegram.Bot.edit_message_text`
       - Used for editing text messages
+    * - :meth:`~telegram.Bot.edit_message_widget_data`
+      - Used for editing the data of an HTML widget in a message
+    * - :meth:`~telegram.Bot.edit_shared_widget_data`
+      - Used for editing the public data of a shared HTML widget
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_text`
+      - Used for editing text of ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_caption`
+      - Used for editing captions of ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_media`
+      - Used for editing the media on ephemeral messages
+    * - :meth:`~telegram.Bot.edit_ephemeral_message_reply_markup`
+      - Used for editing the reply markup on ephemeral messages
     * - :meth:`~telegram.Bot.stop_poll`
       - Used for stopping the running poll
     * - :meth:`~telegram.Bot.set_message_reaction`
@@ -131,6 +151,10 @@
       - Used for approving a chat join request
     * - :meth:`~telegram.Bot.decline_chat_join_request`
       - Used for declining a chat join request
+    * - :meth:`~telegram.Bot.answer_chat_join_request_query`
+      - Used for answering a chat join request query
+    * - :meth:`~telegram.Bot.send_chat_join_request_web_app`
+      - Used for showing a Mini App to the user who sent a chat join request query
     * - :meth:`~telegram.Bot.approve_suggested_post`
       - Used for approving a suggested post
     * - :meth:`~telegram.Bot.decline_suggested_post`
@@ -261,6 +285,8 @@
       - Used for obtaining the short description of the bot
     * - :meth:`~telegram.Bot.set_my_name`
       - Used for setting the name of the bot
+    * - :meth:`~telegram.Bot.set_my_settings`
+      - Used for changing the settings of the bot
     * - :meth:`~telegram.Bot.get_my_name`
       - Used for obtaining the name of the bot
     * - :meth:`~telegram.Bot.set_my_profile_photo`
@@ -474,6 +500,8 @@
       - Used for editing business stories posted by the bot.
     * - :meth:`~telegram.Bot.convert_gift_to_stars`
       - Used for converting owned reqular gifts to stars.
+    * - :meth:`~telegram.Bot.delete_business_account_gift`
+      - Used for deleting a regular gift without receiving Telegram Stars for it.
     * - :meth:`~telegram.Bot.upgrade_gift`
       - Used for upgrading owned regular gifts to unique ones.
     * - :meth:`~telegram.Bot.transfer_gift`
@@ -510,12 +538,16 @@
       - Used for getting information about gifts available for sending
     * - :meth:`~telegram.Bot.get_chat_gifts`
       - Used for getting information about gifts owned and hosted by a chat
+    * - :meth:`~telegram.Bot.get_chat_share_theme_backdrops`
+      - Used for getting the list of backdrops for chat share themes
     * - :meth:`~telegram.Bot.get_managed_bot_token`
       - Used for getting the token of a managed bot
     * - :meth:`~telegram.Bot.replace_managed_bot_token`
       - Used for replacing the token of a managed bot
     * - :meth:`~telegram.Bot.get_me`
       - Used for getting basic information about the bot
+    * - :meth:`~telegram.Bot.get_unique_gift`
+      - Used for getting information about a unique gift by its name
     * - :meth:`~telegram.Bot.get_user_gifts`
       - Used for getting information about gifts owned and hosted by a user
     * - :meth:`~telegram.Bot.save_prepared_inline_message`
@@ -543,7 +575,7 @@
     * - :attr:`~telegram.Bot.base_url`
       - Telegram Bot API service URL
     * - :attr:`~telegram.Bot.bot`
-      - The user instance of the bot as returned by :meth:`~telegram.Bot.get_me`
+      - The full information about the bot as returned by :meth:`~telegram.Bot.get_me`
     * - :attr:`~telegram.Bot.can_join_groups`
       - Whether the bot can join groups
     * - :attr:`~telegram.Bot.can_read_all_group_messages`

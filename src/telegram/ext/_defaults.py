@@ -85,20 +85,22 @@ class Defaults:
                     async def main():
                         async with ExtBot("Token", defaults=defaults) as bot:
                             # The link preview will be shown above the text.
-                            await bot.send_message(chat_id, "https://python-telegram-bot.org")
+                            await bot.send_message(
+                                chat_id=chat_id, text="https://python-telegram-bot.org"
+                            )
 
                             # The link preview will be shown below the text.
                             await bot.send_message(
-                                chat_id,
-                                "https://python-telegram-bot.org",
+                                chat_id=chat_id,
+                                text="https://python-telegram-bot.org",
                                 link_preview_options=LinkPreviewOptions(show_above_text=False)
                             )
 
                             # The link preview will be shown above the text, but the preview will
                             # show Telegram.
                             await bot.send_message(
-                                chat_id,
-                                "https://python-telegram-bot.org",
+                                chat_id=chat_id,
+                                text="https://python-telegram-bot.org",
                                 link_preview_options=LinkPreviewOptions(url="https://telegram.org")
                             )
 
