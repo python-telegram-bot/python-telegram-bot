@@ -1,0 +1,5 @@
+internal = "Update codecov/codecov-action action to v7.2.0"
+[[pull_requests]]
+uid = "5514"
+author_uids = ["renovate[bot]"]
+closes_threads = []
