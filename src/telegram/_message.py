@@ -4670,7 +4670,8 @@ class Message(MaybeInaccessibleMessage):
             elif entity.type == MessageEntity.TEXT_MENTION and entity.user:
                 insert = f'<a href="tg://user?id={entity.user.id}">{escaped_text}</a>'
             elif entity.type == MessageEntity.URL and urled:
-                insert = f'<a href="{escaped_text}">{escaped_text}</a>'
+                # Nested formatting belongs in the label only.
+                insert = f'<a href="{escape(text)}">{escaped_text}</a>'
             elif entity.type == MessageEntity.BLOCKQUOTE:
                 insert = f"<blockquote>{escaped_text}</blockquote>"
             elif entity.type == MessageEntity.EXPANDABLE_BLOCKQUOTE:

@@ -1016,6 +1016,23 @@ class TestMessageWithoutRequest(MessageTestBase):
         text_html = self.test_message_v2.text_html
         assert text_html == test_html_string
 
+    @pytest.mark.parametrize("attribute", ["text", "caption"])
+    def test_html_urled_preserves_target_with_nested_formatting(self, attribute):
+        url = "https://example.org/?a=1&b=2"
+        entities = [
+            MessageEntity(MessageEntity.URL, 0, len(url)),
+            MessageEntity(MessageEntity.BOLD, len("https://"), len("example")),
+        ]
+        entities_key = "caption_entities" if attribute == "caption" else "entities"
+        message = Message(
+            1, self.date, self.chat, self.from_user, **{attribute: url, entities_key: entities}
+        )
+        label = "https://<b>example</b>.org/?a=1&amp;b=2"
+        assert getattr(message, f"{attribute}_html_urled") == (
+            f'<a href="https://example.org/?a=1&amp;b=2">{label}</a>'
+        )
+        assert getattr(message, f"{attribute}_html") == label
+
     def test_text_html_escapes_entity_attributes(self):
         text = "link code time emoji"
         entities = [

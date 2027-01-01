@@ -1,0 +1,5 @@
+bugfixes = "Keep nested formatting out of URL targets in ``Message.text_html_urled`` and ``Message.caption_html_urled``"
+[[pull_requests]]
+uid = "5516"
+author_uids = ["zyb0618"]
+closes_threads = []
