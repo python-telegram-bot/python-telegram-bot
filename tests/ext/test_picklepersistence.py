@@ -1017,6 +1017,27 @@ class TestPicklePersistence:
         assert await pickle_persistence.get_bot_data() == {}
         assert await pickle_persistence.get_conversations("name1") == {}
 
+    @pytest.mark.parametrize("single_file", [True, False])
+    async def test_get_callback_data_does_not_reread_from_disk(
+        self, pickle_persistence, single_file, monkeypatch
+    ):
+        pickle_persistence.single_file = single_file
+        # No callback data is stored, so the loaded state stays empty.
+        assert await pickle_persistence.get_callback_data() is None
+        assert pickle_persistence.callback_data is None
+
+        reads = []
+        monkeypatch.setattr(
+            PicklePersistence, "_load_singlefile", lambda self: reads.append("single_file")
+        )
+        monkeypatch.setattr(
+            PicklePersistence, "_load_file", lambda self, path: reads.append("file")
+        )
+
+        # The data was already read from disk, so this must not read it again.
+        assert await pickle_persistence.get_callback_data() is None
+        assert reads == []
+
     async def test_no_write_if_data_did_not_change(
         self, pickle_persistence, bot_data, user_data, chat_data, conversations, callback_data
     ):

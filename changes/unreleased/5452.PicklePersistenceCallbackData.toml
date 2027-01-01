@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``PicklePersistence.get_callback_data`` re-reading the callback data from disk on every call when no callback data was stored"
+[[pull_requests]]
+uid = "5452"
+author_uids = ["FranprzDev"]
+closes_threads = []

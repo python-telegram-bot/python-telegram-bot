@@ -204,6 +204,7 @@ class PicklePersistence(BasePersistence[UD, CD, BD]):
     """
 
     __slots__ = (
+        "_callback_data_loaded",
         "bot_data",
         "callback_data",
         "chat_data",
@@ -253,6 +254,7 @@ class PicklePersistence(BasePersistence[UD, CD, BD]):
         self.chat_data: dict[int, CD] | None = None
         self.bot_data: BD | None = None
         self.callback_data: CDCData | None = None
+        self._callback_data_loaded: bool = False
         self.conversations: dict[str, dict[tuple[int | str, ...], object]] | None = None
         self.context_types: ContextTypes[Any, UD, CD, BD] = cast(
             "ContextTypes[Any, UD, CD, BD]", context_types or ContextTypes()
@@ -280,6 +282,8 @@ class PicklePersistence(BasePersistence[UD, CD, BD]):
             raise TypeError(f"File {filename} does not contain valid pickle data") from exc
         except Exception as exc:
             raise TypeError(f"Something went wrong unpickling {self.filepath.name}") from exc
+
+        self._callback_data_loaded = True
 
     def _load_file(self, filepath: Path) -> Any:
         try:
@@ -370,13 +374,14 @@ class PicklePersistence(BasePersistence[UD, CD, BD]):
             dict[:obj:`str`, :obj:`str`]] | :obj:`None`: The restored metadata or :obj:`None`,
             if no data was stored.
         """
-        if self.callback_data:
+        if self.callback_data is not None or self._callback_data_loaded:
             pass
         elif not self.single_file:
             data = self._load_file(Path(f"{self.filepath}_callback_data"))
             if not data:
                 data = None
             self.callback_data = data
+            self._callback_data_loaded = True
         else:
             self._load_singlefile()
         if self.callback_data is None:
