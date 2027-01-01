@@ -213,14 +213,31 @@ class TestCallbackQueryHandler:
         def pattern(callback_data):
             return isinstance(callback_data, CallbackData)
 
-        def callback(update, context):
-            assert context.matches is None
+        async def callback(update, context):
+            self.test_flag = context.matches is None and context.match is None
 
+        callback_query.callback_query.data = CallbackData()
         handler = CallbackQueryHandler(callback, pattern=pattern)
         app.add_handler(handler)
 
         async with app:
             await app.process_update(callback_query)
+            assert self.test_flag
+
+    async def test_context_type_pattern(self, app, callback_query):
+        class CallbackData:
+            pass
+
+        async def callback(update, context):
+            self.test_flag = context.matches is None and context.match is None
+
+        callback_query.callback_query.data = CallbackData()
+        handler = CallbackQueryHandler(callback, pattern=CallbackData)
+        app.add_handler(handler)
+
+        async with app:
+            await app.process_update(callback_query)
+            assert self.test_flag
 
     def test_async_pattern(self):
         async def pattern():

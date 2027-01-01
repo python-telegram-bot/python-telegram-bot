@@ -22,7 +22,7 @@ import inspect
 import re
 from collections.abc import Callable
 from re import Match, Pattern
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from telegram import Update
 from telegram._utils.defaultvalue import DEFAULT_TRUE
@@ -201,6 +201,5 @@ class CallbackQueryHandler(BaseHandler[Update, CCT, RT]):
         """Add the result of ``re.match(pattern, update.callback_query.data)`` to
         :attr:`CallbackContext.matches` as list with one element.
         """
-        if self.pattern:
-            check_result = cast("Match", check_result)
+        if isinstance(check_result, Match):
             context.matches = [check_result]
