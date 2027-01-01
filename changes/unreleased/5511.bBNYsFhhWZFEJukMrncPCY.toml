@@ -1,0 +1,5 @@
+internal = "Update astral-sh/setup-uv action to v10.4.2"
+[[pull_requests]]
+uid = "5511"
+author_uids = ["renovate[bot]"]
+closes_threads = []
