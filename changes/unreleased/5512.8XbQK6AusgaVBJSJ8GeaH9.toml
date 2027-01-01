@@ -1,0 +1,5 @@
+internal = "Update dependency sphinx-paramlinks to v0.6.1"
+[[pull_requests]]
+uid = "5512"
+author_uids = ["renovate[bot]"]
+closes_threads = []
