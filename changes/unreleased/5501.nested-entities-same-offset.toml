@@ -1,0 +1,10 @@
+bugfixes = ["Fix nested entities sharing an offset duplicating text in text_html/text_markdown_v2."]
+
+[[pull_requests]]
+uid = "5501"
+author_uids = ["abdullahtools90-hub"]
+closes_threads = ["5500"]
+
+
+
+

@@ -1055,6 +1055,31 @@ class TestMessageWithoutRequest(MessageTestBase):
             '<tg-emoji emoji-id="1&quot;&gt;&lt;b">emoji</tg-emoji>'
         )
 
+    @pytest.mark.parametrize("inner_first", [True, False])
+    def test_nested_entities_same_offset(self, inner_first):
+        # A nested entity starting at the same offset as its outer entity must be
+        # rendered inside the outer entity, regardless of the order of the entities
+        entities = [
+            MessageEntity(MessageEntity.ITALIC, 0, 5),
+            MessageEntity(MessageEntity.BOLD, 0, 11),
+        ]
+        if not inner_first:
+            entities.reverse()
+        message = Message(
+            1,
+            from_user=self.from_user,
+            date=self.date,
+            chat=self.chat,
+            text="hello world",
+            entities=entities,
+            caption="hello world",
+            caption_entities=entities,
+        )
+        assert message.text_html == "<b><i>hello</i> world</b>"
+        assert message.text_markdown_v2 == "*_hello_ world*"
+        assert message.caption_html == "<b><i>hello</i> world</b>"
+        assert message.caption_markdown_v2 == "*_hello_ world*"
+
     def test_text_html_empty(self, message):
         message.text = None
         message.caption = "test"
