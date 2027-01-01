@@ -1,0 +1,5 @@
+bugfixes = "Don't escape text inside entities in the legacy Markdown output of ``Message``, e.g. in ``Message.text_markdown`` and ``Message.caption_markdown``"
+[[pull_requests]]
+uid = "5464"
+author_uids = ["imharjot"]
+closes_threads = []

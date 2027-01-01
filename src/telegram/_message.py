@@ -4843,6 +4843,13 @@ class Message(MaybeInaccessibleMessage):
         """
         return self._parse_html(self.caption, self.parse_caption_entities(), urled=True)
 
+    @staticmethod
+    def _escape_markdown_v1_entity(text: str, delimiter: str) -> str:
+        # Markdown V1 doesn't support escaping inside of entities. Instead, the entity has to be
+        # closed before and reopened after an escaped delimiter, e.g. *2*\**2=4* for bold 2*2=4.
+        # See https://core.telegram.org/bots/api#markdown-style
+        return text.replace(delimiter, f"{delimiter}\\{delimiter}{delimiter}")
+
     @classmethod
     def _parse_markdown(
         cls,
@@ -4905,15 +4912,17 @@ class Message(MaybeInaccessibleMessage):
 
             if entity.type == MessageEntity.TEXT_LINK:
                 if version == 1:
-                    url = entity.url
+                    link, url = text, entity.url
                 else:
+                    link = escaped_text
                     # Links need special escaping. Also can't have entities nested within
                     url = escape_markdown(
                         entity.url, version=version, entity_type=MessageEntity.TEXT_LINK
                     )
-                insert = f"[{escaped_text}]({url})"
+                insert = f"[{link}]({url})"
             elif entity.type == MessageEntity.TEXT_MENTION and entity.user:
-                insert = f"[{escaped_text}](tg://user?id={entity.user.id})"
+                link = text if version == 1 else escaped_text
+                insert = f"[{link}](tg://user?id={entity.user.id})"
             elif entity.type == MessageEntity.URL and urled:
                 if version == 1:
                     link = url = text
@@ -4924,15 +4933,26 @@ class Message(MaybeInaccessibleMessage):
                     )
                 insert = f"[{link}]({url})"
             elif entity.type == MessageEntity.BOLD:
+                if version == 1:
+                    escaped_text = cls._escape_markdown_v1_entity(text, "*")
                 insert = f"*{escaped_text}*"
             elif entity.type == MessageEntity.ITALIC:
+                if version == 1:
+                    escaped_text = cls._escape_markdown_v1_entity(text, "_")
                 insert = f"_{escaped_text}_"
             elif entity.type == MessageEntity.CODE:
                 # Monospace needs special escaping. Also can't have entities nested within
-                insert = f"`{escape_markdown(text, version, MessageEntity.CODE)}`"
+                if version == 1:
+                    code = cls._escape_markdown_v1_entity(text, "`")
+                else:
+                    code = escape_markdown(text, version, MessageEntity.CODE)
+                insert = f"`{code}`"
             elif entity.type == MessageEntity.PRE:
                 # Monospace needs special escaping. Also can't have entities nested within
-                code = escape_markdown(text, version=version, entity_type=MessageEntity.PRE)
+                if version == 1:
+                    code = text
+                else:
+                    code = escape_markdown(text, version=version, entity_type=MessageEntity.PRE)
                 if entity.language:
                     prefix = f"```{entity.language}\n"
                 elif code.startswith("\\"):
