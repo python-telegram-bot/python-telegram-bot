@@ -486,7 +486,8 @@ class ExtBot(Bot, Generic[RLARGS]):
             elif (
                 key == "media"
                 and isinstance(val, Sequence)
-                and not isinstance(val[0], InputPaidMedia)
+                and val
+                and all(isinstance(media, InputMedia) for media in val)
             ):
                 # Copy objects as not to edit them in-place
                 copy_list = [copy(media) for media in val]
