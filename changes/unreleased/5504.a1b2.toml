@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``BusinessOpeningHours`` returning wrong results for intervals that end after midnight."
+[[pull_requests]]
+uid = "5504"
+author_uids = ["lagom777"]
+closes_threads = []

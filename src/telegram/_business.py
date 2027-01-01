@@ -313,6 +313,10 @@ class BusinessOpeningHours(TelegramObject):
 
         .. versionadded:: 22.5
 
+        .. versionchanged:: NEXT.VERSION
+           Intervals that end after midnight now return the closing time on the following
+           day instead of on the day of the opening time.
+
         Args:
             date (:obj:`datetime.date`): The date to get opening hours for.
             time_zone (:obj:`datetime.tzinfo` | :obj:`str`, optional): Timezone to use for the
@@ -354,10 +358,14 @@ class BusinessOpeningHours(TelegramObject):
                 tzinfo=self._zone_info,
             ).astimezone(tz_target)
 
+            # The closing time can be on a following day, e.g. if the business is open
+            # until midnight or later. As the closing minute can be up to 8 * 24 * 60, this
+            # also covers intervals that end in the following week.
+            closing_date = date + dtm.timedelta(days=int_close[0] - int_open[0])
             result_int_close = dtm.datetime(
-                year=date.year,
-                month=date.month,
-                day=date.day,
+                year=closing_date.year,
+                month=closing_date.month,
+                day=closing_date.day,
                 hour=int_close[1],
                 minute=int_close[2],
                 tzinfo=self._zone_info,
@@ -372,6 +380,10 @@ class BusinessOpeningHours(TelegramObject):
         """Check if the business is open at the specified datetime.
 
         .. versionadded:: 22.5
+
+        .. versionchanged:: NEXT.VERSION
+           Intervals that end after midnight in the following week are now taken into
+           account.
 
         Args:
             datetime (:obj:`datetime.datetime`): The datetime to check.
@@ -392,7 +404,12 @@ class BusinessOpeningHours(TelegramObject):
         )
 
         for interval in self.opening_hours:
-            if interval.opening_minute <= minute_of_week < interval.closing_minute:
+            # The closing minute can be up to 8 * 24 * 60, so an interval can end in the
+            # following week. In that case, the minute of the week has to be shifted by
+            # one week to be comparable to the interval.
+            if interval.opening_minute <= minute_of_week < interval.closing_minute or (
+                interval.opening_minute <= minute_of_week + 7 * 24 * 60 < interval.closing_minute
+            ):
                 return True
 
         return False

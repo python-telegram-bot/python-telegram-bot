@@ -667,6 +667,38 @@ class TestBusinessOpeningHoursWithoutRequest(BusinessTestBase):
 
             assert result == expected
 
+        def test_interval_ending_at_midnight(self):
+            # Monday 9am to midnight, i.e. closing time is Tuesday 12am
+            intervals = [BusinessOpeningHoursInterval(9 * 60, 24 * 60)]
+            opening_hours = BusinessOpeningHours(time_zone_name="UTC", opening_hours=intervals)
+            test_date = dtm.date(2023, 11, 6)  # Monday
+            result = opening_hours.get_opening_hours_for_day(test_date)
+
+            expected = (
+                (
+                    dtm.datetime(2023, 11, 6, 9, 0, tzinfo=ZoneInfo("UTC")),
+                    dtm.datetime(2023, 11, 7, 0, 0, tzinfo=ZoneInfo("UTC")),
+                ),
+            )
+
+            assert result == expected
+
+        def test_interval_ending_after_midnight_in_next_week(self):
+            # Sunday 10pm to Monday 2am, i.e. closing time is in the following week
+            intervals = [BusinessOpeningHoursInterval(6 * 24 * 60 + 22 * 60, 7 * 24 * 60 + 2 * 60)]
+            opening_hours = BusinessOpeningHours(time_zone_name="UTC", opening_hours=intervals)
+            test_date = dtm.date(2023, 11, 12)  # Sunday
+            result = opening_hours.get_opening_hours_for_day(test_date)
+
+            expected = (
+                (
+                    dtm.datetime(2023, 11, 12, 22, 0, tzinfo=ZoneInfo("UTC")),
+                    dtm.datetime(2023, 11, 13, 2, 0, tzinfo=ZoneInfo("UTC")),
+                ),
+            )
+
+            assert result == expected
+
     class TestBusinessOpeningHoursIsOpenWithoutRequest:
         @pytest.fixture
         def sample_opening_hours(self):
@@ -732,3 +764,24 @@ class TestBusinessOpeningHoursWithoutRequest(BusinessTestBase):
             # Sunday 11:59pm UTC (should be closed)
             dt = dtm.datetime(2023, 11, 12, 23, 59, tzinfo=ZoneInfo("UTC"))
             assert sample_opening_hours.is_open(dt) is False
+
+        def test_is_open_after_midnight_in_next_week(self):
+            # Sunday 10pm to Monday 2am, i.e. closing time is in the following week
+            intervals = [BusinessOpeningHoursInterval(6 * 24 * 60 + 22 * 60, 7 * 24 * 60 + 2 * 60)]
+            opening_hours = BusinessOpeningHours(time_zone_name="UTC", opening_hours=intervals)
+
+            # Sunday 9:59pm UTC (before opening, should be closed)
+            dt = dtm.datetime(2023, 11, 12, 21, 59, tzinfo=ZoneInfo("UTC"))
+            assert opening_hours.is_open(dt) is False
+
+            # Sunday 10pm UTC (opening time, should be open)
+            dt = dtm.datetime(2023, 11, 12, 22, 0, tzinfo=ZoneInfo("UTC"))
+            assert opening_hours.is_open(dt) is True
+
+            # Monday 1am UTC (after midnight, should be open)
+            dt = dtm.datetime(2023, 11, 13, 1, 0, tzinfo=ZoneInfo("UTC"))
+            assert opening_hours.is_open(dt) is True
+
+            # Monday 2am UTC (closing time is exclusive, should be closed)
+            dt = dtm.datetime(2023, 11, 13, 2, 0, tzinfo=ZoneInfo("UTC"))
+            assert opening_hours.is_open(dt) is False
