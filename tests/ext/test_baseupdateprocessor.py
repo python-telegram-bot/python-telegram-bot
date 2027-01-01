@@ -67,6 +67,69 @@ class TestSimpleUpdateProcessor:
         # do_process_update was called.
         assert mock_processor.test_flag
 
+    async def test_process_update_cancellation_closes_coroutine(self):
+        """Test that a native coroutine passed to process_update is closed when the task is
+        cancelled while waiting for a free slot, i.e. before the concrete processor received
+        ownership of it (issue #5390).
+        """
+        processor = SimpleUpdateProcessor(1)
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def first():
+            entered.set()
+            await release.wait()
+
+        async def second():
+            pass  # pragma: no cover
+
+        one = asyncio.create_task(processor.process_update(1, first()))
+        await entered.wait()
+
+        second_coro = second()
+        two = asyncio.create_task(processor.process_update(2, second_coro))
+        # Give task two a chance to block on the semaphore
+        await asyncio.sleep(0.1)
+        two.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await two
+
+        # The coroutine never entered do_process_update, so process_update must have
+        # closed it: a closed coroutine has no frame and will not trigger a
+        # "coroutine was never awaited" warning on garbage collection.
+        assert second_coro.cr_frame is None
+
+        release.set()
+        await one
+
+    async def test_process_update_cancellation_keeps_other_awaitables(self):
+        """Test that non-coroutine awaitables are left alone on cancellation before
+        admission, since they have no universal close protocol (issue #5390).
+        """
+        processor = SimpleUpdateProcessor(1)
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def first():
+            entered.set()
+            await release.wait()
+
+        one = asyncio.create_task(processor.process_update(1, first()))
+        await entered.wait()
+
+        future = asyncio.get_running_loop().create_future()
+        two = asyncio.create_task(processor.process_update(2, future))
+        # Give task two a chance to block on the semaphore
+        await asyncio.sleep(0.1)
+        two.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await two
+
+        # The future stays caller-owned and must be untouched
+        assert not future.done()
+        future.cancel()
+
+        release.set()
+        await one
+
     async def test_do_process_update(self):
         """Test that do_process_update calls the coroutine."""
         processor = SimpleUpdateProcessor(1)

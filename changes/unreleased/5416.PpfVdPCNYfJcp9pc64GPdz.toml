@@ -1,0 +1,6 @@
+bugfixes = "Close Handler Coroutine When ``process_update`` Is Cancelled Before Semaphore Admission"
+
+[[pull_requests]]
+uid = "5416"
+author_uids = ["shamilhabeebnelli"]
+closes_threads = ["5390"]
