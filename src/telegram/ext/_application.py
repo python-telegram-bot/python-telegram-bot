@@ -769,6 +769,12 @@ class Application(
         :meth:`registered error handlers <add_error_handler>`. The update parameter of the callback
         will be set to :obj:`None`.
 
+        .. versionchanged:: NEXT.VERSION
+            The error handlers are now also called for :exc:`telegram.error.InvalidToken`. Polling
+            for updates ends after this error, but the application runs until it is stopped, e.g.
+            with :meth:`stop_running`.
+            This method then shuts down the application normally and no longer raises the error.
+
         .. include:: inclusions/application_run_tip.rst
 
         .. versionchanged::

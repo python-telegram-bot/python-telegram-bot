@@ -24,6 +24,8 @@ Note:
     and the error callback handling, which were added as part of the bug fix in #5030.
 """
 
+import logging
+
 import pytest
 
 from telegram.error import InvalidToken, RetryAfter, TelegramError, TimedOut
@@ -140,14 +142,13 @@ class TestNetworkRetryLoop:
         [
             (RetryAfter, (1,)),
             (TimedOut, ("Test timeout",)),
-            (InvalidToken, ("Invalid token",)),
         ],
-        ids=["RetryAfter", "TimedOut", "InvalidToken"],
+        ids=["RetryAfter", "TimedOut"],
     )
     async def test_error_callback_not_called_for_specific_exceptions(
         self, exception_class, exception_args
     ):
-        """Test that error callback is not called for RetryAfter, TimedOut, or InvalidToken."""
+        """Test that error callback is not called for RetryAfter or TimedOut."""
         error_callback_called = False
 
         def error_callback(exc):
@@ -167,6 +168,33 @@ class TestNetworkRetryLoop:
             )
 
         assert not error_callback_called
+
+    async def test_error_callback_called_for_invalid_token(self, caplog):
+        """Test that error callback is called once for InvalidToken before the loop aborts."""
+        call_count = 0
+        received = []
+        error = InvalidToken("Invalid token")
+
+        async def action_with_invalid_token():
+            nonlocal call_count
+            call_count += 1
+            raise error
+
+        with caplog.at_level(logging.ERROR), pytest.raises(InvalidToken):
+            await network_retry_loop(
+                action_cb=action_with_invalid_token,
+                on_err_cb=received.append,
+                description="Test InvalidToken callback",
+                interval=0,
+                max_retries=-1,
+            )
+
+        assert call_count == 1
+        assert received == [error]
+        # The callback and the caller get the exception, so the traceback is not logged here
+        assert len(caplog.records) == 1
+        assert caplog.records[0].getMessage().endswith("Invalid token. Aborting retry loop.")
+        assert not caplog.records[0].exc_info
 
     async def test_error_callback_called_for_telegram_error(self):
         """Test that error callback is called for general TelegramError exceptions."""

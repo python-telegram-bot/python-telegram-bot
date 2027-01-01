@@ -397,6 +397,69 @@ class TestUpdater:
 
         assert log_found
 
+    async def test_polling_invalid_token(self, monkeypatch, updater, caplog):
+        error = InvalidToken("TestMessage")
+        get_updates_calls = 0
+        received = []
+        polled_again = asyncio.Event()
+
+        async def get_updates(*args, **kwargs):
+            nonlocal get_updates_calls
+            get_updates_calls += 1
+            raise error
+
+        async def get_updates_valid_token(*args, **kwargs):
+            await asyncio.sleep(0)
+            polled_again.set()
+            return []
+
+        monkeypatch.setattr(updater.bot, "get_updates", get_updates)
+
+        async with updater:
+            with caplog.at_level(logging.WARNING):
+                await updater.start_polling(error_callback=received.append)
+                # Wait for the polling task to end, which it does only for an invalid token
+                await asyncio.wait([updater._Updater__polling_task], timeout=5)
+                assert updater.running
+                await updater.stop()
+
+            assert not updater.running
+            assert received == [error]
+            # `stop` must not make the final `get_updates` call, as it can only fail
+            assert get_updates_calls == 1
+            assert [record.getMessage() for record in caplog.records] == [
+                "Network Retry Loop (Polling Updates): Invalid token. Aborting retry loop."
+            ]
+
+            # Polling can be started and stopped again
+            monkeypatch.setattr(updater.bot, "get_updates", get_updates_valid_token)
+            await updater.start_polling()
+            await asyncio.wait_for(polled_again.wait(), timeout=5)
+            await updater.stop()
+            assert not updater.running
+
+    async def test_polling_invalid_token_default_error_callback(
+        self, monkeypatch, updater, caplog
+    ):
+        error = InvalidToken("TestMessage")
+
+        async def get_updates(*args, **kwargs):
+            raise error
+
+        monkeypatch.setattr(updater.bot, "get_updates", get_updates)
+
+        async with updater:
+            with caplog.at_level(logging.WARNING):
+                await updater.start_polling()
+                await asyncio.wait([updater._Updater__polling_task], timeout=5)
+                await updater.stop()
+
+        assert [record.getMessage() for record in caplog.records] == [
+            "Exception happened while polling for updates.",
+            "Network Retry Loop (Polling Updates): Invalid token. Aborting retry loop.",
+        ]
+        assert caplog.records[0].exc_info[1] is error
+
     async def test_start_polling_already_running(self, updater, monkeypatch):
         monkeypatch.setattr(updater.bot, "get_updates", empty_get_updates)
 

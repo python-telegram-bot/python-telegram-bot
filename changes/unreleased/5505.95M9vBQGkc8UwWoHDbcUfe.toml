@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``Updater.start_polling`` not passing ``InvalidToken`` to the ``error_callback`` and ``Updater.stop`` raising that error again. ``Application.run_polling`` now passes ``InvalidToken`` to the registered error handlers and no longer raises it on shutdown."
+[[pull_requests]]
+uid = "5505"
+author_uids = ["MartinHjelmare"]
+closes_threads = []

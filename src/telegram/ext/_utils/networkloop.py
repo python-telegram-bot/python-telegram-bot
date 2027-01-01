@@ -66,7 +66,9 @@ async def network_retry_loop(
     Args:
         action_cb (:term:`coroutine function`): Network oriented callback function to call.
         on_err_cb (:obj:`callable`): Optional. Callback to call when TelegramError is caught.
-            Receives the exception object as a parameter.
+            Receives the exception object as a parameter. Not called for
+            :class:`~telegram.error.RetryAfter` and :class:`~telegram.error.TimedOut`. For
+            :class:`~telegram.error.InvalidToken`, it is called once before the loop is aborted.
 
             Hint:
                 Only required if you want to handle the error in a special way. Logging about
@@ -179,8 +181,12 @@ async def network_retry_loop(
             # Check max_retries for TimedOut as well
             if check_max_retries_and_log(retries, exception_info):
                 raise
-        except InvalidToken:
-            _LOGGER.exception("%s Invalid token. Aborting retry loop.", log_prefix)
+        except InvalidToken as invalid_token_exc:
+            if on_err_cb:
+                on_err_cb(invalid_token_exc)
+
+            # No traceback here: the callback and the caller both receive the exception.
+            _LOGGER.error("%s Invalid token. Aborting retry loop.", log_prefix)  # noqa: TRY400
             raise
         except TelegramError as telegram_exc:
             if on_err_cb:
