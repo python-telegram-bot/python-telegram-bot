@@ -1732,7 +1732,7 @@ all = [
     { name = "sphinx-build-compatibility", marker = "python_full_version >= '3.13'", git = "https://github.com/readthedocs/sphinx-build-compatibility.git?rev=58aabc5f207c6c2421f23d3578adc0b14af57047" },
     { name = "sphinx-copybutton", marker = "python_full_version >= '3.13'", specifier = "==0.5.2" },
     { name = "sphinx-inline-tabs", marker = "python_full_version >= '3.13'", specifier = "==2025.12.21.14" },
-    { name = "sphinx-paramlinks", marker = "python_full_version >= '3.13'", specifier = "==0.6.0" },
+    { name = "sphinx-paramlinks", marker = "python_full_version >= '3.13'", specifier = "==0.6.1" },
     { name = "sphinxcontrib-mermaid", marker = "python_full_version >= '3.13'", specifier = "==2.1.1" },
     { name = "tzdata", marker = "python_full_version >= '3.13'" },
 ]
@@ -1743,7 +1743,7 @@ docs = [
     { name = "sphinx-build-compatibility", marker = "python_full_version >= '3.13'", git = "https://github.com/readthedocs/sphinx-build-compatibility.git?rev=58aabc5f207c6c2421f23d3578adc0b14af57047" },
     { name = "sphinx-copybutton", marker = "python_full_version >= '3.13'", specifier = "==0.5.2" },
     { name = "sphinx-inline-tabs", marker = "python_full_version >= '3.13'", specifier = "==2025.12.21.14" },
-    { name = "sphinx-paramlinks", marker = "python_full_version >= '3.13'", specifier = "==0.6.0" },
+    { name = "sphinx-paramlinks", marker = "python_full_version >= '3.13'", specifier = "==0.6.1" },
     { name = "sphinxcontrib-mermaid", marker = "python_full_version >= '3.13'", specifier = "==2.1.1" },
 ]
 linting = [
@@ -2039,13 +2039,16 @@ wheels = [
 
 [[package]]
 name = "sphinx-paramlinks"
-version = "0.6.0"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
     { name = "sphinx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/21/62d3a58ff7bd02bbb9245a63d1f0d2e0455522a11a78951d16088569fca8/sphinx-paramlinks-0.6.0.tar.gz", hash = "sha256:746a0816860aa3fff5d8d746efcbec4deead421f152687411db1d613d29f915e", size = 12363, upload-time = "2023-08-11T16:09:28.604Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f2/05/69db9ed19b9e9be4ac1c2a7ef855e2f89b5bc077c3d90a9ae90a82e6c627/sphinx_paramlinks-0.6.1.tar.gz", hash = "sha256:6e61f83da05b0a7f2848b6102ed7378e1781cca9506338271150559d81914810", size = 12806, upload-time = "2026-12-14T23:00:08.222Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8d/63/422d15e869a4549c2222fe3a06876ca33979e62fb21106b1f34a18bc1e09/sphinx_paramlinks-0.6.1-py3-none-any.whl", hash = "sha256:b474d5f55269f53d94e7bd18f3aef8f25063ab54863f8eb415396d7d71114ea2", size = 10298, upload-time = "2026-12-14T23:00:07.014Z" },
+]
 
 [[package]]
 name = "sphinxcontrib-applehelp"
