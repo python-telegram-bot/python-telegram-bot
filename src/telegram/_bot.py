@@ -669,7 +669,8 @@ class Bot(TelegramObject, contextlib.AbstractAsyncContextManager["Bot"]):
             elif (
                 key == "media"
                 and isinstance(val, Sequence)
-                and not isinstance(val[0], InputPaidMedia)
+                and val
+                and isinstance(val[0], InputMedia)
             ):
                 # Copy objects as not to edit them in-place
                 copy_list = [copy.copy(media) for media in val]
