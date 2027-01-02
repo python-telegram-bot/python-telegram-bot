@@ -4843,6 +4843,19 @@ class Message(MaybeInaccessibleMessage):
         """
         return self._parse_html(self.caption, self.parse_caption_entities(), urled=True)
 
+    @staticmethod
+    def _md_v2_separator(left: str, right: str, version: MarkdownVersion) -> str:
+        """In MarkdownV2, ``__`` is always greedily parsed as an underline delimiter, so an
+        italic ``_`` directly followed by ``__`` (e.g. ``___italic underline___``) is ambiguous
+        and rejected by Telegram. As recommended by the Bot API docs, separate the two with an
+        empty bold entity (``___italic underline_**__``).
+        """
+        if version != 2 or not right.startswith("__") or not left.endswith("_"):
+            return ""
+        # A literal underscore is escaped as "\_"; only an unescaped "_" is an italic delimiter
+        backslashes = len(left) - 1 - len(left[:-1].rstrip("\\"))
+        return "**" if backslashes % 2 == 0 else ""
+
     @classmethod
     def _parse_markdown(
         cls,
@@ -4926,7 +4939,7 @@ class Message(MaybeInaccessibleMessage):
             elif entity.type == MessageEntity.BOLD:
                 insert = f"*{escaped_text}*"
             elif entity.type == MessageEntity.ITALIC:
-                insert = f"_{escaped_text}_"
+                insert = f"_{cls._md_v2_separator('_', escaped_text, version)}{escaped_text}_"
             elif entity.type == MessageEntity.CODE:
                 # Monospace needs special escaping. Also can't have entities nested within
                 insert = f"`{escape_markdown(text, version, MessageEntity.CODE)}`"
@@ -4941,7 +4954,7 @@ class Message(MaybeInaccessibleMessage):
                     prefix = "```\n"
                 insert = f"{prefix}{code}```"
             elif entity.type == MessageEntity.UNDERLINE:
-                insert = f"__{escaped_text}__"
+                insert = f"__{escaped_text}{cls._md_v2_separator(escaped_text, '__', version)}__"
             elif entity.type == MessageEntity.STRIKETHROUGH:
                 insert = f"~{escaped_text}~"
             elif entity.type == MessageEntity.SPOILER:
@@ -4973,15 +4986,13 @@ class Message(MaybeInaccessibleMessage):
             # Make sure to escape the text that is not part of the entity
             # if we're in a nested entity, this is still required, since in that case this
             # text is part of the parent entity
-            markdown_text += (
-                escape_markdown(
-                    utf_16_text[last_offset * 2 : (entity.offset - offset) * 2].decode(
-                        TextEncoding.UTF_16_LE
-                    ),
-                    version=version,
-                )
-                + insert
+            markdown_text += escape_markdown(
+                utf_16_text[last_offset * 2 : (entity.offset - offset) * 2].decode(
+                    TextEncoding.UTF_16_LE
+                ),
+                version=version,
             )
+            markdown_text += cls._md_v2_separator(markdown_text, insert, version) + insert
 
             last_offset = entity.offset - offset + entity.length
 

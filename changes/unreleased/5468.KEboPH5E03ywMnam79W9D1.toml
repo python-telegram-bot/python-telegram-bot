@@ -1,0 +1,5 @@
+bugfixes = "Fixed ``Message.text_markdown_v2`` and related properties producing MarkdownV2 that Telegram rejects when an italic and an underline entity touch, by separating the delimiters with an empty bold entity."
+[[pull_requests]]
+uid = "5468"
+author_uids = ["amalsaidov"]
+closes_threads = []
