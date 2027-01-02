@@ -1239,7 +1239,11 @@ class Message(MaybeInaccessibleMessage):
 
         # Setting message_thread_id=self.message_thread_id only makes sense if we're replying in
         # the same chat.
-        return self.message_thread_id if chat_id in {self.chat_id, self.chat.username} else None
+        same_chat_ids: set[str | int] = {self.chat_id}
+        if self.chat.username:
+            same_chat_ids.add(self.chat.username)
+            same_chat_ids.add(f"@{self.chat.username}")
+        return self.message_thread_id if chat_id in same_chat_ids else None
 
     def _extract_direct_messages_topic_id(self) -> int | None:
         """Return the topic id of the direct messages chat, if it is present."""
