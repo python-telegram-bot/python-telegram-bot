@@ -39,6 +39,7 @@ from telegram import (
     PhotoSize,
     TelegramObject,
     User,
+    UserProfilePhotos,
 )
 from telegram._files.inputmedia import InputMedia
 from telegram._passport.passportelementerrors import PassportElementError
@@ -462,6 +463,20 @@ class TestTelegramObject:
         assert to_dict_recurse
         assert isinstance(to_dict_recurse["subclass"], dict)
         assert to_dict_recurse["subclass"]["recursive"] == "recursive"
+
+    def test_to_dict_non_recursive_sequence(self):
+        photo = PhotoSize("file_id", "unique_id", 320, 240)
+        message = Message(1, dtm.datetime.now(dtm.UTC), Chat(1, "private"), photo=[photo])
+
+        assert message.to_dict(recursive=False)["photo"][0] is photo
+        assert message.to_dict()["photo"] == [photo.to_dict()]
+
+    def test_to_dict_non_recursive_nested_sequence(self):
+        photo = PhotoSize("file_id", "unique_id", 320, 240)
+        profile = UserProfilePhotos(1, [[photo]])
+
+        assert profile.to_dict(recursive=False)["photos"][0][0] is photo
+        assert profile.to_dict()["photos"] == [[photo.to_dict()]]
 
     def test_to_dict_default_value(self):
 
